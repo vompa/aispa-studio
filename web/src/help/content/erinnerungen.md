@@ -135,7 +135,7 @@ Die Liste enthält Behandlungen und Kategorien, die einen anderen Abstand brauch
 
 Unter jeder Karte steht eine Zeile mit den Zahlen der letzten 30 Tage („34 verschickt, 0 fehlgeschlagen“). „Versandprotokoll“ daneben öffnet die Seitenleiste. Die Seitenleiste zeigt alle verschickten Nachrichten, Terminerinnerungen und Wiederbuchungs-Hinweise in einer Liste, die neuesten zuerst. Zu jedem Eintrag steht: wann, an wen, was und mit welchem Ergebnis. Die Leiste zeigt, was zu der Karte gehört, neben der „Versandprotokoll“ steht. „Alle“, „Erinnerung“, „Wiederbuchung“ und „Fehlgeschlagen“ wechseln die Auswahl.
 
-- Den Zeitraum auf die letzten 30 oder 90 Tage oder auf das letzte Jahr stellen. Die Liste zeigt höchstens 200 Einträge.
+- Den Zeitraum auf die letzten 30 oder 90 Tage oder auf das letzte Jahr stellen. Die Liste zeigt höchstens 500 Einträge. Gibt es mehr, nennt die Leiste die Gesamtzahl. Dann den Filter oder den Zeitraum enger wählen. Der Export enthält alle Einträge, solange es höchstens 50.000 sind.
 - Ein Klick auf eine Zeile klappt bei einem Wiederbuchungs-Hinweis den verschickten Text auf. Bei einer Nachricht, die nicht ankam oder nicht nötig war, klappt er den Grund auf.
 - „Exportieren“ speichert die Liste mit denselben Filtern als Excel oder CSV (Textdatei mit einer Tabelle).
 - **Gesendet**: Die Nachricht ist hinausgegangen.

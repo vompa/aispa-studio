@@ -45,7 +45,9 @@ Nach der Anmeldung auf **Passkey hinzufügen** klicken und den Anweisungen des G
 
 ## Neues Spa registrieren {#registrieren}
 
-Das geht nur im Betrieb mit Server. Auf **Neues Spa registrieren** klicken. Dann Name des Spas, Land, den eigenen Namen und die E-Mail eintragen.
+Das geht nur im Betrieb mit Server. Das erste Spa eines Servers lässt sich immer anlegen. Ein weiteres Spa nimmt der Server nur an, wenn der Betreiber das erlaubt. Sonst meldet die Seite, dass sich keine weiteren Spas registrieren lassen.
+
+Auf **Neues Spa registrieren** klicken. Dann Name des Spas, Land, den eigenen Namen und die E-Mail eintragen.
 
 Die Person ist danach Inhaber:in des Spas. Die Person meldet sich danach mit einem Passkey an, ohne Passwort. Das Team lädt sie in der Windows-App unter **Verwaltung** › **Team** ein.
 

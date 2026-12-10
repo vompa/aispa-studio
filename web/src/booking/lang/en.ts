@@ -1,6 +1,9 @@
 import type { Texts } from '../i18n'
 
+const deadlinePassed = 'The deadline for cancelling this appointment free of charge has already passed.'
+
 const en: Texts = {
+  deadlinePassed,
   appName: 'Online booking',
   skipToContent: 'Skip to content',
   language: 'Language',
@@ -169,8 +172,8 @@ const en: Texts = {
   voucherRedeem: (location) => `Redeemable at ${location}, when paying at reception.`,
   voucherPrint: 'Print',
 
-  feeTerms: (percent: number, amount: string, hours: number) =>
-    `No-show fee: if you do not come or cancel ${hours === 0 ? 'after the start' : `later than ${hours} hours before`}, we charge ${amount} (${percent} % of the price). After booking you save a card for this; it is only charged in that case.`,
+  feeTerms: (percent: number, amount: string, hours: number, passed?: boolean) =>
+    `No-show fee: ${passed ? `${deadlinePassed} If you cancel or do not come` : `if you do not come or cancel ${hours === 0 ? 'after the start' : `later than ${hours} hours before`}`}, we charge ${amount} (${percent} % of the price). After booking you save a card for this; it is only charged in that case.`,
   feeAccept: (amount: string) => `I agree to the no-show fee of ${amount}.`,
   feeRequired: 'Please agree to the no-show fee.',
   feeNewGuestsOnly: 'The fee only applies to first-time guests; returning guests do not save a card.',
@@ -190,8 +193,8 @@ const en: Texts = {
   cardTestSave: 'Save card (test)',
   cardTestCancel: 'Cancel',
 
-  depositTerms: (percent, amount, hours) =>
-    `${percent >= 100 ? 'Prepayment' : 'Deposit'}: after booking you pay ${amount}${percent >= 100 ? '' : ` (${percent} % of the price)`} online and receive a receipt${percent >= 100 ? '' : '; the rest is paid on site'}. If you cancel ${hours === 0 ? 'before the start' : `up to ${hours} hours before`}, we refund it. If you do not come or cancel later, we keep it.`,
+  depositTerms: (percent, amount, hours, passed) =>
+    `${percent >= 100 ? 'Prepayment' : 'Deposit'}: after booking you pay ${amount}${percent >= 100 ? '' : ` (${percent} % of the price)`} online and receive a receipt${percent >= 100 ? '' : '; the rest is paid on site'}. ${passed ? `${deadlinePassed} If you cancel or do not come, the spa keeps the ${percent >= 100 ? 'prepayment' : 'deposit'} of ${amount}. If the spa cancels, you get it back.` : `If you cancel ${hours === 0 ? 'before the start' : `up to ${hours} hours before`}, we refund it. If you do not come or cancel later, we keep it.`}`,
   depositAccept: (amount) => `I agree to the terms for the payment of ${amount}.`,
   depositRequired: 'Please agree to the deposit terms.',
   depositNewGuestsOnly: 'The deposit only applies to first-time guests.',
@@ -245,6 +248,7 @@ const en: Texts = {
   attend: 'I will be there',
   attendDone: 'Thank you, you have confirmed the appointment.',
   attendConfirmed: 'You have confirmed.',
+  forGuest: (n) => `For guest ${n}`,
   lateTitle: 'I will be late',
   lateHint: 'The appointment keeps its time; we will know. If you are more than 30 minutes late, please call us.',
   lateChoice: (minutes: number) => `${minutes} minutes`,
@@ -257,6 +261,9 @@ const en: Texts = {
   moveSubmit: 'Move to this time',
   moveDone: 'The appointment has been moved. You will receive a confirmation by email.',
   moveTaken: 'This time is no longer available or the appointment can no longer be moved online. Please choose another time or call us.',
+  termsChanged: 'What we say about the cancellation deadline has changed. Please read the terms again and agree once more.',
+  moveAnyway: 'Move anyway',
+  depositAtSpa: 'You have paid a deposit at the spa. If you cancel online, it is not refunded automatically.',
   moveNotOnline: 'This treatment cannot be booked online at the moment. Please call us to reschedule.',
   cancelDone: 'The appointment is cancelled. You will receive a confirmation by email.',
   cancelUntil: (when) => `Can be cancelled online until ${when}`,

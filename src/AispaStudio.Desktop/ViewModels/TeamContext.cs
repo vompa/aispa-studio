@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -16,8 +17,11 @@ public sealed record TeamData(
 /// Gemeinsames der Personenkarten (R05 Slice 98): API, angemeldete Person mit ihren Rechten, Zeitzone, Einzelplatz und die geladenen Daten. Die Rechte blenden
 /// nur aus; geprüft wird in der API.
 /// </summary>
-public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvider time, bool standalone, ToastState? toast = null)
+public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvider time, bool standalone, ToastState? toast = null, ITranslator? translator = null)
 {
+    /// <summary>Der Übersetzer der Karten und Reiter, damit sie derselben Sprache folgen (ADR 0112).</summary>
+    public ITranslator Translator { get; } = translator ?? Translations.German;
+
     public IWorkstationApi Api => api;
 
     public CurrentUser User => user;
@@ -33,7 +37,8 @@ public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvi
     public bool Standalone => standalone;
 
     /// <summary>Ladefehler mit Weg (meldungen.md M5): was die API oder der Rückfall sagt, plus der Rat, es noch einmal zu versuchen.</summary>
-    public static string LoadFailure(string? error, string fallback) => $"{(error ?? fallback).Trim().TrimEnd('.')}. Verbindung prüfen und „Erneut laden“ wählen.";
+    public static string LoadFailure(string? error, string fallback, ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(TextKeys.Keys.Team.Context.LoadFailure, new { reason = (error ?? fallback).Trim().TrimEnd('.') });
 
     public TeamData Data { get; set; } = new([], [], [], [], [], []);
 

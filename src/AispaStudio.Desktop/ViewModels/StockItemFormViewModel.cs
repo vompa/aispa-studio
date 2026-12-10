@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,9 +24,9 @@ public sealed record SupplierChoice(Guid? Id, string Name)
 /// <summary>
 /// „Material anlegen“ und „Material ändern“ (R05 Slice 101, Slice 112) nach <c>StockItemForm.tsx</c>: Material oder Verkaufsprodukt, gilt für alle Standorte; den Bestand führt das Lager je Lagerort.
 /// Pflicht sind Bezeichnung und Einheit; dazu Lieferant aus dem Stamm, Packung, Gebinde, Richtwert je Behandlung und Ablaufwarnung. Ob die Angaben zusammenpassen, prüft die API. Nur mit dem Recht auf
-/// den Katalog (ManageCatalog).
+/// den Katalog (ManageCatalog). Das Formular steht als Seitenleiste im Lager (T-212): Speichern, „Nicht mehr verwenden“ bzw. „Wieder verwenden“ und Verwerfen schließen sie.
 /// </summary>
-public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget, IEditableArea
+public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusTarget, IEditableArea
 {
     public const string NameField = "ItemNameField";
 
@@ -53,29 +54,31 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
 
     private static readonly ArticleChoice NoArticle = new(null, "keines");
 
-    private static readonly SupplierChoice NoSupplier = new(null, "kein Lieferant");
-
     private static readonly string[] Inputs =
     [
         nameof(ItemName), nameof(Unit), nameof(UnitCost), nameof(MinimumQuantity), nameof(SelectedArticle), nameof(SelectedSupplier), nameof(SupplierArticleNumber), nameof(PackUnit),
         nameof(PackSize), nameof(CaseUnit), nameof(PacksPerCase), nameof(TreatmentDose), nameof(ExpiryWarningDays), nameof(Barcode),
     ];
 
+    private SupplierChoice _noSupplier;
     private readonly StockViewModel _owner;
     private readonly IWorkstationApi _api;
     private List<ArticleDto> _articles = [];
     private StockItemDto? _editing;
     private string _editingCostText = "";
     private string _savedSignature;
+    private bool _closing;
+    private bool _reopening;
 
-    internal StockItemFormViewModel(StockViewModel owner, IWorkstationApi api)
+    internal StockItemFormViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(HeadingText), nameof(ButtonText), nameof(ErrorTitle), nameof(ActiveMenuText))
     {
         _owner = owner;
         _api = api;
         Articles = [NoArticle];
-        Suppliers = [NoSupplier];
+        _noSupplier = new(null, T(TextKeys.Keys.Stock.ItemForm.NoSupplier));
+        Suppliers = [_noSupplier];
         SelectedArticle = NoArticle;
-        SelectedSupplier = NoSupplier;
+        SelectedSupplier = _noSupplier;
         _savedSignature = Signature();
     }
 
@@ -86,6 +89,10 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
     public Task<bool> SaveChangesAsync() => CreateItemAsync();
 
     public void Discard() => Clear();
+
+    /// <summary>Die Leiste mit dem Formular steht offen.</summary>
+    [ObservableProperty]
+    public partial bool IsOpen { get; set; }
 
     public ObservableCollection<ArticleChoice> Articles { get; }
 
@@ -188,17 +195,20 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
 
     public bool IsEditing => _editing is not null;
 
-    public string HeadingText => IsEditing ? "Material ändern" : "Material anlegen";
+    public string HeadingText => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.HeadingText) : T(TextKeys.Keys.Stock.ItemForm.HeadingText2);
 
-    public string ButtonText => IsEditing ? "Speichern" : "Material anlegen";
+    /// <summary>Untertitel der Leiste: das gespeicherte Material, das geändert wird; beim Anlegen keiner.</summary>
+    public string? EditingName => _editing?.Name;
 
-    public string ErrorTitle => IsEditing ? "Nicht gespeichert" : "Nicht angelegt";
+    public string ButtonText => IsEditing ? "Speichern" : T(TextKeys.Keys.Stock.ItemForm.ButtonText);
+
+    public string ErrorTitle => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.ErrorTitle) : T(TextKeys.Keys.Stock.ItemForm.ErrorTitle2);
 
     /// <summary>Das geladene Material wird nicht mehr verwendet (ADR 0099): es bleibt im Stamm, erscheint aber nicht mehr in Auswahl und Rezeptur.</summary>
     public bool IsItemInactive => _editing is { IsActive: false };
 
     /// <summary>Text im Menü „⋯“: „Nicht mehr verwenden“, bei einem nicht mehr verwendeten Material „Wieder verwenden“.</summary>
-    public string ActiveMenuText => IsItemInactive ? "Wieder verwenden" : "Nicht mehr verwenden";
+    public string ActiveMenuText => IsItemInactive ? T(TextKeys.Keys.Stock.ItemForm.ActiveMenuText) : T(TextKeys.Keys.Stock.ItemForm.ActiveMenuText2);
 
     /// <summary>Eine Eingabe weicht vom leeren Formular oder vom gewählten Material ab.</summary>
     public bool IsDirty => Signature() != _savedSignature;
@@ -225,13 +235,29 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
     {
         var selected = SelectedSupplier;
         Suppliers.Clear();
-        Suppliers.Add(NoSupplier);
+        Suppliers.Add(_noSupplier);
         foreach (var supplier in suppliers.Where(s => s.IsActive).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             Suppliers.Add(new SupplierChoice(supplier.Id, supplier.Name));
         }
 
-        SelectedSupplier = Keep(Suppliers, s => s.Id == selected?.Id, selected) ?? NoSupplier;
+        SelectedSupplier = Keep(Suppliers, s => s.Id == selected?.Id, selected) ?? _noSupplier;
+    }
+
+    protected override void RenewChoiceLists()
+    {
+        var old = _noSupplier;
+        var wasSelected = ReferenceEquals(SelectedSupplier, old);
+        _noSupplier = new(null, T(TextKeys.Keys.Stock.ItemForm.NoSupplier));
+        if (Suppliers.IndexOf(old) is var index and >= 0)
+        {
+            Suppliers[index] = _noSupplier;
+        }
+
+        if (wasSelected)
+        {
+            SelectedSupplier = _noSupplier;
+        }
     }
 
     /// <summary>Der passende Eintrag der Liste; fehlt er, wird der bisherige ergänzt, damit eine Verknüpfung nicht verloren geht.</summary>
@@ -251,7 +277,16 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         return previous;
     }
 
-    /// <summary>Lädt ein Material zum Ändern ins Formular.</summary>
+    /// <summary>Öffnet das leere Formular „Material anlegen“; <paramref name="barcode"/> ist ein gescannter, noch unbekannter Code und zählt als ungespeicherte Eingabe.</summary>
+    internal void StartNew(string barcode = "")
+    {
+        Reset();
+        Barcode = barcode;
+        IsOpen = true;
+        FocusTarget = NameField;
+    }
+
+    /// <summary>Lädt ein Material zum Ändern ins Formular und öffnet die Leiste.</summary>
     internal void Edit(StockItemDto item)
     {
         _editing = item;
@@ -260,8 +295,8 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         UnitCost = StockFormat.Cost(item.UnitCost);
         _editingCostText = UnitCost;
         MinimumQuantity = StockFormat.Plain(item.MinimumQuantity);
-        SelectedArticle = Keep(Articles, a => a.Id == item.ArticleId, item.ArticleId is { } article ? new ArticleChoice(article, "Verknüpftes Produkt (deaktiviert)") : NoArticle);
-        SelectedSupplier = Keep(Suppliers, s => s.Id == item.SupplierId, item.SupplierId is { } supplier ? new SupplierChoice(supplier, $"{item.Supplier} (deaktiviert)") : NoSupplier);
+        SelectedArticle = Keep(Articles, a => a.Id == item.ArticleId, item.ArticleId is { } article ? new ArticleChoice(article, T(TextKeys.Keys.Stock.ItemForm.ArticleDisabled)) : NoArticle);
+        SelectedSupplier = Keep(Suppliers, s => s.Id == item.SupplierId, item.SupplierId is { } supplier ? new SupplierChoice(supplier, $"{item.Supplier} (deaktiviert)") : _noSupplier);
         SupplierArticleNumber = item.SupplierArticleNumber ?? "";
         Barcode = item.Barcode ?? "";
         PackUnit = item.PackUnit ?? "";
@@ -271,6 +306,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         TreatmentDose = item.TreatmentDose is { } dose ? StockFormat.Plain(dose) : "";
         ExpiryWarningDays = item.ExpiryWarningDays.ToString(CultureInfo.InvariantCulture);
         ResetState();
+        IsOpen = true;
         FocusTarget = NameField;
     }
 
@@ -285,19 +321,19 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
             return false;
         }
 
-        NameError = ItemName.Trim().Length == 0 ? "Die Bezeichnung fehlt. Trage sie ein." : null;
-        UnitError = Unit.Trim().Length == 0 ? "Die Einheit fehlt. Trage sie ein, z. B. ml oder Stück." : null;
+        NameError = ItemName.Trim().Length == 0 ? T(TextKeys.Keys.Stock.ItemForm.NameError) : null;
+        UnitError = Unit.Trim().Length == 0 ? T(TextKeys.Keys.Stock.ItemForm.UnitError) : null;
         var cost = StockFormat.ParseOrZero(UnitCost);
         var minimum = StockFormat.ParseOrZero(MinimumQuantity);
-        UnitCostError = cost is null or < 0 ? "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein." : null;
-        MinimumError = minimum is null or < 0 ? "Der Mindestbestand ist keine Zahl ab 0. Gib ihn z. B. als 5 ein." : null;
+        UnitCostError = cost is null or < 0 ? T(TextKeys.Keys.Stock.ItemForm.UnitCostError) : null;
+        MinimumError = minimum is null or < 0 ? T(TextKeys.Keys.Stock.ItemForm.MinimumError) : null;
         var packSize = StockFormat.Parse(PackSize);
         var packsPerCase = Whole(PacksPerCase);
         CheckPackaging(packSize, packsPerCase);
         var dose = StockFormat.Parse(TreatmentDose);
-        DoseError = TreatmentDose.Trim().Length > 0 && dose is null or <= 0 ? "Die Menge je Behandlung ist keine Zahl über 0. Gib sie z. B. als 15 ein." : null;
+        DoseError = TreatmentDose.Trim().Length > 0 && dose is null or <= 0 ? T(TextKeys.Keys.Stock.ItemForm.DoseError) : null;
         var warning = ExpiryWarningDays.Trim().Length == 0 ? DefaultWarningDays : Whole(ExpiryWarningDays);
-        WarningError = warning is null or < 1 or > 365 ? "Die Ablaufwarnung ist keine ganze Zahl von 1 bis 365. Gib sie z. B. als 30 ein." : null;
+        WarningError = warning is null or < 1 or > 365 ? T(TextKeys.Keys.Stock.ItemForm.WarningError) : null;
         if (FirstInvalidField() is { } invalid)
         {
             FocusTarget = invalid;
@@ -317,12 +353,11 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? (editing is null ? "Das Material wurde nicht angelegt." : "Das Material wurde nicht gespeichert.");
+            Error = result.Error ?? (editing is null ? T(TextKeys.Keys.Stock.ItemForm.Error) : T(TextKeys.Keys.Stock.ItemForm.Error2));
             return false;
         }
 
-        Clear();
-        await _owner.ReloadAsync(editing is null ? $"{saved.Name} angelegt." : $"{saved.Name} gespeichert.").ConfigureAwait(true);
+        await CloseAndReloadAsync(T(editing is null ? TextKeys.Keys.Stock.ItemForm.Created : TextKeys.Keys.Stock.ItemForm.Saved, new { name = saved.Name })).ConfigureAwait(true);
         return true;
     }
 
@@ -346,13 +381,13 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         var hasSize = PackSize.Trim().Length > 0;
         var hasCase = CaseUnit.Trim().Length > 0;
         var hasCount = PacksPerCase.Trim().Length > 0;
-        PackUnitError = !hasPack && (hasSize || hasCase) ? "Der Name der Packung fehlt. Trage ihn ein, z. B. Flasche." : null;
-        PackSizeError = hasSize && packSize is null or <= 0 ? "Die Menge je Packung ist keine Zahl über 0. Gib sie z. B. als 500 ein."
-            : hasPack && !hasSize ? "Die Menge je Packung fehlt. Trage sie ein, z. B. 500."
+        PackUnitError = !hasPack && (hasSize || hasCase) ? T(TextKeys.Keys.Stock.ItemForm.PackUnitError) : null;
+        PackSizeError = hasSize && packSize is null or <= 0 ? T(TextKeys.Keys.Stock.ItemForm.PackSizeError)
+            : hasPack && !hasSize ? T(TextKeys.Keys.Stock.ItemForm.PackSizeError2)
             : null;
-        CaseUnitError = !hasCase && hasCount ? "Der Name des Gebindes fehlt. Trage ihn ein, z. B. Karton." : null;
-        PacksPerCaseError = hasCount && packsPerCase is null or < 1 or > 10_000 ? "Die Packungen je Gebinde sind keine ganze Zahl von 1 bis 10000. Gib sie z. B. als 4 ein."
-            : hasCase && !hasCount ? "Die Packungen je Gebinde fehlen. Trage sie ein, z. B. 4."
+        CaseUnitError = !hasCase && hasCount ? T(TextKeys.Keys.Stock.ItemForm.CaseUnitError) : null;
+        PacksPerCaseError = hasCount && packsPerCase is null or < 1 or > 10_000 ? T(TextKeys.Keys.Stock.ItemForm.PacksPerCaseError)
+            : hasCase && !hasCount ? T(TextKeys.Keys.Stock.ItemForm.PacksPerCaseError2)
             : null;
     }
 
@@ -380,17 +415,70 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Das Material wurde nicht geändert.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.ItemForm.Error3);
             return;
         }
 
-        Clear();
-        await _owner.ReloadAsync(body.IsActive ? $"{saved.Name} wird wieder verwendet." : $"{saved.Name} wird nicht mehr verwendet.").ConfigureAwait(true);
+        await CloseAndReloadAsync(body.IsActive ? T(TextKeys.Keys.Stock.ItemForm.Reload, new { name = saved.Name }) : T(TextKeys.Keys.Stock.ItemForm.Reload2, new { name = saved.Name })).ConfigureAwait(true);
     }
 
-    /// <summary>Zurück auf das leere Formular.</summary>
-    [RelayCommand]
+    /// <summary>Schließt die Leiste und lädt neu. Das Laden baut die Zeilen neu auf: kam die Leiste aus der Detailleiste, wird die Zeile danach noch einmal verlangt.</summary>
+    private async Task CloseAndReloadAsync(string message)
+    {
+        var fromDetail = _owner.OpenedFromDetail;
+        Clear();
+        await _owner.ReloadAsync(message).ConfigureAwait(true);
+        if (fromDetail)
+        {
+            _owner.Overview.RequestRowReturn();
+        }
+    }
+
+    /// <summary>Schließt die Leiste ohne Rückfrage und setzt das Formular auf leer; die Eingaben sind damit verworfen.</summary>
     public void Clear()
+    {
+        _closing = true;
+        IsOpen = false;
+        _closing = false;
+        Reset();
+    }
+
+    /// <summary>„Abbrechen“ im Fuß der Leiste: schließt wie Kreuz und Esc, mit eigenen Eingaben erst nach der Rückfrage.</summary>
+    [RelayCommand]
+    private void Cancel() => IsOpen = false;
+
+    partial void OnIsOpenChanged(bool value)
+    {
+        if (_reopening)
+        {
+            return;
+        }
+
+        if (!value && !_closing && IsDirty)
+        {
+            // Esc, Kreuz und „Abbrechen“ haben die Leiste schon geschlossen: sie öffnet wieder, dann wird gefragt (wie „Bewegung buchen“). Der Platz rechts bleibt dabei belegt.
+            _owner.Revert(() =>
+            {
+                _reopening = true;
+                IsOpen = true;
+                _reopening = false;
+                _ = CloseAskAsync();
+            });
+            return;
+        }
+
+        _owner.SetRightPanel(StockSidePanel.Item, value);
+    }
+
+    private async Task CloseAskAsync()
+    {
+        if (await _owner.LeaveItemFormAsync().ConfigureAwait(true))
+        {
+            Clear();
+        }
+    }
+
+    private void Reset()
     {
         _editing = null;
         ItemName = "";
@@ -398,7 +486,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         UnitCost = "";
         MinimumQuantity = "";
         SelectedArticle = NoArticle;
-        SelectedSupplier = NoSupplier;
+        SelectedSupplier = _noSupplier;
         SupplierArticleNumber = "";
         Barcode = "";
         PackUnit = "";
@@ -421,6 +509,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         Error = null;
         OnPropertyChanged(nameof(IsEditing));
         OnPropertyChanged(nameof(HeadingText));
+        OnPropertyChanged(nameof(EditingName));
         OnPropertyChanged(nameof(ButtonText));
         OnPropertyChanged(nameof(ErrorTitle));
         OnPropertyChanged(nameof(IsItemInactive));

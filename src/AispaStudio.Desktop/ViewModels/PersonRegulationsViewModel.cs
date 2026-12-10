@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -45,7 +47,7 @@ public sealed class RegulationRow(string title, IReadOnlyList<string> lines, boo
 /// Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252, E10, E11): Hinweise, Sonderregelungen und Vollmachten mit Gültig-von und Gültig-bis, nur für Inhaberin und Manager.
 /// Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte, hat aber seine eigene Leiste. Bei Ausgeschiedenen nur lesen. Die Texte der Regelungen und die Prüfung liegen in der API.
 /// </summary>
-public sealed partial class PersonRegulationsViewModel : ViewModelBase
+public sealed partial class PersonRegulationsViewModel : CardFormViewModel
 {
     private enum FormKind
     {
@@ -65,48 +67,55 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     private bool _applying;
 
     public PersonRegulationsViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
+        : base(context, nameof(SaveText))
     {
         _context = context;
         Toast = context.Toast;
         _basePath = $"api/employees/{employeeId}/regulations";
         IsEditable = !isReadOnly;
+        Visibilities = BuildVisibilities(Translator);
+        RuleKinds = BuildRuleKinds(Translator);
+        PowerKinds = BuildPowerKinds(Translator);
         Days = [.. Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7).Select(d => new RegulationDayOption(d, DayNames[((int)d + 6) % 7], FormChanged))];
     }
 
     /// <summary>Etwas wurde gespeichert oder gelöscht: Kennzeichen auf Karte und Liste neu holen.</summary>
     public event Func<Task>? Changed;
 
-    /// <summary>Die Ansicht setzt den Fokus auf das erste Feld oder das erste ungültige Feld.</summary>
-    public event Action<string>? FocusRequested;
-
     public bool IsEditable { get; }
 
     private DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_context.Now, _context.Zone).DateTime);
 
-    public IReadOnlyList<RegulationOption<StaffNoteVisibility>> Visibilities { get; } =
+    public IReadOnlyList<RegulationOption<StaffNoteVisibility>> Visibilities { get; }
+
+    private static RegulationOption<StaffNoteVisibility>[] BuildVisibilities(ITranslator texts) =>
     [
-        new(StaffNoteVisibility.Leadership, "Nur Leitung"),
-        new(StaffNoteVisibility.Team, "Ganzes Team"),
+        new(StaffNoteVisibility.Leadership, texts.Translate(TextKeys.Keys.Person.Visibility.Leadership)),
+        new(StaffNoteVisibility.Team, texts.Translate(TextKeys.Keys.Person.Visibility.Team)),
     ];
 
-    public IReadOnlyList<RegulationOption<StaffRuleKind>> RuleKinds { get; } =
+    public IReadOnlyList<RegulationOption<StaffRuleKind>> RuleKinds { get; }
+
+    private static RegulationOption<StaffRuleKind>[] BuildRuleKinds(ITranslator texts) =>
     [
-        new(StaffRuleKind.NoAppointmentsAfter, "Keine Termine nach Uhrzeit"),
-        new(StaffRuleKind.MaxHoursPerDay, "Höchstens Stunden pro Tag"),
-        new(StaffRuleKind.FixedDaysOff, "Feste freie Wochentage"),
-        new(StaffRuleKind.ProtectionPeriod, "Schutzfrist"),
+        new(StaffRuleKind.NoAppointmentsAfter, texts.Translate(TextKeys.Keys.Person.RuleKind.NoAppointmentsAfter)),
+        new(StaffRuleKind.MaxHoursPerDay, texts.Translate(TextKeys.Keys.Person.RuleKind.MaxHoursPerDay)),
+        new(StaffRuleKind.FixedDaysOff, texts.Translate(TextKeys.Keys.Person.RuleKind.FixedDaysOff)),
+        new(StaffRuleKind.ProtectionPeriod, texts.Translate(TextKeys.Keys.Person.RuleKind.ProtectionPeriod)),
     ];
 
-    public IReadOnlyList<RegulationOption<StaffPowerKind>> PowerKinds { get; } =
+    public IReadOnlyList<RegulationOption<StaffPowerKind>> PowerKinds { get; }
+
+    private static RegulationOption<StaffPowerKind>[] BuildPowerKinds(ITranslator texts) =>
     [
-        new(StaffPowerKind.CashVoid, "Kassa-Storno"),
-        new(StaffPowerKind.CashClosing, "Kassa-Abschluss"),
-        new(StaffPowerKind.Safe, "Tresor"),
-        new(StaffPowerKind.BankDeposit, "Bankeinzahlung"),
-        new(StaffPowerKind.Keys, "Schlüssel"),
-        new(StaffPowerKind.AcceptDeliveries, "Lieferungen annehmen"),
-        new(StaffPowerKind.TriggerOrders, "Bestellungen auslösen"),
-        new(StaffPowerKind.DeputyManagement, "Vertretung der Leitung"),
+        new(StaffPowerKind.CashVoid, texts.Translate(TextKeys.Keys.Person.PowerKind.CashVoid)),
+        new(StaffPowerKind.CashClosing, texts.Translate(TextKeys.Keys.Person.PowerKind.CashClosing)),
+        new(StaffPowerKind.Safe, texts.Translate(TextKeys.Keys.Person.PowerKind.Safe)),
+        new(StaffPowerKind.BankDeposit, texts.Translate(TextKeys.Keys.Person.PowerKind.BankDeposit)),
+        new(StaffPowerKind.Keys, texts.Translate(TextKeys.Keys.Person.PowerKind.Keys)),
+        new(StaffPowerKind.AcceptDeliveries, texts.Translate(TextKeys.Keys.Person.PowerKind.AcceptDeliveries)),
+        new(StaffPowerKind.TriggerOrders, texts.Translate(TextKeys.Keys.Person.PowerKind.TriggerOrders)),
+        new(StaffPowerKind.DeputyManagement, texts.Translate(TextKeys.Keys.Person.PowerKind.Deputy)),
     ];
 
     public IReadOnlyList<RegulationDayOption> Days { get; }
@@ -115,7 +124,12 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
 
-    public bool ShowsLoading => !IsLoaded && !HasLoadError;
+    public bool ShowsLoading => !IsLoaded && !HasLoadError && !ShowsNoAccess;
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading), nameof(ShowsAddButtons))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(ShowsLoading))]
@@ -157,10 +171,10 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     // ---------- Offenes Formular ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges))]
+    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges), nameof(HasForm))]
     public partial bool IsEditing { get; private set; }
 
-    public bool ShowsAddButtons => IsEditable && !IsEditing;
+    public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
     public partial string FormTitle { get; private set; } = "";
@@ -170,6 +184,22 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     public bool IsRuleForm => _form == FormKind.Rule;
 
     public bool IsPowerForm => _form == FormKind.Power;
+
+    /// <summary>Beschriftung des primären Knopfs der Leiste; sie nennt den Gegenstand, denn daneben steht „Speichern“ der Karte.</summary>
+    public string SaveText => T(_form switch
+    {
+        FormKind.Rule => TextKeys.Keys.Person.Regulations.SaveRule,
+        FormKind.Power => TextKeys.Keys.Person.Regulations.SavePower,
+        _ => TextKeys.Keys.Person.Regulations.SaveNote,
+    });
+
+    /// <summary>Abschnitt des Hilfeartikels „Regelungen und Vollmachten“, den das Fragezeichen der Leiste öffnet.</summary>
+    public string HelpSection => _form switch
+    {
+        FormKind.Rule => "sonderregelung",
+        FormKind.Power => "vollmacht",
+        _ => "hinweis",
+    };
 
     [ObservableProperty]
     public partial string NoteText { get; set; } = "";
@@ -220,7 +250,11 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string? ValueError { get; private set; }
 
-    public bool HasUnsavedChanges => IsEditing && State() != _savedState;
+    public override bool HasUnsavedChanges => IsEditing && State() != _savedState;
+
+    public override bool HasForm => IsEditing;
+
+    public override string Title => FormTitle;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -238,10 +272,17 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     public async Task LoadAsync()
     {
         LoadError = null;
+        ShowsNoAccess = false;
         var result = await _context.Api.GetAsync<StaffRegulationsDto>(_basePath).ConfigureAwait(true);
         if (result.Value is not { } regulations)
         {
-            LoadError = TeamContext.LoadFailure(result.Error, "Die Regelungen und Vollmachten wurden nicht geladen");
+            if (result.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
+            LoadError = TeamContext.LoadFailure(result.Error, T(TextKeys.Keys.Person.Regulations.LoadFailureFallback));
             return;
         }
 
@@ -252,16 +293,16 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void AddNote() => OpenNote(null);
+    private Task AddNoteAsync() => OpenFormAsync(() => OpenNote(null));
 
     [RelayCommand]
-    private void AddRule() => OpenRule(null);
+    private Task AddRuleAsync() => OpenFormAsync(() => OpenRule(null));
 
     [RelayCommand]
-    private void AddPower() => OpenPower(null);
+    private Task AddPowerAsync() => OpenFormAsync(() => OpenPower(null));
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist.</summary>
-    public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
+    public override Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
 
     [RelayCommand]
     private async Task SaveAsync()
@@ -278,7 +319,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     [RelayCommand]
     private void CloseError() => Error = null;
 
-    public void Discard()
+    public override void Discard()
     {
         Close();
         Error = null;
@@ -286,42 +327,44 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
 
     private static string Day(DateOnly day) => day.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Period(DateOnly? from, DateOnly? until) => (from, until) switch
+    private string Period(DateOnly? from, DateOnly? until) => (from, until) switch
     {
-        ({ } f, { } u) => $"Gültig von {Day(f)} bis {Day(u)}",
-        ({ } f, null) => $"Gültig ab {Day(f)}",
-        (null, { } u) => $"Gültig bis {Day(u)}",
-        _ => "Ohne Befristung",
+        ({ } f, { } u) => T(TextKeys.Keys.Person.RegulationRow.ValidRange, new { from = Day(f), until = Day(u) }),
+        ({ } f, null) => T(TextKeys.Keys.Person.RegulationRow.ValidFrom, new { from = Day(f) }),
+        (null, { } u) => T(TextKeys.Keys.Person.RegulationRow.ValidUntil, new { until = Day(u) }),
+        _ => T(TextKeys.Keys.Person.RegulationRow.Unlimited),
     };
 
-    private static string TitleOf(string title, bool isExpired) => isExpired ? $"{title} (abgelaufen)" : title;
+    private string TitleOf(string title, bool isExpired) => isExpired ? T(TextKeys.Keys.Person.RegulationRow.ExpiredTitle, new { title }) : title;
 
     private RegulationRow ToRow(StaffNoteDto note) => NewRow(
         TitleOf(note.Text, note.IsExpired),
-        [$"{Visibilities.First(v => v.Value == note.Visibility).Label}{(note.ShowAsSymbol ? ", mit Symbol im Dienstplan und Kalender" : "")}", Period(note.ValidFrom, note.ValidUntil)],
-        note.IsExpired, () => OpenNote(note), "Hinweis", $"{_basePath}/notes/{note.Id}");
+        [note.ShowAsSymbol ? T(TextKeys.Keys.Person.RegulationRow.WithSymbol, new { visibility = VisibilityLabel(note) }) : VisibilityLabel(note), Period(note.ValidFrom, note.ValidUntil)],
+        note.IsExpired, () => OpenNote(note), T(TextKeys.Keys.Person.RegulationKind.Note), $"{_basePath}/notes/{note.Id}");
+
+    private string VisibilityLabel(StaffNoteDto note) => Visibilities.First(v => v.Value == note.Visibility).Label;
 
     private RegulationRow ToRow(StaffRuleDto rule)
     {
         var lines = new List<string> { Period(rule.ValidFrom, rule.ValidUntil) };
         if (rule.Reason is { } reason)
         {
-            lines.Add($"Grund: {reason}");
+            lines.Add(T(TextKeys.Keys.Person.RegulationRow.Reason, new { reason }));
         }
 
-        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), "Sonderregelung", $"{_basePath}/rules/{rule.Id}");
+        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), T(TextKeys.Keys.Person.RegulationKind.Rule), $"{_basePath}/rules/{rule.Id}");
     }
 
     private RegulationRow ToRow(StaffPowerDto power) => NewRow(
-        TitleOf(power.Label, power.IsExpired), [Period(power.ValidFrom, power.ValidUntil), $"Erteilt von {power.GrantedBy}"],
-        power.IsExpired, () => OpenPower(power), "Vollmacht", $"{_basePath}/powers/{power.Id}");
+        TitleOf(power.Label, power.IsExpired), [Period(power.ValidFrom, power.ValidUntil), T(TextKeys.Keys.Person.RegulationRow.GrantedBy, new { name = power.GrantedBy })],
+        power.IsExpired, () => OpenPower(power), T(TextKeys.Keys.Person.RegulationKind.Power), $"{_basePath}/powers/{power.Id}");
 
     private RegulationRow NewRow(string title, IReadOnlyList<string> lines, bool isExpired, Action edit, string kind, string path) => new(
-        title, lines, isExpired, IsEditable, new RelayCommand(edit, () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));
+        title, lines, isExpired, IsEditable, new AsyncRelayCommand(() => OpenFormAsync(edit), () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));
 
     private void OpenNote(StaffNoteDto? note)
     {
-        Open(FormKind.Note, note?.Id, note is null ? "Hinweis anlegen" : "Hinweis ändern", () =>
+        Open(FormKind.Note, note?.Id, note is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle) : T(TextKeys.Keys.Person.Regulations.OpenTitle2), () =>
         {
             NoteText = note?.Text ?? "";
             SelectedVisibility = Visibilities.First(v => v.Value == (note?.Visibility ?? StaffNoteVisibility.Leadership));
@@ -329,12 +372,12 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             ValidFrom = note?.ValidFrom;
             ValidUntil = note?.ValidUntil;
         });
-        FocusRequested?.Invoke("NoteTextField");
+        RequestFocus("NoteTextField");
     }
 
     private void OpenRule(StaffRuleDto? rule)
     {
-        Open(FormKind.Rule, rule?.Id, rule is null ? "Sonderregelung anlegen" : "Sonderregelung ändern", () =>
+        Open(FormKind.Rule, rule?.Id, rule is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle3) : T(TextKeys.Keys.Person.Regulations.OpenTitle4), () =>
         {
             SelectedRuleKind = RuleKinds.First(k => k.Value == (rule?.Kind ?? StaffRuleKind.NoAppointmentsAfter));
             LatestEnd = rule?.LatestEnd;
@@ -348,18 +391,18 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             ValidFrom = rule?.ValidFrom ?? Today;
             ValidUntil = rule?.ValidUntil;
         });
-        FocusRequested?.Invoke("RuleKindField");
+        RequestFocus("RuleKindField");
     }
 
     private void OpenPower(StaffPowerDto? power)
     {
-        Open(FormKind.Power, power?.Id, power is null ? "Vollmacht erteilen" : "Vollmacht ändern", () =>
+        Open(FormKind.Power, power?.Id, power is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle5) : T(TextKeys.Keys.Person.Regulations.OpenTitle6), () =>
         {
             SelectedPowerKind = PowerKinds.First(k => k.Value == (power?.Kind ?? StaffPowerKind.CashVoid));
             ValidFrom = power?.ValidFrom ?? Today;
             ValidUntil = power?.ValidUntil;
         });
-        FocusRequested?.Invoke("PowerKindField");
+        RequestFocus("PowerKindField");
     }
 
     private void Open(FormKind form, Guid? id, string title, Action fill)
@@ -389,6 +432,8 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsNoteForm));
         OnPropertyChanged(nameof(IsRuleForm));
         OnPropertyChanged(nameof(IsPowerForm));
+        OnPropertyChanged(nameof(SaveText));
+        OnPropertyChanged(nameof(HelpSection));
         foreach (var row in Notes.Concat(Rules).Concat(Powers))
         {
             row.EditCommand.NotifyCanExecuteChanged();
@@ -412,20 +457,20 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     /// <summary>Sagt nur früher, was fehlt; geprüft wird in der API.</summary>
     private bool Check()
     {
-        NoteTextError = _form == FormKind.Note && string.IsNullOrWhiteSpace(NoteText) ? "Bitte einen Text eingeben." : null;
-        ValidFromError = _form != FormKind.Note && ValidFrom is null ? "Bitte ein Datum eingeben." : null;
-        ValidUntilError = ValidFrom is { } from && ValidUntil is { } until && until < from ? "„Gültig bis“ darf nicht vor „Gültig von“ liegen." : null;
+        NoteTextError = _form == FormKind.Note && string.IsNullOrWhiteSpace(NoteText) ? T(TextKeys.Keys.Person.Regulations.NoteTextError) : null;
+        ValidFromError = _form != FormKind.Note && ValidFrom is null ? T(TextKeys.Keys.Person.Regulations.ValidFromError) : null;
+        ValidUntilError = ValidFrom is { } from && ValidUntil is { } until && until < from ? T(TextKeys.Keys.Person.Regulations.ValidUntilError) : null;
         ValueError = _form != FormKind.Rule ? null : SelectedRuleKind?.Value switch
         {
-            StaffRuleKind.NoAppointmentsAfter when LatestEnd is null => "Bitte die Uhrzeit eingeben.",
-            StaffRuleKind.MaxHoursPerDay when MaxHours is not > 0 => "Bitte die Stunden eingeben.",
-            StaffRuleKind.FixedDaysOff when !Days.Any(d => d.IsChecked) => "Bitte mindestens einen Wochentag wählen.",
+            StaffRuleKind.NoAppointmentsAfter when LatestEnd is null => T(TextKeys.Keys.Person.Regulations.ValueError),
+            StaffRuleKind.MaxHoursPerDay when MaxHours is not > 0 => T(TextKeys.Keys.Person.Regulations.ValueError2),
+            StaffRuleKind.FixedDaysOff when !Days.Any(d => d.IsChecked) => T(TextKeys.Keys.Person.Regulations.ValueError3),
             _ => null,
         };
         var first = NoteTextError is not null ? "NoteTextField" : ValueError is not null ? ValueField() : ValidFromError is not null ? "ValidFromField" : ValidUntilError is not null ? "ValidUntilField" : null;
         if (first is not null)
         {
-            FocusRequested?.Invoke(first);
+            RequestFocus(first);
         }
 
         return first is null;
@@ -475,7 +520,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{kind} löschen?", $"„{title}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.", "Löschen", IsDestructive: true)).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Regulations.Text, new { kind }), T(TextKeys.Keys.Person.Regulations.Text2, new { title }), T(TextKeys.Keys.Person.Regulations.Text3), IsDestructive: true)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -488,7 +533,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             return;
         }
 
-        Toast.Show("Gelöscht");
+        Toast.Show(T(TextKeys.Keys.Person.Regulations.Show));
         await AfterChangeAsync().ConfigureAwait(true);
     }
 

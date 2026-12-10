@@ -54,7 +54,9 @@ Die Rezeption und Therapeut:innen sehen nur den **Wochenplan**, ohne Personenlis
 
 Ein Klick auf einen Namen im **Wochenplan** öffnet die Karte der Person. Die Karte steht im Bereich **Arbeitszeit** beim Dienstplan. Ein Klick auf einen Namen in den **Zeiten** öffnet die Karte der Person. Die Karte steht im Bereich **Arbeitszeit** bei den Zeiten. Dort stehen der Dienstplan und die Zeiten nur für diese Person. Zum Planen eines Tages siehe [Dienst für einen Tag planen](hilfe:dienstplan-tag-planen). Zum Nachtragen einer Zeit siehe [Arbeitszeit nachtragen](hilfe:zeiten-nachtragen).
 
-Ein geöffneter Tag im Dienstplan oder in den Zeiten hat eine eigene Leiste. Die Leiste zeigt **Speichern** / **Verwerfen**. Die Fußleiste der Karte erscheint im Bereich **Arbeitszeit** erst, wenn etwas davon geändert ist: die **Regelarbeitszeit**, die Stammdaten, Qualifikationen oder der Zugang. **Speichern** speichert die Regelarbeitszeit mit den Stammdaten. **Strg+S** und die Rückfrage „Änderungen speichern?“ gelten für beides.
+Ein geöffneter Tag im Dienstplan hat eine eigene Leiste mit **Speichern** / **Verwerfen**. Ein geöffneter Tag in den Zeiten steht in einer Seitenleiste. Sie zeigt **Speichern** / **Verwerfen**, sobald eine Eingabe offen ist.
+
+Auf der Karte ist höchstens eine Seitenleiste zu sehen. Das gilt für **Verlauf**, den Tag der Zeiten und die Formulare. Die Formulare gehören zu **Zuständigkeiten**, **Personalakte** und **Regelungen und Vollmachten**. Eine neue Seitenleiste ersetzt die offene. Bei eigenen Eingaben fragt AISPA Studio vorher „Änderungen speichern?“. In einem anderen Bereich der Karte ist ein offenes Formular ausgeblendet. Seine Eingaben bleiben. Die Fußleiste der Karte erscheint im Bereich **Arbeitszeit** erst, wenn etwas davon geändert ist: die **Regelarbeitszeit**, die Stammdaten, Qualifikationen oder der Zugang. **Speichern** speichert die Regelarbeitszeit mit den Stammdaten. **Strg+S** und die Rückfrage „Änderungen speichern?“ gelten für beides.
 
 ## Suche {#suche}
 

@@ -1,5 +1,6 @@
 using System.Security.Authentication;
 using System.Text.Json;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,10 +16,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="restart">Startet die App neu, damit sie mit der neuen Adresse arbeitet.</param>
 /// <param name="forgetSignIn">Widerruft den lokalen Zugang bei einem Wechsel des Verbindungsziels.</param>
 public partial class ServerConnectViewModel(ISettingsStore settings, Action restart,
-    Func<Uri, CancellationToken, Task<string?>>? probe = null, Action? forgetSignIn = null) : ViewModelBase
+    Func<Uri, CancellationToken, Task<string?>>? probe = null, Action? forgetSignIn = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(SavedText))
 {
-    private readonly Func<Uri, CancellationToken, Task<string?>> _probe = probe ?? ((address, ct) => ProbeAsync(address, ct));
-    internal ConnectionSettings Connection { get; init; } = new(settings, restart, forgetSignIn);
+    private readonly Func<Uri, CancellationToken, Task<string?>> _probe = probe ?? ((address, ct) => ProbeAsync(address, ct, translator: translator));
+    internal ConnectionSettings Connection { get; init; } = new(settings, restart, forgetSignIn, translator);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand))]
@@ -32,7 +34,7 @@ public partial class ServerConnectViewModel(ISettingsStore settings, Action rest
     public partial bool IsBusy { get; private set; }
 
     /// <summary>Gemerkter Server; dann lässt er sich auch wieder vergessen (z. B. nach einem Tippfehler, der sich verbinden ließ).</summary>
-    public string? SavedText => settings.Load() is { ServerAddress: { } address, ServerCode: null } ? $"Eingetragen: {address}" : null;
+    public string? SavedText => settings.Load() is { ServerAddress: { } address, ServerCode: null } ? T(TextKeys.Keys.Network.Saved, new { address }) : null;
 
     public bool HasSaved => SavedText is not null;
 
@@ -44,13 +46,13 @@ public partial class ServerConnectViewModel(ISettingsStore settings, Action rest
         Error = null;
         if (Address.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase))
         {
-            Error = "http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.";
+            Error = T(TextKeys.Keys.Network.Server.Unencrypted);
             return;
         }
 
         if (ServerChoice.Normalize(Address) is not { } address)
         {
-            Error = "Das ist keine gültige Adresse. Beispiel: spa.example.at oder https://spa.example.at.";
+            Error = T(TextKeys.Keys.Network.Server.InvalidAddress);
             return;
         }
 
@@ -78,31 +80,32 @@ public partial class ServerConnectViewModel(ISettingsStore settings, Action rest
         Connection.ChangeAsync(address, null, message => Error = message);
 
     /// <summary>Fragt den Status ab; das Zertifikat prüft Windows.</summary>
-    public static async Task<string?> ProbeAsync(Uri address, CancellationToken ct, HttpMessageHandler? handler = null)
+    public static async Task<string?> ProbeAsync(Uri address, CancellationToken ct, HttpMessageHandler? handler = null, ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         var api = new HttpApiClient(address, new MemorySessionStore(), handler);
         try
         {
-            return await api.StatusAsync(ct).ConfigureAwait(false) is null ? NotAServer(address) : null;
+            return await api.StatusAsync(ct).ConfigureAwait(false) is null ? NotAServer(text, address) : null;
         }
         catch (HttpRequestException ex) when (ex.InnerException is AuthenticationException)
         {
-            return $"Das Zertifikat von {address.Host} ist nicht gültig. Ein Server im Internet braucht ein öffentliches Zertifikat; für einen Haupt-PC im Spa gilt „Mit Haupt-PC im Netz verbinden“.";
+            return text.Translate(TextKeys.Keys.Network.Server.BadCertificate, new { host = address.Host });
         }
         catch (HttpRequestException ex) when (ex.StatusCode is not null)
         {
-            return NotAServer(address);
+            return NotAServer(text, address);
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
-            return NotAServer(address);
+            return NotAServer(text, address);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return $"{address.Host} ist nicht erreichbar: {ex.Message} Stimmt die Adresse, und ist der Server oder das VPN des Spas an?";
+            return text.Translate(TextKeys.Keys.Network.Server.Unreachable, new { host = address.Host, detail = ex.Message });
         }
     }
 
-    private static string NotAServer(Uri address) =>
-        $"{address.Host} antwortet, ist aber kein AISPA-Studio-Server. Stimmt die Adresse?";
+    private static string NotAServer(ITranslator text, Uri address) =>
+        text.Translate(TextKeys.Keys.Network.Server.NotAServer, new { host = address.Host });
 }

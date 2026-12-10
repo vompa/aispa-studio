@@ -306,7 +306,7 @@ public sealed class AssistantActionsTests
         Assert.Equal(TestData.MassageTreatment.Id, booking.Treatment?.Id);
         Assert.Equal("10:00", booking.StartText);
         Assert.Equal(Steiner.Id, booking.Customer?.Id);
-        Assert.Equal(CalendarViewModel.AssistantBookingNote, booking.AssistantNote);
+        Assert.Equal(CalendarViewModel.AssistantBookingNote(), booking.AssistantNote);
         Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("POST", StringComparison.Ordinal));
     }
 
@@ -340,7 +340,7 @@ public sealed class AssistantActionsTests
         });
 
         Assert.Equal(appointment.Id, vm.Selected?.Appointment.Id);
-        Assert.Equal(CalendarViewModel.AssistantAppointmentNote, vm.Selected?.AssistantNote);
+        Assert.Equal(CalendarViewModel.AssistantAppointmentNote(), vm.Selected?.AssistantNote);
         var request = Assert.Single(dialogs.Asked);
         Assert.Equal("Termin stornieren?", request.Title);
         Assert.Contains("Laut Stornoregel fallen 50 % an.", request.Message, StringComparison.Ordinal);
@@ -385,7 +385,7 @@ public sealed class AssistantActionsTests
         await vm.OpenAssistantOrderAsync(Questionnaire(appointment));
 
         Assert.Equal(appointment.Id, vm.Selected?.Appointment.Id);
-        Assert.Equal(CalendarViewModel.AssistantAppointmentNote, vm.Selected?.AssistantNote);
+        Assert.Equal(CalendarViewModel.AssistantAppointmentNote(), vm.Selected?.AssistantNote);
         Assert.True(vm.Selected?.HasAnamnesis);
         Assert.Equal([AppointmentViewModel.AnamnesisLanguageBox], focus);
         Assert.Single(api.Calls, c => c.Route == SteinerOverview);

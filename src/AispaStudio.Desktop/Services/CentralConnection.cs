@@ -1,4 +1,5 @@
 using System.Data.Common;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -14,37 +15,39 @@ public static class CentralConnection
     private static readonly string[] UserKeys = ["username", "user id", "userid", "user name", "user"];
 
     /// <summary>Wirft mit verständlichem Grund, wenn Server, Datenbank oder Konto fehlen oder die Angabe auf diesen PC zeigt.</summary>
-    public static void Validate(string connectionString, int localDatabasePort)
+    public static void Validate(string connectionString, int localDatabasePort, ITranslator? translator = null)
     {
-        var parts = Parse(connectionString);
+        var texts = translator ?? Translations.German;
+        var parts = Parse(connectionString, texts);
         var host = Find(parts, HostKeys);
         if (host is null || Find(parts, DatabaseKeys) is null || Find(parts, UserKeys) is null)
         {
-            throw new LocalServerException("Bitte Server (Host), Datenbank (Database) und Konto (Username) der zentralen Datenbank angeben.");
+            throw new LocalServerException(texts.Translate(TextKeys.Keys.Sync.Central.Incomplete));
         }
 
         var port = Find(parts, ["port"]) ?? "5432";
         if (host is "127.0.0.1" or "localhost" or "::1" && port == localDatabasePort.ToString(System.Globalization.CultureInfo.InvariantCulture))
         {
-            throw new LocalServerException("Das ist die Datenbank dieses PCs. Für den Abgleich die zentrale Datenbank angeben.");
+            throw new LocalServerException(texts.Translate(TextKeys.Keys.Sync.Central.OwnDatabase));
         }
     }
 
     /// <summary>„Server · Datenbank“ für die Anzeige, ohne Konto und Passwort.</summary>
-    public static string Describe(string connectionString)
+    public static string Describe(string connectionString, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         try
         {
-            var parts = Parse(connectionString);
+            var parts = Parse(connectionString, texts);
             return $"{Find(parts, HostKeys)} · {Find(parts, DatabaseKeys)}";
         }
         catch (LocalServerException)
         {
-            return "eingetragene Datenbank";
+            return texts.Translate(TextKeys.Keys.Sync.Central.Configured);
         }
     }
 
-    private static DbConnectionStringBuilder Parse(string connectionString)
+    private static DbConnectionStringBuilder Parse(string connectionString, ITranslator texts)
     {
         try
         {
@@ -52,7 +55,7 @@ public static class CentralConnection
         }
         catch (ArgumentException)
         {
-            throw new LocalServerException("Die Verbindungsangabe ist nicht lesbar. Format: Host=…;Database=…;Username=…;Password=…");
+            throw new LocalServerException(texts.Translate(TextKeys.Keys.Sync.Central.Unreadable));
         }
     }
 

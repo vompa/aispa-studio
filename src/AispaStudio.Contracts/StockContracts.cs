@@ -324,3 +324,6 @@ public sealed record StockCountSessionDto(
     DateTimeOffset? SubmittedAt,
     DateTimeOffset? ClosedAt,
     IReadOnlyList<StockCountLineDto> Lines);
+
+/// <summary>Zahl der Einträge einer Liste ohne deren Grenze.</summary>
+public sealed record ListCountDto(int Total);

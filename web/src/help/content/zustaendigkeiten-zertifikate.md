@@ -27,9 +27,11 @@ Eine Zuständigkeit gibt keine Rechte. Wer das Lager öffnen oder die Kassa absc
 
 Der Abschnitt **Zuständigkeiten** zeigt zwei Listen. Bei einer ausgeschiedenen Person ist der Abschnitt nur zum Lesen.
 
+Anlegen und Ändern öffnen das Formular in einer Seitenleiste. **Verwerfen** schließt die Seitenleiste ohne zu speichern. Bei **Esc** oder Kreuz mit Eingaben fragt AISPA Studio „Änderungen speichern?“.
+
 ### Zuständigkeit {#zustaendigkeit}
 
-**Zuständigkeit hinzufügen** öffnet das Formular:
+**Zuständigkeit hinzufügen** öffnet das Formular in einer Seitenleiste. Der Hauptknopf heißt **Zuständigkeit speichern**. Das Formular hat diese Felder:
 
 - **Zuständigkeit**: ein Eintrag aus der Liste des Spas, zum Beispiel Ersthelfer, Lager oder Hygiene.
 - **Gültig von** zeigt zuerst das heutige Datum. **Gültig bis** darf leer bleiben. Der Tag bei **Gültig bis** zählt noch mit.
@@ -39,7 +41,7 @@ Eine Zuständigkeit gilt für alle Standorte.
 
 ### Zertifikat {#zertifikat}
 
-**Zertifikat hinzufügen** öffnet das Formular:
+**Zertifikat hinzufügen** öffnet das Formular in einer Seitenleiste. Der Hauptknopf heißt **Zertifikat speichern**. Das Formular hat diese Felder:
 
 - **Bezeichnung**: Die Liste schlägt die verlangten Zertifikate vor. Eine andere Bezeichnung geht auch.
 - Ein Zertifikat erfüllt eine Zuständigkeit, wenn seine Bezeichnung dem verlangten Zertifikat gleicht. Groß- und Kleinschreibung zählen dabei nicht.
@@ -49,7 +51,7 @@ Eine Zuständigkeit gilt für alle Standorte.
 
 ### Erneuern {#erneuern}
 
-**Erneuern** an einem Zertifikat öffnet ein neues Formular. Darin stehen Bezeichnung, ausstellende Stelle und Erinnerungsfrist des alten Zertifikats. Das Ausstellungsdatum ist heute.
+**Erneuern** an einem Zertifikat öffnet ein neues Formular in der Seitenleiste. Darin stehen Bezeichnung, ausstellende Stelle und Erinnerungsfrist des alten Zertifikats. Das Ausstellungsdatum ist heute.
 
 Das alte Zertifikat bleibt als Verlauf stehen. Sobald das neue ein späteres **Gültig bis** hat, endet die Erinnerung an das alte.
 

@@ -33,3 +33,4 @@ So kommen die Sätze zustande:
 - **Mietanteil je Minute**: „Miete und Nebenkosten pro Monat“ geteilt durch die nutzbaren Minuten. Passt eine Behandlung in mehrere Räume, gilt der Durchschnitt dieser Räume. Gleiches gilt für Raumpflege-Minuten und Pflegematerial.
 - **Gemeinkostensatz je Minute**: „Gemeinkosten pro Monat“ geteilt durch die nutzbaren Minuten aller aktiven Räume des Standorts zusammen.
 - **Stundensatz Personal**: der Durchschnitt der Stundensätze aller aktiven Personen mit Arbeitszeiten am Standort. Die Personen müssen alle Qualifikationen der Behandlung mitbringen. Wer keinen eigenen Satz hat, zählt mit dem „Standard-Stundensatz Personal“. Passt niemand, gilt der Standardsatz.
+- Die Rechnung einer Behandlung zeigt diesen Satz nur Personen, die die [Stundensätze je Person](hilfe:kosten#personal) sehen. Sonst stehen dort nur Minuten und Betrag.

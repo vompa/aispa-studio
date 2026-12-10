@@ -1,0 +1,270 @@
+{
+  "view": {
+    "showAccessesText": "Abrufe ansehen",
+    "showAccessesText2": "Abrufe ausblenden",
+    "showRecordName": "Antworten ausblenden",
+    "showRecordName2": "Antworten ansehen",
+    "anamnesisStateText": "Fehlt noch.",
+    "anamnesisChipText": "Anamnese liegt vor",
+    "anamnesisChipText2": "Anamnese abgelaufen",
+    "anamnesisChipText3": "Anamnese fehlt",
+    "anamnesisMessage": "Tablet-Link konnte nicht erstellt werden.",
+    "anamnesisMessage2": "Papierbogen konnte nicht erstellt werden.",
+    "anamnesisMessage3": "Papierbogen konnte nicht geöffnet werden.",
+    "anamnesisMessage4": "Foto wird hochgeladen …",
+    "requestCardText": "Karte per Link anfordern",
+    "requestCardText2": "Link erneut senden",
+    "text": "Ausfallgebühr belasten?",
+    "consentText": "Nicht angefragt",
+    "requestDepositText": "Anzahlung per Link",
+    "requestDepositText2": "Link erneut senden",
+    "text2": "Anzahlung retournieren?",
+    "text3": "{{hint}}Die Anzahlung von {{amount}} geht auf dem Zahlungsweg der Einzahlung ({{way}}) zurück. Dafür entsteht ein Storno-Beleg an der Kassa; der Grund steht darauf.",
+    "text4": "Grund (Pflicht)",
+    "bookedBy": "Gebucht von {{customerName}}. Der Name gilt für alle Termine dieses Gastes in der Buchung.",
+    "error": "Bitte einen Gast wählen.",
+    "noteError": "Höchstens {{maxNoteLength}} Zeichen.",
+    "noteError2": "Die Notiz konnte nicht gespeichert werden.",
+    "cancelOneText": "Nur diesen stornieren",
+    "error2": "Bitte eine Anzahl zwischen 1 und 52 eingeben.",
+    "error3": "Bis zum Enddatum kommt kein weiterer Termin dazu.",
+    "error4": "Es ist kein Termin angekreuzt. Kreuze mindestens einen Termin der Vorschau an; sie entsteht mit „Termine prüfen“.",
+    "boundText": "Keine Vor- und Nachbereitung{{flow}}",
+    "completeHint": "Verfügbar bei gebuchten und eingecheckten Terminen.",
+    "noShowHint": "Verfügbar bei gebuchten Terminen.",
+    "statusText": "Nicht erschienen",
+    "text5": "Termin stornieren?",
+    "text6": "Diesen und alle folgenden",
+    "groupTitle": "Gruppe · {{guests}} Gäste",
+    "text7": "Ganze Buchung stornieren?"
+  },
+  "anamnesis": {
+    "photoRejected": "Foto nicht angenommen. Erlaubt ist ein Foto als JPEG, PNG oder WebP bis 5 MB.",
+    "photoFailed": "Foto konnte nicht hochgeladen werden.",
+    "photoWaits": "Foto hochgeladen. Prüfen kann, wer Anamnesen lesen darf",
+    "tabletLinkValidity": "Gültig bis {{time}} Uhr, nur einmal.",
+    "submittedValid": "Liegt vor: {{channel}} am {{date}}.",
+    "submittedExpired": "Abgelaufen: {{channel}} am {{date}}.",
+    "submittedValidUntil": "Liegt vor: {{channel}} am {{date}}, gültig bis {{until}}.",
+    "submittedExpiredUntil": "Abgelaufen: {{channel}} am {{date}}, gültig bis {{until}}.",
+    "scanReading": "Papierbogen vom {{date}} wird gelesen.",
+    "scanWaiting": "Papierbogen vom {{date}} wartet auf Prüfung.",
+    "channelTablet": "am Tablet",
+    "channelPaper": "auf Papier",
+    "purposeAppointment": "Bogen im Termin",
+    "purposeScan": "Fotografierter Bogen",
+    "recordNotLoaded": "Bogen nicht geladen",
+    "accessesNotLoaded": "Abrufe nicht geladen",
+    "photoPickerTitle": "Foto des ausgefüllten Bogens",
+    "scanApplied": "Anamnese vom Papierbogen übernommen",
+    "scanDiscarded": "Foto verworfen",
+    "hideRecord": "Ausblenden",
+    "showRecord": "Ansehen",
+    "purposeCard": "Behandlungskarte",
+    "purposeDisclosure": "Datenschutz-Auskunft",
+    "purposeAllergyFlag": "Allergie-Kennzeichen im Tagesplan",
+    "purposeAssistant": "KI-Assistent",
+    "photoType": "Foto"
+  },
+  "card": {
+    "offer": "Der Standort verlangt {{feePercent}} % ({{amount}}). Der Gast bekommt einen Link (Mail, sonst SMS), stimmt zu und hinterlegt eine Karte.",
+    "releaseAt": "Freigabe ohne Karte am {{date}}",
+    "receiptCreated": "Beleg an der Kassa erstellt, der Gast bekommt ihn per Mail.",
+    "chargeMessage": "{{amount}} werden von der hinterlegten Karte abgebucht. Der Beleg entsteht an der Kassa.",
+    "notCharged": "Ausfallgebühr nicht belastet",
+    "status": {
+      "removed": "Karte gelöscht",
+      "pending": "Karte noch nicht hinterlegt",
+      "saved": "Karte hinterlegt",
+      "failed": "Hinterlegen abgebrochen",
+      "charging": "Gebühr wird belastet …",
+      "charged": "Gebühr belastet",
+      "chargeFailed": "Belastung fehlgeschlagen",
+      "refunded": "Gebühr erstattet",
+      "awaitingConsent": "Link verschickt, Zustimmung offen",
+      "released": "Termin freigegeben (keine Karte)"
+    },
+    "chargeAction": "Belasten",
+    "since": "seit {{date}}"
+  },
+  "link": {
+    "notSent": "Link nicht verschickt",
+    "sent": "Link an den Gast verschickt"
+  },
+  "reminderState": {
+    "queued": "wird gesendet",
+    "sent": "gesendet",
+    "skipped": "entfallen",
+    "failed": "fehlgeschlagen",
+    "line": "{{stage}}. per {{channel}}: {{state}}{{sent}}{{error}}"
+  },
+  "deposit": {
+    "paidText": "{{amount}} bezahlt ({{way}}), Beleg {{receiptText}}. Beim Retournieren geht das Geld auf diesem Weg zurück: Storno-Beleg über die Kassa, der Grund steht darauf.",
+    "askWhoNotice": "Die Anzahlung von {{amount}} ist bezahlt. Als Nächstes fragt AISPA Studio, wer absagt.",
+    "askWhoSeriesNotice": "Die Anzahlung von {{amount}} ist bezahlt. Nur für diesen Termin fragt AISPA Studio als Nächstes, wer absagt. Bei „Diesen und alle folgenden“ bleibt sie bestehen.",
+    "offlineCancelNotice": "Ohne Verbindung ist keine Anzahlung bekannt. Die Absage zählt als Absage des Gastes: Eine Anzahlung bleibt bestehen.",
+    "offer": "Der Standort verlangt {{percent}} % ({{amount}}). Der Gast bekommt einen Link (Mail, sonst SMS) und bezahlt dort; der Termin bleibt auch ohne Zahlung stehen.",
+    "releaseAt": "Freigabe ohne Zahlung am {{date}}",
+    "status": {
+      "voided": "Anzahlungsbeleg storniert",
+      "pending": "Noch nicht bezahlt",
+      "paid": "Bezahlt, Beleg wird erstellt …",
+      "receipted": "Bezahlt, Anzahlungsbeleg erstellt",
+      "failed": "Zahlung abgebrochen",
+      "cancelled": "Termin storniert, nichts bezahlt",
+      "released": "Termin freigegeben (nicht bezahlt)"
+    },
+    "reasonMissing": "Bitte einen Grund angeben.",
+    "registerPaid": "Anzahlung bezahlt: {{amount}} am {{date}}, Beleg {{receipt}}",
+    "notReturned": "Anzahlung nicht retourniert",
+    "returned": "Anzahlung retourniert (Storno-Beleg {{registerCode}} Nr. {{number}})",
+    "stateLine": "{{status}} · {{amount}} ({{percent}} %)",
+    "stateLinePaid": "{{status}} · {{amount}} ({{percent}} %) am {{date}}",
+    "prepayment": "Vorauszahlung",
+    "deposit": "Anzahlung",
+    "refunded": "Erstattet",
+    "returnAction": "Retournieren",
+    "downPayment": "Anzahlung"
+  },
+  "cancel": {
+    "whoTitle": "Wer sagt ab?",
+    "whoOnline": "„Gast sagt ab“: Die Anzahlung von {{amount}} bleibt bestehen; zurückgeben mit „Anzahlung retournieren“ (Inhaber und Manager). „Spa sagt ab“: Sie geht selbst an den Gast zurück, ohne Gebühr. Das lässt sich nicht zurücknehmen.",
+    "whoRegister": "Die Anzahlung von {{amount}} ist an der Kassa bezahlt und bleibt in beiden Fällen bestehen. Zurückgeben von Hand mit „Anzahlung retournieren“ (Inhaber und Manager). Bei „Spa sagt ab“ fällt keine Gebühr an.",
+    "whoManual": "Die Anzahlung von {{amount}} bleibt in beiden Fällen bestehen und geht nicht selbst an den Gast zurück: Bei der Online-Zahlung fehlt der Anzahlungsbeleg. Die Erstattung beim Zahlungsanbieter prüfen. Bei „Spa sagt ab“ fällt keine Gebühr an.",
+    "guestAction": "Gast sagt ab",
+    "spaAction": "Spa sagt ab",
+    "withinDeadline": "Absage innerhalb der Stornofrist (bis {{date}}).",
+    "feeChargeable": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an. Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren.",
+    "feeByLead": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an; belasten kann die Standortleitung.",
+    "message": "Der Termin von {{title}} am {{date}}, {{time}}, ist danach storniert und blockiert keine Zeit mehr.",
+    "reasonLabel": "Grund",
+    "historyLabel": "{{appointment}}: stornieren"
+  },
+  "consent": {
+    "confirmed": "Eingewilligt am {{date}} ({{email}})",
+    "pending": "Angefragt am {{date}}, wartet auf Bestätigung durch den Gast ({{email}})",
+    "withdrawn": "Widerrufen am {{date}}",
+    "refused": "Abgelehnt am {{date}}",
+    "notRequested": "Einwilligung nicht angefragt",
+    "alreadyGiven": "Der Gast hat schon eingewilligt",
+    "mailSent": "Mail zum Bestätigen ist unterwegs",
+    "notWithdrawn": "Einwilligung nicht widerrufen",
+    "withdrawnToast": "Einwilligung widerrufen"
+  },
+  "confirmation": {
+    "documentTitle": "Terminbestätigung {{date}}"
+  },
+  "history": {
+    "hint": "Wer den Termin wann über welchen Weg angelegt und geändert hat"
+  },
+  "recommendation": {
+    "line": "{{name}} · {{price}} · {{quantity}} am Regal",
+    "checkoutName": "{{name}} mit kassieren"
+  },
+  "timeBar": {
+    "handsOn": "Hände",
+    "preparation": "Vorbereitung",
+    "processing": "Einwirken",
+    "finishing": "Ausarbeiten",
+    "treatment": "Behandlung",
+    "followUp": "Nachbereitung",
+    "buffer": "Puffer",
+    "roomCare": "Raumpflege",
+    "tip": "{{label}} {{minutes}} Min."
+  },
+  "series": {
+    "state": {
+      "otherTime": "andere Uhrzeit",
+      "otherEmployee": "andere Person",
+      "otherTimeAndEmployee": "andere Uhrzeit und Person",
+      "nothingFree": "nichts frei",
+      "free": "frei"
+    },
+    "nextOnly_one": "Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {{count}} Woche danach.",
+    "nextOnly_other": "Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {{count}} Wochen danach.",
+    "weekly": "Jeden {{weekday}} um {{time}}, alle Termine werden gleich gebucht.",
+    "create_one": "{{count}} Termin buchen",
+    "create_other": "{{count}} Termine buchen",
+    "everyWeeks_one": "jede Woche",
+    "everyWeeks_other": "alle {{count}} Wochen"
+  },
+  "bound": {
+    "changed": "Gebunden {{time}} · {{times}} Min. (geändert){{flow}}",
+    "unchanged": "Gebunden {{time}} · {{times}} Min.{{flow}}",
+    "flowMinutes": "{{flow}} Min."
+  },
+  "status": {
+    "futureDayHint": "Verfügbar ab dem Tag des Termins.",
+    "booked": "Gebucht",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "cancelled": "Storniert"
+  },
+  "calendarFile": {
+    "notSaved": "Kalenderdatei nicht gespeichert"
+  },
+  "times": {
+    "notChanged": "Zeiten nicht geändert"
+  },
+  "group": {
+    "checkInAll": "Alle einchecken ({{open}})",
+    "cancelMessage": "Alle {{total}} Termine dieser Buchung sind danach storniert und blockieren keine Zeit mehr.",
+    "spaDay": "Spa-Tag",
+    "couple": "Paar"
+  },
+  "roomInfo": {
+    "moreDayRows": "und {{rest}} weitere",
+    "duration": "{{minutes}} Min.",
+    "durations": "{{first}} und {{last}} Min."
+  },
+  "restore": {
+    "inPast": "Der Termin liegt in der Vergangenheit.",
+    "newTimeTitle": "Zu neuer Zeit zurücknehmen?",
+    "chooseNewTime": "Neue Zeit wählen",
+    "title": "Stornierung zurücknehmen?",
+    "withCorrection": "Mit Korrektur zurücknehmen",
+    "confirm": "Zurücknehmen",
+    "withoutCorrection": "Ohne Korrektur",
+    "otherTimeTitle": "Zu anderer Zeit zurücknehmen?",
+    "otherTimeMessage": "{{reason}} Die Stornierung lässt sich nur zu einer anderen Zeit zurücknehmen.",
+    "move": "Verschieben …",
+    "message": "Der Termin von {{guest}} am {{date}}, {{time}}, ist danach wieder gebucht. Das Programm prüft zuerst, ob Zeit, Person und Raum noch frei sind.",
+    "askCorrection": "Der Gast hat die Absage schon bekommen. Soll er eine Korrektur erhalten?",
+    "newTimeMessage": "{{reason}} Die Stornierung lässt sich nur zu einer neuen Zeit zurücknehmen.",
+    "correctionFollows": "Der Gast hat die Absage schon bekommen und erhält mit der neuen Zeit eine Korrektur.",
+    "noticeWaiting": "Die Absage an den Gast ist noch nicht raus und wird nicht mehr gesendet.",
+    "depositReturned": "Die Anzahlung ging mit der Absage zurück; sie ist an der Kassa neu zu verlangen.",
+    "occupiedBy": "Die Zeit ist inzwischen belegt: {{lines}}.",
+    "occupied": "Die Zeit ist inzwischen belegt."
+  },
+  "consentLanguage": {
+    "german": "Deutsch",
+    "english": "Englisch",
+    "french": "Französisch",
+    "italian": "Italienisch"
+  },
+  "guest": {
+    "placeholder": "Gast {{number}} · Name folgt",
+    "healthLater": "Anamnese und Einwilligung erst nach dem Nachtragen des Namens.",
+    "treatmentFor": "{{treatment}} · für Gast {{number}}"
+  },
+  "head": {
+    "duration": "{{minutes}} Min."
+  },
+  "export": {
+    "calendarFile": "Kalenderdatei …"
+  },
+  "anamnesisQuestion": {
+    "allergies": "Allergien",
+    "skin": "Haut",
+    "circulation": "Herz/Kreislauf",
+    "pregnancy": "Schwanger/stillend",
+    "medication": "Medikamente",
+    "surgery": "OP/Verletzung",
+    "other": "Sonstiges"
+  },
+  "anamnesisAnswer": {
+    "yes": "Ja",
+    "no": "Nein"
+  }
+}

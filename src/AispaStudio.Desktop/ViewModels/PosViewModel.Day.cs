@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,8 +11,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Beleg in der Tagesliste.</summary>
 public sealed record ReceiptListItem(string Number, string Time, string Total, string Payments, bool IsVoid, bool IsVoided, ReceiptDto Receipt, string? Relation = null)
 {
+    public ITranslator? Texts { get; init; }
+
     /// <summary>Name für Screenreader wie angezeigt: Uhrzeit, Nummer, „Stornobeleg“ bzw. „storniert“, Zahlungsart, Betrag („10:15, Nr. 42, Karte, € 89,00“).</summary>
-    public string AccessibleName => AccessibleNames.Join(Time, Number, IsVoid ? "Stornobeleg" : null, IsVoided ? "storniert" : null, Payments, Total);
+    public string AccessibleName => AccessibleNames.Join(Time, Number, IsVoid ? (Texts ?? Translations.German).Translate(TextKeys.Keys.Pos.Receipts.VoidReceipt) : null, IsVoided ? (Texts ?? Translations.German).Translate(TextKeys.Keys.Pos.Receipts.Voided) : null, Payments, Total);
 }
 
 /// <summary>Bereich der Kassa: kassieren, Belege des Tages, Kassenlade und Tagesabschluss.</summary>
@@ -40,21 +43,25 @@ public partial class PosViewModel
 
     public string ReceiptsTitle => ReceiptDaysBack switch
     {
-        0 => "Belege heute",
-        1 => "Belege gestern",
-        _ => $"Belege {DayLayout.DateText(ReceiptDay)}",
+        0 => T(TextKeys.Keys.Pos.View.ReceiptsTitle),
+        1 => T(TextKeys.Keys.Pos.View.ReceiptsTitle2),
+        _ => T(TextKeys.Keys.Pos.Receipts.TitleDay, new { date = DayLayout.DateText(ReceiptDay) }),
     };
 
     public string ReceiptsEmptyText => ReceiptDaysBack == 0
-        ? "Heute noch keine Belege an dieser Kassa."
-        : "An diesem Tag gab es keine Belege an dieser Kassa.";
+        ? T(TextKeys.Keys.Pos.View.ReceiptsEmptyText)
+        : T(TextKeys.Keys.Pos.View.ReceiptsEmptyText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCheckout), nameof(IsReceipts), nameof(IsClosing))]
     public partial PosMode Mode { get; set; }
 
-    // Die Erfassung des Rechnungsempfängers gehört zum Beleg im Reiter, in dem sie begann.
-    partial void OnModeChanged(PosMode value) => CancelInvoice();
+    // Die Erfassung des Rechnungsempfängers gehört zum Beleg im Reiter, in dem sie begann; die Gutscheinsuche zur Zahlung unter „Kassieren“.
+    partial void OnModeChanged(PosMode value)
+    {
+        CancelInvoice();
+        VoucherSearch = null;
+    }
 
     public bool IsCheckout => Mode == PosMode.Checkout;
 
@@ -84,7 +91,7 @@ public partial class PosViewModel
 
     /// <summary>Der gewählte Beleg der Liste; sein PDF ist ein Nachdruck und trägt „Kopie“. Ein gewählter Ersatzbeleg (ADR 0096) steht an seiner Stelle.</summary>
     public ReceiptViewModel? SelectedReceipt => SelectedReceiptItem is { } item ? ReceiptFor(item.Receipt, copy: true)
-        : SelectedSubstitute is { } substitute ? new ReceiptViewModel(substitute.Receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel)
+        : SelectedSubstitute is { } substitute ? new ReceiptViewModel(substitute.Receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel, Translator)
         : null;
 
     /// <summary>Rechts steht ein Beleg der Liste oder ein Ersatzbeleg.</summary>
@@ -94,7 +101,7 @@ public partial class PosViewModel
     public bool VoidBlockedByRole => SelectedReceipt?.VoidBlockedByRole == true;
 
     /// <summary>Warum „Stornieren“ gesperrt ist: wegen der Rolle bei einem Anzahlungsbeleg; sonst ist der Knopf aktiv und prüft den Grund beim Klick.</summary>
-    public string? VoidDisabledHint => VoidBlockedByRole ? ReceiptViewModel.DepositVoidBlocked : null;
+    public string? VoidDisabledHint => VoidBlockedByRole ? T(TextKeys.Keys.Pos.Receipt.DepositVoidBlocked) : null;
 
     [ObservableProperty]
     public partial string VoidReasonInput { get; set; } = "";
@@ -152,25 +159,29 @@ public partial class PosViewModel
 
     public bool IsPracticeReport => Report?.IsPractice == true;
 
-    public string ReportTitle => IsClosed ? "Tagesabschluss gespeichert" : "Zwischenbericht seit dem letzten Abschluss";
+    public string ReportTitle => IsClosed ? T(TextKeys.Keys.Pos.View.ReportTitle) : T(TextKeys.Keys.Pos.View.ReportTitle2);
 
     public string ReportPeriod => Report is { } r
-        ? $"{DayLayout.Local(r.From, Zone):dd.MM.yyyy HH:mm} bis {DayLayout.Local(r.Until, Zone):dd.MM.yyyy HH:mm} · {Count(r.ReceiptCount, "Beleg", "Belege")}, {Count(r.VoidCount, "Storno", "Stornos")}"
+        ? T(TextKeys.Keys.Pos.Daily.Period, new
+        {
+            from = $"{DayLayout.Local(r.From, Zone):dd.MM.yyyy HH:mm}",
+            until = $"{DayLayout.Local(r.Until, Zone):dd.MM.yyyy HH:mm}",
+            receipts = T(TextKeys.Keys.Pos.Daily.Receipts, new { count = r.ReceiptCount }),
+            voids = T(TextKeys.Keys.Pos.Daily.Voids, new { count = r.VoidCount }),
+        })
         : "";
-
-    private static string Count(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
 
     public string ReportRevenue => Format(Report?.Revenue ?? 0);
 
     /// <summary>Zahlarten des Berichts; enthaltenes Trinkgeld steht als letzte Zeile, weil es kein Umsatz ist (ADR 0095).</summary>
     public IReadOnlyList<ReceiptRow> ReportPayments => Report is { } r
         ? [.. r.Payments.Select(p => new ReceiptRow(Money.MethodText(p.Method), Format(p.Amount))),
-            .. r.Tips != 0 ? new[] { new ReceiptRow("davon Trinkgeld (kein Umsatz)", Format(r.Tips)) } : [],
-            .. (r.TipsByEmployee ?? []).Select(t => new ReceiptRow($"   Trinkgeld {t.Name}", Format(t.Amount)))]
+            .. r.Tips != 0 ? new[] { new ReceiptRow(T(TextKeys.Keys.Pos.View.ReceiptRowLabel), Format(r.Tips)) } : [],
+            .. (r.TipsByEmployee ?? []).Select(t => new ReceiptRow($"   {T(TextKeys.Keys.Pos.Daily.TipOf, new { name = t.Name })}", Format(t.Amount)))]
         : [];
 
     public IReadOnlyList<ReceiptRow> ReportTaxes => Report?.Taxes
-        .Select(t => new ReceiptRow($"{t.Percent:0.#} % USt von {Format(t.Net)} netto", Format(t.Tax))).ToList() ?? [];
+        .Select(t => new ReceiptRow(T(TextKeys.Keys.Pos.Daily.TaxOfNet, new { percent = $"{t.Percent:0.#}", net = Format(t.Net) }), Format(t.Tax))).ToList() ?? [];
 
     public IReadOnlyList<ReceiptRow> ReportAccounts => Report?.Accounts
         .Select(a => new ReceiptRow($"{a.Code} {a.Name}{(a.CostCenter is { } cc ? $" · {cc}" : "")}", Format(a.Gross))).ToList() ?? [];
@@ -178,10 +189,10 @@ public partial class PosViewModel
     public IReadOnlyList<ReceiptRow> ReportCash => Report is { } r
         ?
         [
-            new("Anfangsbestand", Format(r.OpeningCash)),
-            new("Bar eingenommen", Format(r.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
-            new("Einlagen", Format(r.CashDeposits)),
-            new("Entnahmen", Format(-r.CashWithdrawals)),
+            new(T(TextKeys.Keys.Pos.Daily.OpeningCash), Format(r.OpeningCash)),
+            new(T(TextKeys.Keys.Pos.Daily.CashTaken), Format(r.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
+            new(T(TextKeys.Keys.Pos.Daily.Deposits), Format(r.CashDeposits)),
+            new(T(TextKeys.Keys.Pos.Daily.Withdrawals), Format(-r.CashWithdrawals)),
         ]
         : [];
 
@@ -199,11 +210,11 @@ public partial class PosViewModel
 
             if (IsClosed)
             {
-                return r.Difference == 0 ? "Keine Differenz" : $"Differenz {Signed(r.Difference)}";
+                return r.Difference == 0 ? T(TextKeys.Keys.Pos.View.DifferenceText) : T(TextKeys.Keys.Pos.Day.Difference, new { amount = Signed(r.Difference) });
             }
 
             return Money.Parse(CountedCash) is { } counted && CountedCash.Trim().Length > 0
-                ? counted == r.ExpectedCash ? "Stimmt mit dem Soll überein" : $"Differenz {Signed(counted - r.ExpectedCash)}"
+                ? counted == r.ExpectedCash ? T(TextKeys.Keys.Pos.View.DifferenceText2) : T(TextKeys.Keys.Pos.Day.Difference, new { amount = Signed(counted - r.ExpectedCash) })
                 : "";
         }
     }
@@ -335,11 +346,12 @@ public partial class PosViewModel
         foreach (var r in result.Value.Where(r => r.Kind is ReceiptKind.Sale or ReceiptKind.Void))
         {
             // Welcher Beleg dazugehört, steht nur im Tooltip und nur, wenn der andere Beleg am selben Tag liegt.
-            var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? $"Storniert Beleg Nr. {voidedNumber}"
-                : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? $"Storniert mit Stornobeleg Nr. {voidingNumber}"
+            var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? T(TextKeys.Keys.Pos.Daily.VoidsReceipt, new { number = voidedNumber })
+                : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? T(TextKeys.Keys.Pos.Daily.VoidedBy, new { number = voidingNumber })
                 : null;
-            Receipts.Add(new ReceiptListItem($"Nr. {r.Number}", $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
-                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation));
+            Receipts.Add(new ReceiptListItem(T(TextKeys.Keys.Pos.Receipts.Number, new { number = r.Number }), $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
+                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation)
+            { Texts = Translator });
         }
 
         SelectedReceiptItem = Receipts.FirstOrDefault(i => i.Receipt.Id == select) ?? Receipts.FirstOrDefault();
@@ -350,7 +362,7 @@ public partial class PosViewModel
     /// <summary>Der Grund braucht mindestens 3 Zeichen; sonst steht der Fehler am Feld und es bekommt den Fokus.</summary>
     private bool ValidateVoidReason()
     {
-        VoidReasonError = VoidReasonInput.Trim().Length >= 3 ? null : "Bitte einen Grund mit mindestens 3 Zeichen eintragen.";
+        VoidReasonError = VoidReasonInput.Trim().Length >= 3 ? null : T(TextKeys.Keys.Pos.View.VoidReasonError);
         if (VoidReasonError is not null)
         {
             FocusTarget = VoidReasonField;
@@ -368,8 +380,8 @@ public partial class PosViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Beleg stornieren?",
-            $"Es entsteht ein Stornobeleg zu Nr. {item.Receipt.Number}. Der Beleg selbst bleibt im Kassenjournal stehen.", "Stornieren")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text),
+            T(TextKeys.Keys.Pos.View.Text2, new { number = item.Receipt.Number }), T(TextKeys.Keys.Common.Action.CancelBooking))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await VoidReceiptAsync().ConfigureAwait(true);
@@ -398,6 +410,8 @@ public partial class PosViewModel
 
         VoidReasonInput = "";
         await LoadReceiptsAsync(result.Value.Id).ConfigureAwait(true);
+        // Das Storno öffnet die Rechnung wieder (P4): „Heute abzurechnen“ und die geparkten Rechnungen gleich mitladen.
+        await LoadDayAsync().ConfigureAwait(true);
         if (_settings.Load().PrintAutomatically)
         {
             await PrintAsync(result.Value.Id).ConfigureAwait(true);
@@ -430,8 +444,8 @@ public partial class PosViewModel
             return;
         }
 
-        MovementAmountError = (Money.Parse(MovementAmount) ?? 0) > 0 ? null : "Bitte einen Betrag über 0 eintragen.";
-        MovementReasonError = MovementReason.Trim().Length > 0 ? null : "Bitte einen Grund eintragen.";
+        MovementAmountError = (Money.Parse(MovementAmount) ?? 0) > 0 ? null : T(TextKeys.Keys.Pos.View.MovementAmountError);
+        MovementReasonError = MovementReason.Trim().Length > 0 ? null : T(TextKeys.Keys.Pos.View.MovementReasonError);
         if (MovementAmountError is not null || MovementReasonError is not null)
         {
             FocusTarget = MovementAmountError is not null ? MovementAmountField : MovementReasonField;
@@ -465,7 +479,7 @@ public partial class PosViewModel
             return;
         }
 
-        CountedCashError = CountedCash.Trim().Length > 0 && Money.Parse(CountedCash) is not null ? null : "Bitte den gezählten Bargeldbestand eintragen, z. B. 120,50.";
+        CountedCashError = CountedCash.Trim().Length > 0 && Money.Parse(CountedCash) is not null ? null : T(TextKeys.Keys.Pos.View.CountedCashError);
         if (CountedCashError is not null)
         {
             FocusTarget = CountedCashField;
@@ -479,7 +493,7 @@ public partial class PosViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Tagesabschluss durchführen?", ClosingConsequence(fresh), "Abschließen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text3), ClosingConsequence(fresh), T(TextKeys.Keys.Pos.View.Text4))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -496,21 +510,24 @@ public partial class PosViewModel
 
         Report = result.Value;
         IsClosed = true;
-        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports), _api, Dialogs) { ShowToast = ShowToast };
+        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast };
         CountedCash = ClosingNote = "";
         CloseDayCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Pfad des PDFs des gespeicherten Abschlusses; Speichern und Drucken, kein Versand.</summary>
-    internal static DocumentSource ClosingDocumentSource(DayClosingDto closing, bool mayReadAmounts) =>
-        new(closing.IsPractice ? "Tagesabschluss · Übungskassa" : "Tagesabschluss", $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf", IsAllowed: mayReadAmounts,
-            DisabledHint: "Dafür braucht es das Recht „Berichte mit Beträgen“.");
+    internal static DocumentSource ClosingDocumentSource(DayClosingDto closing, bool mayReadAmounts, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(texts.Translate(closing.IsPractice ? TextKeys.Keys.Pos.Daily.ClosingTitlePractice : TextKeys.Keys.Pos.Daily.ClosingTitle), $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf",
+            IsAllowed: mayReadAmounts, DisabledHint: texts.Translate(TextKeys.Keys.Pos.Daily.NeedsAmountRight));
+    }
 
     private string ClosingConsequence(DayClosingDto fresh)
     {
         var difference = Money.Parse(CountedCash)!.Value - fresh.ExpectedCash;
-        var state = difference == 0 ? "Der gezählte Bestand stimmt mit dem Soll überein." : $"Differenz zum Soll: {Signed(difference)}.";
-        return $"Der Abschluss wird unveränderlich gespeichert. {state}";
+        var state = difference == 0 ? T(TextKeys.Keys.Pos.Daily.CashMatches) : T(TextKeys.Keys.Pos.Daily.CashDiffers, new { difference = Signed(difference) });
+        return T(TextKeys.Keys.Pos.View.ClosingConsequence, new { state });
     }
 
     private bool _restoringSelection;

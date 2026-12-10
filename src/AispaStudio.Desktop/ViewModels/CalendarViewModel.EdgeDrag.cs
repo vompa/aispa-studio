@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -93,7 +94,7 @@ public partial class CalendarViewModel
             return null;
         }
 
-        var what = edge.Note is not null ? "Notiz" : "Pause";
+        var what = edge.Note is not null ? T(TextKeys.Keys.Calendar.Entry.Kind.Note) : T(TextKeys.Keys.Calendar.Entry.Kind.Break);
         return new CalendarGhost(DayLayout.ColumnLeft(edge.Column, Scale), DayLayout.Top(DayStartOf(edge.Column), edge.From, Scale),
             Math.Max(DayLayout.MinNoteHeight * Scale.LayoutFactor, (edge.Until - edge.From).TotalMinutes * Scale.PixelsPerMinute),
             $"{DayLayout.TimeText(edge.From, edge.Until, _zone)} · {what}", IsMove: true);
@@ -138,12 +139,12 @@ public partial class CalendarViewModel
         var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", change).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            ShowProblem("Nicht geändert", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle6), result.Error);
             return;
         }
 
         ReplaceNote(note.Id, changed);
-        ShowToast("Notiz geändert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast3));
     }
 
     private async Task ChangeBlockTimeAsync(BlockDto block, DateTimeOffset from, DateTimeOffset until)
@@ -156,13 +157,13 @@ public partial class CalendarViewModel
         var result = await _api.PatchAsync<BlockDto>($"api/blocks/{block.Id}", new BlockChange(from, until)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
-            ShowProblem("Nicht geändert", notice?.Summary ?? result.Error,
+            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle7), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             return;
         }
 
-        ShowToast("Pause geändert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast4));
         // Der Tag kommt neu, damit auch die Pausenrechnung (geplante Minuten, Warnung) zur neuen Zeit passt.
         await LoadAsync().ConfigureAwait(true);
     }

@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -81,7 +82,7 @@ public sealed class DateField : ParsedField
 
     protected override string AllowedCharacters => DateInputParser.AllowedCharacters;
 
-    protected override string MissingMessage => DateInputParser.MissingError;
+    protected override string MissingMessage => Translations.Current.Translate(DateInputParser.MissingErrorKey);
 
     private DateOnly Today => TodayOverride ?? DateOnly.FromDateTime(DateTime.Now);
 
@@ -89,7 +90,7 @@ public sealed class DateField : ParsedField
 
     protected override FieldReading Read(string raw)
     {
-        var result = DateInputParser.Parse(raw, Today, Rules);
+        var result = DateInputParser.Parse(raw, Today, Rules, Translations.Current);
         if (result.IsEmpty)
         {
             return FieldReading.Empty;

@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Reiter „Mein Tag“ nach web/src/reports/DayPlanView.tsx: Tagesplan einer Person mit einer Behandlungskarte je Termin.</summary>
-public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProvider time, Guid? ownEmployeeId) : ReportTabViewModel(api, time)
+public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProvider time, Guid? ownEmployeeId, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanChoosePerson))]
@@ -79,7 +80,7 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
 
         if (result.Value is not { } plan)
         {
-            LoadError = result.Error ?? "Der Tagesplan konnte nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Day.PlanReport.LoadError);
             Heading = "";
             Cards = [];
             ClearOverview();
@@ -89,7 +90,7 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
         Heading = $"{plan.EmployeeName}, {StockFormat.Date(plan.Date)}";
         var notes = Cards.Where(c => c.HasUnsavedNote).ToDictionary(c => c.AppointmentId, c => c.Note);
         IsLoaded = true;
-        Cards = [.. plan.Cards.Select(card => new TreatmentCardRow(card, Api, Clock, Day, ReloadAsync, notes.GetValueOrDefault(card.AppointmentId)))];
+        Cards = [.. plan.Cards.Select(card => new TreatmentCardRow(card, Api, Clock, Day, ReloadAsync, notes.GetValueOrDefault(card.AppointmentId), Translator))];
         ApplyOverview(plan);
     }
 
@@ -101,18 +102,18 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
         var parts = new List<string>();
         if (open > 0)
         {
-            parts.Add(Plural(open, "Vorbereitung offen", "Vorbereitungen offen"));
+            parts.Add(T(TextKeys.Keys.Treatment.DayPlan.OpenPreparations, new { count = open }));
         }
 
         if (points.Count > 0)
         {
-            parts.Add(Plural(points.Count, "Hinweis zum Tag", "Hinweise zum Tag"));
+            parts.Add(T(TextKeys.Keys.Treatment.DayPlan.Hints, new { count = points.Count }));
         }
 
         var (status, ok) = (parts.Count, plan.Cards.Count) switch
         {
-            (0, 0) => ("Keine Behandlungen heute", true),
-            (0, _) => ("Nichts Dringendes offen", true),
+            (0, 0) => (T(TextKeys.Keys.Treatment.DayPlan.NoTreatments), true),
+            (0, _) => (T(TextKeys.Keys.Treatment.DayPlan.NothingUrgent), true),
             _ => (string.Join(", ", parts), false),
         };
         SetOverview(
@@ -120,9 +121,9 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
             ok,
             points,
             [
-                new("Behandlungen", Cards.Count.ToString(CultureInfo.InvariantCulture)),
-                new(open == 1 ? "Vorbereitung offen" : "Vorbereitungen offen", open.ToString(CultureInfo.InvariantCulture)),
-                new("Dienst", plan.Shifts.Count == 0 ? "kein Dienst" : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
+                new(T(TextKeys.Keys.Treatment.DayPlan.Treatments), Cards.Count.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Treatment.DayPlan.OpenTile, new { count = open }), open.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Treatment.DayPlan.Shift), plan.Shifts.Count == 0 ? T(TextKeys.Keys.Treatment.DayPlan.NoShift) : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
             ]);
     }
 
@@ -142,33 +143,37 @@ public sealed record ReportPersonChoice(Guid Id, string Name)
 }
 
 /// <summary>Eine Behandlungskarte: Vorbereitung abhaken, Vorlieben des Gastes und die Notiz für die nächste Behandlung bearbeiten.</summary>
-public sealed partial class TreatmentCardRow : ViewModelBase
+public sealed partial class TreatmentCardRow : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Func<Task> _reload;
     private readonly Guid _customerId;
+    private readonly bool _isPlaceholder;
     private string _savedNote;
 
-    public TreatmentCardRow(AispaStudio.Contracts.TreatmentCard card, IWorkstationApi api, Func<DateTimeOffset, string> clock, Func<DateTimeOffset, string> day, Func<Task> reload, string? unsavedNote)
+    public TreatmentCardRow(AispaStudio.Contracts.TreatmentCard card, IWorkstationApi api, Func<DateTimeOffset, string> clock, Func<DateTimeOffset, string> day, Func<Task> reload, string? unsavedNote,
+        ITranslator? translator = null)
+        : base(translator)
     {
         (_api, _reload, _customerId) = (api, reload, card.CustomerId);
+        _isPlaceholder = card.PlaceholderGuest is not null;
         AppointmentId = card.AppointmentId;
         _clock = clock;
         Title = $"{clock(card.Start)} {card.DisplayName ?? card.TreatmentName}";
-        DurationText = $"{card.DurationMinutes} Min.";
+        DurationText = T(TextKeys.Keys.Treatment.Visit.Duration, new { minutes = card.DurationMinutes });
         RoomName = card.RoomName;
-        var visit = card.VisitNumber == 1 ? "Erstbesuch" : $"{card.VisitNumber}. Besuch";
-        var last = card.LastVisit is { } lastVisit ? $", zuletzt {day(lastVisit)}" : "";
+        var visit = card.VisitNumber == 1 ? T(TextKeys.Keys.Treatment.Visit.First) : T(TextKeys.Keys.Treatment.Visit.Number, new { number = card.VisitNumber });
+        var last = card.LastVisit is { } lastVisit ? T(TextKeys.Keys.Treatment.Visit.LastOn, new { date = day(lastVisit) }) : "";
         var occasion = card.Occasion is { } text ? $" · {text}" : "";
-        Guest = $"{card.CustomerName} · {visit}{last}{occasion}";
+        Guest = _isPlaceholder ? card.CustomerName : $"{card.CustomerName} · {visit}{last}{occasion}";
         Anamnesis = card.AnamnesisStatus;
         IsAnamnesisWarning = !card.AnamnesisStatus.StartsWith("Fragebogen vom", StringComparison.Ordinal);
-        BookingNote = card.BookingNote is { } note ? $"Notiz zur Buchung: {note}" : null;
+        BookingNote = card.BookingNote is { } note ? T(TextKeys.Keys.Treatment.CardRow.BookingNote, new { note }) : null;
         Todo = [.. card.Todo.Where(t => t.StepId is not null || t.IsEquipment == true).Select(t => new ReportCheckRow(t.StepId ?? card.AppointmentId, t.IsEquipment == true ? ToggleEquipmentAsync : ToggleStepAsync)
         {
             Text = t.Text,
             Done = t.Done,
-            Detail = t.DueAt is { } due ? $"ab {clock(due)}" : null,
+            Detail = t.DueAt is { } due ? T(TextKeys.Keys.Treatment.CardRow.DueFrom, new { time = clock(due) }) : null,
         })];
         _dueTimes = [.. card.Todo.Where(t => t.StepId is not null || t.IsEquipment == true).Select(t => t.DueAt)];
         foreach (var row in Todo)
@@ -184,10 +189,12 @@ public sealed partial class TreatmentCardRow : ViewModelBase
 
         RefreshStatus();
         TodoNotes = [.. card.Todo.Where(t => t.StepId is null && t.IsEquipment != true && t.Source != PreferenceSource).Select(t => t.Text)];
-        History = [.. card.History.Select(h => $"{day(h.Start)} {h.TreatmentName} bei {h.EmployeeName}{(h.Note is { } n ? $": {n}" : "")}")];
+        History = [.. card.History.Select(h => h.Note is { } n
+            ? T(TextKeys.Keys.Treatment.DayPlan.HistoryWithNote, new { day = day(h.Start), treatment = h.TreatmentName, employee = h.EmployeeName, note = n })
+            : T(TextKeys.Keys.Treatment.DayPlan.History, new { day = day(h.Start), treatment = h.TreatmentName, employee = h.EmployeeName }))];
         _savedNote = card.FollowUpNote ?? "";
         Note = unsavedNote ?? _savedNote;
-        WishesHeading = $"Das wünscht sich {FirstName(card.CustomerName)}";
+        WishesHeading = T(TextKeys.Keys.Treatment.DayPlan.WishesHeading, new { name = FirstName(card.CustomerName) });
         LoadPreferences(card.Preferences);
     }
 
@@ -219,13 +226,13 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         OnPropertyChanged(nameof(OpenCount));
         if (IsReady)
         {
-            StatusText = "Bereit";
+            StatusText = T(TextKeys.Keys.Treatment.CardRow.Ready);
             return;
         }
 
         // Die Zahl der offenen Schritte steht schon im Band und in der Kachel; die Pille nennt nur die Frist.
         var first = open.Where(t => t.due is not null).Select(t => t.due!.Value).Order().Cast<DateTimeOffset?>().FirstOrDefault();
-        StatusText = first is { } due ? $"erste bis {_clock(due)}" : open.Count == 1 ? "1 Vorbereitung offen" : $"{open.Count} Vorbereitungen offen";
+        StatusText = first is { } due ? T(TextKeys.Keys.Treatment.DayPlan.FirstDue, new { time = _clock(due) }) : T(TextKeys.Keys.Treatment.DayPlan.OpenPreparations, new { count = open.Count });
     }
 
     private static string FirstName(string customerName) => customerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? customerName;
@@ -265,10 +272,13 @@ public sealed partial class TreatmentCardRow : ViewModelBase
     public bool HasUnsavedNote => Note != _savedNote;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotEditing))]
+    [NotifyPropertyChangedFor(nameof(IsNotEditing), nameof(ShowWishes))]
     public partial bool IsEditingPreferences { get; set; }
 
     public bool IsNotEditing => !IsEditingPreferences;
+
+    /// <summary>Ein Gast ohne Namen hat keine Vorlieben; <c>_customerId</c> ist bei ihm die buchende Person.</summary>
+    public bool ShowWishes => !_isPlaceholder && IsNotEditing;
 
     [ObservableProperty]
     public partial string? Pressure { get; set; }
@@ -319,7 +329,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         }
 
         _savedNote = Note;
-        Message = "Notiz gespeichert.";
+        Message = T(TextKeys.Keys.Treatment.CardRow.Message);
         return true;
     }
 
@@ -335,17 +345,22 @@ public sealed partial class TreatmentCardRow : ViewModelBase
     [RelayCommand]
     private async Task SavePreferencesAsync()
     {
+        if (_isPlaceholder)
+        {
+            return;
+        }
+
         (Message, Error) = (null, null);
         var preferences = new CustomerPreferences(Blank(Pressure), Blank(Scent), Blank(RoomTemperature), Blank(Music), PrefersQuiet, Blank(FocusAreas), Blank(AvoidAreas), Blank(Other));
         var result = await _api.PutAsync<CustomerPreferences>($"api/reports/customers/{_customerId}/preferences", preferences).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Vorlieben konnten nicht gespeichert werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Treatment.CardRow.Error);
             return;
         }
 
         IsEditingPreferences = false;
-        Message = "Vorlieben gespeichert.";
+        Message = T(TextKeys.Keys.Treatment.CardRow.Message2);
         await _reload().ConfigureAwait(true);
     }
 
@@ -355,30 +370,30 @@ public sealed partial class TreatmentCardRow : ViewModelBase
     {
         (Pressure, Scent, RoomTemperature, Music) = (preferences.Pressure, preferences.Scent, preferences.RoomTemperature, preferences.Music);
         (FocusAreas, AvoidAreas, Other, PrefersQuiet) = (preferences.FocusAreas, preferences.AvoidAreas, preferences.Other, preferences.PrefersQuiet == true);
-        Wishes = WishLines(preferences);
+        Wishes = WishLines(preferences, Translator);
     }
 
-    private static List<string> WishLines(CustomerPreferences preferences)
+    private static List<string> WishLines(CustomerPreferences preferences, ITranslator texts)
     {
         var lines = new List<string>();
-        void Add(string label, string? value)
+        void Add(string key, string? value)
         {
             if (!string.IsNullOrWhiteSpace(value))
             {
-                lines.Add($"{label}: {value.Trim()}");
+                lines.Add(texts.Translate(key, new { value = value.Trim() }));
             }
         }
 
-        Add("Druck", preferences.Pressure);
-        Add("Duft", preferences.Scent);
-        Add("Raumtemperatur", preferences.RoomTemperature);
-        Add("Musik", preferences.Music);
-        Add("Fokus", preferences.FocusAreas);
-        Add("Nicht behandeln", preferences.AvoidAreas);
-        Add("Sonstiges", preferences.Other);
+        Add(TextKeys.Keys.Treatment.WishLine.Pressure, preferences.Pressure);
+        Add(TextKeys.Keys.Treatment.WishLine.Scent, preferences.Scent);
+        Add(TextKeys.Keys.Treatment.WishLine.RoomTemperature, preferences.RoomTemperature);
+        Add(TextKeys.Keys.Treatment.WishLine.Music, preferences.Music);
+        Add(TextKeys.Keys.Treatment.WishLine.Focus, preferences.FocusAreas);
+        Add(TextKeys.Keys.Treatment.WishLine.Avoid, preferences.AvoidAreas);
+        Add(TextKeys.Keys.Treatment.WishLine.Other, preferences.Other);
         if (preferences.PrefersQuiet == true)
         {
-            lines.Add("Wenig Gespräch");
+            lines.Add(texts.Translate(TextKeys.Keys.Treatment.WishLine.Quiet));
         }
 
         return lines;

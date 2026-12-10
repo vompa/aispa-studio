@@ -6,9 +6,6 @@ namespace AispaStudio.Api.Scheduling;
 // ---------- Vormerkung aus dem Posteingang (ADR 0083): vormerken, bestätigen, freigeben ----------
 internal sealed partial class BookingService
 {
-    /// <summary>Grund am Termin, wenn die Rezeption eine Vormerkung freigibt.</summary>
-    public const string HoldReleasedReason = "Vormerkung freigegeben";
-
     /// <summary>
     /// Merkt einen eben gebuchten Termin für die Anfrage <paramref name="mailId"/> vor und rechnet, ab wann der Kalender ohne Antwort des Gastes erinnert
     /// (<see cref="HoldReminder"/>, Tagesstart = erste Öffnung des Standorts an dem Tag).
@@ -108,7 +105,7 @@ internal sealed partial class BookingService
 
         appointment.HeldSince = null;
         appointment.HoldRemindAt = null;
-        var outcome = await CancelAsync(id, HoldReleasedReason, ct);
+        var outcome = await CancelAsync(id, SystemCancelReasons.HoldReleased, ct);
         if (outcome is not BookingOutcome.Success)
         {
             return outcome;

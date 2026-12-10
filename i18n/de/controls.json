@@ -1,0 +1,74 @@
+{
+  "exportButton": {
+    "label": "Exportieren",
+    "busy": "Wird erstellt …",
+    "hint": "Die Liste als Datei speichern"
+  },
+  "moreMenu": {
+    "hint": "Weitere Aktionen",
+    "deactivate": "Nicht mehr verwenden",
+    "delete": "Löschen …",
+    "hintFor": "Weitere Aktionen zu {{subject}}"
+  },
+  "insightList": {
+    "empty": "Keine Auffälligkeiten im Zeitraum.",
+    "name_one": "Das fällt auf, {{count}} Eintrag",
+    "name_other": "Das fällt auf, {{count}} Einträge",
+    "open": "{{text}}, {{link}} öffnen"
+  },
+  "formField": {
+    "charactersLeft_one": "noch {{count}} Zeichen",
+    "charactersLeft_other": "noch {{count}} Zeichen"
+  },
+  "helpButton": {
+    "name": "Hilfe",
+    "about": "Hilfe zu {{subject}}"
+  },
+  "helpTeaser": {
+    "open": "In der Hilfe öffnen"
+  },
+  "historyPanel": {
+    "title": "Verlauf"
+  },
+  "infoBar": {
+    "close": "Schließen",
+    "closeName": "Meldung schließen"
+  },
+  "noAccessHint": {
+    "text": "Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben."
+  },
+  "numberField": {
+    "up": "Erhöhen",
+    "down": "Verringern"
+  },
+  "overflowStrip": {
+    "more": "Weitere Filter und Anzeigen"
+  },
+  "saveBar": {
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "saveTip": "Speichern (Strg+S)",
+    "discardTip": "Zurück zum gespeicherten Stand",
+    "discardDisabled": "Verfügbar, sobald etwas geändert ist."
+  },
+  "searchField": {
+    "clear": "Suche leeren"
+  },
+  "statTile": {
+    "warning": "{{name}}, Warnung"
+  },
+  "technicalDetails": {
+    "title": "Technische Angaben"
+  },
+  "trendBars": {
+    "table": "Werte als Tabelle",
+    "tableName": "{{title}}: Werte als Tabelle"
+  },
+  "answerTable": {
+    "name": "Tabelle zur Antwort",
+    "summary": "Tabelle zur Antwort mit {{rows}} Zeilen, Spalten: {{columns}}"
+  },
+  "textSize": {
+    "selected": "{{text}}, gewählt"
+  }
+}

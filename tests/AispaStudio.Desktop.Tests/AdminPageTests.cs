@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 
@@ -77,7 +78,7 @@ public sealed class AdminPageTests
     public void Given_Betrieb_mit_Schliesszeiten_When_zu_Lager_und_zurueck_Then_wieder_Schliesszeiten()
     {
         var page = Shell(TestData.Owner()).AdminPage;
-        page.SelectAreaCommand.Execute(page.Areas.Single(a => a.Title == "Schließzeiten"));
+        page.SelectAreaCommand.Execute(page.Areas.Single(a => a.Key == "closures"));
 
         page.SelectGroupCommand.Execute(Group(page, "Lager"));
         Assert.Equal("Lager", page.SelectedArea?.Title);
@@ -137,6 +138,36 @@ public sealed class AdminPageTests
         Assert.Equal("Zahlen", Group(page, "Zahlen").LastArea.Title);
     }
 
+    [Fact]
+    public void Given_eine_andere_Sprache_When_die_Verwaltung_oeffnet_Then_bleiben_die_Masken_in_ihren_Gruppen()
+    {
+        var translator = new I18NextTranslator();
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+        var german = Shell(TestData.Owner()).AdminPage;
+
+        var other = new AdminPageViewModel(new StubApi().Client(), TestData.Owner(), TimeProvider.System, translator: translator);
+
+        Assert.Equal(Layout(german), Layout(other));
+        Assert.NotEqual(german.Areas[0].Title, other.Areas[0].Title);
+        static IEnumerable<string> Layout(AdminPageViewModel page) => page.Groups.Select(g => $"{g.Key}: {string.Join(", ", g.Areas.Select(a => a.Key))}");
+    }
+
+    [Fact]
+    public void Given_die_Verwaltung_ist_offen_When_die_Sprache_wechselt_Then_folgen_die_Titel_und_die_Auswahl_bleibt()
+    {
+        var translator = new I18NextTranslator();
+        var page = new AdminPageViewModel(new StubApi().Client(), TestData.Owner(), TimeProvider.System, translator: translator);
+        page.SelectedArea = page.Areas.Single(a => a.Key == "handbook");
+        var (area, content, title, group) = (page.SelectedArea, page.Content, page.SelectedArea.Title, page.SelectedGroup!.Title);
+
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+        Assert.Same(area, page.SelectedArea);
+        Assert.Same(content, page.Content);
+        Assert.NotEqual(title, page.SelectedArea!.Title);
+        Assert.NotEqual(group, page.SelectedGroup!.Title);
+    }
+
     private static AdminGroup Group(AdminPageViewModel page, string title) => page.Groups.Single(g => g.Title == title);
 
     [Fact]
@@ -153,11 +184,11 @@ public sealed class AdminPageTests
         var shell = Shell(TestData.Owner());
 
         Assert.All(["Handbuch", "Postfach & Nummern", "KI"], title => Assert.True(OpensNative(shell, title)));
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
         Assert.Same(shell.AdminPage.Intake, shell.AdminPage.Content);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "KI");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
         Assert.Same(shell.AdminPage.Ai, shell.AdminPage.Content);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Handbuch");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "handbook");
         Assert.Same(shell.AdminPage.Handbook, shell.AdminPage.Content);
     }
 
@@ -168,7 +199,7 @@ public sealed class AdminPageTests
         var reception = Shell(TestData.Reception());
 
         Assert.True(OpensNative(owner, "Lager"));
-        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Title == "Lager");
+        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Key == "stock");
         Assert.Same(owner.AdminPage.Stock, owner.AdminPage.Content);
         Assert.NotNull(reception.AdminPage.Stock);
         Assert.True(reception.AdminPage.Stock.CanBook);
@@ -181,7 +212,7 @@ public sealed class AdminPageTests
         var owner = Shell(TestData.Owner());
 
         Assert.True(OpensNative(owner, "Aktionen"));
-        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Key == "promotions");
         Assert.Same(owner.AdminPage.Promotions, owner.AdminPage.Content);
     }
 
@@ -206,14 +237,14 @@ public sealed class AdminPageTests
         company.City = "Salzburg";
 
         // Abbrechen: bleibt bei den Firmendaten, die Eingabe bleibt.
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Kosten");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "costs");
         await Task.Yield();
         Assert.Equal("Firmendaten", shell.AdminPage.SelectedArea?.Title);
         Assert.Same(company, shell.AdminPage.Content);
         Assert.Equal("Salzburg", company.City);
 
         // Verwerfen: wechselt, die Firmendaten stehen wieder auf dem gespeicherten Stand.
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Kosten");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "costs");
         await Task.Yield();
         Assert.Equal("Kosten", shell.AdminPage.SelectedArea?.Title);
         Assert.Same(shell.AdminPage.Costs, shell.AdminPage.Content);
@@ -301,7 +332,7 @@ public sealed class AdminPageTests
         Assert.NotNull(expected);
         Assert.Same(expected, shell.AdminPage.Content);
 
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Kosten");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "costs");
         shell.ShowAdmin("masterData", tab, null);
         Assert.Equal(title, shell.AdminPage.SelectedArea?.Title);
         Assert.Same(expected, shell.AdminPage.Content);

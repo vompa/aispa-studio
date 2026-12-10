@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:c="using:AispaStudio.Contracts"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.FreeTimeView"
              x:DataType="vm:FreeTimeViewModel">
   <!-- „Freie Zeit suchen“: in der Seitenleiste des Kalenders und rechts neben der Nachricht im Posteingang (dort merkt der Knopf die Zeit vor, ADR 0083) -->
@@ -12,25 +13,25 @@
       <StackPanel Spacing="12">
         <!-- Gast: ein gewählter Vorschlag lässt sich gleich für ihn buchen; seine Wünsche fließen in die Suche ein. Im Posteingang ist der Gast die Anfrage -->
         <StackPanel IsVisible="{Binding ShowGuest}">
-          <TextBlock Text="Gast (optional)" Classes="label" />
+          <TextBlock Text="{loc:T free.time.textBlock.text}" Classes="label" />
           <ContentControl Content="{Binding Guest}" />
           <TextBlock Text="{Binding GuestHint}" IsVisible="{Binding HasGuestHint}" Classes="small secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
         </StackPanel>
-        <ui:FormField Label="Behandlung">
+        <ui:FormField Label="{loc:T free.time.formField.label}">
           <ComboBox x:Name="FreeTimeTreatment" ItemsSource="{Binding Treatments}" SelectedItem="{Binding Treatment}" HorizontalAlignment="Stretch"
-                    PlaceholderText="Behandlung wählen">
+                    PlaceholderText="{loc:T free.time.freeTimeTreatment.placeholderText}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="c:TreatmentDto">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding DurationMinutes, StringFormat='{}{0} Min.'}" Classes="muted small" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding DurationMinutes, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=free.time.durationMinutes}" Classes="muted small" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
         </ui:FormField>
         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-          <ui:FormField Label="Bei">
+          <ui:FormField Label="{loc:T free.time.formField2.label}">
             <ComboBox ItemsSource="{Binding People}" SelectedItem="{Binding Person}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PersonChoice">
@@ -39,7 +40,7 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
           </ui:FormField>
-          <ui:FormField Grid.Column="1" Label="Raum">
+          <ui:FormField Grid.Column="1" Label="{loc:T free.time.formField3.label}">
             <ComboBox ItemsSource="{Binding Rooms}" SelectedItem="{Binding Room}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:RoomChoice">
@@ -49,14 +50,14 @@
             </ComboBox>
           </ui:FormField>
         </Grid>
-        <ui:FormField Label="Tageszeit">
-          <ComboBox ItemsSource="{x:Static vm:DayPartChoice.All}" SelectedItem="{Binding Part}" HorizontalAlignment="Stretch" />
+        <ui:FormField Label="{loc:T free.time.formField4.label}">
+          <ComboBox ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" HorizontalAlignment="Stretch" />
         </ui:FormField>
         <!-- Beschriftung mit Fragezeichen daneben (Brief 5.11): per LabeledBy verbunden, nicht im FormField -->
         <!-- „Sprache des Gastes“ ausgeblendet am 27.10.2026 (Auftraggeber), für eine mögliche spätere Nutzung (Ä157): Logik im ViewModel bleibt -->
         <StackPanel IsVisible="{Binding ShowLanguage}">
           <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="FreeTimeLanguageLabel" Text="Sprache des Gastes" Classes="label" />
+            <TextBlock x:Name="FreeTimeLanguageLabel" Text="{loc:T free.time.freeTimeLanguageLabel.text}" Classes="label" />
             <ui:HelpButton Topic="sprachen-und-quelle" Section="freie-zeit" Margin="6,0,0,0" />
           </StackPanel>
           <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch"
@@ -64,10 +65,10 @@
         </StackPanel>
         <StackPanel IsVisible="{Binding HasGenders}">
           <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="FreeTimeGenderLabel" Text="Gast wünscht" Classes="label" />
+            <TextBlock x:Name="FreeTimeGenderLabel" Text="{loc:T free.time.freeTimeGenderLabel.text}" Classes="label" />
             <ui:HelpButton Topic="kunden-termine-am-liebsten" Section="therapeutin" Margin="6,0,0,0" />
           </StackPanel>
-          <ComboBox ItemsSource="{x:Static vm:GenderChoice.All}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch"
+          <ComboBox ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch"
                     AutomationProperties.LabeledBy="{Binding #FreeTimeGenderLabel}" />
         </StackPanel>
       </StackPanel>
@@ -99,7 +100,7 @@
                 <TextBlock Text="{Binding Time}" FontWeight="SemiBold" Classes="num" />
               </StackPanel>
               <StackPanel Grid.Column="1">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="Der Punkt zeigt die Farbe der Person im Kalender">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{loc:T free.time.grid.toolTip}">
                   <Ellipse Width="8" Height="8" Fill="{Binding WhoColor}" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="{Binding Who}" TextTrimming="CharacterEllipsis" />
                 </Grid>
@@ -111,8 +112,8 @@
                            IsVisible="{Binding HasGapNote}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                <Border Classes="pill accent" IsVisible="{Binding IsWishPerson}" ToolTip.Tip="Die bevorzugte oder feste Therapeut:in des Gastes">
-                  <TextBlock Text="Wunsch" />
+                <Border Classes="pill accent" IsVisible="{Binding IsWishPerson}" ToolTip.Tip="{loc:T free.time.border.toolTip}">
+                  <TextBlock Text="{loc:T free.time.textBlock2.text}" />
                 </Border>
               </StackPanel>
             </Grid>

@@ -171,6 +171,21 @@ describe('Mein Tag', () => {
     expect(within(cards[1]).queryByText(/^Anamnese prüfen:/)).toBeNull()
   })
 
+  it('zeigt beim Gast ohne Namen weder Besuchsangabe noch Gesundheitsknopf', async () => {
+    const unnamed = { placeholderGuest: 1, customerName: 'Gast 1 · Name folgt', visitNumber: 0, allergyFlag: true, hasHealthHints: true }
+    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({
+      status: 200,
+      body: { ...plan, cards: [{ ...plan.cards[1], ...unnamed }] },
+    })
+    render(<MyDayApp />)
+
+    const card = (await screen.findAllByRole('article'))[0]
+    expect(within(card).getByText('Gast 1 · Name folgt')).toBeTruthy()
+    expect(within(card).queryByText(/Besuch/)).toBeNull()
+    expect(within(card).queryByText(/^Allergie angegeben/)).toBeNull()
+    expect(within(card).queryByRole('button', { name: 'Gesundheitshinweise ansehen' })).toBeNull()
+  })
+
   it('zeigt die Einwirkzeit einer Behandlung als freie Zeit, sonst nichts dazu', async () => {
     routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({
       status: 200,

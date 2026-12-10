@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,24 +22,79 @@ public sealed record KpiRow(string Label, string Value, string? Previous, string
     public string? Hint => Change is not null && Previous is not null ? $"{Change}{Environment.NewLine}{Previous}" : Change ?? Previous;
 }
 
-/// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr. <c>Noun</c> beschriftet den Vergleichswert, <c>Dative</c> den Satz für Screenreader.</summary>
-public sealed record CompareChoice(string Key, string Label, string Noun, string Dative)
+/// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr.</summary>
+public sealed record CompareChoice(string Key, string Label)
 {
+    public static IReadOnlyList<CompareChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("previous", text.Translate(TextKeys.Keys.Management.Compare.Choice.Previous)),
+            new("month", text.Translate(TextKeys.Keys.Management.Compare.Choice.Month)),
+            new("year", text.Translate(TextKeys.Keys.Management.Compare.Choice.Year)),
+        ];
+    }
+
     public override string ToString() => Label;
+}
+
+/// <summary>Die Sätze zu einer Vergleichsart: je Art ganze Sätze, weil Fall und Wortstellung von der Sprache abhängen.</summary>
+internal sealed record ComparePhrases(string Value, string UnchangedSpoken, string RoseFromZero, string FellFromZero, string Above, string Below)
+{
+    public static ComparePhrases Of(CompareChoice comparison) => comparison.Key switch
+    {
+        "previous" => new(
+            TextKeys.Keys.Management.CompareWith.Previous.Value,
+            TextKeys.Keys.Management.CompareWith.Previous.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Previous.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Previous.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Previous.Above,
+            TextKeys.Keys.Management.CompareWith.Previous.Below),
+        "month" => new(
+            TextKeys.Keys.Management.CompareWith.Month.Value,
+            TextKeys.Keys.Management.CompareWith.Month.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Month.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Month.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Month.Above,
+            TextKeys.Keys.Management.CompareWith.Month.Below),
+        _ => new(
+            TextKeys.Keys.Management.CompareWith.Year.Value,
+            TextKeys.Keys.Management.CompareWith.Year.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Year.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Year.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Year.Above,
+            TextKeys.Keys.Management.CompareWith.Year.Below),
+    };
 }
 
 /// <summary>Schnellwahl für den Zeitraum; <c>Range</c> rechnet Von und Bis aus dem heutigen Tag, beim eigenen Zeitraum fehlt es.</summary>
 public sealed record QuickRange(string Label, Func<DateOnly, (DateOnly From, DateOnly Until)>? Range)
 {
+    /// <summary>Die Schnellwahlen; die letzte ist der eigene Zeitraum.</summary>
+    public static IReadOnlyList<QuickRange> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisMonth), today => (new DateOnly(today.Year, today.Month, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.LastMonth), today =>
+            {
+                var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
+                return (first, first.AddMonths(1).AddDays(-1));
+            }),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisQuarter), today => (new DateOnly(today.Year, (today.Month - 1) / 3 * 3 + 1, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisYear), today => (new DateOnly(today.Year, 1, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.LastTwelveMonths), today => (today.AddYears(-1).AddDays(1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.Custom), null),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Kacheln einer Gruppe mit ihrer Überschrift („Umsatz und Ertrag“, „Auslastung“, „Gäste“, „Ausfälle“), wie die API sie ordnet.</summary>
-public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true)
-{
-    /// <summary>Spalten des Rasters: so viele wie Kacheln, höchstens fünf, damit eine Reihe die ganze Breite füllt.</summary>
-    public int Columns => Math.Clamp(Kpis.Count, 1, 5);
-}
+public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true);
 
 public sealed record RevenueRow(string Label, string Gross, string Net);
 
@@ -58,6 +114,14 @@ public sealed record WeekdayLoadRow(string Day, LoadCell Morning, LoadCell Midda
 /// <summary>Zeile einer einfachen Tabelle mit Name und bis zu drei Werten (Räume, Kanäle, Gäste, Vorschau); leere Spalten bleiben leer.</summary>
 public sealed record ReportRow(string Name, string First, string Second = "", string Third = "");
 
+/// <summary>Eine Tabelle mit Namensspalte und drei Zahlenspalten: Kopf, Zeilen, Summe, ein Satz zur Herkunft und der Text ohne Zeilen.</summary>
+public sealed record FigureTable(string Title, string Note, string EmptyText, ReportRow Head, IReadOnlyList<ReportRow> Rows, ReportRow? Total)
+{
+    public bool HasRows => Rows.Count > 0;
+
+    public bool HasTotal => Total is not null;
+}
+
 public sealed record BenchmarkPeriod(int Days, string Label)
 {
     public override string ToString() => Label;
@@ -69,7 +133,7 @@ public sealed record BenchmarkRow(string Label, string Own, string Rating, strin
 }
 
 /// <summary>Reiter „Management“ nach web/src/reports/ManagementView.tsx und BenchmarkView.tsx: Kennzahlen eines Zeitraums, auf Wunsch mit dem Vergleich zu anderen Spas.</summary>
-public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
+public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator, nameof(TrendSummary), nameof(BenchmarkTitle), nameof(BenchmarkSummary))
 {
     /// <summary>So oft fragt der Reiter nach dem KI-Kommentar, solange er aussteht (wie im Tagesstart).</summary>
     private const int AiAttempts = 15;
@@ -102,7 +166,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     private InsightThresholdsViewModel CreateThresholds()
     {
-        var thresholds = new InsightThresholdsViewModel(Api) { Saved = ReloadAsync, ShowToast = text => ShowToast?.Invoke(text) };
+        var thresholds = new InsightThresholdsViewModel(Api, translator: Translator) { Saved = ReloadAsync, ShowToast = text => ShowToast?.Invoke(text) };
         thresholds.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(InsightThresholdsViewModel.IsOpen) && thresholds.IsOpen)
@@ -125,7 +189,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private ManagementAnalysisViewModel? _analysis;
 
     /// <summary>Die Seitenleiste „Mit KI auswerten“; ihre übernommene Auswertung geht an PDF, Word und Excel, ein Kennzahl-Chip markiert die Kachel dazu.</summary>
-    public ManagementAnalysisViewModel Analysis => _analysis ??= new ManagementAnalysisViewModel(Api, Time)
+    public ManagementAnalysisViewModel Analysis => _analysis ??= new ManagementAnalysisViewModel(Api, Time, Translator)
     {
         AdoptedChanged = OnAnalysisAdoptedChanged,
         FindTile = TileLabel,
@@ -152,13 +216,13 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// </summary>
     private string? TileLabel(string kpi) => Kpis.FirstOrDefault(k => string.Equals(k.Label, kpi.Trim(), StringComparison.OrdinalIgnoreCase))?.Label;
 
-    /// <summary>Ohne Claude-Schlüssel im Server ist „Mit KI auswerten“ gesperrt (<see cref="AnalysisUnavailableHint"/>).</summary>
+    /// <summary>Ohne Claude-Schlüssel im Server ist „Mit KI auswerten“ gesperrt (Hinweis am Knopf in der Ansicht).</summary>
     [ObservableProperty]
     public partial bool AiAnalysisAvailable { get; private set; }
 
-    public const string AnalysisUnavailableHint = "Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.";
+    private void OnAnalysisAdoptedChanged() => RebuildDocument();
 
-    private void OnAnalysisAdoptedChanged()
+    private void RebuildDocument()
     {
         if (Location is { } location && From is { } from && Until is { } until)
         {
@@ -166,48 +230,74 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         }
     }
 
-    public static IReadOnlyList<CompareChoice> CompareChoices { get; } =
-    [
-        new("previous", "Zeitraum davor", "Vorperiode", "der Vorperiode"),
-        new("month", "Vormonat", "Vormonat", "dem Vormonat"),
-        new("year", "Vorjahr", "Vorjahr", "dem Vorjahr"),
-    ];
+    private IReadOnlyList<CompareChoice>? _compareChoices;
+    private IReadOnlyList<QuickRange>? _quickRanges;
+
+    public IReadOnlyList<CompareChoice> CompareChoices => CachedChoices(ref _compareChoices, CompareChoice.For);
+
+    public IReadOnlyList<QuickRange> QuickRanges => CachedChoices(ref _quickRanges, QuickRange.For);
 
     /// <summary>Steht in der Schnellwahl, wenn Von und Bis zu keiner anderen Wahl passen; die Schnellwahl zeigt so immer einen Wert.</summary>
-    public static QuickRange CustomRange { get; } = new("Eigener Zeitraum", null);
-
-    public static IReadOnlyList<QuickRange> QuickRanges { get; } =
-    [
-        new("Dieser Monat", today => (new DateOnly(today.Year, today.Month, 1), today)),
-        new("Letzter Monat", today =>
-        {
-            var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
-            return (first, first.AddMonths(1).AddDays(-1));
-        }),
-        new("Dieses Quartal", today => (new DateOnly(today.Year, (today.Month - 1) / 3 * 3 + 1, 1), today)),
-        new("Dieses Jahr", today => (new DateOnly(today.Year, 1, 1), today)),
-        new("Letzte 12 Monate", today => (today.AddYears(-1).AddDays(1), today)),
-        CustomRange,
-    ];
+    public QuickRange CustomRange => QuickRanges[^1];
 
     /// <summary>Womit der Zeitraum verglichen wird; wirkt auf alle Kacheln. Die Maske beginnt mit dem Vormonat im selben Abschnitt (ADR 0107) und sendet <c>compare</c> immer.</summary>
-    [ObservableProperty]
-    public partial CompareChoice? SelectedComparison { get; set; } = DefaultComparison;
+    public CompareChoice? SelectedComparison
+    {
+        get => _selectedComparison;
+        set
+        {
+            if (SetChoice(ref _selectedComparison, value))
+            {
+                ReloadAfterRangeChange();
+            }
+        }
+    }
 
-    private static CompareChoice DefaultComparison => CompareChoices[1];
+    private CompareChoice? _selectedComparison = CompareChoice.For(translator)[1];
+
+    private CompareChoice DefaultComparison => CompareChoices[1];
 
     private CompareChoice Comparison => SelectedComparison ?? DefaultComparison;
 
     /// <summary>Schnellwahl für Von und Bis; sie bleibt stehen, solange die Daten ihrem Zeitraum entsprechen.</summary>
-    [ObservableProperty]
-    public partial QuickRange? SelectedQuickRange { get; set; }
+    public QuickRange? SelectedQuickRange
+    {
+        get => _selectedQuickRange;
+        set
+        {
+            if (SetChoice(ref _selectedQuickRange, value))
+            {
+                ApplyQuickRange();
+            }
+        }
+    }
 
+    private QuickRange? _selectedQuickRange;
     private bool _applyingQuickRange;
+
+    /// <summary>
+    /// Beim Sprachwechsel entstehen Vergleich und Schnellwahl neu; der Vergleich folgt seinem Schlüssel, die Schnellwahl ihrer Stelle. Beide werden am Setter
+    /// vorbei gesetzt: Die Wahl ändert sich nicht, es wird nichts neu geladen und kein Zeitraum neu gerechnet.
+    /// </summary>
+    private void RenewRangeChoices()
+    {
+        var comparison = Comparison.Key;
+        var quickRange = _selectedQuickRange is { } selected ? PositionOf(_quickRanges, selected) : (int?)null;
+        _compareChoices = null;
+        _quickRanges = null;
+        OnPropertyChanged(nameof(CompareChoices));
+        OnPropertyChanged(nameof(QuickRanges));
+        _selectedComparison = CompareChoices.First(c => c.Key == comparison);
+        OnPropertyChanged(nameof(SelectedComparison));
+        if (quickRange is { } position)
+        {
+            _selectedQuickRange = QuickRanges[position];
+            OnPropertyChanged(nameof(SelectedQuickRange));
+        }
+    }
 
     /// <summary>Reicht „Bis“ bis heute oder darüber, fehlt dem heutigen Tag noch der Rest: Umsatz und Termine können noch wachsen.</summary>
     public bool IsTodayOpen => Until is { } until && until >= Today();
-
-    public const string TodayOpenText = "Heute läuft noch, die Zahlen können sich ändern.";
 
     /// <summary>„Vergleich: Vormonat · 01.10.2026 bis 26.10.2026“, damit klar ist, womit die Kacheln rechnen.</summary>
     [ObservableProperty]
@@ -254,7 +344,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var result = await Api.PutAsync<ReportMailSubscription>("api/reports/mail-subscription", new ReportMailSubscriptionInput(enabled)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            LoadError = result.Error ?? "Die Einstellung wurde nicht gespeichert.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Management.Report.LoadError);
             _settingMail = true;
             MailReports = !enabled;
             _settingMail = false;
@@ -265,8 +355,6 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         MailReports = saved.Enabled;
         _settingMail = false;
     }
-
-    public const string AmountsHint = "Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat. Das vergibt der Inhaber oder ein Manager unter „Zugänge“.";
 
     private bool _rangeIsSet;
     private int _benchmarkVersion;
@@ -373,7 +461,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// <summary>Das Kästchen „Mit anderen Spas vergleichen“; ohne das Modul Vergleich (z. B. im Einzelplatz, ADR 0041) fehlt es, der Server antwortete dort mit 404.</summary>
     public bool CanCompare { get; init; } = true;
 
-    public IReadOnlyList<BenchmarkPeriod> BenchmarkPeriods { get; } = [new(30, "30 Tage"), new(90, "90 Tage"), new(365, "12 Monate")];
+    public IReadOnlyList<BenchmarkPeriod> BenchmarkPeriods { get; } = [
+        new(30, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Days, new { count = 30 })),
+        new(90, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Days, new { count = 90 })),
+        new(365, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Months, new { count = 12 })),
+    ];
 
     [ObservableProperty]
     public partial BenchmarkPeriod? SelectedPeriod { get; set; }
@@ -396,7 +488,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     public bool BenchmarkIsSample => Benchmark?.IsSampleData == true;
 
     public string BenchmarkTitle => Benchmark is { } report
-        ? $"{report.PeerGroup}, {report.PeerCount} Spas · {StockFormat.Date(report.From)} bis {StockFormat.Date(report.Until)}"
+        ? T(TextKeys.Keys.Management.Compare.BenchmarkTitle, new { group = report.PeerGroup, spas = report.PeerCount, from = StockFormat.Date(report.From), until = StockFormat.Date(report.Until) })
         : "";
 
     public string BenchmarkSummary
@@ -406,7 +498,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             var metrics = Benchmark?.Metrics ?? [];
             var top = metrics.Count(m => m.Rating == BenchmarkRating.Top);
             var levers = metrics.Count(m => m.Rating is BenchmarkRating.BelowMedian or BenchmarkRating.Bottom);
-            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel schlechter als die Mitte.";
+            return T(TextKeys.Keys.Management.Compare.BenchmarkSummary, new { count = top, levers });
         }
     }
 
@@ -446,7 +538,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
         if (result.Value is not { } report)
         {
-            LoadError = result.Error ?? "Der Bericht konnte nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Management.Report.LoadError2);
             Alerts = [];
             AiSummary = null;
             AiAnalysisAvailable = false;
@@ -506,18 +598,16 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     partial void OnUntilChanged(DateOnly? value) => RangeEdited();
 
-    partial void OnSelectedComparisonChanged(CompareChoice? value) => ReloadAfterRangeChange();
-
-    partial void OnSelectedQuickRangeChanged(QuickRange? value)
+    private void ApplyQuickRange()
     {
-        if (_applyingQuickRange || value?.Range is null)
+        if (_applyingQuickRange || SelectedQuickRange?.Range is not { } range)
         {
             return;
         }
 
         _applyingQuickRange = true;
         _rangeIsSet = true;
-        (From, Until) = value.Range(Today());
+        (From, Until) = range(Today());
         _applyingQuickRange = false;
         ReloadAfterRangeChange();
     }
@@ -551,6 +641,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     partial void OnCompareChanged(bool value)
     {
         OnPropertyChanged(nameof(HasBenchmark));
+        if (Document is not null)
+        {
+            RebuildDocument();
+        }
+
         _ = LoadBenchmarkAsync();
     }
 
@@ -577,7 +672,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private void Apply(ManagementReportDto report, CompareChoice comparison)
     {
         CompareInfo = report.CompareFrom is { } compareFrom && report.CompareUntil is { } compareUntil
-            ? $"Vergleich: {comparison.Label} · {compareFrom:dd.MM.yyyy} bis {compareUntil:dd.MM.yyyy}"
+            ? T(TextKeys.Keys.Management.Compare.Info, new { comparison = comparison.Label, from = $"{compareFrom:dd.MM.yyyy}", until = $"{compareUntil:dd.MM.yyyy}" })
             : null;
         AmountsHidden = report.AmountsHidden;
         Alerts = report.Alerts;
@@ -586,11 +681,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         IsAiPending = report.AiSummaryPending;
         AiAnalysisAvailable = report.AiAnalysisAvailable;
         MarkedKpi = null;
-        Kpis = [.. report.Kpis.Select(k => KpiTile(k, comparison))];
-        KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? "Kennzahlen")
+        Kpis = [.. report.Kpis.Select(k => KpiTile(k, comparison, Translator))];
+        KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? T(TextKeys.Keys.Management.Report.Figures))
             .Select(g => new KpiGroupRow(g.Key, [.. g.Select(k => k.Tile)]))];
         Trend = report.Trend ?? [];
-        RevenueByAccount = [.. report.RevenueByAccount.Select(r => new RevenueRow(r.CostCenter is { } center ? $"{r.Label} ({center})" : r.Label, Money.Format(r.Gross), $"netto {Money.Format(r.Net)}"))];
+        RevenueByAccount = [.. report.RevenueByAccount.Select(r => new RevenueRow(r.CostCenter is { } center ? $"{r.Label} ({center})" : r.Label, Money.Format(r.Gross), T(TextKeys.Keys.Management.Figures.Net, new { amount = Money.Format(r.Net) })))];
         RevenueByPayment = [.. report.RevenueByPayment.Select(r => new RevenueRow(r.Label, Money.Format(r.Gross), ""))];
         Employees = [.. report.Employees.Select(e => new EmployeeKpiRow(
             e.Name, Number(e.ShiftHours, 1), Number(e.TreatmentHours, 1), $"{e.Utilization} %", e.RevenuePerHour is { } revenue ? Money.Format(revenue) : "–"))];
@@ -602,26 +697,26 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         LoadByWeekday = [.. (report.LoadByWeekday ?? []).Select(d =>
         {
             var day = German.DateTimeFormat.GetDayName(d.Day);
-            return new WeekdayLoadRow(day, Cell(day, "Vormittag", d.Morning, weakBelow), Cell(day, "Mittag", d.Midday, weakBelow),
-                Cell(day, "Nachmittag", d.Afternoon, weakBelow), Cell(day, "Abend", d.Evening, weakBelow));
+            return new WeekdayLoadRow(day, Cell(day, T(TextKeys.Keys.Management.DayPart.Morning), d.Morning, weakBelow, Translator), Cell(day, T(TextKeys.Keys.Management.DayPart.Midday), d.Midday, weakBelow, Translator),
+                Cell(day, T(TextKeys.Keys.Management.DayPart.Afternoon), d.Afternoon, weakBelow, Translator), Cell(day, T(TextKeys.Keys.Management.DayPart.Evening), d.Evening, weakBelow, Translator));
         })];
-        WeakLoadInfo = weakBelow is { } below ? $"Schwach: unter {Number(below)} % ausgelastet. Das sind die Lücken für Aktionen." : null;
+        WeakLoadInfo = weakBelow is { } below ? T(TextKeys.Keys.Management.Compare.WeakLoad, new { percent = Number(below) }) : null;
         Rooms = [.. (report.Rooms ?? []).Select(r => new ReportRow(r.Name, $"{r.Utilization} %", Number(r.Appointments)))];
         Channels = [.. (report.Channels ?? []).Select(c => new ReportRow(c.Label, Number(c.Appointments)))];
         TopGuests = [.. (report.TopGuests ?? []).Select(g => new ReportRow(g.Name, Number(g.Visits), g.Spent is { } spent ? Money.Format(spent) : "–"))];
         LapsingGuests = [.. (report.LapsingGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), Number(g.Visits)))];
         Forecast = [.. (report.Forecast ?? []).Select(w => new ReportRow($"{w.From:dd.MM.}–{w.Until:dd.MM.}", Number(w.Appointments),
             w.BookedRevenue is { } revenue ? Money.Format(revenue) : "–", $"{Number(w.StaffUtilization, 1)} %"))];
-        ForecastInfo = report.ForecastAsOf is { } asOf ? $"Stand heute, {StockFormat.Date(asOf)}: nur, was schon gebucht ist." : null;
+        ForecastInfo = report.ForecastAsOf is { } asOf ? T(TextKeys.Keys.Management.Compare.Forecast, new { date = StockFormat.Date(asOf) }) : null;
         ApplyDashboard(report);
     }
 
     /// <summary>„33,3 %“, unter der Schwelle „33,3 % · schwach“, ohne Dienst „–“; der Screenreader hört Tag, Tageszeit und Wert.</summary>
-    private static LoadCell Cell(string day, string daypart, decimal? value, decimal? weakBelow)
+    private static LoadCell Cell(string day, string daypart, decimal? value, decimal? weakBelow, ITranslator translator)
     {
         if (value is not { } load)
         {
-            return new LoadCell("–", false, $"{day} {daypart}: kein Dienst");
+            return new LoadCell("–", false, translator.Translate(TextKeys.Keys.Management.Compare.NoShift, new { day, daypart }));
         }
 
         var weak = load < weakBelow;
@@ -633,13 +728,13 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// Kachel mit Veränderung zum Vergleich: Quoten (Einheit %) in Prozentpunkten, alles andere in Prozent des Vergleichswerts; ein Vergleichswert 0 hat keine Prozent.
     /// Der Haken (besser) oder das Warnzeichen (schlechter) kommt nur bei Kennzahlen, deren Richtung die API kennt (<c>HigherIsBetter</c>); gleiche Werte bleiben ohne Zeichen.
     /// </summary>
-    private static KpiRow KpiTile(Kpi kpi, CompareChoice comparison)
+    private static KpiRow KpiTile(Kpi kpi, CompareChoice comparison, ITranslator translator)
     {
-        var tile = KpiTileWithoutNote(kpi, comparison);
+        var tile = KpiTileWithoutNote(kpi, comparison, translator);
         return kpi.Note is not { } note ? tile : tile with { Note = note, Spoken = tile.Spoken is { } spoken ? $"{spoken}, {note}" : null };
     }
 
-    private static KpiRow KpiTileWithoutNote(Kpi kpi, CompareChoice comparison)
+    private static KpiRow KpiTileWithoutNote(Kpi kpi, CompareChoice comparison, ITranslator translator)
     {
         var value = KpiValue(kpi.Value, kpi.Unit);
         if (kpi.Previous is not { } previous)
@@ -647,7 +742,8 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             return new KpiRow(kpi.Label, value, null);
         }
 
-        var shown = $"{comparison.Noun} {KpiValue(previous, kpi.Unit)}";
+        var phrases = ComparePhrases.Of(comparison);
+        var shown = translator.Translate(phrases.Value, new { value = KpiValue(previous, kpi.Unit) });
         var delta = kpi.Value - previous;
         var points = kpi.Unit == "%";
         var size = points ? Math.Abs(delta) : previous == 0 ? 0 : Math.Abs(delta / previous * 100);
@@ -655,7 +751,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var same = delta == 0 || ((previous != 0 || points) && Math.Round(size, digits) == 0);
         if (same)
         {
-            return new KpiRow(kpi.Label, value, shown, "→ unverändert", StatTileState.None, $"unverändert gegenüber {comparison.Dative}");
+            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.Unchanged), StatTileState.None, translator.Translate(phrases.UnchangedSpoken));
         }
 
         var up = delta > 0;
@@ -663,11 +759,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var state = kpi.HigherIsBetter is { } higherIsBetter ? up == higherIsBetter ? StatTileState.Ok : StatTileState.Warn : StatTileState.None;
         if (!points && previous == 0)
         {
-            return new KpiRow(kpi.Label, value, shown, $"{arrow} von 0", state, $"{(up ? "gestiegen" : "gesunken")}, {comparison.Noun} war 0");
+            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.FromZero, new { arrow }), state, translator.Translate(up ? phrases.RoseFromZero : phrases.FellFromZero));
         }
 
-        var amount = points ? $"{Number(size, 1)} Prozentpunkte" : $"{Number(size, digits)} %";
-        return new KpiRow(kpi.Label, value, shown, $"{arrow} {amount}", state, $"{amount} {(up ? "über" : "unter")} {comparison.Dative}");
+        var amount = points ? translator.Translate(TextKeys.Keys.Management.Compare.Points, new { value = Number(size, 1) }) : $"{Number(size, digits)} %";
+        return new KpiRow(kpi.Label, value, shown, $"{arrow} {amount}", state, translator.Translate(up ? phrases.Above : phrases.Below, new { amount }));
     }
 
     private static string KpiValue(decimal value, string unit) => unit switch
@@ -704,12 +800,17 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         }
 
         Benchmark = result.Value;
-        BenchmarkError = result.Value is null ? result.Error ?? "Der Vergleich konnte nicht geladen werden." : null;
+        BenchmarkError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Management.Report.BenchmarkError) : null;
         BenchmarkRows = [.. (result.Value?.Metrics ?? []).Select(m => new BenchmarkRow(
             m.Label,
             m.Own is { } own ? BenchmarkValue(own, m.Unit, result.Value!.Currency) : "–",
-            RatingText(m.Rating),
-            $"Mitte {BenchmarkValue(m.Median, m.Unit, result.Value!.Currency)}, mittlere Hälfte {BenchmarkValue(Math.Min(m.P25, m.P75), m.Unit, result.Value!.Currency)} bis {BenchmarkValue(Math.Max(m.P25, m.P75), m.Unit, result.Value!.Currency)}{(m.HigherIsBetter ? "" : " (weniger ist besser)")}",
+            RatingText(m.Rating, Translator),
+            T(m.HigherIsBetter ? TextKeys.Keys.Management.Compare.Middle : TextKeys.Keys.Management.Compare.MiddleLowerIsBetter, new
+            {
+                median = BenchmarkValue(m.Median, m.Unit, result.Value!.Currency),
+                low = BenchmarkValue(Math.Min(m.P25, m.P75), m.Unit, result.Value!.Currency),
+                high = BenchmarkValue(Math.Max(m.P25, m.P75), m.Unit, result.Value!.Currency),
+            }),
             m.Tip))];
     }
 
@@ -721,12 +822,12 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         _ => $"{Number(value, 1)} {unit}",
     };
 
-    private static string RatingText(BenchmarkRating? rating) => rating switch
+    private static string RatingText(BenchmarkRating? rating, ITranslator translator) => translator.Translate(rating switch
     {
-        BenchmarkRating.Top => "Stärkstes Viertel",
-        BenchmarkRating.AboveMedian => "Besser als die Mitte",
-        BenchmarkRating.BelowMedian => "Schlechter als die Mitte",
-        BenchmarkRating.Bottom => "Schwächstes Viertel",
-        _ => "Keine Daten",
-    };
+        BenchmarkRating.Top => TextKeys.Keys.Management.Compare.Rating.Top,
+        BenchmarkRating.AboveMedian => TextKeys.Keys.Management.Compare.Rating.AboveMedian,
+        BenchmarkRating.BelowMedian => TextKeys.Keys.Management.Compare.Rating.BelowMedian,
+        BenchmarkRating.Bottom => TextKeys.Keys.Management.Compare.Rating.Bottom,
+        _ => TextKeys.Keys.Management.Compare.Rating.NoData,
+    });
 }

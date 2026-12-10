@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using AispaStudio.Api.Documents;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Pos;
@@ -44,7 +45,7 @@ internal static class ReceiptPrinter
             Line(left.Length > room ? $"{left[..room]} {right}" : left.PadRight(width - right.Length) + right);
         }
 
-        string Money(decimal amount) => amount.ToString("#,##0.00", German);
+        string Money(decimal amount) => DocumentBuilder.Money(amount, currency);
 
         if (receipt.IsPractice)
         {

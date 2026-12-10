@@ -81,6 +81,18 @@ internal static class OnlineMails
         var price = appointment.Price.ToString("0.00", OnlineLanguage.Culture(lang));
         var card = DepositText(appointment, deadline, manageUrl, lang) + CardText(appointment, deadline, manageUrl, lang);
         var hint = appointment.GuestHint is { } h ? $"{h}\n\n" : "";
+        // Ist die Stornofrist schon beim Buchen vorbei, steht kein Datum in der Vergangenheit da.
+        var view = (lang, appointment.CanCancel) switch
+        {
+            ("en", true) => $"View or cancel your appointment (online until {deadline}):",
+            ("en", false) => "View your appointment:",
+            ("fr", true) => $"Consulter ou annuler votre rendez-vous (en ligne jusqu’au {deadline}) :",
+            ("fr", false) => "Consulter votre rendez-vous :",
+            ("it", true) => $"Visualizzare o annullare l’appuntamento (online fino a {deadline}):",
+            ("it", false) => "Visualizzare l’appuntamento:",
+            (_, true) => $"Termin ansehen oder stornieren (online bis {deadline} Uhr):",
+            _ => "Termin ansehen:",
+        };
         return lang switch
         {
             "en" => new(to, $"Booking confirmed: {appointment.TreatmentName} on {when}",
@@ -97,7 +109,7 @@ internal static class OnlineMails
                  {hint}Please fill in the short health questionnaire before your visit:
                  {anamnesisUrl}
 
-                 {card}View or cancel your appointment (online until {deadline}):
+                 {card}{view}
                  {manageUrl}
 
                  We look forward to seeing you.
@@ -116,7 +128,7 @@ internal static class OnlineMails
                  {hint}Merci de remplir le court questionnaire de santé avant votre visite :
                  {anamnesisUrl}
 
-                 {card}Consulter ou annuler votre rendez-vous (en ligne jusqu’au {deadline}) :
+                 {card}{view}
                  {manageUrl}
 
                  Nous nous réjouissons de vous accueillir.
@@ -135,7 +147,7 @@ internal static class OnlineMails
                  {hint}Prima della visita la preghiamo di compilare il breve questionario sulla salute:
                  {anamnesisUrl}
 
-                 {card}Visualizzare o annullare l’appuntamento (online fino a {deadline}):
+                 {card}{view}
                  {manageUrl}
 
                  Saremo lieti di accoglierla.
@@ -154,7 +166,7 @@ internal static class OnlineMails
                  {hint}Bitte füllen Sie vor Ihrem Besuch den kurzen Gesundheitsfragebogen aus:
                  {anamnesisUrl}
 
-                 {card}Termin ansehen oder stornieren (online bis {deadline} Uhr):
+                 {card}{view}
                  {manageUrl}
 
                  Wir freuen uns auf Sie.
@@ -365,18 +377,34 @@ internal static class OnlineMails
 
         var fee = g.FeeAmount.ToString("0.00", OnlineLanguage.Culture(lang));
         var hold = g.HoldUntil is { } until ? Format(until, appointment.TimeZone, lang) : null;
-        return HoldText(hold, lang) + lang switch
+        var charge = $"{fee} {g.Currency}";
+        var terms = (lang, appointment.CanCancel) switch
         {
-            "en" => $"No-show fee: if you do not come or cancel after {deadline}, we charge {fee} {g.Currency} ({g.FeePercent} % of the price). "
-                + $"Please save a card for this; it is only charged in that case:\n{manageUrl}\n\n",
-            "fr" => $"Frais d’annulation : en cas d’absence ou d’annulation après le {deadline}, nous facturons {fee} {g.Currency} ({g.FeePercent} % du prix). "
-                + $"Merci d’enregistrer une carte à cet effet ; elle n’est débitée que dans ce cas :\n{manageUrl}\n\n",
-            "it" => $"Penale: in caso di mancata presentazione o di annullamento dopo il {deadline} addebitiamo {fee} {g.Currency} ({g.FeePercent} % del prezzo). "
-                + $"La preghiamo di registrare una carta; viene addebitata solo in questo caso:\n{manageUrl}\n\n",
-            _ => $"Ausfallgebühr: Wenn Sie nicht kommen oder nach {deadline} Uhr absagen, berechnen wir {fee} {g.Currency} ({g.FeePercent} % des Preises). "
-                + $"Bitte hinterlegen Sie dafür eine Karte; belastet wird nur in diesem Fall:\n{manageUrl}\n\n",
+            ("en", true) => $"No-show fee: if you do not come or cancel after {deadline}, we charge {charge} ({g.FeePercent} % of the price). ",
+            ("en", false) => $"No-show fee: {DeadlinePassed(lang)} If you cancel or do not come, we charge {charge} ({g.FeePercent} % of the price). ",
+            ("fr", true) => $"Frais d’annulation : en cas d’absence ou d’annulation après le {deadline}, nous facturons {charge} ({g.FeePercent} % du prix). ",
+            ("fr", false) => $"Frais d’annulation : {DeadlinePassed(lang)} Si vous annulez ou ne venez pas, nous facturons {charge} ({g.FeePercent} % du prix). ",
+            ("it", true) => $"Penale: in caso di mancata presentazione o di annullamento dopo il {deadline} addebitiamo {charge} ({g.FeePercent} % del prezzo). ",
+            ("it", false) => $"Penale: {DeadlinePassed(lang)} Se annulla o non si presenta, addebitiamo {charge} ({g.FeePercent} % del prezzo). ",
+            (_, true) => $"Ausfallgebühr: Wenn Sie nicht kommen oder nach {deadline} Uhr absagen, berechnen wir {charge} ({g.FeePercent} % des Preises). ",
+            _ => $"Ausfallgebühr: {DeadlinePassed(lang)} Wenn Sie absagen oder nicht kommen, berechnen wir {charge} ({g.FeePercent} % des Preises). ",
+        };
+        return HoldText(hold, lang) + terms + lang switch
+        {
+            "en" => $"Please save a card for this; it is only charged in that case:\n{manageUrl}\n\n",
+            "fr" => $"Merci d’enregistrer une carte à cet effet ; elle n’est débitée que dans ce cas :\n{manageUrl}\n\n",
+            "it" => $"La preghiamo di registrare una carta; viene addebitata solo in questo caso:\n{manageUrl}\n\n",
+            _ => $"Bitte hinterlegen Sie dafür eine Karte; belastet wird nur in diesem Fall:\n{manageUrl}\n\n",
         };
     }
+
+    private static string DeadlinePassed(string lang) => lang switch
+    {
+        "en" => "The deadline for cancelling this appointment free of charge has already passed.",
+        "fr" => "Le délai d’annulation gratuite de ce rendez-vous est déjà dépassé.",
+        "it" => "Il termine per annullare gratuitamente questo appuntamento è già scaduto.",
+        _ => "Die Frist für eine kostenlose Absage ist für diesen Termin schon abgelaufen.",
+    };
 
     private static string HoldText(string? hold, string lang) => hold is null
         ? ""
@@ -408,16 +436,24 @@ internal static class OnlineMails
                 "it" => $"La preghiamo di pagare entro il {hold}; altrimenti liberiamo l’appuntamento per altri ospiti.\n",
                 _ => $"Bitte bezahlen Sie bis {hold} Uhr, sonst geben wir den Termin für andere Gäste frei.\n",
             };
+        var sum = $"{amount} {d.Currency}";
+        var refund = (lang, appointment.CanCancel) switch
+        {
+            ("en", true) => $"If you cancel by {deadline}, you get it back; if you do not come or cancel later, it is kept. ",
+            ("en", false) => $"{DeadlinePassed(lang)} If you cancel or do not come, the spa keeps the {(full ? "prepayment" : "deposit")} of {sum}. If the spa cancels, you get it back. ",
+            ("fr", true) => $"En cas d’annulation avant le {deadline}, il vous est remboursé ; en cas d’absence ou d’annulation tardive, il est conservé. ",
+            ("fr", false) => $"{DeadlinePassed(lang)} Si vous annulez ou ne venez pas, le spa conserve {(full ? "le prépaiement" : "l’acompte")} de {sum}. Si le spa annule, il vous est remboursé. ",
+            ("it", true) => $"Se annulla entro il {deadline} le viene rimborsato; in caso di mancata presentazione o annullamento tardivo viene trattenuto. ",
+            ("it", false) => $"{DeadlinePassed(lang)} Se annulla o non si presenta, la spa trattiene {(full ? "il pagamento anticipato" : "l’acconto")} di {sum}. Se annulla la spa, l’importo le viene rimborsato. ",
+            (_, true) => $"Bei Absage bis {deadline} Uhr bekommen Sie sie zurück; wenn Sie nicht kommen oder später absagen, bleibt sie beim Spa. ",
+            _ => $"{DeadlinePassed(lang)} Wenn Sie absagen oder nicht kommen, bleibt die {(full ? "Vorauszahlung" : "Anzahlung")} von {sum} beim Spa. Sagt das Spa ab, bekommen Sie sie zurück. ",
+        };
         return holdText + lang switch
         {
-            "en" => $"{(full ? "Prepayment" : "Deposit")}: {amount} {d.Currency} ({d.Percent} % of the price), deducted from the price at the spa. "
-                + $"If you cancel by {deadline}, you get it back; if you do not come or cancel later, it is kept. Pay here:\n{manageUrl}\n\n",
-            "fr" => $"{(full ? "Prépaiement" : "Acompte")} : {amount} {d.Currency} ({d.Percent} % du prix), déduit du prix sur place. "
-                + $"En cas d’annulation avant le {deadline}, il vous est remboursé ; en cas d’absence ou d’annulation tardive, il est conservé. Payer ici :\n{manageUrl}\n\n",
-            "it" => $"{(full ? "Pagamento anticipato" : "Acconto")}: {amount} {d.Currency} ({d.Percent} % del prezzo), detratto dal prezzo in sede. "
-                + $"Se annulla entro il {deadline} le viene rimborsato; in caso di mancata presentazione o annullamento tardivo viene trattenuto. Paghi qui:\n{manageUrl}\n\n",
-            _ => $"{(full ? "Vorauszahlung" : "Anzahlung")}: {amount} {d.Currency} ({d.Percent} % des Preises), wird im Spa vom Preis abgezogen. "
-                + $"Bei Absage bis {deadline} Uhr bekommen Sie sie zurück; wenn Sie nicht kommen oder später absagen, bleibt sie beim Spa. Hier bezahlen:\n{manageUrl}\n\n",
+            "en" => $"{(full ? "Prepayment" : "Deposit")}: {sum} ({d.Percent} % of the price), deducted from the price at the spa. {refund}Pay here:\n{manageUrl}\n\n",
+            "fr" => $"{(full ? "Prépaiement" : "Acompte")} : {sum} ({d.Percent} % du prix), déduit du prix sur place. {refund}Payer ici :\n{manageUrl}\n\n",
+            "it" => $"{(full ? "Pagamento anticipato" : "Acconto")}: {sum} ({d.Percent} % del prezzo), detratto dal prezzo in sede. {refund}Paghi qui:\n{manageUrl}\n\n",
+            _ => $"{(full ? "Vorauszahlung" : "Anzahlung")}: {sum} ({d.Percent} % des Preises), wird im Spa vom Preis abgezogen. {refund}Hier bezahlen:\n{manageUrl}\n\n",
         };
     }
 
@@ -728,11 +764,23 @@ internal static class OnlineMails
 
     public static OutgoingMail CardRequest(
         string to, GuestName guest, string treatment, DateTimeOffset start, string timeZone, string location, decimal amount, string currency,
-        int percent, int deadlineHours, string url, string? language)
+        int percent, int deadlineHours, bool deadlinePassed, string url, string? language)
     {
         var lang = GuestLanguage.Normalize(language);
         var when = Format(start, timeZone, lang);
         var fee = amount.ToString("0.00", OnlineLanguage.Culture(lang));
+        // Wie die Zustimmungsseite: Eine schon abgelaufene Frist wird gesagt, nicht als künftige genannt.
+        var condition = (lang, deadlinePassed) switch
+        {
+            ("en", false) => $"If you do not come or cancel less than {deadlineHours} hours beforehand,",
+            ("en", true) => $"{DeadlinePassed(lang)} If you cancel or do not come,",
+            ("fr", false) => $"En cas d’absence ou d’annulation moins de {deadlineHours} heures à l’avance,",
+            ("fr", true) => $"{DeadlinePassed(lang)} Si vous annulez ou ne venez pas,",
+            ("it", false) => $"In caso di mancata presentazione o di annullamento con meno di {deadlineHours} ore di anticipo",
+            ("it", true) => $"{DeadlinePassed(lang)} Se annulla o non si presenta,",
+            (_, false) => $"Wenn Sie nicht kommen oder weniger als {deadlineHours} Stunden vorher absagen,",
+            _ => $"{DeadlinePassed(lang)} Wenn Sie absagen oder nicht kommen,",
+        };
         return lang switch
         {
             "en" => new(to, $"Please save a card for {treatment}",
@@ -745,7 +793,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 we ask you to save a card. If you do not come or cancel less than {deadlineHours} hours beforehand, we charge a no-show fee of {fee} {currency} ({percent} % of the price). Otherwise the card is not charged.
+                 we ask you to save a card. {condition} we charge a no-show fee of {fee} {currency} ({percent} % of the price). Otherwise the card is not charged.
 
                  Agree and save a card:
                  {url}
@@ -760,7 +808,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 nous vous demandons d’enregistrer une carte. En cas d’absence ou d’annulation moins de {deadlineHours} heures à l’avance, nous facturons des frais d’annulation de {fee} {currency} ({percent} % du prix). Sinon, la carte n’est pas débitée.
+                 nous vous demandons d’enregistrer une carte. {condition} nous facturons des frais d’annulation de {fee} {currency} ({percent} % du prix). Sinon, la carte n’est pas débitée.
 
                  Accepter et enregistrer une carte :
                  {url}
@@ -775,7 +823,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 le chiediamo di registrare una carta. In caso di mancata presentazione o di annullamento con meno di {deadlineHours} ore di anticipo addebitiamo una penale di {fee} {currency} ({percent} % del prezzo). Altrimenti la carta non viene addebitata.
+                 le chiediamo di registrare una carta. {condition} addebitiamo una penale di {fee} {currency} ({percent} % del prezzo). Altrimenti la carta non viene addebitata.
 
                  Accettare e registrare una carta:
                  {url}
@@ -790,7 +838,7 @@ internal static class OnlineMails
                  {when} Uhr
                  {location}
 
-                 bitten wir Sie, eine Karte zu hinterlegen. Wenn Sie nicht kommen oder weniger als {deadlineHours} Stunden vorher absagen, berechnen wir eine Ausfallgebühr von {fee} {currency} ({percent} % des Preises). Sonst wird die Karte nicht belastet.
+                 bitten wir Sie, eine Karte zu hinterlegen. {condition} berechnen wir eine Ausfallgebühr von {fee} {currency} ({percent} % des Preises). Sonst wird die Karte nicht belastet.
 
                  Zustimmen und Karte hinterlegen:
                  {url}

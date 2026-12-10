@@ -1,13 +1,16 @@
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>
 /// Bereich „Team“: Aufbau in der AXAML, Verhalten im Modell. Die Ansicht rollt einen angesprungenen Abschnitt von „Rechte und Zuständigkeiten“
-/// (<see cref="TeamViewModel.SectionRequested"/>, frühere Ansichten „Wer darf was?“ und „Zuständigkeiten“) an den Anfang des sichtbaren Bereichs.
+/// (<see cref="TeamViewModel.SectionRequested"/>, frühere Ansichten „Wer darf was?“ und „Zuständigkeiten“) an den Anfang des sichtbaren Bereichs und hält beim Öffnen
+/// eines Tages der Zeiten die gewählte Zelle neben seiner Seitenleiste im Bild (T-212).
 /// </summary>
 public partial class TeamView : UserControl
 {
@@ -23,6 +26,8 @@ public partial class TeamView : UserControl
     public TeamView()
     {
         InitializeComponent();
+        KeepOpenCellInSight(TimesDayPanel, TimesPlanHost);
+        KeepOpenCellInSight(CardDayPanel, CardHost);
         DataContextChanged += (_, _) =>
         {
             if (_team is not null)
@@ -43,6 +48,42 @@ public partial class TeamView : UserControl
                 ShowSection(section);
             }
         };
+    }
+
+    /// <summary>
+    /// Öffnet die Tagesleiste oder zeigt sie einen anderen Tag (neuer Titel), rollt die Zeiten daneben die gewählte Zelle ins Bild; nach dem Schließen und bei anderer
+    /// Fensterbreite richtet sich der zusätzliche Rollweg neu aus.
+    /// </summary>
+    private void KeepOpenCellInSight(SidePanel panel, Control timesHost)
+    {
+        void Reveal() => Dispatcher.UIThread.Post(() => RevealOpenCell(panel, timesHost), DispatcherPriority.Background);
+        panel.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == SidePanel.IsOpenProperty || e.Property == SidePanel.TitleProperty || e.Property == IsVisibleProperty)
+            {
+                Reveal();
+            }
+        };
+        SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged && panel.IsOpen)
+            {
+                Reveal();
+            }
+        };
+    }
+
+    private static void RevealOpenCell(SidePanel panel, Control timesHost)
+    {
+        // Nach dem Schließen auch in einer ausgeblendeten Ansicht zurücksetzen (etwa wenn „Verlauf“ den Tag aus einem anderen Bereich der Karte ersetzt).
+        if (timesHost.GetVisualDescendants().OfType<TimesheetView>().FirstOrDefault() is not { } times || (panel.IsOpen && !times.IsEffectivelyVisible))
+        {
+            return;
+        }
+
+        // Die Lage nach dem Layout, nicht die gezeichnete: die Leiste fährt noch ein.
+        var panelLeft = panel.IsEffectivelyVisible ? panel.GetVisualParent()?.TranslatePoint(panel.Bounds.TopLeft, times)?.X : null;
+        times.RevealOpenCell(Math.Min(times.Bounds.Width, panelLeft ?? times.Bounds.Width));
     }
 
     private void ShowSection(string section)

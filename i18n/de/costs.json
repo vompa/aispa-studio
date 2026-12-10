@@ -1,0 +1,144 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Kosten nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Vollkosten pro Behandlung"
+    },
+    "formField": {
+      "label": "Standort"
+    },
+    "formField2": {
+      "label": "Monat"
+    },
+    "textBlock3": {
+      "text": "Keine Behandlungen mit Räumen an diesem Standort."
+    },
+    "textBlock4": {
+      "text": "Behandlung"
+    },
+    "textBlock5": {
+      "text": "Preis netto"
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Personal"
+    },
+    "textBlock8": {
+      "text": "Raum"
+    },
+    "textBlock9": {
+      "text": "Raumpflege"
+    },
+    "textBlock10": {
+      "text": "Gemeinkosten"
+    },
+    "textBlock11": {
+      "text": "Vollkosten"
+    },
+    "textBlock12": {
+      "text": "Marge zum Listenpreis"
+    },
+    "textBlock13": {
+      "text": "Termine"
+    },
+    "textBlock14": {
+      "text": "Deckungsbeitrag"
+    },
+    "costRows": {
+      "automationName": "Vollkosten"
+    },
+    "button": {
+      "content": "Material pflegen"
+    },
+    "textBlock15": {
+      "text": "Kostensätze des Standorts"
+    },
+    "formField3": {
+      "label": "Raumpflege pro Stunde (€)"
+    },
+    "formField4": {
+      "label": "Standard-Stundensatz Personal (€)"
+    },
+    "formField5": {
+      "label": "Gemeinkosten pro Monat (€)"
+    },
+    "formField6": {
+      "label": "Geplante Raumauslastung (%)"
+    },
+    "formField7": {
+      "label": "Produktive Arbeitszeit (%)"
+    },
+    "textBlock16": {
+      "text": "Gemeinkosten: Rezeption, Energie, Versicherung, Software und Ähnliches; sie werden wie die Miete auf die Raumminuten verteilt."
+    },
+    "textBlock17": {
+      "text": "Räume"
+    },
+    "roomCostsEmpty": {
+      "text": "Noch kein Raum angelegt. Räume entstehen unter „Betrieb“ › „Standorte & Räume“."
+    },
+    "textBlock18": {
+      "text": "Raum"
+    },
+    "textBlock19": {
+      "text": "Miete und Nebenkosten pro Monat (€)"
+    },
+    "textBlock20": {
+      "text": "Pflegematerial je Reinigung (€)"
+    },
+    "roomCostList": {
+      "automationName": "Raumkosten"
+    },
+    "textBlock21": {
+      "text": "Personal"
+    },
+    "employeeCostsDenied": {
+      "text": "Stundensätze je Person sind für dich nicht freigegeben."
+    },
+    "textBlock22": {
+      "text": "Arbeitgeberkosten pro bezahlter Stunde in Euro. Leer: Standard-Stundensatz."
+    },
+    "employeeCostsEmpty": {
+      "text": "Noch niemand im Team. Personen werden im Bereich „Team“ angelegt."
+    },
+    "employeeCostList": {
+      "automationName": "Personalkosten"
+    },
+    "textBlock23": {
+      "text": "Nur lesen: Kostensätze ändern Inhaber, Manager und Standortleitung."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "loadError": "Die Kosten konnten nicht geladen werden.",
+    "loadError2": "Die Kosten konnten nicht geladen werden.",
+    "loadError3": "Die Kosten konnten nicht geladen werden.",
+    "utilizationError": "Die Raumauslastung liegt zwischen 1 und 100 %.",
+    "productivityError": "Die produktive Arbeitszeit liegt zwischen 1 und 100 %.",
+    "sendChanges": "Die Kostensätze wurden nicht gespeichert.",
+    "sendChanges2": "{{name}} wurde nicht gespeichert.",
+    "sendChanges3": "Der Stundensatz von {{name}} wurde nicht gespeichert.",
+    "missingNotice_one": "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+    "missingNotice_other": "Bei {{count}} Behandlungen fehlen Angaben für die Vollkosten. Die Zeilen nennen, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+    "capacity": "{{hours}} Öffnungsstunden je Raum im Monat. Beträge netto je Termin; Termine und Deckungsbeitrag für den gewählten Monat."
+  },
+  "row": {
+    "toggleName": "Herleitung {{name}}",
+    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge zum Listenpreis {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}",
+    "rentName": "Miete {{name}}",
+    "materialName": "Pflegematerial {{name}}",
+    "hourlyName": "Stundensatz {{name}}"
+  },
+  "area": {
+    "title": "Kosten"
+  }
+}

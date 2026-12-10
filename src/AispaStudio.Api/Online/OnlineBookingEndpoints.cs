@@ -104,7 +104,8 @@ internal static class OnlineBookingEndpoints
                         treatment.PriceRules.Count == 0 ? null : [.. times.Select(t => treatment.PriceAt(locationId, t, zone))]));
                 }
 
-                return TypedResults.Ok(new OnlineAvailability(locationId, treatmentId, location.TimeZone, first, last, result));
+                return TypedResults.Ok(new OnlineAvailability(locationId, treatmentId, location.TimeZone, first, last, result,
+                    await portal.ShortNoticeBeforeAsync(locationId, ct)));
             })
             .WithName("FindOnlineAvailability")
             .WithSummary("Freie Startzeiten für bis zu 14 Tage ab „from“, unter Beachtung von Vorlaufzeit und Buchungshorizont.");
@@ -239,6 +240,14 @@ internal static class OnlineBookingEndpoints
         if (errors.Any)
         {
             return errors.Problem();
+        }
+
+        // Die Zustimmung galt dem, was die Seite zur Frist gesagt hat; stimmt das nicht mehr, liest und bestätigt der Gast die Bedingungen neu.
+        if (request.ShownDeadlinePassed is { } shown && depositPercent + feePercent > 0
+            && shown != start < await portal.ShortNoticeBeforeAsync(location.Id, ct))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, type: OnlineBookingProblems.DeadlineChanged,
+                title: "Die Angabe zur Stornofrist hat sich geändert. Bitte lesen Sie die Bedingungen noch einmal.");
         }
 
         // Erst prüfen, ob die Zeit frei ist, damit für eine abgelehnte Gastbuchung kein Kunde angelegt wird.

@@ -8,7 +8,7 @@ Start für diesen Abschnitt: **Kunden** öffnen, als Inhaberin.
 
 1. Im Suchfeld „hu“ eingeben, im Kopf **Exportieren** › **Excel** wählen und speichern.
 Expected: Der Speicherdialog schlägt `Kunden_<Datum>.xlsx` vor; unten steht kurz „Gespeichert: Kunden_<Datum>.xlsx“. In Excel stehen nur die Treffer der Suche, Kopfzeile fett mit Filter, Geburtstag als Datum; es gibt die Spalte „Vermerk“, aber keine Wünsche, Gesundheit, Rabatt oder Rechnung.
-Quelle: #056.1 (Export/Import B) · Stand: offen
+Quelle: #056.1 (Export/Import B) · Stand: nicht bestanden: nach einem Seitenwechsel öffnet kein Speicherdialog, ohne Meldung (08.12.2026)
 
 2. **Exportieren** › **CSV** speichern und die Datei in Excel per Doppelklick öffnen.
 Expected: Umlaute sind richtig, die Spalten sind getrennt (Strichpunkt), das Datum steht als TT.MM.JJJJ.
@@ -35,28 +35,28 @@ Quelle: #056.7 (Export/Import B) · Stand: offen
 Start für diesen Abschnitt: **Kunden** öffnen, als Inhaberin; die Beispieldatei `docs/beispiele/kunden-import-beispiel.xlsx` bereithalten.
 
 7. In der Kopfzeile **…** › **Kunden importieren …** wählen und die Beispieldatei öffnen.
-Expected: Schritt 2 „Spalten zuordnen“: links die neun Spalten der Datei mit Beispielwerten, rechts vorgeschlagen Vorname, Nachname, E-Mail, Telefon, Geburtstag, Straße, PLZ, Ort, Werbe-Einwilligung; Datumsformat TT.MM.JJJJ.
-Quelle: #059.1 (Export/Import E) · Stand: offen
+Expected: Schritt 2 „Spalten zuordnen“: links die neun Spalten der Datei mit Beispielwerten, rechts vorgeschlagen Vorname, Nachname, E-Mail, Telefon, Geburtstag, Straße, PLZ, Ort, Werbe-Einwilligung; Datumsformat vorbelegt (bei der Beispieldatei JJJJ-MM-TT).
+Quelle: #059.1 (Export/Import E) · Stand: gesehen 08.12.2026
 
 8. Bei „Nachname“ „nicht importieren“ wählen und **Weiter** klicken.
 Expected: **Weiter** ist gesperrt; am Feld „Zuordnung“ steht „Nachname fehlt. Bitte die Spalte mit dem Nachnamen zuordnen.“ Wieder „Nachname“ wählen.
-Quelle: #059.2 (Export/Import E) · Stand: offen
+Quelle: #059.2 (Export/Import E) · Stand: gesehen 08.12.2026
 
 9. **Weiter** klicken, dann **Fehlerzeilen als Excel …** speichern und öffnen.
 Expected: Schritt 3 zeigt „4 neu, 1 Dublette, 2 fehlerhaft“; die Dublette „Lena Beispiel“ mit „doppelt in der Datei (Zeile 2)“ und der Wahl **Überspringen** oder **Ergänzen**; fehlerhaft „Mia Demo“ (Geburtstag kein Datum) und Zeile 8 (Nachname fehlt). Die Excel-Datei hat die Spalten Zeile, Grund und die Spalten der Datei, zwei Zeilen.
-Quelle: #059.3, #059.4 (Export/Import E) · Stand: offen
+Quelle: #059.3, #059.4 (Export/Import E) · Stand: gesehen 08.12.2026
 
 10. Bei der Dublette **Ergänzen** wählen, **Weiter** und **Probelauf starten** klicken.
 Expected: Im Dialog „Probelauf: 4 neu, 1 ergänzt, 0 übersprungen, 2 fehlerhaft. Es wurde nichts gespeichert.“; in der Kundenliste ist noch niemand neu.
-Quelle: #059.5 (Export/Import E) · Stand: offen
+Quelle: #059.5 (Export/Import E) · Stand: gesehen 08.12.2026
 
 11. **Importieren** klicken.
-Expected: Der Dialog schließt, Hinweis „Importiert: 4 neu, 1 ergänzt, 0 übersprungen, 2 fehlerhaft“; die Kundenliste zeigt Lena Beispiel, Paul Probe, Sophie Muster und Jonas Erfunden. In der Karte von Lena Beispiel steht im Verlauf „Angelegt beim Import von …“ und unter „Werbung per Mail“ eine Einwilligung aus dem Import; bei Paul Probe keine.
-Quelle: #059.6 (Export/Import E) · Stand: offen
+Expected: Der Dialog schließt, Hinweis „Import: 4 neu, 1 ergänzt, 0 übersprungen, 2 fehlerhaft“; die Kundenliste zeigt Lena Beispiel, Paul Probe, Sophie Muster und Jonas Erfunden. In der Karte von Lena Beispiel steht im Verlauf „Angelegt beim Import von …“ und unter „Werbung per Mail“ eine Einwilligung aus dem Import; bei Paul Probe keine.
+Quelle: #059.6 (Export/Import E) · Stand: gesehen 08.12.2026 (Einwilligung bei Paul Probe nicht angesehen)
 
 12. Dieselbe Datei noch einmal importieren bis Schritt 3 („Weiter“), dann abbrechen.
 Expected: Die vier Gäste sind jetzt Dubletten im Bestand („gleicher Nachname und gleiche Telefonnummer wie …“ bzw. „… E-Mail-Adresse wie …“).
-Quelle: #059.7 (Export/Import E) · Stand: offen
+Quelle: #059.7 (Export/Import E) · Stand: gesehen 08.12.2026
 
 ## Kunden: Auskunft und Stammblatt
 
@@ -76,11 +76,11 @@ Start für diesen Abschnitt: als Inhaberin, **Kalender** in der Wochenansicht.
 
 15. Am Knopf **Termin** den Pfeil klicken und **Terminliste exportieren …** wählen. Dann „Bis“ auf einen Tag vor „Von“ setzen und **Exportieren** klicken.
 Expected: Der Dialog „Terminliste exportieren?“ zeigt Von und Bis mit Montag und Sonntag der gezeigten Woche, Excel ist gewählt, der Fokus liegt auf **Exportieren**. Mit „Bis“ vor „Von“ bleibt der Dialog offen, unter „Bis“ steht „Bis liegt vor Von.“.
-Quelle: #057.1, #057.2 (Export/Import C) · Stand: offen
+Quelle: #057.1, #057.2 (Export/Import C) · Stand: gesehen 08.12.2026
 
 16. „Bis“ wieder auf Sonntag setzen, **Exportieren** klicken und die Datei speichern.
 Expected: Der Speicherdialog schlägt `Termine_<Montag>.xlsx` vor; unten steht kurz „Gespeichert: …“. In Excel: Tag als Datum, Beginn und Ende als Uhrzeit, Preis als Betrag, Status deutsch (Gebucht, Erledigt …), dazu die Spalte „Notiz“.
-Quelle: #057.3 (Export/Import C) · Stand: offen
+Quelle: #057.3 (Export/Import C) · Stand: nicht bestanden: nach einem Seitenwechsel schließt der Dialog, kein Speicherdialog, keine Meldung (08.12.2026)
 
 17. Einen Termin öffnen, im Panel **Mehr** aufklappen und **Kalenderdatei …** wählen; die Datei speichern und in Outlook (oder Apple Kalender, Google Kalender) öffnen, danach dieselbe Datei ein zweites Mal öffnen.
 Expected: Ein Termin mit Behandlung als Titel und dem Standort als Ort, zur richtigen Ortszeit, mit Erinnerung einen Tag vorher; kein Name der Person. Bei einer Buchung für einen Spa-Tag stehen alle Teile des Gastes als einzelne Termine darin. Beim zweiten Öffnen ersetzt der Kalender den Termin, statt ihn doppelt einzutragen.
@@ -322,4 +322,4 @@ Quelle: #064.8 (PDF-Ausgaben E) · Stand: Sonderumgebung: Rollenwechsel
 
 Nichts gestrichen: alle 76 Schlüssel stehen in den Schritten oben. Geändert wurden nur Wege und Namen an heutige Masken (Menü **Ausgabe**, Dialog „Lager exportieren“, **Als PDF speichern** an der Personalakte), mit „Erwartung überholt?“ gekennzeichnet, wo der Inhalt nicht belegt ist.
 
-Result: ☐
+Result: ☒ (08.12.2026: Schritte 1 und 16 nicht bestanden)

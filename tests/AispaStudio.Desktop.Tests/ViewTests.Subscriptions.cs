@@ -183,7 +183,7 @@ public sealed partial class ViewTests
         }
 
         // Nur das Feiertags-Abo trägt den Hinweis zur Wirkung.
-        var notes = rows.Select(r => r.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == SubscriptionRowViewModel.HolidayNote)).ToList();
+        var notes = rows.Select(r => r.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == UiText.T("subscriptions.row.holidayNote"))).ToList();
         Assert.Equal([true, false, false], notes);
         // Der Fehler des Abrufs steht in der Zeile des Abos (Warnfarbe mit Wortlaut, nicht nur Farbe).
         Assert.Contains(rows[2].GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Zeitüberschreitung beim Abruf.");

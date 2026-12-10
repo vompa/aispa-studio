@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PersonQualificationsView"
              x:DataType="vm:PersonQualificationsViewModel">
   <!--
@@ -11,12 +12,12 @@
   <StackPanel x:Name="QualificationsSection" Spacing="20">
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Qualifikationen der Person" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T person.qualifications.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="team" Section="qualifikationen" Grid.Column="1" />
       </Grid>
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Wer eine Qualifikation hat, bekommt die Behandlungen angeboten, die sie verlangen." />
-      <TextBlock Text="Noch keine Qualifikationen angelegt." Classes="muted" IsVisible="{Binding HasNone}" />
-      <ItemsControl x:Name="PersonQualificationsField" ItemsSource="{Binding Options}" AutomationProperties.Name="Qualifikationen der Person">
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.qualifications.textBlock2.text}" />
+      <TextBlock Text="{loc:T person.qualifications.textBlock3.text}" Classes="muted" IsVisible="{Binding HasNone}" />
+      <ItemsControl x:Name="PersonQualificationsField" ItemsSource="{Binding Options}" AutomationProperties.Name="{loc:T person.qualifications.personQualificationsField.automationName}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <WrapPanel ItemSpacing="8" LineSpacing="8" />
@@ -32,28 +33,28 @@
 
     <StackPanel x:Name="ManageQualifications" Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Qualifikationen verwalten" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T person.qualifications.textBlock4.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="qualifikationen" Section="qualifikationen" Grid.Column="1" />
       </Grid>
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Umbenennen und Hinzufügen gilt sofort für das ganze Team und alle Behandlungen." />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.qualifications.textBlock5.text}" />
       <ItemsControl ItemsSource="{Binding Rows}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:QualificationRow">
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
               <ui:FormField Width="240" Error="{Binding NameError}">
-                <TextBox x:Name="QualificationNameField" Text="{Binding Name}" MaxLength="60" AutomationProperties.Name="Qualifikation" />
+                <TextBox x:Name="QualificationNameField" Text="{Binding Name}" MaxLength="60" AutomationProperties.Name="{loc:T person.qualifications.qualificationNameField.automationName}" />
               </ui:FormField>
-              <Button Content="Umbenennen" Command="{Binding RenameCommand}" IsVisible="{Binding CanRename}" />
+              <Button Content="{loc:T person.qualifications.button.content}" Command="{Binding RenameCommand}" IsVisible="{Binding CanRename}" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <StackPanel Orientation="Horizontal" Spacing="8">
         <ui:FormField Width="240" Error="{Binding NewNameError}">
-          <TextBox x:Name="NewQualificationField" Text="{Binding NewName}" MaxLength="60" PlaceholderText="z. B. Hot Stone"
-                   AutomationProperties.Name="Neue Qualifikation" />
+          <TextBox x:Name="NewQualificationField" Text="{Binding NewName}" MaxLength="60" PlaceholderText="{loc:T person.qualifications.newQualificationField.placeholderText}"
+                   AutomationProperties.Name="{loc:T person.qualifications.newQualificationField.automationName}" />
         </ui:FormField>
-        <Button x:Name="AddQualificationButton" Content="Hinzufügen" Command="{Binding AddCommand}" VerticalAlignment="Top" />
+        <Button x:Name="AddQualificationButton" Content="{loc:T person.qualifications.addQualificationButton.content}" Command="{Binding AddCommand}" VerticalAlignment="Top" />
       </StackPanel>
       <ui:InfoBar Severity="Error" Message="{Binding ManageError}" IsVisible="{Binding HasManageError}" />
     </StackPanel>

@@ -317,6 +317,9 @@ public sealed class Customer
     /// <summary>Name im Haus (Rufname statt Vorname); nicht für Belege und Nachrichten an den Gast.</summary>
     public string InHouseName => PersonNames.InHouse(FirstName, LastName, PreferredName);
 
+    /// <summary>Name an einem Termin oder Eintritt dieser Person: Bei einem Gast ohne Namen „Gast 3 · Name folgt“ statt der buchenden Person.</summary>
+    public string GuestName(int? placeholderGuest) => placeholderGuest is { } number ? $"Gast {number} · Name folgt" : InHouseName;
+
     /// <summary>Gültiger Name: Rechnungen, Belege, Gutscheine auf Namen, Buchhaltung, DSGVO, Anamnese, Nachrichten an den Gast.</summary>
     public string LegalName => PersonNames.Legal(FirstName, LastName);
 

@@ -912,17 +912,6 @@ internal sealed class StockService(AispaDbContext db, TimeProvider time)
         return lines.GroupBy(l => l.ItemId).ToDictionary(g => g.Key, g => g.Sum(l => Math.Max(0, l.Quantity - l.Received)));
     }
 
-    public async Task<List<StockMovementDto>> MovementsAsync(Guid locationId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct) =>
-        await db.StockMovements.AsNoTracking()
-            .Where(m => m.LocationId == locationId && m.At >= from && m.At < until)
-            .Join(db.StockItems, m => m.ItemId, i => i.Id, (m, i) => new { m, i.Name })
-            .Join(db.StoragePlaces, x => x.m.StoragePlaceId, p => p.Id, (x, p) => new { x.m, x.Name, PlaceName = p.Name })
-            .OrderByDescending(x => x.m.At).ThenBy(x => x.m.Id)
-            .Take(1000)
-            .Select(x => new StockMovementDto(x.m.Id, x.m.ItemId, x.Name, x.m.LocationId, x.m.StoragePlaceId, x.PlaceName, x.m.Kind, x.m.Quantity,
-                x.m.UnitCost, x.m.At, x.m.Reason, x.m.AppointmentId, x.m.ReceiptId, x.m.PurchaseOrderId, x.m.Batch, x.m.ExpiresOn))
-            .ToListAsync(ct);
-
     public static StockMovementDto ToDto(StockMovement m, string itemName, string placeName) =>
         new(m.Id, m.ItemId, itemName, m.LocationId, m.StoragePlaceId, placeName, m.Kind, m.Quantity, m.UnitCost, m.At, m.Reason, m.AppointmentId,
             m.ReceiptId, m.PurchaseOrderId, m.Batch, m.ExpiresOn);

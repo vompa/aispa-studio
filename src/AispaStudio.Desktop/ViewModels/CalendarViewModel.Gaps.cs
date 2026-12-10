@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,7 +23,7 @@ public partial class CalendarViewModel
         }
 
         ClosePanels();
-        GapsPanel = new GapsViewModel(LocationName, () => GapsPanel = null);
+        GapsPanel = new GapsViewModel(LocationName, () => GapsPanel = null, Translator);
         GapsPanel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(GapsViewModel.SelectedRow))
@@ -53,8 +54,10 @@ public partial class CalendarViewModel
             return;
         }
 
-        panel.Scope = week.Length > 0 ? $"{CalendarFilter.Days} Tage ab {DayLayout.ShortDay(from)}{(person.Length > 0 ? $", nur {filter!.Title}" : "")}" : null;
-        panel.Show(result.Value?.Select(s => new GapRow(s, _zone, MoveGapAsync, showDay: week.Length > 0, select: panel.Select)).ToList());
+        panel.Scope = week.Length == 0 ? null
+            : person.Length > 0 ? T(TextKeys.Keys.Calendar.Gaps.ScopePerson, new { count = CalendarFilter.Days, day = DayLayout.ShortDay(from), name = filter!.Title })
+            : T(TextKeys.Keys.Calendar.Gaps.Scope, new { count = CalendarFilter.Days, day = DayLayout.ShortDay(from) });
+        panel.Show(result.Value?.Select(s => new GapRow(s, _zone, MoveGapAsync, showDay: week.Length > 0, select: panel.Select, translator: Translator)).ToList());
     }
 
     /// <summary>Die Termine des gewählten Vorschlags (der Termin selbst und die der Kette), die der Kalender hervorhebt.</summary>
@@ -121,7 +124,7 @@ public partial class CalendarViewModel
         var before = _day?.Appointments.FirstOrDefault(a => a.Id == suggestion.AppointmentId);
         if (before is null)
         {
-            panel.Message = "Termin nicht mehr im Kalender.";
+            panel.Message = T(TextKeys.Keys.Calendar.View.Message11);
             return;
         }
 
@@ -136,12 +139,12 @@ public partial class CalendarViewModel
             new MoveAppointmentRequest(suggestion.SuggestedStart, suggestion.EmployeeId, null, null)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
-            panel.Message = ConflictNotice.ToastText(result, _zone, Date);
+            panel.Message = ConflictNotice.ToastText(result, _zone, Date, Translator);
             return;
         }
 
         Apply(moved);
-        ShowToast($"{suggestion.CustomerName} auf {row.NewTime} verschoben", new MoveUndo(before));
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast6, new { customerName = suggestion.CustomerName, newTime = row.NewTime }), new MoveUndo(before));
         await LoadGapsAsync().ConfigureAwait(true);
     }
 
@@ -153,7 +156,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<List<AppointmentDto>>("api/gap-chains", new GapChainRequest(steps)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
-            panel.Message = ConflictNotice.ToastText(result, _zone, Date);
+            panel.Message = ConflictNotice.ToastText(result, _zone, Date, Translator);
             return;
         }
 
@@ -162,7 +165,7 @@ public partial class CalendarViewModel
             Apply(appointment);
         }
 
-        ShowToast($"{steps.Count} Termine bei {suggestion.EmployeeName} verschoben");
+        ShowToast(T(TextKeys.Keys.Calendar.Gaps.Moved, new { count = steps.Count, name = suggestion.EmployeeName }));
         await LoadGapsAsync().ConfigureAwait(true);
     }
 }

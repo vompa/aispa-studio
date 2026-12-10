@@ -8,14 +8,19 @@ namespace AispaStudio.Api.Scheduling;
 
 /// <summary>
 /// Datenschutz-Auskunft nach Art. 15 DSGVO als PDF (PDF-Ausgaben C, ADR 0092): Stammdaten, Kontakt, Wünsche und Vermerke, alle Termine mit Status, Zahlungen, Gutscheine
-/// auf den Namen, Online-Konto, die Gesundheitsangaben und der Verlauf der Änderungen. Die Anamnese steht nur drin, wenn die aufrufende Person sie in der App sehen darf
+/// auf den Namen, Terminserien, Nachsorge, die Nachrichten an den Gast, Online-Konto, die Gesundheitsangaben und der Verlauf der Änderungen. Sie nennt immer alle Standorte. Die Anamnese steht nur drin, wenn die aufrufende Person sie in der App sehen darf
 /// (<see cref="AccessRight.ViewHealthData"/>); sonst steht ein fester Satz, dass sie vorhanden ist und die Leitung Auskunft gibt.
 /// </summary>
 internal static class CustomerDisclosure
 {
     public const string HealthWithheld = "Gesundheitsangaben: vorhanden, Auskunft durch die Leitung";
 
-    public sealed record Visit(DateTimeOffset Start, string Treatment, string Location, AppointmentStatus Status, decimal Price, string Currency);
+    public sealed record Visit(
+        DateTimeOffset Start, string Treatment, string Location, AppointmentStatus Status, decimal Price, string Currency, string? Note = null, string? CancelReason = null,
+        int? PlaceholderGuest = null);
+
+    /// <summary>„für Gast 2“ an einem Termin, den die Person für einen Gast ohne Namen gebucht hat; sonst null.</summary>
+    internal static string? ForGuest(int? placeholderGuest) => placeholderGuest is { } number ? $"für Gast {number}" : null;
 
     public sealed record Payment(DateTimeOffset IssuedAt, string Number, string Kind, decimal Total, string Way, string Currency);
 
@@ -25,7 +30,7 @@ internal static class CustomerDisclosure
     public sealed record Health(bool Present, AnamnesisRecordDto? Record);
 
     /// <summary>Eintritt in einen Bereich (Sauna, Ruheraum).</summary>
-    public sealed record AreaEntry(DateTimeOffset From, DateTimeOffset Until, string Area, string Location, int Persons, bool Cancelled);
+    public sealed record AreaEntry(DateTimeOffset From, DateTimeOffset Until, string Area, string Location, int Persons, bool Cancelled, string? Note = null, int? PlaceholderGuest = null);
 
     /// <summary>Einwilligung in Werbung per Mail: Adresse, Stand, Herkunft und die Zeitpunkte als Nachweis.</summary>
     public sealed record Consent(string Email, MarketingConsentState State, string Source, DateTimeOffset RequestedAt, DateTimeOffset? ConfirmedAt, DateTimeOffset? WithdrawnAt);
@@ -35,6 +40,18 @@ internal static class CustomerDisclosure
 
     /// <summary>Wunsch auf der Warteliste.</summary>
     public sealed record WaitWish(DateTimeOffset CreatedAt, DateOnly From, DateOnly Until, string Treatment, string Location, WaitlistStatus Status);
+
+    /// <summary>Nachsorge-Vermerk zu einem Termin.</summary>
+    public sealed record FollowUp(DateTimeOffset UpdatedAt, DateTimeOffset AppointmentStart, string Treatment, string Note);
+
+    /// <summary>Terminserie des Gastes; <paramref name="Problem"/> nennt, warum der nächste Termin nicht gebucht werden konnte.</summary>
+    public sealed record SeriesLine(string Treatment, string Location, int IntervalWeeks, string? Problem);
+
+    /// <summary>Nachricht an den Gast: gesendetes Dokument (Bestätigung, Beleg) oder Absage; Adresse leer bei Druck, Übergabe und Absage, Text nur bei der Absage.</summary>
+    public sealed record SentMessage(DateTimeOffset At, string Way, string To, string Subject, string? Text);
+
+    /// <summary>Früher erstellte Auskunft: Zeitpunkt und Vorname der Person, die sie erstellt hat.</summary>
+    public sealed record PriorDisclosure(DateTimeOffset At, string? By);
 
     public sealed record Data(
         Customer Customer,
@@ -50,7 +67,12 @@ internal static class CustomerDisclosure
         IReadOnlyList<AreaEntry>? AreaEntries = null,
         Consent? Marketing = null,
         IReadOnlyList<Message>? Messages = null,
-        IReadOnlyList<WaitWish>? WaitWishes = null);
+        IReadOnlyList<WaitWish>? WaitWishes = null,
+        IReadOnlyList<FollowUp>? FollowUps = null,
+        IReadOnlyList<SeriesLine>? Series = null,
+        IReadOnlyList<SentMessage>? SentMessages = null,
+        string? Country = null,
+        IReadOnlyList<PriorDisclosure>? PriorDisclosures = null);
 
     public static string FileName(Customer customer) => DocumentFiles.PdfName("Auskunft", customer.LegalName);
 
@@ -60,7 +82,7 @@ internal static class CustomerDisclosure
         var zone = header.Zone;
         var pdf = new DocumentBuilder(PaperFormat.A4Portrait, header);
         pdf.Title("Auskunft über gespeicherte Daten");
-        pdf.Paragraph($"Auskunft nach Art. 15 DSGVO für {customer.LegalName}. Sie zeigt alle Daten, die {header.SpaName} zu dieser Person gespeichert hat.", muted: true);
+        pdf.Paragraph($"Auskunft nach {DisclosureNotice.Basis(data.Country)} für {customer.LegalName}. Sie zeigt alle Daten, die {header.SpaName} zu dieser Person gespeichert hat.", muted: true);
         pdf.Heading("Stammdaten");
         pdf.KeyValues(Master(customer, zone));
         pdf.Heading("Kontakt");
@@ -76,12 +98,16 @@ internal static class CustomerDisclosure
         }
 
         Visits(pdf, data.Visits, zone);
+        FollowUps(pdf, data.FollowUps ?? [], zone);
+        Series(pdf, data.Series ?? []);
         AreaEntries(pdf, data.AreaEntries ?? [], zone);
         WaitWishes(pdf, data.WaitWishes ?? [], zone);
         Payments(pdf, data.Payments, zone);
         Vouchers(pdf, data.Vouchers);
         Marketing(pdf, data.Marketing, zone);
         Messages(pdf, data.Messages ?? [], zone);
+        SentMessages(pdf, data.SentMessages ?? [], zone);
+        PriorDisclosures(pdf, data.PriorDisclosures ?? [], zone);
         pdf.Heading("Online-Konto");
         pdf.Paragraph(data.HasAccount ? "Ja, es gibt ein Online-Konto zu dieser Person." : "Nein, es gibt kein Online-Konto zu dieser Person.");
         HealthSection(pdf, data.Health, zone);
@@ -95,6 +121,8 @@ internal static class CustomerDisclosure
             pdf.Table([new("Wann", 2), new("Änderung", 6)], data.History.Select(h => DocumentRow.Of(DocumentBuilder.DateTime(h.At, zone), Printable(h.Text))));
         }
 
+        pdf.Heading("Angaben zur Verarbeitung");
+        pdf.KeyValues(DisclosureNotice.Rows(data.Country, header.SpaName));
         return pdf.Build();
     }
 
@@ -165,7 +193,37 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Behandlung", 3), new("Standort", 2), new("Status", 2), new("Preis", 1.5, DocumentAlign.Right)],
             visits.OrderByDescending(v => v.Start).Select(v => DocumentRow.Of(
-                DocumentBuilder.DateTime(v.Start, zone), v.Treatment, v.Location, StatusLabel(v.Status), $"{DocumentBuilder.Money(v.Price)} {v.Currency}")));
+                DocumentBuilder.DateTime(v.Start, zone), Join('\n', v.Treatment, ForGuest(v.PlaceholderGuest), v.Note, string.IsNullOrWhiteSpace(v.CancelReason) ? null : $"Stornogrund: {v.CancelReason}")!, v.Location, StatusLabel(v.Status),
+                $"{DocumentBuilder.Money(v.Price, v.Currency)} {v.Currency}")));
+    }
+
+    private static void FollowUps(DocumentBuilder pdf, IReadOnlyList<FollowUp> followUps, TimeZoneInfo zone)
+    {
+        pdf.Heading("Nachsorge");
+        if (followUps.Count == 0)
+        {
+            pdf.Paragraph("Keine Nachsorge vermerkt.");
+            return;
+        }
+
+        pdf.Table(
+            [new("Wann", 2), new("Termin", 4), new("Vermerk", 5)],
+            followUps.OrderByDescending(f => f.UpdatedAt).Select(f => DocumentRow.Of(
+                DocumentBuilder.DateTime(f.UpdatedAt, zone), $"{f.Treatment}, {DocumentBuilder.DateTime(f.AppointmentStart, zone)}", f.Note)));
+    }
+
+    private static void Series(DocumentBuilder pdf, IReadOnlyList<SeriesLine> series)
+    {
+        pdf.Heading("Terminserien");
+        if (series.Count == 0)
+        {
+            pdf.Paragraph("Keine Terminserien.");
+            return;
+        }
+
+        pdf.Table(
+            [new("Behandlung", 3), new("Standort", 2), new("Rhythmus", 2), new("Hinweis", 4)],
+            series.Select(s => DocumentRow.Of(s.Treatment, s.Location, s.IntervalWeeks == 1 ? "Jede Woche" : $"Alle {s.IntervalWeeks} Wochen", s.Problem ?? "–")));
     }
 
     private static void AreaEntries(DocumentBuilder pdf, IReadOnlyList<AreaEntry> entries, TimeZoneInfo zone)
@@ -180,7 +238,8 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Bereich", 3), new("Standort", 2), new("Personen", 1, DocumentAlign.Right), new("Status", 2)],
             entries.OrderByDescending(e => e.From).Select(e => DocumentRow.Of(
-                DocumentBuilder.DateTime(e.From, zone), e.Area, e.Location, e.Persons.ToString(CultureInfo.InvariantCulture), e.Cancelled ? "Storniert" : "Gebucht")));
+                DocumentBuilder.DateTime(e.From, zone), Join('\n', e.Area, ForGuest(e.PlaceholderGuest))!, e.Location, e.Persons.ToString(CultureInfo.InvariantCulture),
+                Join('\n', e.Cancelled ? "Storniert" : "Gebucht", e.Note)!)));
     }
 
     private static void WaitWishes(DocumentBuilder pdf, IReadOnlyList<WaitWish> wishes, TimeZoneInfo zone)
@@ -254,6 +313,37 @@ internal static class CustomerDisclosure
             messages.OrderByDescending(m => m.ReceivedAt).Select(m => DocumentRow.Of(DocumentBuilder.DateTime(m.ReceivedAt, zone), m.Channel, m.From, m.Subject)));
     }
 
+    /// <summary>Nachrichten, die das Haus dem Gast geschickt hat (Bestätigungen, Belege, Absagen), mit Weg, Adresse und Betreff; bei Absagen auch der Text.</summary>
+    private static void SentMessages(DocumentBuilder pdf, IReadOnlyList<SentMessage> messages, TimeZoneInfo zone)
+    {
+        pdf.Heading("Nachrichten an Sie");
+        if (messages.Count == 0)
+        {
+            pdf.Paragraph("Keine Nachrichten an Sie gespeichert.");
+            return;
+        }
+
+        pdf.Table(
+            [new("Wann", 2), new("Weg", 1.5), new("Adresse", 3), new("Betreff und Text", 4)],
+            messages.OrderByDescending(m => m.At).Select(m => DocumentRow.Of(
+                DocumentBuilder.DateTime(m.At, zone), m.Way, string.IsNullOrWhiteSpace(m.To) ? "–" : m.To, Join('\n', m.Subject, m.Text) ?? "–")));
+    }
+
+    /// <summary>Früher erstellte Auskünfte als Nachweis, wann und von wem; die gerade erzeugte nennt sich nicht selbst.</summary>
+    private static void PriorDisclosures(DocumentBuilder pdf, IReadOnlyList<PriorDisclosure> disclosures, TimeZoneInfo zone)
+    {
+        pdf.Heading("Frühere Auskünfte");
+        if (disclosures.Count == 0)
+        {
+            pdf.Paragraph("Keine früheren Auskünfte vermerkt.");
+            return;
+        }
+
+        pdf.Table(
+            [new("Wann", 2), new("Erstellt von", 3)],
+            disclosures.OrderByDescending(d => d.At).Select(d => DocumentRow.Of(DocumentBuilder.DateTime(d.At, zone), d.By ?? "–")));
+    }
+
     private static void Payments(DocumentBuilder pdf, IReadOnlyList<Payment> payments, TimeZoneInfo zone)
     {
         pdf.Heading("Zahlungen");
@@ -266,7 +356,7 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Beleg", 3), new("Zahlung", 2), new("Betrag", 1.5, DocumentAlign.Right)],
             payments.OrderByDescending(p => p.IssuedAt).Select(p => DocumentRow.Of(
-                DocumentBuilder.DateTime(p.IssuedAt, zone), $"{p.Kind} Nr. {p.Number}", p.Way, $"{DocumentBuilder.Money(p.Total)} {p.Currency}")));
+                DocumentBuilder.DateTime(p.IssuedAt, zone), $"{p.Kind} Nr. {p.Number}", p.Way, $"{DocumentBuilder.Money(p.Total, p.Currency)} {p.Currency}")));
     }
 
     private static void Vouchers(DocumentBuilder pdf, IReadOnlyList<VoucherLine> vouchers)
@@ -282,7 +372,7 @@ internal static class CustomerDisclosure
             [new("Code", 3), new("Art", 2), new("Status", 1.5), new("Gültig bis", 1.5), new("Rest", 2, DocumentAlign.Right)],
             vouchers.Select(v => DocumentRow.Of(
                 v.Code, v.UnitsLeft is null ? "Gutschein" : "Paket", VoucherStatusLabel(v.Status), v.ValidUntil is { } until ? DocumentBuilder.Date(until) : "–",
-                v.UnitsLeft is { } left ? $"{left} Behandlungen" : $"{DocumentBuilder.Money(v.Balance)} {v.Currency}")));
+                v.UnitsLeft is { } left ? $"{left} Behandlungen" : $"{DocumentBuilder.Money(v.Balance, v.Currency)} {v.Currency}")));
     }
 
     private static void HealthSection(DocumentBuilder pdf, Health health, TimeZoneInfo zone)
@@ -308,7 +398,7 @@ internal static class CustomerDisclosure
         }
     }
 
-    /// <summary>Der Pfeil im Verlauf („alt → neu“) fehlt in der Schrift der Dokumente (WinAnsi); er steht als „nach“.</summary>
+    /// <summary>Der Pfeil im Verlauf („alt → neu“) steht im Dokument als „nach“.</summary>
     private static string Printable(string text) => text.Replace("→", "nach", StringComparison.Ordinal);
 
     public static string StatusLabel(AppointmentStatus status) => status switch

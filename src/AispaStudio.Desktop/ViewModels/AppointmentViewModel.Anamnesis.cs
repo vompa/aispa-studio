@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,24 +24,24 @@ public partial class AppointmentViewModel
 {
     private const long MaxPhotoBytes = 50 * 1024 * 1024;
 
-    private const string PhotoRejected = "Foto nicht angenommen. Erlaubt ist ein Foto als JPEG, PNG oder WebP bis 5 MB.";
+    private string PhotoRejected => T(TextKeys.Keys.Appointment.Anamnesis.PhotoRejected);
 
-    private const string PhotoFailed = "Foto konnte nicht hochgeladen werden.";
+    private string PhotoFailed => T(TextKeys.Keys.Appointment.Anamnesis.PhotoFailed);
 
-    private const string PhotoWaits = "Foto hochgeladen. Prüfen kann, wer Anamnesen lesen darf";
+    private string PhotoWaits => T(TextKeys.Keys.Appointment.Anamnesis.PhotoWaits);
 
     private static readonly string[] PhotoPatterns = ["*.jpg", "*.jpeg", "*.png", "*.webp"];
 
     /// <summary>Kurztitel für die Übersicht im Termin; der volle Fragetext steht im Bogen.</summary>
     private static readonly Dictionary<string, string> AnamnesisQuestions = new()
     {
-        ["allergies"] = "Allergien",
-        ["skin"] = "Haut",
-        ["circulation"] = "Herz/Kreislauf",
-        ["pregnancy"] = "Schwanger/stillend",
-        ["medication"] = "Medikamente",
-        ["surgery"] = "OP/Verletzung",
-        ["other"] = "Sonstiges",
+        ["allergies"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Allergies,
+        ["skin"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Skin,
+        ["circulation"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Circulation,
+        ["pregnancy"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Pregnancy,
+        ["medication"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Medication,
+        ["surgery"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Surgery,
+        ["other"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Other,
     };
 
     private string AnamnesisPath => $"api/customers/{Appointment.CustomerId}/anamnesis";
@@ -74,10 +75,13 @@ public partial class AppointmentViewModel
 
     public bool HasNoHealthAccesses => HealthAccesses is { Count: 0 };
 
-    public string ShowAccessesText => HealthAccesses is null ? "Abrufe ansehen" : "Abrufe ausblenden";
+    public string ShowAccessesText => HealthAccesses is null ? T(TextKeys.Keys.Appointment.View.ShowAccessesText) : T(TextKeys.Keys.Appointment.View.ShowAccessesText2);
 
-    [ObservableProperty]
-    public partial ConsentLanguage AnamnesisLanguage { get; set; } = ConsentLanguage.All[0];
+    public ConsentLanguage AnamnesisLanguage
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = ConsentLanguage.For(translator)[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAnamnesisMessage))]
@@ -103,31 +107,47 @@ public partial class AppointmentViewModel
     /// <summary>Tablet, Papier und Foto brauchen das Recht zum Buchen; der Server prüft es ebenso.</summary>
     public bool CanRunAnamnesisFlows => MayBook;
 
-    public string ShowRecordText => ShowAnamnesisRecord ? "Ausblenden" : "Ansehen";
+    public string ShowRecordText => ShowAnamnesisRecord ? T(TextKeys.Keys.Appointment.Anamnesis.HideRecord) : T(TextKeys.Keys.Appointment.Anamnesis.ShowRecord);
 
-    public string ShowRecordName => ShowAnamnesisRecord ? "Antworten ausblenden" : "Antworten ansehen";
+    public string ShowRecordName => ShowAnamnesisRecord ? T(TextKeys.Keys.Appointment.View.ShowRecordName) : T(TextKeys.Keys.Appointment.View.ShowRecordName2);
 
     public string TabletLinkUrl => TabletLink?.Url ?? "";
 
     public string TabletLinkValidity => TabletLink is { } link
-        ? $"Gültig bis {DayLayout.Local(link.ExpiresAt, Zone):HH:mm} Uhr, nur einmal."
+        ? T(TextKeys.Keys.Appointment.Anamnesis.TabletLinkValidity, new { time = $"{DayLayout.Local(link.ExpiresAt, Zone):HH:mm}" })
         : "";
 
     public string AnamnesisStateText => AnamnesisOverview switch
     {
         null => "",
-        { LastSubmittedAt: { } submitted } overview =>
-            $"{(overview.ValidUntil > Time.GetUtcNow() ? "Liegt vor" : "Abgelaufen")}: {ChannelText(overview.Channel)} am {Day(submitted)}"
-            + (overview.ValidUntil is { } until ? $", gültig bis {Day(until)}." : "."),
-        _ => "Fehlt noch.",
+        { LastSubmittedAt: { } submitted } overview => SubmittedText(overview, submitted),
+        _ => T(TextKeys.Keys.Appointment.View.AnamnesisStateText),
     };
+
+    private string SubmittedText(AnamnesisOverview overview, DateTimeOffset submitted)
+    {
+        var channel = ChannelText(overview.Channel);
+        var date = Day(submitted);
+        var valid = overview.ValidUntil > Time.GetUtcNow();
+        if (overview.ValidUntil is not { } end)
+        {
+            return valid
+                ? T(TextKeys.Keys.Appointment.Anamnesis.SubmittedValid, new { channel, date })
+                : T(TextKeys.Keys.Appointment.Anamnesis.SubmittedExpired, new { channel, date });
+        }
+
+        var until = Day(end);
+        return valid
+            ? T(TextKeys.Keys.Appointment.Anamnesis.SubmittedValidUntil, new { channel, date, until })
+            : T(TextKeys.Keys.Appointment.Anamnesis.SubmittedExpiredUntil, new { channel, date, until });
+    }
 
     /// <summary>Kennzeichen oben bei den Chips (Durchsicht, Befund 16): nur der Stand, keine Antworten.</summary>
     public string AnamnesisChipText => AnamnesisOverview switch
     {
         null => "",
-        { LastSubmittedAt: not null } overview => overview.ValidUntil > Time.GetUtcNow() ? "Anamnese liegt vor" : "Anamnese abgelaufen",
-        _ => "Anamnese fehlt",
+        { LastSubmittedAt: not null } overview => overview.ValidUntil > Time.GetUtcNow() ? T(TextKeys.Keys.Appointment.View.AnamnesisChipText) : T(TextKeys.Keys.Appointment.View.AnamnesisChipText2),
+        _ => T(TextKeys.Keys.Appointment.View.AnamnesisChipText3),
     };
 
     /// <summary>Fehlt oder abgelaufen: das Kennzeichen steht in der Warnfarbe, sonst in Grün.</summary>
@@ -135,15 +155,19 @@ public partial class AppointmentViewModel
 
     public IReadOnlyList<AnamnesisScanRow> AnamnesisScans => AnamnesisOverview is { } overview
         ? [.. overview.OpenScans.Select(s => new AnamnesisScanRow(
-            $"Papierbogen vom {Day(s.UploadedAt)} {(s.Status == AnamnesisScanStatus.Reading ? "wird gelesen" : "wartet auf Prüfung")}.",
+            ScanText(s.Status == AnamnesisScanStatus.Reading, Day(s.UploadedAt)),
             MayReadHealthData, new AsyncRelayCommand(() => ReviewScanAsync(s.Id))))]
         : [];
 
-    private static string ChannelText(string? channel) => channel switch
+    private string ScanText(bool reading, string date) => reading
+        ? T(TextKeys.Keys.Appointment.Anamnesis.ScanReading, new { date })
+        : T(TextKeys.Keys.Appointment.Anamnesis.ScanWaiting, new { date });
+
+    private string ChannelText(string? channel) => channel switch
     {
         "Link" => "online",
-        "Tablet" => "am Tablet",
-        "Papier" => "auf Papier",
+        "Tablet" => T(TextKeys.Keys.Appointment.Anamnesis.ChannelTablet),
+        "Papier" => T(TextKeys.Keys.Appointment.Anamnesis.ChannelPaper),
         _ => channel ?? "",
     };
 
@@ -155,17 +179,24 @@ public partial class AppointmentViewModel
 
     /// <summary>
     /// „schick … den Bogen“ (T-022, Ä385): wartet, bis alle Karten des Panels geladen sind (sonst schöbe eine später sichtbare Karte darüber das Ziel wieder
-    /// hinaus), und springt dann zum Abschnitt Anamnese.
+    /// hinaus), und springt dann zum Abschnitt Anamnese. Ein Gast ohne Namen hat keinen: dort geht es zum Nachtragen des Namens.
     /// </summary>
     public async Task ShowAnamnesisAsync()
     {
         await Loads.ConfigureAwait(true);
-        FocusRequested?.Invoke(AnamnesisLanguageBox);
+        FocusRequested?.Invoke(IsPlaceholder ? CustomerSearchViewModel.SearchBox : AnamnesisLanguageBox);
     }
 
-    /// <summary>Lädt den Stand; bei einem Fehler zeigt das Panel die Karte nicht.</summary>
-    public async Task LoadAnamnesisAsync() =>
+    /// <summary>Lädt den Stand; bei einem Fehler und bei einem Gast ohne Namen zeigt das Panel die Karte nicht.</summary>
+    public async Task LoadAnamnesisAsync()
+    {
+        if (IsPlaceholder)
+        {
+            return;
+        }
+
         AnamnesisOverview = (await Api.GetAsync<AnamnesisOverview>($"{AnamnesisPath}/overview").ConfigureAwait(true)).Value;
+    }
 
     /// <summary>Holt den Bogen erst auf Klick: Wer ihn nicht öffnet, lädt keine Gesundheitsdaten.</summary>
     [RelayCommand]
@@ -181,12 +212,12 @@ public partial class AppointmentViewModel
         var result = await Api.GetAsync<AnamnesisRecordDto>($"{AnamnesisPath}?appointmentId={Appointment.Id}").ConfigureAwait(true);
         if (result.Value is not { } record)
         {
-            ShowFailure("Bogen nicht geladen", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Anamnesis.RecordNotLoaded), result.Error);
             return;
         }
 
         AnamnesisAnswers = [.. record.Answers.Select(a => new AnamnesisAnswerRow(
-            AnamnesisQuestions.GetValueOrDefault(a.Key, a.Key), AnswerText(a), a.Yes == true))];
+            AnamnesisQuestions.TryGetValue(a.Key, out var question) ? T(question) : a.Key, AnswerText(a, Translator), a.Yes == true))];
         ShowAnamnesisRecord = true;
     }
 
@@ -203,7 +234,7 @@ public partial class AppointmentViewModel
         var result = await Api.GetAsync<List<HealthAccessEntry>>($"{AnamnesisPath}/accesses").ConfigureAwait(true);
         if (result.Value is not { } entries)
         {
-            ShowFailure("Abrufe nicht geladen", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Anamnesis.AccessesNotLoaded), result.Error);
             return;
         }
 
@@ -212,18 +243,20 @@ public partial class AppointmentViewModel
             PurposeText(e.Purpose) + (e.Treatment is { } treatment && e.AppointmentStart is { } start ? $" ({treatment} am {DayLayout.Local(start, Zone):dd.MM.})" : "")))];
     }
 
-    private static string PurposeText(HealthAccessPurpose purpose) => purpose switch
+    private string PurposeText(HealthAccessPurpose purpose) => purpose switch
     {
-        HealthAccessPurpose.TreatmentCard => "Behandlungskarte",
-        HealthAccessPurpose.Anamnesis => "Bogen im Termin",
-        HealthAccessPurpose.Scan => "Fotografierter Bogen",
-        HealthAccessPurpose.Disclosure => "Datenschutz-Auskunft",
+        HealthAccessPurpose.TreatmentCard => T(TextKeys.Keys.Appointment.Anamnesis.PurposeCard),
+        HealthAccessPurpose.Anamnesis => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAppointment),
+        HealthAccessPurpose.Scan => T(TextKeys.Keys.Appointment.Anamnesis.PurposeScan),
+        HealthAccessPurpose.Disclosure => T(TextKeys.Keys.Appointment.Anamnesis.PurposeDisclosure),
+        HealthAccessPurpose.Assistant => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAssistant),
+        HealthAccessPurpose.AllergyFlag => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAllergyFlag),
         _ => purpose.ToString(),
     };
 
-    private static string AnswerText(AnamnesisAnswer answer)
+    private static string AnswerText(AnamnesisAnswer answer, ITranslator translator)
     {
-        var yesNo = answer.Yes switch { true => "Ja", false => "Nein", null => "" };
+        var yesNo = answer.Yes switch { true => translator.Translate(TextKeys.Keys.Appointment.AnamnesisAnswer.Yes), false => translator.Translate(TextKeys.Keys.Appointment.AnamnesisAnswer.No), null => "" };
         return (yesNo, answer.Details) switch
         {
             ("", null or "") => "–",
@@ -240,7 +273,7 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<AnamnesisTabletLink>($"{AnamnesisPath}/tablet", new AnamnesisLinkRequest(Appointment.Id, AnamnesisLanguage.Code)).ConfigureAwait(true);
         if (result.Value is not { } link)
         {
-            AnamnesisMessage = "Tablet-Link konnte nicht erstellt werden.";
+            AnamnesisMessage = T(TextKeys.Keys.Appointment.View.AnamnesisMessage);
             return;
         }
 
@@ -275,7 +308,7 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<AnamnesisPaperSheet>($"{AnamnesisPath}/paper", new AnamnesisLinkRequest(Appointment.Id, AnamnesisLanguage.Code)).ConfigureAwait(true);
         if (result.Value is not { } sheet || ContactActions() is not { } actions)
         {
-            AnamnesisMessage = "Papierbogen konnte nicht erstellt werden.";
+            AnamnesisMessage = T(TextKeys.Keys.Appointment.View.AnamnesisMessage2);
             return;
         }
 
@@ -285,7 +318,7 @@ public partial class AppointmentViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AnamnesisMessage = "Papierbogen konnte nicht geöffnet werden.";
+            AnamnesisMessage = T(TextKeys.Keys.Appointment.View.AnamnesisMessage3);
         }
     }
 
@@ -299,7 +332,7 @@ public partial class AppointmentViewModel
 
         try
         {
-            if (await Files.PickBytesAsync("Foto des ausgefüllten Bogens", "Foto", PhotoPatterns, MaxPhotoBytes).ConfigureAwait(true) is not { } photo)
+            if (await Files.PickBytesAsync(T(TextKeys.Keys.Appointment.Anamnesis.PhotoPickerTitle), T(TextKeys.Keys.Appointment.Anamnesis.PhotoType), PhotoPatterns, MaxPhotoBytes).ConfigureAwait(true) is not { } photo)
             {
                 return;
             }
@@ -310,7 +343,7 @@ public partial class AppointmentViewModel
                 return;
             }
 
-            AnamnesisMessage = "Foto wird hochgeladen …";
+            AnamnesisMessage = T(TextKeys.Keys.Appointment.View.AnamnesisMessage4);
             var shrunk = await Task.Run(() => PhotoShrinker.Shrink(photo)).ConfigureAwait(true);
             using var body = new MultipartFormDataContent();
             var file = new ByteArrayContent(shrunk);
@@ -352,7 +385,7 @@ public partial class AppointmentViewModel
         ScanReviewDialogViewModel? dialog = null;
         var answer = await dialogs.ShowAsync(done =>
         {
-            dialog = new ScanReviewDialogViewModel(Api, AnamnesisPath, scanId, Time, done);
+            dialog = new ScanReviewDialogViewModel(Api, AnamnesisPath, scanId, Time, done, Translator);
             _ = dialog.LoadAsync();
             return dialog;
         }).ConfigureAwait(true);
@@ -364,7 +397,7 @@ public partial class AppointmentViewModel
 
         ShowAnamnesisRecord = false;
         AnamnesisAnswers = [];
-        ShowToast?.Invoke(answer.IsConfirmed ? "Anamnese vom Papierbogen übernommen" : "Foto verworfen");
+        ShowToast?.Invoke(answer.IsConfirmed ? T(TextKeys.Keys.Appointment.Anamnesis.ScanApplied) : T(TextKeys.Keys.Appointment.Anamnesis.ScanDiscarded));
         await LoadAnamnesisAsync().ConfigureAwait(true);
     }
 }

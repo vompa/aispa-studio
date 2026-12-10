@@ -10,7 +10,7 @@ namespace AispaStudio.Api.Documents;
 /// Baut ein PDF aus Bausteinen (ADR 0092): Kopf mit Spa-Name, Firmendaten und Standort auf jeder Seite, Titel, Überschriften, Absätze, Schlüssel-Wert-Listen,
 /// Tabellen mit Spaltenausrichtung und wiederholter Kopfzeile nach einem Seitenumbruch, QR-Code, Unterschriftenzeilen; Fußzeile mit „Seite n von m“ und
 /// „Erstellt am … von …“. Gestaltung nach docs/gestaltung/dokumente.md: nur Schwarz und Grau, Linien nur waagrecht, Beträge rechts, Summen fett.
-/// Schrift ist die eingebettete Liberation Sans (<see cref="DocumentFonts"/>) in WinAnsi, Zahlen und Daten im Format de-AT wie <c>ReceiptPrinter</c>.
+/// Schrift ist die eingebettete Liberation Sans (<see cref="DocumentFonts"/>) in Unicode, Zahlen und Daten im Format de-AT wie <c>ReceiptPrinter</c>, Euro-Beträge mit Tausenderpunkt.
 /// </summary>
 internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
 {
@@ -22,8 +22,8 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
     private const double SpaNameSize = 14;
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
-    private static readonly Encoding WinAnsi = CreateWinAnsi();
-    private static readonly XPdfFontOptions FontOptions = new(PdfFontEncoding.WinAnsi);
+    private static readonly CultureInfo Euro = WithGroupDot(German);
+    private static readonly XPdfFontOptions FontOptions = new(PdfFontEncoding.Unicode);
     private static readonly XSolidBrush Ink = new(XColors.Black);
     private static readonly XSolidBrush Grey = new(XColor.FromGrayScale(0.4));
     private static readonly XSolidBrush Shade = new(XColor.FromGrayScale(0.94));
@@ -50,10 +50,11 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
         IEnumerable<Item> Layout(Layouter layouter);
     }
 
-    public static string Money(decimal amount) => amount.ToString("#,##0.00", German);
+    /// <summary>Betrag mit zwei Stellen; Euro mit Tausenderpunkt (de-AT setzt sonst ein Leerzeichen), andere Währungen im Format de-AT.</summary>
+    public static string Money(decimal amount, string currency = "EUR") => amount.ToString("#,##0.00", currency == "EUR" ? Euro : German);
 
     /// <summary>Betrag mit Zeichen für den Euro, sonst mit dem Kürzel der Währung: „25,00 €“.</summary>
-    public static string Amount(decimal amount, string currency) => $"{Money(amount)} {(currency == "EUR" ? "€" : currency)}";
+    public static string Amount(decimal amount, string currency) => $"{Money(amount, currency)} {(currency == "EUR" ? "€" : currency)}";
 
     public static string Number(decimal value) => value.ToString("#,##0.##", German);
 
@@ -171,14 +172,25 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
         return stream.ToArray();
     }
 
-    private static Encoding CreateWinAnsi()
+    private static CultureInfo WithGroupDot(CultureInfo culture)
     {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        return Encoding.GetEncoding(1252, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+        var copy = (CultureInfo)culture.Clone();
+        copy.NumberFormat.NumberGroupSeparator = ".";
+        return CultureInfo.ReadOnly(copy);
     }
 
-    /// <summary>Zeichen außerhalb von WinAnsi (z. B. Häkchen) werden zu „?“, statt die Schrift scheitern zu lassen.</summary>
-    private static string Ansi(string text) => WinAnsi.GetString(WinAnsi.GetBytes(text));
+    /// <summary>Zeichen, die die eingebettete Schrift nicht hat (z. B. Häkchen oder Emoji), werden zu „?“ statt zu leeren Kästchen.</summary>
+    private static string Printable(string text)
+    {
+        var printable = new StringBuilder(text.Length);
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var keep = rune.IsBmp && (Rune.IsControl(rune) || DocumentFonts.HasGlyph((char)rune.Value));
+            printable.Append(keep ? rune.ToString() : "?");
+        }
+
+        return printable.ToString();
+    }
 
     private static double LineHeight(double size) => size * LineFactor;
 
@@ -258,15 +270,15 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
         var ruleOffset = Math.Max(leftHeight, rightHeight) + _sizes.Gap;
         return new Item(ruleOffset + 1 + (2 * _sizes.Gap), (gfx, x, y) =>
         {
-            Write(gfx, Ansi(header.SpaName), nameFont, Ink, x, y, leftWidth, DocumentAlign.Left);
+            Write(gfx, Printable(header.SpaName), nameFont, Ink, x, y, leftWidth, DocumentAlign.Left);
             for (var i = 0; i < header.LocationLines.Count; i++)
             {
-                Write(gfx, Ansi(header.LocationLines[i]), small, Grey, x, y + LineHeight(SpaNameSize) + (i * lineHeight), leftWidth, DocumentAlign.Left);
+                Write(gfx, Printable(header.LocationLines[i]), small, Grey, x, y + LineHeight(SpaNameSize) + (i * lineHeight), leftWidth, DocumentAlign.Left);
             }
 
             for (var i = 0; i < header.CompanyLines.Count; i++)
             {
-                Write(gfx, Ansi(header.CompanyLines[i]), small, Grey, x + layouter.Width - rightWidth, y + (i * lineHeight), rightWidth, DocumentAlign.Right);
+                Write(gfx, Printable(header.CompanyLines[i]), small, Grey, x + layouter.Width - rightWidth, y + (i * lineHeight), rightWidth, DocumentAlign.Right);
             }
 
             gfx.DrawLine(BlackLine, x, y + ruleOffset, x + layouter.Width, y + ruleOffset);
@@ -282,10 +294,10 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
         var ruleOffset = LineHeight(_sizes.Title) + (lines.Count * lineHeight) + _sizes.Gap;
         return new Item(ruleOffset + 1 + (2 * _sizes.Gap), (gfx, x, y) =>
         {
-            Write(gfx, Ansi(header.SpaName), nameFont, Ink, x, y, layouter.Width, DocumentAlign.Center);
+            Write(gfx, Printable(header.SpaName), nameFont, Ink, x, y, layouter.Width, DocumentAlign.Center);
             for (var i = 0; i < lines.Count; i++)
             {
-                Write(gfx, Ansi(lines[i]), small, Grey, x, y + LineHeight(_sizes.Title) + (i * lineHeight), layouter.Width, DocumentAlign.Center);
+                Write(gfx, Printable(lines[i]), small, Grey, x, y + LineHeight(_sizes.Title) + (i * lineHeight), layouter.Width, DocumentAlign.Center);
             }
 
             gfx.DrawLine(GreyLine, x, y + ruleOffset, x + layouter.Width, y + ruleOffset);
@@ -297,12 +309,12 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
         var small = layouter.Font(_sizes.Small);
         if (isReceipt)
         {
-            Write(gfx, Ansi(header.CreatedText), small, Grey, x, y + 4, layouter.Width, DocumentAlign.Center);
+            Write(gfx, Printable(header.CreatedText), small, Grey, x, y + 4, layouter.Width, DocumentAlign.Center);
             return;
         }
 
         gfx.DrawLine(GreyLine, x, y, x + layouter.Width, y);
-        Write(gfx, Ansi(header.CreatedText), small, Grey, x, y + 6, layouter.Width * 0.7, DocumentAlign.Left);
+        Write(gfx, Printable(header.CreatedText), small, Grey, x, y + 6, layouter.Width * 0.7, DocumentAlign.Left);
         Write(gfx, $"Seite {page} von {pages}", small, Grey, x + (layouter.Width * 0.7), y + 6, layouter.Width * 0.3, DocumentAlign.Right);
     }
 
@@ -357,10 +369,13 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
 
         public double TextWidth(string text, XFont font) => measure.MeasureString(text, font).Width;
 
+        /// <summary>Die Zeilen, wie sie im Text stehen, nur mit Zeichen, die die Schrift hat.</summary>
+        public static string[] Lines(string text) => Printable(text).ReplaceLineEndings("\n").Split('\n');
+
         public List<string> Wrap(string text, XFont font, double available)
         {
             var lines = new List<string>();
-            foreach (var paragraph in Ansi(text).ReplaceLineEndings("\n").Split('\n'))
+            foreach (var paragraph in Lines(text))
             {
                 var line = "";
                 foreach (var word in paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -440,14 +455,14 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
 
             var font = layouter.Font(layouter.Sizes.Body);
             var lineHeight = LineHeight(layouter.Sizes.Body);
-            var keyWidth = Math.Min(rows.Max(r => layouter.TextWidth(Ansi(r.Key), font)) + 12, layouter.Width * 0.45);
+            var keyWidth = Math.Min(rows.Max(r => layouter.TextWidth(Printable(r.Key), font)) + 12, layouter.Width * 0.45);
             var valueWidth = layouter.Width - keyWidth;
             foreach (var (key, value) in rows)
             {
                 var lines = layouter.Wrap(string.IsNullOrWhiteSpace(value) ? "–" : value, font, valueWidth);
                 yield return new Item((lines.Count * lineHeight) + 1, (gfx, x, y) =>
                 {
-                    Write(gfx, Ansi(key), font, Grey, x, y, keyWidth, DocumentAlign.Left);
+                    Write(gfx, Printable(key), font, Grey, x, y, keyWidth, DocumentAlign.Left);
                     for (var i = 0; i < lines.Count; i++)
                     {
                         Write(gfx, lines[i], font, Ink, x + keyWidth, y + (i * lineHeight), valueWidth, DocumentAlign.Left);
@@ -464,12 +479,11 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
     {
         public IEnumerable<Item> Layout(Layouter layouter)
         {
-            var weights = columns.Sum(c => c.Weight);
-            var widths = columns.Select(c => layouter.Width * c.Weight / weights).ToArray();
             var headFont = layouter.Font(layouter.Sizes.Small, true);
             var size = compact ? layouter.Sizes.Small : layouter.Sizes.Body;
             var font = layouter.Font(size);
             var boldFont = layouter.Font(size, true);
+            var widths = Widths(layouter, headFont, font, boldFont);
             var headerItem = Row(layouter, new DocumentRow([.. columns.Select(c => c.Title)]), widths, headFont, LineHeight(layouter.Sizes.Small), BlackLine, null);
             yield return headerItem;
             foreach (var row in rows)
@@ -483,6 +497,50 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
             }
 
             yield return new Item(layouter.Sizes.Gap);
+        }
+
+        /// <summary>
+        /// Breiten nach Gewicht; eine Spalte, in die ihr längstes Wort nicht passt, wird so breit wie dieses Wort. Die anderen Spalten geben den Platz im Verhältnis
+        /// zu ihrem freien Raum ab, ohne eine Zeile neu umzubrechen, die in ihre Breite passt. Verbreitert wird Spalte für Spalte, der kleinste Bedarf zuerst, solange
+        /// der freie Raum reicht; die übrigen behalten ihr Gewicht, und <see cref="Layouter.Wrap"/> teilt dort das Wort.
+        /// </summary>
+        private double[] Widths(Layouter layouter, XFont headFont, XFont font, XFont boldFont)
+        {
+            var weights = columns.Sum(c => c.Weight);
+            var widths = columns.Select(c => layouter.Width * c.Weight / weights).ToArray();
+            var needed = new double[columns.Count];
+            var kept = new double[columns.Count];
+            var allRows = total is null ? rows : [.. rows, total with { Bold = true }];
+            for (var i = 0; i < columns.Count; i++)
+            {
+                var lines = allRows.Where(r => i < r.Cells.Count)
+                    .SelectMany(r => Layouter.Lines(r.Cells[i]).Select(line => (Text: line, Font: r.Bold ? boldFont : font)))
+                    .Concat(Layouter.Lines(columns[i].Title).Select(line => (Text: line, Font: headFont)))
+                    .ToList();
+                var widestWord = lines.SelectMany(l => l.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => layouter.TextWidth(word, l.Font)))
+                    .DefaultIfEmpty().Max();
+                var widestFitting = lines.Select(l => layouter.TextWidth(l.Text, l.Font)).Where(w => w <= widths[i] - (2 * CellPadding)).DefaultIfEmpty().Max();
+                needed[i] = widestWord + (2 * CellPadding) + 0.1;
+                kept[i] = Math.Max(needed[i], widestFitting + (2 * CellPadding) + 0.1);
+            }
+
+            var spare = widths.Select((w, i) => Math.Max(w - kept[i], 0)).Sum();
+            var widened = new HashSet<int>();
+            var taken = 0.0;
+            foreach (var (lack, i) in widths.Select((w, i) => (Lack: needed[i] - w, Index: i)).Where(c => c.Lack > 0).OrderBy(c => c.Lack))
+            {
+                if (taken + lack > spare)
+                {
+                    break;
+                }
+
+                taken += lack;
+                widened.Add(i);
+            }
+
+            return taken == 0
+                ? widths
+                : [.. widths.Select((w, i) => widened.Contains(i) ? needed[i] : w - (Math.Max(w - kept[i], 0) * taken / spare))];
         }
 
         private Item Row(Layouter layouter, DocumentRow row, double[] widths, XFont font, double lineHeight, XPen? below, Item? tableHeader, XPen? above = null)
@@ -556,8 +614,8 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
             var headHeight = LineHeight(sizes.Small) + (2 * CellPadding);
             var header = new Item(headHeight, (gfx, x, y) =>
             {
-                Write(gfx, Ansi(labelTitle), headFont, Ink, x + CellPadding, y + CellPadding, labelWidth - (2 * CellPadding), DocumentAlign.Left);
-                Write(gfx, Ansi(valueTitle), headFont, Ink, x + labelWidth + barWidth, y + CellPadding, valueWidth - CellPadding, DocumentAlign.Right);
+                Write(gfx, Printable(labelTitle), headFont, Ink, x + CellPadding, y + CellPadding, labelWidth - (2 * CellPadding), DocumentAlign.Left);
+                Write(gfx, Printable(valueTitle), headFont, Ink, x + labelWidth + barWidth, y + CellPadding, valueWidth - CellPadding, DocumentAlign.Right);
                 gfx.DrawLine(BlackLine, x, y + headHeight, x + layouter.Width, y + headHeight);
             })
             { KeepWithNext = true };
@@ -571,13 +629,13 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
                 var length = max > 0 && bar.Value > 0 ? (double)(bar.Value / max) * (barWidth - CellPadding) : 0;
                 yield return new Item(rowHeight, (gfx, x, y) =>
                 {
-                    Write(gfx, Ansi(bar.Label), font, Ink, x + CellPadding, y + CellPadding, labelWidth - (2 * CellPadding), DocumentAlign.Left);
+                    Write(gfx, Printable(bar.Label), font, Ink, x + CellPadding, y + CellPadding, labelWidth - (2 * CellPadding), DocumentAlign.Left);
                     if (length > 0)
                     {
                         gfx.DrawRectangle(Grey, x + labelWidth, y + ((rowHeight - barHeight) / 2), length, barHeight);
                     }
 
-                    Write(gfx, Ansi(bar.Text), font, Ink, x + labelWidth + barWidth, y + CellPadding, valueWidth - CellPadding, DocumentAlign.Right);
+                    Write(gfx, Printable(bar.Text), font, Ink, x + labelWidth + barWidth, y + CellPadding, valueWidth - CellPadding, DocumentAlign.Right);
                 })
                 { TableHeader = header };
             }
@@ -631,7 +689,7 @@ internal sealed class DocumentBuilder(PaperFormat format, DocumentHeader header)
                 {
                     var left = x + (i * (segment + gap));
                     gfx.DrawLine(BlackLine, left, y, left + segment, y);
-                    Write(gfx, Ansi(labels[i]), small, Grey, left, y + 3, segment, DocumentAlign.Left);
+                    Write(gfx, Printable(labels[i]), small, Grey, left, y + 3, segment, DocumentAlign.Left);
                 }
             });
         }

@@ -39,6 +39,7 @@ public sealed class InboxTranslationTests
         var (detail, _) = await OpenAsync(SpaSample.InboxMailItalian());
 
         Assert.True(detail.HasTranslation);
+        Assert.EndsWith("Sprache Italienisch", detail.Details, StringComparison.Ordinal);
         Assert.False(detail.GermanChosen);
         Assert.False(detail.ShowsTranslation);
         Assert.StartsWith("Buongiorno,", detail.MessageText, StringComparison.Ordinal);

@@ -1,0 +1,744 @@
+{
+  "analysisPanel": {
+    "analysisEdit": {
+      "content": "Ändern",
+      "automationName": "Schwerpunkt und Frage ändern"
+    },
+    "formField": {
+      "label": "Schwerpunkt"
+    },
+    "analysisFocusField": {
+      "automationName": "Schwerpunkt"
+    },
+    "formField2": {
+      "label": "Eigene Frage (freiwillig)"
+    },
+    "analysisQuestionField": {
+      "automationName": "Eigene Frage"
+    },
+    "analysisFailed": {
+      "title": "Auswertung gescheitert",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock": {
+      "text": "Kernaussagen"
+    },
+    "textBlock2": {
+      "text": "Auffälligkeiten"
+    },
+    "textBlock3": {
+      "text": "Vermutung"
+    },
+    "button": {
+      "toolTip": "Kachel im Bericht zeigen"
+    },
+    "textBlock4": {
+      "text": "Maßnahmen"
+    },
+    "textBlock5": {
+      "text": "Was die Zahlen nicht zeigen"
+    },
+    "analysisCopy": {
+      "content": "Kopieren"
+    },
+    "analysisAdopt": {
+      "content": "In den Bericht übernehmen"
+    },
+    "analysisRemove": {
+      "content": "Aus dem Bericht nehmen"
+    },
+    "introText": "Die KI liest die Zahlen dieses Berichts und schreibt Kernaussagen, Auffälligkeiten und Maßnahmen. Sie rechnet nichts; maßgeblich sind die Zahlen.",
+    "questionHint": "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.",
+    "runningText": "Die KI wertet die Zahlen des Berichts aus …",
+    "adoptedText": "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.",
+    "alreadyRunningHint": "Verfügbar, sobald die laufende Auswertung fertig ist."
+  },
+  "report": {
+    "textBlock": {
+      "text": "Woche",
+      "toolTip": "Umsatz ohne Gutscheinverkauf"
+    },
+    "textBlock2": {
+      "text": "Termine"
+    },
+    "textBlock3": {
+      "text": "Gebuchter Umsatz (brutto)"
+    },
+    "textBlock4": {
+      "text": "Gebuchte Auslastung"
+    },
+    "textBlock5": {
+      "text": "Management"
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "formField2": {
+      "label": "Von"
+    },
+    "formField3": {
+      "label": "Bis"
+    },
+    "formField4": {
+      "label": "Vergleichen mit"
+    },
+    "managementOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Bericht drucken, als PDF speichern, per Mail senden oder als Datei exportieren"
+    },
+    "textBlock6": {
+      "text": "Ausgabe"
+    },
+    "managementPrintItem": {
+      "header": "Drucken …",
+      "automationName": "Bericht drucken"
+    },
+    "managementSavePdfItem": {
+      "header": "Als PDF speichern",
+      "automationName": "Bericht als PDF speichern"
+    },
+    "managementSendItem": {
+      "header": "Per Mail senden …",
+      "automationName": "Bericht per Mail senden"
+    },
+    "managementExcelItem": {
+      "automationName": "Bericht als Excel speichern"
+    },
+    "managementWordItem": {
+      "automationName": "Bericht als Word speichern"
+    },
+    "managementCsvItem": {
+      "automationName": "Kennzahlen als CSV speichern"
+    },
+    "managementMailItem": {
+      "header": "Wochen- und Monatsbericht per Mail",
+      "toolTip": "Montags der Bericht der Vorwoche, am Monatsersten der des Vormonats, an Ihre Mailadresse"
+    },
+    "managementAnalyzeButton": {
+      "automationName": "Mit KI auswerten"
+    },
+    "textBlock7": {
+      "text": "Mit KI auswerten"
+    },
+    "infoBar": {
+      "title": "Bericht nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "managementSections": {
+      "automationName": "Bereiche des Berichts"
+    },
+    "textBlock8": {
+      "text": "Das fällt auf"
+    },
+    "managementThresholdsButton": {
+      "automationName": "Grenzwerte einstellen"
+    },
+    "textBlock9": {
+      "text": "Grenzwerte"
+    },
+    "textBlock10": {
+      "text": "Umsatz im Verlauf"
+    },
+    "textBlock11": {
+      "text": "Behandlungen im Verlauf"
+    },
+    "textBlock12": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "trendBars": {
+      "automationName": "Umsatz im Verlauf",
+      "title": "Auslastung der Räume, nächste 14 Tage"
+    },
+    "trendBars2": {
+      "automationName": "Behandlungen im Verlauf",
+      "title": "Auslastung der Räume, nächste 14 Tage"
+    },
+    "textBlock13": {
+      "text": "Umsatz im Verlauf"
+    },
+    "textBlock14": {
+      "text": "Behandlungen im Verlauf"
+    },
+    "textBlock15": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "trendBars3": {
+      "automationName": "Umsatz im Verlauf"
+    },
+    "trendBars4": {
+      "automationName": "Behandlungen im Verlauf"
+    },
+    "overviewEmployeeBars": {
+      "title": "Auslastung je Person"
+    },
+    "textBlock16": {
+      "text": "Keine Dienste im Zeitraum."
+    },
+    "overviewTreatmentRevenueBars": {
+      "title": "Umsatz je Behandlung (netto, ohne Waren)"
+    },
+    "overviewTreatmentCountBars": {
+      "title": "Termine je Behandlung"
+    },
+    "textBlock17": {
+      "text": "Keine Behandlungen im Zeitraum."
+    },
+    "textBlock18": {
+      "text": "Vorschau"
+    },
+    "textBlock19": {
+      "text": "Keine Termine in den nächsten vier Wochen."
+    },
+    "textBlock20": {
+      "text": "Standorte"
+    },
+    "textBlock21": {
+      "text": "Standort"
+    },
+    "textBlock22": {
+      "text": "Auslastung Personal"
+    },
+    "textBlock23": {
+      "text": "No-Shows und Stornos"
+    },
+    "textBlock24": {
+      "text": "Umsatz netto"
+    },
+    "textBlock25": {
+      "text": "Gutscheine"
+    },
+    "textBlock26": {
+      "text": "Stand heute, ganzer Betrieb."
+    },
+    "textBlock27": {
+      "text": "Keine offenen Gutscheine oder Pakete."
+    },
+    "statTile": {
+      "label": "Offene Gutscheine"
+    },
+    "statTile2": {
+      "label": "Offene Pakete"
+    },
+    "textBlock28": {
+      "text": "Arbeitszeit laut Dienstplan"
+    },
+    "textBlock29": {
+      "text": "Die KI kommentiert den Zeitraum …"
+    },
+    "textBlock30": {
+      "text": "Umsatz"
+    },
+    "textBlock31": {
+      "text": "Verlauf"
+    },
+    "trendRevenueChart": {
+      "title": "Umsatz ohne Gutscheinverkauf (netto)"
+    },
+    "trendAppointmentsChart": {
+      "title": "Behandlungen"
+    },
+    "trendUtilizationChart": {
+      "title": "Auslastung Personal"
+    },
+    "textBlock32": {
+      "text": "Umsatz nach Erlöskonto"
+    },
+    "revenueByAccountEmpty": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "textBlock33": {
+      "text": "Summe"
+    },
+    "textBlock34": {
+      "text": "Umsatz nach Zahlungsart"
+    },
+    "revenueByPaymentEmpty": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "textBlock35": {
+      "text": "Summe"
+    },
+    "textBlock36": {
+      "text": "Behandlungen"
+    },
+    "treatmentsEmpty": {
+      "text": "Keine Behandlungen im Zeitraum."
+    },
+    "textBlock37": {
+      "text": "Behandlung"
+    },
+    "textBlock38": {
+      "text": "Termine"
+    },
+    "textBlock39": {
+      "text": "Umsatz (netto)"
+    },
+    "textBlock40": {
+      "text": "Marge aus Belegen je Termin"
+    },
+    "textBlock41": {
+      "text": "Aktionen"
+    },
+    "textBlock42": {
+      "text": "Aktion"
+    },
+    "textBlock43": {
+      "text": "Positionen"
+    },
+    "textBlock44": {
+      "text": "Gäste"
+    },
+    "textBlock45": {
+      "text": "davon neu"
+    },
+    "textBlock46": {
+      "text": "Rabatt"
+    },
+    "textBlock47": {
+      "text": "Umsatz brutto"
+    },
+    "textBlock48": {
+      "text": "Auslastung"
+    },
+    "textBlock49": {
+      "text": "Auslastung nach Wochentag und Tageszeit"
+    },
+    "textBlock50": {
+      "text": "Wochentag"
+    },
+    "textBlock51": {
+      "text": "Vormittag (bis 11)"
+    },
+    "textBlock52": {
+      "text": "Mittag (11–14)"
+    },
+    "textBlock53": {
+      "text": "Nachmittag (14–17)"
+    },
+    "textBlock54": {
+      "text": "Abend (ab 17)"
+    },
+    "textBlock55": {
+      "text": "Vorschau nächste vier Wochen"
+    },
+    "textBlock56": {
+      "text": "Räume"
+    },
+    "textBlock57": {
+      "text": "Raum"
+    },
+    "textBlock58": {
+      "text": "Auslastung"
+    },
+    "textBlock59": {
+      "text": "Termine"
+    },
+    "textBlock60": {
+      "text": "Personal"
+    },
+    "textBlock61": {
+      "text": "Dienst- und Behandlungsstunden"
+    },
+    "employeesEmpty": {
+      "text": "Keine Dienste im Zeitraum."
+    },
+    "textBlock62": {
+      "text": "Person"
+    },
+    "textBlock63": {
+      "text": "Dienststunden"
+    },
+    "textBlock64": {
+      "text": "Behandlungsstunden"
+    },
+    "textBlock65": {
+      "text": "Auslastung"
+    },
+    "textBlock66": {
+      "text": "Umsatz je Behandlungsstunde (netto)"
+    },
+    "textBlock67": {
+      "text": "Summe"
+    },
+    "textBlock68": {
+      "text": "Gäste"
+    },
+    "textBlock69": {
+      "text": "Buchungen nach Kanal"
+    },
+    "textBlock70": {
+      "text": "Kanal"
+    },
+    "textBlock71": {
+      "text": "Termine"
+    },
+    "textBlock72": {
+      "text": "Beste Gäste"
+    },
+    "textBlock73": {
+      "text": "Gast"
+    },
+    "textBlock74": {
+      "text": "Besuche"
+    },
+    "textBlock75": {
+      "text": "Ausgaben (brutto)"
+    },
+    "textBlock76": {
+      "text": "Abwandernde Stammgäste"
+    },
+    "textBlock77": {
+      "text": "Mindestens drei Besuche, seit über 90 Tagen keiner und kein Termin geplant. Stand heute."
+    },
+    "textBlock78": {
+      "text": "Gast"
+    },
+    "textBlock79": {
+      "text": "Letzter Besuch"
+    },
+    "textBlock80": {
+      "text": "Besuche"
+    },
+    "textBlock81": {
+      "text": "Gäste ohne Folgetermin"
+    },
+    "textBlock82": {
+      "text": "Keine Gäste ohne Folgetermin."
+    },
+    "textBlock83": {
+      "text": "Gast"
+    },
+    "textBlock84": {
+      "text": "Letzter Besuch"
+    },
+    "textBlock85": {
+      "text": "Behandlung"
+    },
+    "textBlock86": {
+      "text": "No-Shows und Stornos"
+    },
+    "textBlock87": {
+      "text": "No-Shows und Stornos je Person"
+    },
+    "textBlock88": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock89": {
+      "text": "Person"
+    },
+    "textBlock90": {
+      "text": "No-Shows"
+    },
+    "textBlock91": {
+      "text": "Stornos durch Gäste"
+    },
+    "textBlock92": {
+      "text": "Absagen durch den Betrieb"
+    },
+    "textBlock93": {
+      "text": "Entgangener Umsatz (brutto)"
+    },
+    "textBlock94": {
+      "text": "No-Shows und Stornos je Behandlung"
+    },
+    "textBlock95": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock96": {
+      "text": "Behandlung"
+    },
+    "textBlock97": {
+      "text": "No-Shows"
+    },
+    "textBlock98": {
+      "text": "Stornos durch Gäste"
+    },
+    "textBlock99": {
+      "text": "Absagen durch den Betrieb"
+    },
+    "textBlock100": {
+      "text": "Entgangener Umsatz (brutto)"
+    },
+    "textBlock101": {
+      "text": "Gäste mit No-Show oder Storno"
+    },
+    "textBlock102": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock103": {
+      "text": "Gast"
+    },
+    "textBlock104": {
+      "text": "Tag"
+    },
+    "textBlock105": {
+      "text": "Behandlung"
+    },
+    "textBlock106": {
+      "text": "Art"
+    },
+    "managementCompareField": {
+      "content": "Mit anderen Spas vergleichen"
+    },
+    "formField5": {
+      "label": "Zeitraum"
+    },
+    "infoBar2": {
+      "title": "Vergleich nicht geladen"
+    },
+    "textBlock107": {
+      "text": "Beispieldaten"
+    },
+    "loadLegend": "– kein Dienst in dieser Tageszeit",
+    "comparisonIncompleteText": "Der Vergleich reicht vor den Beginn der Aufzeichnung: Die Vorperiode ist unvollständig.",
+    "label": "No-Shows und Stornos",
+    "employeeBarsMore": "Alle Personen im Reiter Personal",
+    "treatmentBarsMore": "Alle Behandlungen im Reiter Umsatz",
+    "loadError": "Die Einstellung wurde nicht gespeichert.",
+    "loadError2": "Der Bericht konnte nicht geladen werden.",
+    "benchmarkError": "Der Vergleich konnte nicht geladen werden.",
+    "forLabel": "Bericht (Excel)",
+    "forLabel2": "Bericht (Word)",
+    "forLabel3": "Kennzahlen (CSV)",
+    "analysisUnavailableHint": "Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.",
+    "todayOpenHint": "Heute läuft noch, die Zahlen können sich ändern.",
+    "amountsPermissionHint": "Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat. Das vergibt der Inhaber oder ein Manager unter „Zugänge“.",
+    "openFolderLink": "Ordner öffnen",
+    "figures": "Kennzahlen",
+    "compareRange": "Vergleichszeitraum {{value}}",
+    "workingTimeMonth": "Monat {{value}}, nach dem Datum der Pflichtberichte."
+  },
+  "analysis": {
+    "runLabel": "Neu auswerten",
+    "copyStatus": "Kopieren nicht möglich.",
+    "partTitle": "Auffälligkeiten",
+    "partTitle2": "Maßnahmen",
+    "partTitle3": "Was die Zahlen nicht zeigen",
+    "run": "Auswerten",
+    "keyFindings": "Kernaussagen"
+  },
+  "dash": {
+    "voucherNote": "ganzer Betrieb, Stand heute",
+    "section": {
+      "overview": "Überblick",
+      "revenue": "Umsatz",
+      "utilization": "Auslastung",
+      "staff": "Personal",
+      "guests": "Gäste",
+      "losses": "No-Shows und Stornos",
+      "benchmark": "Vergleich mit anderen Spas"
+    },
+    "trend": {
+      "revenueWeek": "netto, ohne Gutscheinverkauf · höchste Woche {{max}} · Summe {{total}}",
+      "revenueDay": "netto, ohne Gutscheinverkauf · höchster Tag {{max}} · Summe {{total}}",
+      "treatmentsWeek": "Behandlungen · höchste Woche {{max}} · Summe {{total}}",
+      "treatmentsDay": "Behandlungen · höchster Tag {{max}} · Summe {{total}}"
+    },
+    "loadLegendWeak": "– kein Dienst in dieser Tageszeit · schwach = unter {{percent}} %",
+    "grossTotal": "brutto gesamt {{value}}",
+    "netTotal": "netto gesamt {{value}}",
+    "oldestToday": "älteste heute eingegangen",
+    "oldestDays_one": "älteste seit {{count}} Tag",
+    "oldestDays_other": "älteste seit {{count}} Tagen",
+    "noShowsOfBooked": "{{noShows}} von {{booked}} Terminen",
+    "lossesTileSpoken": "No-Shows und Stornos, No-Show-Quote {{rate}}; {{counts}}",
+    "guestCancellations": "Stornos durch Gäste",
+    "businessCancellations": "Absagen durch den Betrieb",
+    "lossBasis": "Quoten bezogen auf {{booked}} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie.",
+    "listShows": "Liste zeigt {{shown}} von {{total}}",
+    "noShows_one": "{{count}} No-Show",
+    "noShows_other": "{{count}} No-Shows",
+    "cancellations_one": "{{count}} Storno",
+    "cancellations_other": "{{count}} Stornos",
+    "refusals_one": "{{count}} Absage",
+    "refusals_other": "{{count}} Absagen",
+    "cancellationsByGuests_one": "{{count}} Storno durch Gäste",
+    "cancellationsByGuests_other": "{{count}} Stornos durch Gäste",
+    "refusalsByBusiness_one": "{{count}} Absage durch den Betrieb",
+    "refusalsByBusiness_other": "{{count}} Absagen durch den Betrieb",
+    "noShowsLabel": "No-Shows",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "compareRange": "{{from}} bis {{until}}",
+    "noShowRate": "No-Show-Quote {{value}}",
+    "employeeUtilization": "{{name}}: {{percent}} % Auslastung",
+    "noShow": "No-Show",
+    "cancellation": "Storno",
+    "defaultRate": "{{amount}} (Standard)",
+    "voucherUnits": "{{voucher}}, {{units}} offen",
+    "unlimited": "unbefristet",
+    "expired": "abgelaufen {{date}}"
+  },
+  "figures": {
+    "totalWithoutRate_one": "Summe ohne {{count}} Person ohne Satz",
+    "totalWithoutRate_other": "Summe ohne {{count}} Personen ohne Satz",
+    "labor": {
+      "note": "Eingetragene Zeiten mal Arbeitgeberkosten je Stunde (heutiger Satz aus „Kosten“). Ohne Urlaub, Krankenstand und Feiertage.",
+      "empty": "Keine eingetragenen Zeiten im Zeitraum.",
+      "hourlyRate": "Satz je Stunde",
+      "noRate": "kein Satz",
+      "title": "Lohnkosten",
+      "person": "Person",
+      "hours": "Stunden"
+    },
+    "tax": {
+      "note": "Aus den Belegen im Zeitraum, je Beleg gerundet wie gedruckt. Einzelne Cent können von Umsatz netto und den Tagesabschlüssen abweichen.",
+      "notTaxable": "Nicht in der Tabelle, weil nicht steuerbar: {{items}}.",
+      "title": "Umsatzsteuer je Satz",
+      "empty": "Keine steuerbaren Umsätze im Zeitraum.",
+      "rate": "Steuersatz",
+      "net": "Netto",
+      "amount": "Umsatzsteuer",
+      "gross": "Brutto"
+    },
+    "cash": {
+      "title": "Kassendifferenz je Tag",
+      "note": "Aus den Tagesabschlüssen: gezählter Bestand minus Sollbestand.",
+      "empty": "Kein Tagesabschluss im Zeitraum.",
+      "surplus": "Überschuss",
+      "closings_one": "{{count}} Abschluss",
+      "closings_other": "{{count}} Abschlüsse",
+      "day": "Tag",
+      "shortfall": "Fehlbetrag",
+      "balance": "Saldo"
+    },
+    "vouchers": {
+      "note": "Ganzer Betrieb, Stand heute, frühestes Ablaufdatum zuerst. Codes sind gekürzt.",
+      "shown": "Gezeigt: {{shown}} von {{total}}.",
+      "title": "Offene Gutscheine",
+      "empty": "Kein offener Gutschein.",
+      "validUntil": "Gültig bis",
+      "totalOfAll": "Summe aller {{total}}",
+      "voucher": "Gutschein",
+      "sold": "Verkauft",
+      "balance": "Restwert",
+      "showAll": "Alle zeigen",
+      "showLess": "Weniger zeigen",
+      "showAllName": "Alle zeigen: alle geladenen offenen Gutscheine",
+      "showLessName": "Weniger zeigen: nur die ersten zehn offenen Gutscheine"
+    },
+    "late": {
+      "under24": "Unter 24 Stunden vor Beginn",
+      "earlier": "24 Stunden oder früher",
+      "afterStart": "Erst nach Beginn eingetragen",
+      "unknown": "Zeitpunkt unbekannt",
+      "automatic": "Nicht in der Summe: automatisch oder durch das Team freigegeben",
+      "title": "Stornos unter 24 Stunden",
+      "note": "Stornos durch Gäste für Termine im Zeitraum, nach dem Zeitpunkt der Absage im Verlauf. Ohne Absagen durch den Betrieb und ohne bereinigte Treatwell-Dubletten.",
+      "empty": "Kein Storno durch Gäste im Zeitraum.",
+      "total": "Summe durch Gäste",
+      "cancellation": "Absage",
+      "count": "Stornos",
+      "share": "Anteil"
+    },
+    "sick": {
+      "note": "Tage laut Dienstplan, alle Personen am Standort zusammen. Ohne Namen und Gründe.",
+      "current": "Im Zeitraum",
+      "previous": "Im Vergleichszeitraum",
+      "title": "Krankenstand",
+      "period": "Zeitraum",
+      "days": "Tage"
+    },
+    "total": "Summe",
+    "net": "netto {{amount}}"
+  },
+  "compare": {
+    "documentTitle": "Management-Bericht {{location}} {{from}} bis {{until}}",
+    "benchmarkTitle": "{{group}}, {{spas}} Spas · {{from}} bis {{until}}",
+    "benchmarkSummary_one": "{{count}} Kennzahl im stärksten Viertel, {{levers}} Hebel schlechter als die Mitte.",
+    "benchmarkSummary_other": "{{count}} Kennzahlen im stärksten Viertel, {{levers}} Hebel schlechter als die Mitte.",
+    "info": "Vergleich: {{comparison}} · {{from}} bis {{until}}",
+    "weakLoad": "Schwach: unter {{percent}} % ausgelastet. Das sind die Lücken für Aktionen.",
+    "forecast": "Stand heute, {{date}}: nur, was schon gebucht ist.",
+    "noShift": "{{day}} {{daypart}}: kein Dienst",
+    "unchanged": "→ unverändert",
+    "middle": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}}",
+    "middleLowerIsBetter": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}} (weniger ist besser)",
+    "rating": {
+      "top": "Stärkstes Viertel",
+      "aboveMedian": "Besser als die Mitte",
+      "belowMedian": "Schlechter als die Mitte",
+      "bottom": "Schwächstes Viertel",
+      "noData": "Keine Daten"
+    },
+    "choice": {
+      "previous": "Zeitraum davor",
+      "month": "Vormonat",
+      "year": "Vorjahr"
+    },
+    "fromZero": "{{arrow}} von 0",
+    "points": "{{value}} Prozentpunkte"
+  },
+  "analysisFinding": {
+    "cause": "Mögliche Ursache: {{cause}}",
+    "markName": "Kachel {{kpi}} im Bericht zeigen"
+  },
+  "analysisState": {
+    "failed": "Die KI war nicht erreichbar oder hat eine Zahl genannt, die nicht im Bericht steht. Erneut versuchen oder die Zahlen im Bericht selbst lesen.",
+    "tooSlow": "Die Auswertung dauert länger als üblich. Erneut versuchen oder die Zahlen im Bericht selbst lesen.",
+    "questionCount": "{{length}} von {{max}} Zeichen"
+  },
+  "analysisCopy": {
+    "heading": "KI-Auswertung, {{title}}",
+    "finding": "- {{observation}}{{newline}}  Mögliche Ursache (Vermutung): {{cause}}{{newline}}  Kennzahl: {{kpi}}",
+    "focusWithQuestion": "Schwerpunkt {{focus}} · Frage: {{question}}",
+    "focus": "Schwerpunkt {{focus}}",
+    "successSign": "Woran Sie den Erfolg sehen: {{sign}}"
+  },
+  "quickRange": {
+    "thisMonth": "Dieser Monat",
+    "lastMonth": "Letzter Monat",
+    "thisQuarter": "Dieses Quartal",
+    "thisYear": "Dieses Jahr",
+    "lastTwelveMonths": "Letzte 12 Monate",
+    "custom": "Eigener Zeitraum"
+  },
+  "analysisFocus": {
+    "overall": "Gesamt",
+    "revenueAndProfit": "Umsatz und Ertrag",
+    "utilizationAndRoster": "Auslastung und Dienstplan",
+    "guestsAndLoyalty": "Gäste und Bindung",
+    "offerAndPrices": "Angebot und Preise"
+  },
+  "thresholds": {
+    "introText": "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb."
+  },
+  "compareWith": {
+    "previous": {
+      "value": "Vorperiode {{value}}",
+      "unchangedSpoken": "unverändert gegenüber der Vorperiode",
+      "roseFromZero": "gestiegen, Vorperiode war 0",
+      "fellFromZero": "gesunken, Vorperiode war 0",
+      "above": "{{amount}} über der Vorperiode",
+      "below": "{{amount}} unter der Vorperiode"
+    },
+    "month": {
+      "value": "Vormonat {{value}}",
+      "unchangedSpoken": "unverändert gegenüber dem Vormonat",
+      "roseFromZero": "gestiegen, Vormonat war 0",
+      "fellFromZero": "gesunken, Vormonat war 0",
+      "above": "{{amount}} über dem Vormonat",
+      "below": "{{amount}} unter dem Vormonat"
+    },
+    "year": {
+      "value": "Vorjahr {{value}}",
+      "unchangedSpoken": "unverändert gegenüber dem Vorjahr",
+      "roseFromZero": "gestiegen, Vorjahr war 0",
+      "fellFromZero": "gesunken, Vorjahr war 0",
+      "above": "{{amount}} über dem Vorjahr",
+      "below": "{{amount}} unter dem Vorjahr"
+    }
+  },
+  "dayPart": {
+    "morning": "Vormittag",
+    "midday": "Mittag",
+    "afternoon": "Nachmittag",
+    "evening": "Abend"
+  },
+  "benchmark": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate"
+  }
+}

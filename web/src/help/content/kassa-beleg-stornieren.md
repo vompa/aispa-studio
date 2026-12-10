@@ -57,7 +57,7 @@ Auf **Stornieren** klicken.
 - Mit der offenen Rechnung gibt es drei Möglichkeiten:
   - Die Rechnung neu bezahlen.
   - Jede Position (eine Zeile der Rechnung) ändern oder entfernen.
-  - Mit **Verwerfen** die ganze Rechnung entfernen.
+  - Mit **Verwerfen** die Rechnung abschließen: Die offenen Positionen fallen weg. Beleg und Stornobeleg bleiben erhalten. Das geht nur, wenn auf keine Position noch etwas bezahlt ist.
 - Eingelöste Gutscheine bekommen ihren Wert zurück. Mit dem Beleg verkaufte Gutscheine sind danach ungültig.
 - Bei Zahlung am angebundenen Kartenterminal schickt die Kassa die Gutschrift von selbst an das Terminal.
 - Bar Bezahltes aus der Lade zurückgeben.
@@ -75,10 +75,11 @@ Unter „Belege“ nennt die Karte über **Beleg stornieren**, was online bezahl
 
 Steht dort „Nicht erstattet: …“, klickt die Kassenaufsicht auf **Erstattung erneut anstoßen**. „Kassenaufsicht“ heißt: jeden Beleg stornieren und Bargeld aus der Lade entnehmen.
 
-Alle Online-Zahlungen des Standorts zeigt das Weltkugel-Symbol **Online-Zahlungen**. Das Symbol steht oben in der Kassa, neben dem Menü **Ausgabe**. Die Karte listet die neuesten 100 online gekauften Gutscheine mit Stand und Beleg. Der Stand ist einer von diesen:
+Alle Online-Zahlungen des Standorts zeigt das Weltkugel-Symbol **Online-Zahlungen**. Das Symbol steht oben in der Kassa, neben dem Menü **Ausgabe**. Die Karte listet online gekaufte Gutscheine mit Stand und Beleg. Zuerst stehen alle offenen Fälle, danach die neuesten 100. Der Stand ist einer von diesen:
 
 - „Ausgestellt“
-- „Bezahlt, aber nicht ausgestellt“
+- „Bezahlt, nicht ausgestellt“, in Rot mit dem Grund
+- „Bezahlt, aber nicht ausgestellt“ bei älteren Bestellungen
 - „Storniert und erstattet“
 
 Darunter stehen die Erstattungen mit Beleg, Stornobeleg und Stand. Fehlgeschlagenes steht in Rot. Die Karte dient nur zum Nachsehen. Erstatten geht weiterhin über das Storno des Belegs.

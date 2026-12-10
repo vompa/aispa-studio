@@ -154,7 +154,7 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "Pause kürzer als 30 Minuten."));
             Assert.False(Named<Control>(window, "TeamList").IsEffectivelyVisible);
             Assert.False(Named<Control>(window, "Footer").IsEffectivelyVisible);
-            Assert.Equal("Lena Huber, Di. 20.10.", VisibleNamed<TextBlock>(window, "TimeDayHeading").Text);
+            Assert.Equal("Lena Huber, Di. 20.10.", VisibleNamed<SidePanel>(window, "TimesDayPanel").Title);
             return team;
         }, api);
     }

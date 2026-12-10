@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -173,17 +174,29 @@ public partial class CustomersViewModel
 
     /// <summary>Alle Termine (höchstens die letzten 100) unter dem Verlauf, aufgeklappt mit „Alle Termine“.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisitsCutHint))]
     public partial bool ShowAllVisits { get; set; }
 
     [RelayCommand]
     private void ToggleAllVisits() => ShowAllVisits = !ShowAllVisits;
 
+    /// <summary>Zahl bei „Alle Termine“; nie kleiner als die Liste (ältere gespeicherte Antwort, ohne Verbindung vorgemerkte Termine).</summary>
+    public int AppointmentTotal => Math.Max(Insights?.AppointmentCount ?? 0, Visits.Count);
+
+    /// <summary>Nur bei aufgeklappter Liste und nur, wenn der Server mehr Termine zählt, als die Liste enthält.</summary>
+    public string? VisitsCutHint => ShowAllVisits && Visits.Count > 0 && AppointmentTotal > Visits.Count
+        ? T(TextKeys.Keys.Customers.View.VisitsCut, new { shown = Visits.Count })
+        : null;
+
     private string? EmployeeName(Guid id) =>
         _employeeNames?.GetValueOrDefault(id) ?? Insights?.Employees.FirstOrDefault(e => e.EmployeeId == id)?.Name;
 
-    private string VisitText(AppointmentDto a) => EmployeeName(a.EmployeeId) is { } person ? $"{a.TreatmentName} bei {person}" : a.TreatmentName;
+    private string TreatmentText(AppointmentDto a) => CustomerOverviewViewModel.TreatmentText(a, Translator);
 
-    private string RecentText(AppointmentDto a, Guid? mainPerson) => a.EmployeeId == mainPerson ? a.TreatmentName : VisitText(a);
+    private string VisitText(AppointmentDto a) =>
+        EmployeeName(a.EmployeeId) is { } person ? T(TextKeys.Keys.Customers.History.VisitWith, new { treatment = TreatmentText(a), person }) : TreatmentText(a);
+
+    private string RecentText(AppointmentDto a, Guid? mainPerson) => a.EmployeeId == mainPerson ? TreatmentText(a) : VisitText(a);
 
     private static string When(AppointmentDto a, TimeZoneInfo zone) => DayLayout.Local(a.Start, zone).ToString("ddd d.M. · HH:mm", GermanDates);
 
@@ -193,20 +206,24 @@ public partial class CustomersViewModel
     public static string ShortDate(DateOnly date, DateOnly today) => date.ToString(date.Year == today.Year ? "d.M." : "d.M.yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>„heute“, „morgen“, „in 3 Tagen“, ab zwei Wochen „in 5 Wochen“.</summary>
-    public static string RelativeDays(int days) => days switch
+    public static string RelativeDays(int days, ITranslator? translator = null)
     {
-        <= 0 => "heute",
-        1 => "morgen",
-        < 14 => $"in {days} Tagen",
-        _ => $"in {days / 7} Wochen",
-    };
+        var texts = translator ?? Translations.German;
+        return days switch
+        {
+            <= 0 => texts.Translate(TextKeys.Keys.Customers.History.Today),
+            1 => texts.Translate(TextKeys.Keys.Customers.History.Tomorrow),
+            < 14 => texts.Translate(TextKeys.Keys.Customers.History.InDays, new { count = days }),
+            _ => texts.Translate(TextKeys.Keys.Customers.History.InWeeks, new { count = days / 7 }),
+        };
+    }
 
     /// <summary>Die Person mit mehr als der Hälfte aller Besuche (der Server zählt sie in <see cref="CustomerInsights.Employees"/>), sonst null.</summary>
     private static CustomerEmployeeVisits? MainPerson(CustomerInsights? insights) =>
         insights?.Employees.MaxBy(e => e.Visits) is { } top && top.Visits * 2 > insights.Employees.Sum(e => e.Visits) ? top : null;
 
     /// <summary>Vergangene Termine tragen nur abweichende Zustände (nicht erschienen, storniert, noch eingecheckt) als Pille.</summary>
-    private static string? PastStatus(AppointmentDto a) =>
+    private string? PastStatus(AppointmentDto a) =>
         a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled or AppointmentStatus.CheckedIn ? StatusText(a.Status) : null;
 
     private void ShowTimeline(List<AppointmentDto> appointments, DateTimeOffset now, TimeZoneInfo zone)
@@ -216,16 +233,16 @@ public partial class CustomersViewModel
         var today = LocalDate(now, zone);
         var upcoming = appointments.Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn).OrderBy(a => a.Start).ToList();
         NextVisit = upcoming.FirstOrDefault() is { } next
-            ? new NextVisitEntry(When(next, zone), RelativeDays(LocalDate(next.Start, zone).DayNumber - today.DayNumber), VisitText(next))
+            ? new NextVisitEntry(When(next, zone), RelativeDays(LocalDate(next.Start, zone).DayNumber - today.DayNumber, Translator), VisitText(next))
             : null;
         foreach (var a in upcoming.Skip(1).Take(2))
         {
-            LaterEntries.Add(new TimelineEntry(When(a, zone), a.TreatmentName));
+            LaterEntries.Add(new TimelineEntry(When(a, zone), TreatmentText(a)));
         }
 
         // „Zuletzt“ zeigt drei Termine (Auftraggeber, 10.11.2026); ältere stehen unter „Alle Termine“ und auf der Seite „Verlauf“.
         var main = MainPerson(Insights);
-        MainPersonText = main is null ? null : $"meist bei {main.Name}";
+        MainPersonText = main is null ? null : T(TextKeys.Keys.Customers.View.MainPersonText, new { name = main.Name });
         foreach (var a in appointments.Where(a => a.Start <= now).OrderByDescending(a => a.Start).Take(3))
         {
             RecentEntries.Add(new TimelineEntry(
@@ -241,29 +258,31 @@ public partial class CustomersViewModel
         SideChips.Clear();
         foreach (var package in insights?.Packages ?? [])
         {
-            var text = $"Paket {package.TreatmentName}: {package.UnitsLeft} von {package.Units} offen";
-            SideChips.Add(new PreferenceChip(text, Tip: text + ValidUntil(package.ValidUntil)));
+            var values = new { treatment = package.TreatmentName, left = package.UnitsLeft, total = package.Units, date = LongDate(package.ValidUntil) };
+            var text = T(TextKeys.Keys.Customers.History.Package, values);
+            SideChips.Add(new PreferenceChip(text, Tip: package.ValidUntil is null ? text : T(TextKeys.Keys.Customers.History.PackageValid, values)));
         }
 
         foreach (var voucher in insights?.Vouchers ?? [])
         {
             var balance = Money.Format(voucher.Balance, voucher.Currency);
+            var tip = new { name = voucher.TreatmentName ?? T(TextKeys.Keys.Customers.History.ValueVoucher), code = voucher.CodeEnd, balance, date = LongDate(voucher.ValidUntil) };
             SideChips.Add(new PreferenceChip(
-                voucher.TreatmentName is { } treatment ? $"Gutschein {treatment} {balance}" : $"Gutschein {balance}",
-                Tip: $"{voucher.TreatmentName ?? "Wertgutschein"} …{voucher.CodeEnd}: {balance} offen{ValidUntil(voucher.ValidUntil)}"));
+                voucher.TreatmentName is { } treatment ? T(TextKeys.Keys.Customers.History.VoucherChipTreatment, new { treatment, balance }) : T(TextKeys.Keys.Customers.History.VoucherChip, new { balance }),
+                Tip: voucher.ValidUntil is null ? T(TextKeys.Keys.Customers.History.VoucherTip, tip) : T(TextKeys.Keys.Customers.History.VoucherTipValid, tip)));
         }
 
         if (insights?.Purchases is [var last, ..] purchases)
         {
             SideChips.Add(new PreferenceChip(
-                $"Letzter Kauf: {PurchaseText(last)}",
+                T(TextKeys.Keys.Customers.History.LastPurchase, new { purchase = PurchaseText(last) }),
                 Tip: string.Join("\n", purchases.Select(p => $"{p.Date.ToString("d.M.yyyy", CultureInfo.InvariantCulture)} · {PurchaseText(p)}"))));
         }
 
         RaiseSections();
     }
 
-    private static string ValidUntil(DateOnly? until) => until is { } date ? $", gültig bis {date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}" : "";
+    private static string LongDate(DateOnly? date) => date?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "";
 
     /// <summary>„Massageöl 2× · 24,00 €“.</summary>
     private static string PurchaseText(GuestPurchase purchase) =>

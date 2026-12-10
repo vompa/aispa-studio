@@ -74,7 +74,7 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "Alle 7"));
             Assert.True(Shows(window, "Unbesetzt 3"));
             Assert.True(Shows(window, "Schaltet etwas frei 2"));
-            Assert.True(Shows(window, "Niemand eingetragen"));
+            Assert.True(Shows(window, UiText.T("rights.table.textBlock4.text")));
             Assert.False(Shows(window, "Prüft die API zusätzlich zur Rolle"));
             Assert.NotNull(ButtonByName(window, "Person für Tresor eintragen"));
             return team;

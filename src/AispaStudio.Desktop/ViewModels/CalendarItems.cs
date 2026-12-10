@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -65,6 +66,9 @@ public sealed record ClosureChipInfo(ClosureKind Kind, string Text, string Compa
 /// <summary>Eine Spalte im Tageskalender: eine Person oder ein Raum.</summary>
 public sealed class CalendarColumn(Guid id, string title, string color, string subtitle = "", bool isRoom = false) : INotifyPropertyChanged
 {
+    /// <summary>Der Übersetzer der berechneten Texte.</summary>
+    public ITranslator Texts { get; init; } = Translations.German;
+
     private ColumnAlert? _alert;
     private string? _noteText;
 
@@ -152,7 +156,9 @@ public sealed class CalendarColumn(Guid id, string title, string color, string s
     public bool CanClick => CanFilter || IsDay;
 
     /// <summary>Hinweis am Kopf: „Alle Termine von Lena Huber der nächsten 7 Tage“ bzw. „Klick: zu diesem Tag“.</summary>
-    public string? FilterTip => IsDay ? "Klick: zu diesem Tag" : $"Klick: alle Termine von {Title} der nächsten {CalendarFilter.Days} Tage";
+    public string? FilterTip => IsDay
+        ? Texts.Translate(TextKeys.Keys.Calendar.Column.OpenDayTip)
+        : Texts.Translate(TextKeys.Keys.Calendar.Column.FilterTip, new { title = Title, days = CalendarFilter.Days });
 
     /// <summary>Raum für mehr als eine Person (Paarraum): im Kopf das Symbol Personen-Paar statt der Tür; die Art steht im Hinweis.</summary>
     public bool IsCouple { get; init; }
@@ -175,7 +181,9 @@ public sealed class CalendarColumn(Guid id, string title, string color, string s
             if (IsRoom && !IsDay && !IsArea)
             {
                 var appointments = Items.Count(i => i.Appointment is not null);
-                lines.Add(new HeaderTipLine(Icons.Calendar, appointments switch { 0 => "Keine Termine heute", 1 => "1 Termin heute", var n => $"{n} Termine heute" }));
+                lines.Add(new HeaderTipLine(Icons.Calendar, appointments == 0
+                    ? Texts.Translate(TextKeys.Keys.Calendar.Column.NoAppointmentsToday)
+                    : Texts.Translate(TextKeys.Keys.Calendar.Column.AppointmentsToday, new { count = appointments })));
             }
 
             if (NoteText is { } note)
@@ -245,7 +253,7 @@ public sealed class CalendarColumn(Guid id, string title, string color, string s
     /// <summary>Offene Termine, obwohl die Person nicht da ist (bzw. der Raum gesperrt ist); der Spaltenkopf nennt sie.</summary>
     public int Affected { get; init; }
 
-    public string AffectedText => Affected == 1 ? "1 Termin umbuchen" : $"{Affected} Termine umbuchen";
+    public string AffectedText => Texts.Translate(TextKeys.Keys.Calendar.Column.Rebook, new { count = Affected });
 
     public bool HasAffected => Affected > 0;
 
@@ -288,9 +296,12 @@ public sealed record CalendarStripe(double Top, double Height, string Text, Stri
     /// <summary>Voller Text als Hover-Karte, auch wenn der Streifen ihn nicht zeigen kann oder kürzen muss.</summary>
     public string? Tip { get; init; }
 
+    /// <summary>Letzte Zeile von <see cref="Tip"/> an der Raumpflege: was ein Klick tut.</summary>
+    public string? ClickHint { get; init; }
+
     /// <summary>Name für Screenreader: der Hinweis in einer Zeile, ohne die Klick-Anleitung der Raumpflege.</summary>
     public string? AccessibleName => Tip is null ? null
-        : string.Join(", ", Tip.Split('\n').Where(line => !line.StartsWith("Klick:", StringComparison.Ordinal)));
+        : string.Join(", ", Tip.Split('\n').Where(line => line != ClickHint));
 
     public AppointmentDto? Appointment { get; init; }
 
@@ -321,6 +332,9 @@ public sealed record CalendarNoteItem(Guid Id, double Top, string Time, string T
 {
     public double Opacity => Done ? 0.55 : 1;
 
+    /// <summary>Der Übersetzer der berechneten Texte.</summary>
+    public ITranslator Texts { get; init; } = Translations.German;
+
     public double Height { get; init; } = DayLayout.NoteHeight;
 
     /// <summary>Steht neben einem Termin oder einer Sperrzeit schmaler am rechten Rand, sonst in voller Breite.</summary>
@@ -330,7 +344,7 @@ public sealed record CalendarNoteItem(Guid Id, double Top, string Time, string T
     public string Tip => $"{Time} {Text}";
 
     /// <summary>Name für Screenreader, damit der Zettel nicht wie ein Termin klingt: „Zettel 13:15 Herr Lang ruft zurück“, abgehakt mit „, erledigt“.</summary>
-    public string AccessibleName => $"Zettel {Tip}{(Done ? ", erledigt" : "")}";
+    public string AccessibleName => Texts.Translate(Done ? TextKeys.Keys.Calendar.Card.NoteNameDone : TextKeys.Keys.Calendar.Card.NoteName, new { tip = Tip });
 }
 
 /// <summary>Senkrechte Lage in Pixeln innerhalb des sichtbaren Tagesausschnitts.</summary>
@@ -348,6 +362,9 @@ public sealed record CalendarItem(
     AppointmentStatus? Status,
     AppointmentDto? Appointment) : INotifyPropertyChanged
 {
+    /// <summary>Der Übersetzer der berechneten Texte.</summary>
+    public ITranslator Texts { get; init; } = Translations.German;
+
     private bool _isSelected;
     private bool _isGroupHighlighted;
     private bool _isGapHighlighted;
@@ -431,8 +448,10 @@ public sealed record CalendarItem(
 
     private IEnumerable<string> MetaParts(bool withTime) => new[]
     {
-        IsOverdue ? $"überfällig {OverdueMinutes} Min." : null, IsAffected ? "umbuchen" : null, StatusText, LateLabel, ConfirmedLabel, IsPending ? "vorgemerkt" : null,
-        withTime ? TimeText : null, GroupLabel ?? (IsGroup ? "gemeinsam" : null), SeriesLabel, SourceLabel,
+        IsOverdue ? Texts.Translate(TextKeys.Keys.Calendar.Card.Overdue, new { minutes = OverdueMinutes }) : null,
+        IsAffected ? Texts.Translate(TextKeys.Keys.Calendar.Card.Rebook) : null, StatusText, LateLabel, ConfirmedLabel,
+        IsPending ? Texts.Translate(TextKeys.Keys.Calendar.Card.Pending) : null,
+        withTime ? TimeText : null, GroupLabel ?? (IsGroup ? Texts.Translate(TextKeys.Keys.Calendar.Card.Together) : null), SeriesLabel, SourceLabel,
     }.Where(s => !string.IsNullOrEmpty(s))!;
 
     /// <summary>Begonnen, aber noch nicht eingecheckt: so viele Minuten.</summary>
@@ -535,13 +554,13 @@ public sealed record CalendarItem(
     public double Opacity => IsLifted ? 0.35 : IsFaded ? 0.22 : IsPending ? 0.6 : Status is AppointmentStatus.Completed or AppointmentStatus.NoShow ? 0.75 : 1;
 
     /// <summary>Gebucht bleibt ohne Text; eine Vormerkung aus dem Posteingang heißt „Vorgemerkt“ (ADR 0083).</summary>
-    public string StatusText => Appointment is { HeldSince: not null, Status: AppointmentStatus.Booked } ? HeldName
-        : IsRunning ? RunningName
-        : Status is { } status and not AppointmentStatus.Booked ? StatusName(status) : "";
+    public string StatusText => Appointment is { HeldSince: not null, Status: AppointmentStatus.Booked } ? HeldName(Texts)
+        : IsRunning ? RunningName(Texts)
+        : Status is { } status and not AppointmentStatus.Booked ? StatusName(status, Texts) : "";
 
-    public const string HeldName = "Vorgemerkt";
+    public static string HeldName(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Status.Held);
 
-    public const string RunningName = "Läuft";
+    public static string RunningName(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Status.Running);
 
     /// <summary>Die Person hat in der Handy-App „begonnen“ gemeldet (Slice 106).</summary>
     private bool IsRunning => Appointment is { StartedAt: not null, Status: AppointmentStatus.CheckedIn };
@@ -550,7 +569,7 @@ public sealed record CalendarItem(
     /// Name für Screenreader: Beginn, Gast, Behandlung und Status („10:30 Brigitte Müller, Hot-Stone-Massage, Gebucht“), bei Sperrzeiten Beginn, Grund und Art
     /// („12:30 Schulung Peeling, Gesperrt“). Ende, Kennzeichen und Hinweise stehen in der Hover-Karte.
     /// </summary>
-    public string AccessibleName => $"{TimeText.Split('–')[0]} " + string.Join(", ", new[] { Title, Subtitle, IsRunning ? RunningName : Status is { } status ? StatusName(status) : null }
+    public string AccessibleName => $"{TimeText.Split('–')[0]} " + string.Join(", ", new[] { Title, Subtitle, IsRunning ? RunningName(Texts) : Status is { } status ? StatusName(status, Texts) : null }
         .Where(s => !string.IsNullOrEmpty(s)));
 
     private void Set(ref bool field, bool value, string name)
@@ -562,14 +581,14 @@ public sealed record CalendarItem(
         }
     }
 
-    public static string StatusName(AppointmentStatus status) => status switch
+    public static string StatusName(AppointmentStatus status, ITranslator? translator = null) => (translator ?? Translations.German).Translate(status switch
     {
-        AppointmentStatus.CheckedIn => "Eingecheckt",
-        AppointmentStatus.Completed => "Erledigt",
-        AppointmentStatus.NoShow => "Nicht erschienen",
-        AppointmentStatus.Cancelled => "Storniert",
-        _ => "Gebucht",
-    };
+        AppointmentStatus.CheckedIn => TextKeys.Keys.Calendar.Status.CheckedIn,
+        AppointmentStatus.Completed => TextKeys.Keys.Calendar.Status.Completed,
+        AppointmentStatus.NoShow => TextKeys.Keys.Calendar.Status.NoShow,
+        AppointmentStatus.Cancelled => TextKeys.Keys.Calendar.Status.Cancelled,
+        _ => TextKeys.Keys.Calendar.Status.Booked,
+    });
 }
 
 public enum GuestFlagKind
@@ -609,8 +628,11 @@ public enum GuestFlagKind
 /// <summary>Wunsch „Therapeutin“ oder „Therapeut“ zur Auswahl; <c>Value</c> null ist „egal“.</summary>
 public sealed record GenderChoice(TherapistGender? Value, string Label)
 {
-    public static IReadOnlyList<GenderChoice> All { get; } =
-        [new(null, "egal"), new(TherapistGender.Female, "Therapeutin"), new(TherapistGender.Male, "Therapeut")];
+    public static IReadOnlyList<GenderChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [new(null, text.Translate(TextKeys.Keys.Choice.Gender.Any)), new(TherapistGender.Female, text.Translate(TextKeys.Keys.Choice.Gender.Female)), new(TherapistGender.Male, text.Translate(TextKeys.Keys.Choice.Gender.Male))];
+    }
 
     public override string ToString() => Label;
 }
@@ -705,11 +727,8 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
 
     public bool HasTag => Tag is not null;
 
-    public bool IsRegular => Tag == RegularTag;
-
-    public const string RegularTag = "Stammgast";
-
-    public const string NewTag = "Erstbesuch";
+    /// <summary>Das Etikett nennt den Stammgast (sonst den Erstbesuch).</summary>
+    public bool IsRegular { get; init; }
 
     /// <summary>Erste Zeile der Textfassung: „Steffi Huber ♀ · Stammgast · Eingecheckt“.</summary>
     public string Headline => string.Join(" · ", new[] { Symbol is null ? Title : $"{Title} {Symbol}", Tag, Status }.Where(p => !string.IsNullOrEmpty(p)));
@@ -732,6 +751,10 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
 
     public bool HasNote => !string.IsNullOrEmpty(Note);
 
+    public ITranslator? Texts { get; init; }
+
+    private string Say(string key, string? text) => (Texts ?? Translations.German).Translate(key, new { text });
+
     public string ToText() => string.Join("\n", new[] { Headline, Treatment, When }
         .Concat(Alerts)
         .Concat(Infos)
@@ -739,10 +762,10 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
         .Concat(Appointment.Select(f => $"{f.Label}: {f.Value}"))
         .Concat(Flags.Select(f => f.Tip))
         .Concat(Guest.Select(f => $"{f.Label}: {f.Value}"))
-        .Append(HasFlow ? $"Ablauf: {Flow}" : null)
-        .Append(Preparation is null ? null : $"Vorbereitung: {Preparation}")
-        .Append(Serving is null ? null : $"Bereitstellen: {Serving}")
-        .Append(Note is null ? null : $"Notiz: {Note}")
+        .Append(HasFlow ? Say(TextKeys.Keys.Calendar.HoverText.Flow, Flow) : null)
+        .Append(Preparation is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Preparation, Preparation))
+        .Append(Serving is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Serving, Serving))
+        .Append(Note is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Note, Note))
         .Where(l => !string.IsNullOrEmpty(l)));
 }
 

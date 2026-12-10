@@ -24,7 +24,7 @@ Die Bestätigung drucken, speichern oder dem Gast per Mail schicken:
 - Titel „Terminbestätigung“ und der Gast.
 - Der Tag mit Wochentag und eine Tabelle mit Zeit, Behandlung, Dauer, Person und Preis. Die Person steht nur mit dem Vornamen.
 - „Wo“: Standort mit Anschrift.
-- „Absagen“: Datum und Uhrzeit der Stornofrist des Standorts und der Hinweistext des Standorts.
+- „Absagen“: Datum und Uhrzeit der Stornofrist des Standorts und der Hinweistext des Standorts. Ist die Frist beim Erstellen vorbei, steht dort ohne Datum: „Die Frist für eine kostenlose Absage oder Verschiebung ist abgelaufen.“
 - „Was mitbringen“: der Gästehinweis der Behandlung, zum Beispiel „Bitte Badekleidung mitbringen.“ Bei mehreren Behandlungen stehen die Hinweise mit den Namen der Behandlungen.
 - Der Fuß zeigt „Erstellt am … von …“.
 

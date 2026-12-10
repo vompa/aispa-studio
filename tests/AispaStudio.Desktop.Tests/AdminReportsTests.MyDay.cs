@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using static AispaStudio.Desktop.Tests.ReportSample;
 
@@ -6,10 +7,11 @@ namespace AispaStudio.Desktop.Tests;
 /// <summary>„Mein Tag“ (Masken-Überarbeitung P9): Kopf der Karte, Statuszeile je Termin, Gerät zum Abhaken und Vorlieben nur einmal.</summary>
 public sealed partial class AdminReportsTests
 {
-    private static async Task<TreatmentCardRow> OpenLavaCard(StubApi? api = null)
+    private static Task<TreatmentCardRow> OpenLavaCard(StubApi? api = null) => OpenCard(api ?? AddReports(new StubApi()), LavaDay());
+
+    private static async Task<TreatmentCardRow> OpenCard(StubApi api, DayPlanDto day)
     {
-        api ??= AddReports(new StubApi());
-        api.On(DayPlanRoute, LavaDay());
+        api.On(DayPlanRoute, day);
         var reports = Reports(api);
         await reports.EnsureLoadedAsync();
         await reports.DayPlan.ShowAsync(reports.SelectedLocation!, reports.Date!.Value);
@@ -54,9 +56,23 @@ public sealed partial class AdminReportsTests
         var card = await OpenLavaCard();
 
         Assert.Equal("Das wünscht sich Anna", card.WishesHeading);
-        Assert.Equal(["Druck: fest", "Duft: Lavendel", "Fokus: Nacken", "Wenig Gespräch"], card.Wishes);
+        Assert.Equal(["Druck: fest", "Duft: Lavendel", "Fokus: Nacken", UiText.T("day.planReport.checkBox.content")], card.Wishes);
         Assert.Equal(["Letzte Notiz (09.10., Lisa): Nacken verspannt"], card.TodoNotes);
         Assert.Equal(["Steine aufheizen", "Steinwärmer bereitstellen"], card.Todo.Select(t => t.Text));
+        Assert.True(card.ShowWishes);
+
+        // Gast ohne Namen: weder Besuchsangabe noch Vorlieben, und gespeichert wird nichts auf die buchende Person.
+        var day = LavaDay();
+        var api = AddReports(new StubApi());
+        var unnamed = await OpenCard(api, day with
+        {
+            Cards = [day.Cards[0] with { PlaceholderGuest = 1, CustomerName = "Gast 1 · Name folgt", VisitNumber = 0, LastVisit = null, Occasion = null }],
+        });
+        await unnamed.SavePreferencesCommand.ExecuteAsync(null);
+
+        Assert.Equal("Gast 1 · Name folgt", unnamed.Guest);
+        Assert.False(unnamed.ShowWishes);
+        Assert.DoesNotContain(api.Calls, c => c.Route.Contains("/preferences"));
     }
 
     [Fact]

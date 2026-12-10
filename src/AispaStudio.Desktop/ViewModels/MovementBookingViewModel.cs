@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,10 +36,10 @@ public sealed record MovementTarget(string Key, string Label)
 public sealed record MovementPreset(StockMovementKind? Kind = null, Guid? ItemId = null, Guid? PlaceId = null, Guid? TargetPlaceId = null);
 
 /// <summary>
-/// Seitenleiste „Bewegung buchen“ (R05 Slice 101) nach <c>MovementPanel.tsx</c> und Design-Brief 5.12: Art als Reiter (Wareneingang, Nachfüllen, Umbuchen, Korrektur), Material,
+/// Seitenleiste „Bewegung buchen“ (R05 Slice 101) nach <c>MovementPanel.tsx</c> und Design-Brief 5.12: Art als Optionsfelder (Wareneingang, Nachfüllen, Umbuchen, Korrektur), Material,
 /// Lagerort vorbelegt, Menge und je Art die weiteren Angaben. Die Inventur hat einen eigenen Reiter, Verbrauch und Verkauf bucht das System. Bei nur einem Lagerort entfällt die Wahl.
 /// </summary>
-public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarget
+public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocusTarget, IEditableArea
 {
     public const string ItemField = "MovementItemField";
 
@@ -56,8 +57,13 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     private readonly StockViewModel _owner;
     private readonly IWorkstationApi _api;
     private bool _applying;
+    private bool _closing;
+    private bool _reopening;
 
-    internal MovementBookingViewModel(StockViewModel owner, IWorkstationApi api)
+    /// <summary>Die Eingaben, wie sie vorbelegt (oder nach dem Buchen geleert) waren; ohne Leiste <c>null</c>.</summary>
+    private Entries? _preset;
+
+    internal MovementBookingViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(UnitCostLabel), nameof(PlaceLabel), nameof(TargetLabel), nameof(AmountLabel), nameof(AmountHelp), nameof(ReasonLabel))
     {
         _owner = owner;
         _api = api;
@@ -71,8 +77,9 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
     public ObservableCollection<StockPackageChoice> PackageOptions { get; } = [];
 
+    /// <summary>Die Leiste steht offen. Das Kreuz und Esc setzen den Wert aus der Ansicht auf falsch; mit eigenen Eingaben wird dann erst gefragt.</summary>
     [ObservableProperty]
-    public partial bool IsOpen { get; private set; }
+    public partial bool IsOpen { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReceipt), nameof(IsRefill), nameof(IsTransfer), nameof(IsCorrection), nameof(ShowTarget), nameof(ShowReceiptFields), nameof(AmountLabel),
@@ -137,13 +144,30 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     [NotifyCanExecuteChangedFor(nameof(BookCommand))]
     public partial bool IsBusy { get; private set; }
 
-    public bool IsReceipt => Kind == StockMovementKind.GoodsReceipt;
+    /// <summary>Die vier Optionsfelder der Art. Gesetzt wird über den Haken, damit auch die Pfeiltasten der Gruppe (Brief 5.2) die Art wechseln.</summary>
+    public bool IsReceipt
+    {
+        get => Kind == StockMovementKind.GoodsReceipt;
+        set => Choose(StockMovementKind.GoodsReceipt, value);
+    }
 
-    public bool IsRefill => Kind == StockMovementKind.Refill;
+    public bool IsRefill
+    {
+        get => Kind == StockMovementKind.Refill;
+        set => Choose(StockMovementKind.Refill, value);
+    }
 
-    public bool IsTransfer => Kind == StockMovementKind.Transfer;
+    public bool IsTransfer
+    {
+        get => Kind == StockMovementKind.Transfer;
+        set => Choose(StockMovementKind.Transfer, value);
+    }
 
-    public bool IsCorrection => Kind == StockMovementKind.Correction;
+    public bool IsCorrection
+    {
+        get => Kind == StockMovementKind.Correction;
+        set => Choose(StockMovementKind.Correction, value);
+    }
 
     /// <summary>Nachfüllen gibt es nur zwischen mehreren Lagerorten.</summary>
     public bool ShowRefillTab => ActivePlaces.Count > 1;
@@ -160,7 +184,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     /// <summary>Die Wahl der Ebene gibt es nur beim Wareneingang und nur, wenn das Material Packungen kennt.</summary>
     public bool ShowPackages => IsReceipt && PackageOptions.Count > 1;
 
-    public string UnitCostLabel => SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice ? $"Preis netto je {choice.Package.Name}" : "Preis netto je Einheit";
+    public string UnitCostLabel => SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice ? T(TextKeys.Keys.Movement.Booking.UnitCostLabel, new { name = choice.Package.Name }) : T(TextKeys.Keys.Movement.Booking.UnitCostLabel2);
 
     /// <summary>Was die Eingabe in der Einheit des Materials ergibt, z. B. „= 2.000 ml“.</summary>
     public string? PackagePreview => ShowPackages && SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice && SelectedItem is { } item && StockFormat.Parse(Amount) is > 0 and var amount
@@ -169,15 +193,21 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
     public string LocationName => _owner.Location?.Name ?? "";
 
-    public string PlaceLabel => Kind is StockMovementKind.GoodsReceipt or StockMovementKind.Correction ? "Lagerort" : "Von Lagerort";
+    /// <summary>Name der Leiste in der Rückfrage beim Verlassen.</summary>
+    public string Title => T(TextKeys.Keys.Movement.BookingPanel.TextBlock.Text);
 
-    public string TargetLabel => Kind == StockMovementKind.Refill ? "Nach Lagerort" : "Ziel";
+    /// <summary>Es steht etwas anderes im Formular als vorbelegt; eine bloße Vorbelegung aus Zeile, „Nachfüllen“ oder Scan zählt nicht.</summary>
+    public bool HasUnsavedChanges => _preset is not null && _preset != CurrentEntries();
 
-    public string AmountLabel => IsCorrection ? "Menge mit Vorzeichen" : "Menge";
+    public string PlaceLabel => Kind is StockMovementKind.GoodsReceipt or StockMovementKind.Correction ? "Lagerort" : T(TextKeys.Keys.Movement.Booking.PlaceLabel);
 
-    public string? AmountHelp => IsCorrection ? "z. B. −2 für Bruch" : null;
+    public string TargetLabel => Kind == StockMovementKind.Refill ? T(TextKeys.Keys.Movement.Booking.TargetLabel) : "Ziel";
 
-    public string ReasonLabel => IsCorrection ? "Grund" : "Grund (freiwillig)";
+    public string AmountLabel => IsCorrection ? T(TextKeys.Keys.Movement.Booking.AmountLabel) : "Menge";
+
+    public string? AmountHelp => IsCorrection ? T(TextKeys.Keys.Movement.Booking.AmountHelp) : null;
+
+    public string ReasonLabel => IsCorrection ? "Grund" : T(TextKeys.Keys.Movement.Booking.ReasonLabel);
 
     public string HelpTopic => Kind switch
     {
@@ -223,26 +253,76 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         RebuildPackages(null);
         _applying = false;
         RebuildTargets(preset.TargetPlaceId);
+        _preset = CurrentEntries();
         IsOpen = true;
+        OnPropertyChanged(nameof(LocationName));
         NotifyPlaceDependentTabs();
         Refresh();
-        FocusTarget = ItemField;
+        FocusTarget = SelectedItem is null ? ItemField : AmountField;
     }
 
-    [RelayCommand]
-    public void Close() => IsOpen = false;
-
-    /// <summary>Die Reiter der Leiste setzen die Art.</summary>
-    [RelayCommand]
-    private void ShowKind(StockMovementKind kind)
+    /// <summary>Schließt die Leiste ohne Rückfrage; die Eingaben sind damit verworfen.</summary>
+    public void Close()
     {
-        if (!KindAllowed(kind))
+        _preset = null;
+        _closing = true;
+        IsOpen = false;
+        _closing = false;
+    }
+
+    public Task<bool> SaveChangesAsync() => BookMovementAsync();
+
+    public void Discard() => Close();
+
+    partial void OnIsOpenChanged(bool value)
+    {
+        if (_reopening)
         {
             return;
         }
 
+        if (!value && !_closing && HasUnsavedChanges)
+        {
+            // Esc und Kreuz haben die Leiste schon geschlossen: sie öffnet wieder, dann wird gefragt (Muster Schließzeiten). Der Platz rechts bleibt dabei belegt.
+            _owner.Revert(() =>
+            {
+                _reopening = true;
+                IsOpen = true;
+                _reopening = false;
+                _ = CloseAskAsync();
+            });
+            return;
+        }
+
+        _owner.SetRightPanel(StockSidePanel.Booking, value);
+    }
+
+    private async Task CloseAskAsync()
+    {
+        if (await _owner.LeaveBookingAsync().ConfigureAwait(true))
+        {
+            Close();
+        }
+    }
+
+    private Entries CurrentEntries() => new(Kind, SelectedItem?.Id, SelectedPlace?.Id, SelectedTarget?.Key, SelectedPackage?.Package.Level, Amount, UnitCost, Batch, ExpiresOn, Reason);
+
+    /// <summary>Die Optionsfelder der Leiste setzen die Art; das Abwählen durch die Gruppe ändert nichts.</summary>
+    private void Choose(StockMovementKind kind, bool chosen)
+    {
+        if (!chosen || kind == Kind || !KindAllowed(kind))
+        {
+            return;
+        }
+
+        // Die Art allein ist keine Eingabe: ein unberührtes Formular gilt nach dem Wechsel als neu vorbelegt.
+        var untouched = !HasUnsavedChanges;
         Error = null;
         Kind = kind;
+        if (untouched && _preset is not null)
+        {
+            _preset = CurrentEntries();
+        }
     }
 
     private bool KindAllowed(StockMovementKind kind) => kind switch
@@ -266,11 +346,11 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
         if (MissingInput() is { } missing)
         {
-            Error = $"Es fehlt: {missing}.";
-            ItemError = SelectedItem is null ? "Bitte ein Material wählen." : null;
-            TargetError = ShowTarget && SelectedTarget is null ? "Bitte ein Ziel wählen." : null;
+            Error = T(TextKeys.Keys.Movement.Booking.Error, new { missing });
+            ItemError = SelectedItem is null ? T(TextKeys.Keys.Movement.Booking.ItemError) : null;
+            TargetError = ShowTarget && SelectedTarget is null ? T(TextKeys.Keys.Movement.Booking.TargetError) : null;
             AmountError = AmountProblem(required: true);
-            ReasonError = ReasonMissing() ? "Bitte einen Grund eintragen." : null;
+            ReasonError = ReasonMissing() ? T(TextKeys.Keys.Movement.Booking.ReasonError) : null;
             FocusTarget = ItemError is not null ? ItemField : TargetError is not null ? TargetField : AmountError is not null ? AmountField : ReasonField;
             return false;
         }
@@ -282,7 +362,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             unitCost = StockFormat.Parse(UnitCost);
             if (unitCost is null or < 0)
             {
-                UnitCostError = "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein.";
+                UnitCostError = T(TextKeys.Keys.Movement.Booking.UnitCostError);
                 return false;
             }
         }
@@ -308,7 +388,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         IsBusy = false;
         if (result.Value is not { } booked)
         {
-            Error = result.Error ?? "Die Bewegung wurde nicht gebucht.";
+            Error = result.Error ?? T(TextKeys.Keys.Movement.Booking.Error2);
             return false;
         }
 
@@ -320,8 +400,46 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         RebuildPackages(null);
         _applying = false;
         Refresh();
-        await _owner.ReloadAsync(level != StockPackageLevel.Unit && booked.Count > 0 ? $"Gebucht: {StockFormat.Quantity(booked[0].Quantity)} {unit}." : "Gebucht.").ConfigureAwait(true);
+        _preset = CurrentEntries();
+        await _owner.ReloadAsync(BookedText(booked, unit, location.Id)).ConfigureAwait(true);
+        if (IsOpen)
+        {
+            // Die Leiste bleibt offen und leer: weiter beim nächsten Material.
+            FocusTarget = ItemField;
+        }
+
         return true;
+    }
+
+    /// <summary>
+    /// Die Bestätigung nach dem Buchen, nur aus den Bewegungen der Antwort. Beim Nachfüllen und Umbuchen kommt je Charge ein Paar (Abgang, Zugang): genannt wird die Summe der
+    /// Zugänge. Die Korrektur ist eine Differenz; genannt wird ihre Richtung statt eines Vorzeichens.
+    /// </summary>
+    private string BookedText(List<StockMovementDto> booked, string unit, Guid locationId)
+    {
+        if (booked.Count == 0)
+        {
+            return T(TextKeys.Keys.Movement.Booking.BookedPlain);
+        }
+
+        var first = booked[0];
+        var added = booked.Where(m => m.Quantity > 0).ToList();
+        var removed = booked.FirstOrDefault(m => m.Quantity < 0);
+        var quantity = StockFormat.Quantity(Math.Abs(added.Count > 0 ? added.Sum(m => m.Quantity) : booked.Sum(m => m.Quantity)));
+        var item = first.ItemName;
+        if (first.Kind is StockMovementKind.Refill or StockMovementKind.Transfer && removed is not null && added.Count > 0)
+        {
+            // An einen anderen Standort geht es immer in dessen Hauptlager: der Standort benennt das Ziel eindeutig.
+            var target = added[0].LocationId != locationId && _owner.Locations.FirstOrDefault(l => l.Id == added[0].LocationId) is { } other
+                ? other.Name
+                : added[0].StoragePlaceName;
+            return T(TextKeys.Keys.Movement.Booking.BookedMoved, new { quantity, unit, item, source = removed.StoragePlaceName, target });
+        }
+
+        var key = first.Kind != StockMovementKind.Correction ? TextKeys.Keys.Movement.Booking.Booked
+            : removed is null ? TextKeys.Keys.Movement.Booking.BookedAdded
+            : TextKeys.Keys.Movement.Booking.BookedRemoved;
+        return T(key, new { quantity, unit, item, place = first.StoragePlaceName });
     }
 
     /// <summary>Der Standort wechselt oder der Bestand wird neu geladen: die Auswahl der Lagerorte und Ziele folgt.</summary>
@@ -332,6 +450,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             return;
         }
 
+        var untouched = !HasUnsavedChanges;
         var item = SelectedItem?.Id;
         var place = SelectedPlace?.Id;
         _applying = true;
@@ -358,6 +477,12 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         }
 
         RebuildTargets(null);
+        if (untouched && _preset is not null)
+        {
+            // Was das neue Laden selbst umstellt (Lagerort, Ziel), ist keine Eingabe.
+            _preset = CurrentEntries();
+        }
+
         NotifyPlaceDependentTabs();
         OnPropertyChanged(nameof(LocationName));
     }
@@ -401,7 +526,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             {
                 foreach (var location in OtherLocations)
                 {
-                    Targets.Add(new MovementTarget($"location:{location.Id}", $"{location.Name} (ins Hauptlager)"));
+                    Targets.Add(new MovementTarget($"location:{location.Id}", T(TextKeys.Keys.Movement.Booking.MovementTargetLabel, new { name = location.Name })));
                 }
             }
         }
@@ -419,21 +544,21 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     {
         if (SelectedItem is null)
         {
-            return "das Material";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput);
         }
 
         var quantity = StockFormat.Parse(Amount);
         if (quantity is null || (IsCorrection ? quantity == 0 : quantity <= 0))
         {
-            return "die Menge";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput2);
         }
 
         if (ShowTarget && SelectedTarget is null)
         {
-            return "das Ziel";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput3);
         }
 
-        return ReasonMissing() ? "der Grund" : null;
+        return ReasonMissing() ? T(TextKeys.Keys.Movement.Booking.MissingInput4) : null;
     }
 
     /// <summary>Warum die Menge nicht gilt (Zahl, bei der Korrektur ungleich 0, sonst größer als 0); eine leere Menge nur, wenn sie <paramref name="required"/> ist.</summary>
@@ -441,13 +566,13 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     {
         if (Amount.Trim().Length == 0)
         {
-            return required ? "Bitte eine Menge eintragen." : null;
+            return required ? T(TextKeys.Keys.Movement.Booking.AmountProblem) : null;
         }
 
         var quantity = StockFormat.Parse(Amount);
-        return quantity is null ? "Die Menge ist keine Zahl. Gib sie z. B. als 2,5 ein."
-            : IsCorrection ? (quantity == 0 ? "Die Menge darf nicht 0 sein. Gib z. B. −2 für Bruch ein." : null)
-            : quantity <= 0 ? "Die Menge muss größer als 0 sein." : null;
+        return quantity is null ? T(TextKeys.Keys.Movement.Booking.AmountProblem2)
+            : IsCorrection ? (quantity == 0 ? T(TextKeys.Keys.Movement.Booking.AmountProblem3) : null)
+            : quantity <= 0 ? T(TextKeys.Keys.Movement.Booking.AmountProblem4) : null;
     }
 
     private void Refresh()
@@ -483,4 +608,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
         Refresh();
     }
+
+    private sealed record Entries(StockMovementKind Kind, Guid? Item, Guid? Place, string? Target, StockPackageLevel? Level, string Amount, string UnitCost, string Batch, DateOnly? ExpiresOn,
+        string Reason);
 }

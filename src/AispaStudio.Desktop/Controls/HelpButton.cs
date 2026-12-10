@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Help;
 using Avalonia;
@@ -32,8 +33,8 @@ public sealed class HelpButton : Button
     {
         Content = "?";
         Classes.Add("help");
-        ToolTip.SetTip(this, "Hilfe");
-        Avalonia.Automation.AutomationProperties.SetName(this, "Hilfe");
+        this.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.HelpButton.Name).ProvideValue());
+        Avalonia.Automation.AutomationProperties.SetName(this, Translations.Current.Translate(TextKeys.Keys.Controls.HelpButton.Name));
         Click += (_, _) => Open();
     }
 
@@ -85,7 +86,7 @@ public sealed class HelpButton : Button
     {
         var topic = Topic is null ? null : HelpContent.Find(Topic);
         var subject = topic is not null && Section is not null && topic.Blocks.OfType<HelpHeading>().FirstOrDefault(h => h.Id == Section) is { } heading ? heading.Text : topic?.Title;
-        Avalonia.Automation.AutomationProperties.SetName(this, subject is null ? "Hilfe" : $"Hilfe zu {subject}");
+        Avalonia.Automation.AutomationProperties.SetName(this, subject is null ? Translations.Current.Translate(TextKeys.Keys.Controls.HelpButton.Name) : Translations.Current.Translate(TextKeys.Keys.Controls.HelpButton.About, new { subject }));
     }
 
     protected override Type StyleKeyOverride => typeof(Button);

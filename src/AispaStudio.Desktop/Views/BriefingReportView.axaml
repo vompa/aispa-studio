@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.BriefingReportView"
              x:DataType="vm:BriefingReportViewModel">
   <!--
@@ -10,12 +11,12 @@
     Karten: Personal als Zeitleiste von Öffnung bis Schluss, Kassa, Gäste, Räume, Handbuch, Bereitstellen. Der KI-Text steht immer mit dem Hinweis der API; die Zahlen kommen nie von der KI.
   -->
   <StackPanel Spacing="16">
-    <ui:InfoBar Severity="Error" Title="Tagesstart nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding RetryCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T briefing.report.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T briefing.report.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
     <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
     <views:ReportOverviewView />
 
-    <TextBlock Text="Die KI fasst den Tag zusammen …" Classes="muted" IsVisible="{Binding IsAiPending}" AutomationProperties.LiveSetting="Polite" />
+    <TextBlock Text="{loc:T briefing.report.textBlock.text}" Classes="muted" IsVisible="{Binding IsAiPending}" AutomationProperties.LiveSetting="Polite" />
     <Border Classes="section" IsVisible="{Binding HasAiSummary}">
       <StackPanel Spacing="4">
         <TextBlock Text="{Binding AiSummary}" TextWrapping="Wrap" />
@@ -25,7 +26,7 @@
 
     <Border x:Name="StaffSection" Classes="section" IsVisible="{Binding HasStaff}">
       <StackPanel Spacing="8">
-        <TextBlock Text="Personal" Classes="h2" />
+        <TextBlock Text="{loc:T briefing.report.textBlock2.text}" Classes="h2" />
         <Grid ColumnDefinitions="160,*,170" ColumnSpacing="12" IsVisible="{Binding OpensText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
           <Grid Grid.Column="1" ColumnDefinitions="*,*">
             <TextBlock Text="{Binding OpensText}" Classes="muted small" HorizontalAlignment="Left" />
@@ -51,7 +52,7 @@
 
     <Border x:Name="RegisterSection" Classes="section" IsVisible="{Binding HasRegister}">
       <StackPanel Spacing="8">
-        <TextBlock Text="Kassa" Classes="h2" />
+        <TextBlock Text="{loc:T briefing.report.textBlock3.text}" Classes="h2" />
         <ItemsControl ItemsSource="{Binding RegisterValues}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -98,7 +99,7 @@
 
     <Border Classes="section" IsVisible="{Binding Reminders.Count}">
       <StackPanel Spacing="4">
-        <TextBlock Text="Wichtig laut Handbuch" Classes="h2" />
+        <TextBlock Text="{loc:T briefing.report.textBlock4.text}" Classes="h2" />
         <ItemsControl ItemsSource="{Binding Reminders}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -111,7 +112,7 @@
 
     <Border Classes="section" IsVisible="{Binding HasServings}">
       <StackPanel Spacing="8">
-        <TextBlock Text="Bereitstellen" Classes="h2" />
+        <TextBlock Text="{loc:T briefing.report.textBlock5.text}" Classes="h2" />
         <ItemsControl ItemsSource="{Binding ServingTotals}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">

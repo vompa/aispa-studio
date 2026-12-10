@@ -160,7 +160,7 @@ public sealed class AdminIntakeTests
         intake.Address = "anfragen@day-spa-wien.at";
         intake.Host = "imap.hoster.example";
         intake.Port = 143m;
-        intake.Security = IntakeViewModel.SecurityOptions[1];
+        intake.Security = SecurityOption.For()[1];
         intake.UserName = "anfragen";
         intake.Secret = "geheim";
         Assert.True(await intake.SaveChangesAsync());
@@ -178,7 +178,7 @@ public sealed class AdminIntakeTests
         var api = Api(null);
         var intake = await Open(api);
 
-        intake.Kind = IntakeViewModel.MailboxKinds[1];
+        intake.Kind = MailboxKindOption.For()[1];
         Assert.Equal("Client-Geheimnis", intake.SecretLabel);
         Assert.True(intake.IsGraph);
         intake.Address = "anfragen@day-spa-wien.at";
@@ -198,11 +198,11 @@ public sealed class AdminIntakeTests
         var intake = await Open(Api());
         intake.Secret = "eingetippt";
 
-        intake.Kind = IntakeViewModel.MailboxKinds[1];
+        intake.Kind = MailboxKindOption.For()[1];
 
         Assert.Equal("", intake.Secret);
         Assert.Equal("", intake.SecretHelp);
-        intake.Kind = IntakeViewModel.MailboxKinds[0];
+        intake.Kind = MailboxKindOption.For()[0];
         Assert.Equal("Gespeichert. Leer lassen, um es zu behalten.", intake.SecretHelp);
     }
 
@@ -218,7 +218,7 @@ public sealed class AdminIntakeTests
         Assert.True(intake.ShowSentFolder);
         intake.SmtpHost = "smtp.hoster.example";
         intake.SmtpPort = 465m;
-        intake.SmtpSecurity = IntakeViewModel.SecurityOptions[0];
+        intake.SmtpSecurity = SecurityOption.For()[0];
         intake.SentFolder = "Gesendet";
         Assert.True(await intake.SaveChangesAsync());
 
@@ -227,7 +227,7 @@ public sealed class AdminIntakeTests
 
         intake.SaveSentCopy = false;
         Assert.False(intake.ShowSentFolder);
-        intake.Kind = IntakeViewModel.MailboxKinds[1];
+        intake.Kind = MailboxKindOption.For()[1];
         Assert.False(intake.ShowSmtp);
     }
 
@@ -372,14 +372,14 @@ public sealed class AdminIntakeTests
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Alternative);
         var shell = new ShellViewModel(Api().Client(), TestData.Owner(), null, TimeProvider.System, new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
         shell.AdminPage.Dialogs = dialogs;
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
         await shell.AdminPage.InitializeAsync();
         var intake = shell.AdminPage.Intake!;
         Assert.Same(intake, shell.AdminPage.Content);
         await intake.EnsureLoadedAsync();
         intake.Address = "neu@day-spa-wien.at";
 
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "KI");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
         await Task.Yield();
 
         var asked = Assert.Single(dialogs.AssertRules().Asked);
@@ -430,8 +430,8 @@ public sealed class AdminIntakeTests
 
         rules.NewPattern = "  newsletter@plattform.example ";
         Assert.Null(rules.PatternError);
-        rules.NewPlatform = SenderRulesViewModel.Platforms[1];
-        rules.NewHandling = SenderRulesViewModel.Handlings[2];
+        rules.NewPlatform = PlatformOption.For()[1];
+        rules.NewHandling = HandlingOption.For()[2];
         Assert.True(rules.AddCommand.CanExecute(null));
         await rules.AddCommand.ExecuteAsync(null);
 
@@ -486,7 +486,7 @@ public sealed class AdminIntakeTests
         var intake = await Open(api);
         var row = intake.SenderRules.Rules.Single();
 
-        row.Handling = SenderRulesViewModel.Handlings[1];
+        row.Handling = HandlingOption.For()[1];
         await intake.SenderRules.IdleAsync();
 
         Assert.Equal(new SenderRuleInput("treatwell.at", SenderPlatform.Treatwell, SenderHandling.Suggest, true, "Vorbelegt"), Sent<SenderRuleInput>(api, $"PUT {RulesRoute}/{TreatwellRuleId}"));
@@ -505,7 +505,7 @@ public sealed class AdminIntakeTests
         var rules = (await Open(api)).SenderRules;
         var row = rules.Rules.Single();
 
-        row.Platform = SenderRulesViewModel.Platforms[1];
+        row.Platform = PlatformOption.For()[1];
         await rules.IdleAsync();
         row.Active = false;
         await rules.IdleAsync();
@@ -526,7 +526,7 @@ public sealed class AdminIntakeTests
         var rules = (await Open(api)).SenderRules;
         var row = rules.Rules.Single();
 
-        row.Platform = SenderRulesViewModel.Platforms[1];
+        row.Platform = PlatformOption.For()[1];
         row.Active = false;
         slow.SetResult();
         await rules.IdleAsync();
@@ -585,7 +585,7 @@ public sealed class AdminIntakeTests
         var rules = (await Open(api)).SenderRules;
         var row = rules.Rules.Single();
 
-        row.Handling = SenderRulesViewModel.Handlings[2];
+        row.Handling = HandlingOption.For()[2];
         await rules.IdleAsync();
 
         Assert.Equal(SenderHandling.Automatic, row.Handling.Value);

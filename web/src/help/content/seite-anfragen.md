@@ -25,7 +25,9 @@ Die Seite sehen alle, die Termine buchen dürfen (Inhaber, Manager, Standortleit
 
 ## Liste {#liste}
 
-Links stehen die Nachrichten. Jede zeigt Status, Absender, Kanal, Uhrzeit, Betreff und das, was die KI erkannt hat. Es gibt diese Status:
+Links stehen die Nachrichten. Offene Nachrichten (**Prüfen**, **Vorschlag**, **Fehler**) stehen immer in der Liste. Von den übrigen zeigt die App die 100 neuesten. Sind 100 erreicht, sagt die App das unter der Liste.
+
+Jede Nachricht zeigt Status, Absender, Kanal, Uhrzeit, Betreff und das, was die KI erkannt hat. Es gibt diese Status:
 
 - **In Arbeit**: Die KI verarbeitet die Nachricht noch.
 - **Prüfen**: Die Rezeption muss entscheiden.

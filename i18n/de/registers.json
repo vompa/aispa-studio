@@ -1,0 +1,60 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Kassen"
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Kassen aktualisieren"
+    },
+    "createRegisterButton": {
+      "content": "Kassa anlegen"
+    },
+    "progressBar": {
+      "automationName": "Kassen werden geladen"
+    },
+    "infoBar": {
+      "actionText": "Erneut laden",
+      "title": "Übungskassa",
+      "message": "Diese Kassa erstellt nur Übungsbelege."
+    },
+    "textBlock2": {
+      "text": "Es ist noch keine Kassa eingerichtet."
+    },
+    "registerList": {
+      "automationName": "Kassen"
+    },
+    "textBlock3": {
+      "text": "Übungskassa"
+    },
+    "decommissionRegisterButton": {
+      "content": "Außer Betrieb nehmen"
+    },
+    "loadStatusTitle": "Kassenstand möglicherweise veraltet",
+    "loadStatusTitle2": "Die Kassen konnten nicht geladen werden.",
+    "loadError": "Der aktuelle Kassenstand wurde nicht geladen.",
+    "loadError2": "Die Verbindung fehlt. Angezeigt wird der letzte verfügbare Stand.",
+    "error": "Die Kassa konnte nicht außer Betrieb genommen werden.",
+    "error2": "Die Kassa ist außer Betrieb. Der lokale Stand konnte nicht gespeichert werden.",
+    "show": "Kassa außer Betrieb genommen",
+    "error3": "Vor der Außerbetriebnahme im Bereich „Abgleich“ alle Ersatzbelege dieser Kassa nacherfassen.",
+    "text": "Kassa außer Betrieb nehmen?",
+    "text2": "An der Kassa {{code}} kann danach niemand mehr kassieren.",
+    "text3": "Außer Betrieb nehmen",
+    "text4": "Die Kassa danach in FinanzOnline abmelden.",
+    "areaTitle": "Kassen"
+  },
+  "row": {
+    "countryAt": "Österreich",
+    "countryDe": "Deutschland",
+    "countryCh": "Schweiz",
+    "inactive": "Außer Betrieb",
+    "otherSite": "Andere Kassenstelle",
+    "ready": "Bereit",
+    "practice": "Übungsbetrieb",
+    "notReady": "Nicht bereit",
+    "active": "Aktiv",
+    "practiceName": "{{name}}, Übungskassa",
+    "unknownLocation": "Unbekannter Standort"
+  }
+}

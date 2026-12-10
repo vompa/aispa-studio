@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Schritt der Karte „Betrieb einrichten“: Titel, Hinweis, ob erledigt, und das Sprungziel in der Verwaltung.</summary>
-public sealed record SetupStepItem(SetupStepDto Step)
+public sealed record SetupStepItem(SetupStepDto Step, ITranslator? Texts = null)
 {
     public string Title => Step.Title;
 
@@ -19,12 +20,23 @@ public sealed record SetupStepItem(SetupStepDto Step)
     public bool IsOpen => !Step.Done;
 
     /// <summary>Name für den Screenreader: „Standort anlegen, erledigt“ bzw. „… , noch offen“.</summary>
-    public string AccessibleName => $"{Step.Title}, {(Step.Done ? "erledigt" : "noch offen")}";
+    public string AccessibleName => $"{Step.Title}, {(Texts ?? Translations.German).Translate(Step.Done ? TextKeys.Keys.Company.SetupStep.Done : TextKeys.Keys.Company.SetupStep.Open)}";
 }
 
 /// <summary>Land des Unternehmenssitzes in der Auswahl: Kürzel für die API, Name für die Oberfläche.</summary>
 public sealed record CountryOption(string Code, string Label)
 {
+    public static IReadOnlyList<CountryOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("AT", text.Translate(TextKeys.Keys.Company.Country.At)),
+            new("DE", text.Translate(TextKeys.Keys.Company.Country.De)),
+            new("CH", text.Translate(TextKeys.Keys.Company.Country.Ch)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -33,7 +45,7 @@ public sealed record CountryOption(string Code, string Label)
 /// <c>web/src/admin/CompanyTab.tsx</c>. Gespeichert wird alles gemeinsam (<c>PUT api/tenant</c>); leere Felder gehen als „keine Angabe“. Prüfen und Speichern
 /// macht die API; hier wird nur der Pflichtname vorab geprüft, damit der Fehler am Feld steht.
 /// </summary>
-public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
+public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
 {
     /// <summary>Feldkennung aus „Jetzt ergänzen“ des Assistenten (<c>FieldMasks</c>).</summary>
     public const string WebsiteField = "company.website";
@@ -58,19 +70,21 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
     private string? _bookingUrl;
     private bool _applying;
 
-    public CompanyViewModel(IWorkstationApi api, TimeZoneInfo zone, ToastState? toast = null, bool canManageRegisters = false)
+    public CompanyViewModel(IWorkstationApi api, TimeZoneInfo zone, ToastState? toast = null, bool canManageRegisters = false, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(RegisterSetupState), nameof(EmbedCode))
     {
+        Countries = CountryOption.For(Translator);
+        Country = Countries[0];
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
-        History = new HistorySectionViewModel(api, "api/tenant/history", zone, "Wer die Firmendaten wann geändert hat");
+        History = new HistorySectionViewModel(api, "api/tenant/history", zone, T(TextKeys.Keys.Company.History.Tip), translator: Translator);
         HistorySections = [History];
         CanManageRegisters = canManageRegisters;
     }
 
-    public string Title => "Firmendaten";
+    public string Title => T(TextKeys.Keys.Company.Title);
 
-    public static IReadOnlyList<CountryOption> Countries { get; } =
-        [new("AT", "Österreich"), new("DE", "Deutschland"), new("CH", "Schweiz")];
+    public IReadOnlyList<CountryOption> Countries { get; }
 
     /// <summary>Abschnitt „Verlauf“ (ADR 0082): wer die Firmendaten wann geändert hat.</summary>
     public HistorySectionViewModel History { get; }
@@ -110,10 +124,10 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
 
     public string RegisterSetupState => RegisterSetup?.State switch
     {
-        FiscalReadinessState.Ready => "Bereit",
-        FiscalReadinessState.Practice => "Übungsbetrieb",
-        FiscalReadinessState.NotReady => "Offen",
-        _ => "Unbekannt",
+        FiscalReadinessState.Ready => T(TextKeys.Keys.Company.RegisterSetup.State.Ready),
+        FiscalReadinessState.Practice => T(TextKeys.Keys.Company.RegisterSetup.State.Practice),
+        FiscalReadinessState.NotReady => T(TextKeys.Keys.Company.RegisterSetup.State.NotReady),
+        _ => T(TextKeys.Keys.Company.RegisterSetup.State.Unknown),
     };
 
     [RelayCommand]
@@ -147,7 +161,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         }
         else
         {
-            RegisterSetupError = setup.Error ?? "Der aktuelle Kassenstatus wurde nicht geladen.";
+            RegisterSetupError = setup.Error ?? T(TextKeys.Keys.Company.RegisterSetup.Error.NotLoaded);
         }
     }
 
@@ -185,12 +199,12 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         SetupSteps.Clear();
         foreach (var step in progress.Value?.Steps ?? [])
         {
-            SetupSteps.Add(new SetupStepItem(step));
+            SetupSteps.Add(new SetupStepItem(step, Translator));
         }
 
         var done = SetupSteps.Count(s => s.IsDone);
         ShowSetup = SetupSteps.Any(s => s.IsOpen);
-        SetupSummary = $"{done} von {SetupSteps.Count} Schritten erledigt";
+        SetupSummary = T(TextKeys.Keys.Company.Setup.Summary, new { done, total = SetupSteps.Count });
         SetupPercent = SetupSteps.Count == 0 ? 0 : 100.0 * done / SetupSteps.Count;
     }
 
@@ -211,7 +225,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
     public partial string Name { get; set; } = "";
 
     [ObservableProperty]
-    public partial CountryOption Country { get; set; } = Countries[0];
+    public partial CountryOption Country { get; set; }
 
     [ObservableProperty]
     public partial string LegalName { get; set; } = "";
@@ -271,13 +285,15 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
     /// <summary>Der Code zum Einbetten des Kundenbereichs (iframe mit der Adresse, die die API nennt); leer, solange die Adresse fehlt.</summary>
     public string? EmbedCode => _bookingUrl is null
         ? null
-        : $"<iframe src=\"{_bookingUrl}\" title=\"Online-Buchung\" width=\"100%\" height=\"900\" style=\"border:0\" loading=\"lazy\"></iframe>";
+        : T(TextKeys.Keys.Company.View.EmbedCode, new { bookingUrl = _bookingUrl });
 
     public bool HasEmbedCode => EmbedCode is not null;
 
     /// <summary>„Code kopiert.“ neben dem Knopf, bis die Maske neu geladen oder die Einbett-Eingabe geändert wird.</summary>
     [ObservableProperty]
     public partial string? EmbedStatus { get; set; }
+
+    public void ConfirmEmbedCopied() => EmbedStatus = T(TextKeys.Keys.Company.Embed.Copied);
 
     /// <summary>Fehler am Feld der Websites (die API nennt Zeile und Grund).</summary>
     [ObservableProperty]
@@ -311,14 +327,14 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         var result = await _api.GetAsync<TenantDto>("api/tenant").ConfigureAwait(true);
         if (result.Value is not { } tenant)
         {
-            LoadError = result.Error ?? "Die Firmendaten wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Company.Error.NotLoaded);
             return;
         }
 
         var embedding = await _api.GetAsync<EmbeddingSettings>("api/tenant/embedding").ConfigureAwait(true);
         if (embedding.Value is not { } settings)
         {
-            LoadError = embedding.Error ?? "Die Firmendaten wurden nicht geladen.";
+            LoadError = embedding.Error ?? T(TextKeys.Keys.Company.Error.NotLoaded);
             return;
         }
 
@@ -345,7 +361,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
 
         if (Name.Trim().Length == 0)
         {
-            NameError = "Der Name des Spas fehlt. Trage ihn ein, wie Gäste und Team ihn sehen.";
+            NameError = T(TextKeys.Keys.Company.Error.NameMissing);
             FocusTarget = NameField;
             return false;
         }
@@ -357,7 +373,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         IsSaving = false;
         if (result.Value is not { } tenant)
         {
-            Error = result.Error ?? "Die Firmendaten wurden nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Company.Error.NotSaved);
             return false;
         }
 
@@ -368,7 +384,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
             var embedded = await _api.PutAsync<EmbeddingSettings>("api/tenant/embedding", new EmbeddingSettings(lines)).ConfigureAwait(true);
             if (embedded.Value is not { } settings)
             {
-                EmbedError = embedded.Error ?? "Die Websites wurden nicht gespeichert.";
+                EmbedError = embedded.Error ?? T(TextKeys.Keys.Company.Error.EmbedNotSaved);
                 FocusTarget = EmbedField;
                 return false;
             }
@@ -376,7 +392,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
             ApplyEmbed(settings);
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         if (IsHistoryOpen && History.IsOpen)
         {

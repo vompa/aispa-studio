@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -32,7 +33,7 @@ public sealed partial class DayChoice(DayOfWeek day, string label) : ObservableO
 /// (Kalender, Tagesbetrieb). Links die Liste, rechts das Formular mit Titel, Bereich, Text, „Wichtig – am Tagesstart erinnern“, Wochentagen und „Gilt“. Wer einen anderen Eintrag
 /// wählt, wird bei ungespeicherten Änderungen gefragt.
 /// </summary>
-public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
+public sealed partial class HandbookViewModel : LocalizedViewModel, INativeArea
 {
     public const int MaxTitle = 200;
 
@@ -55,24 +56,28 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
     private bool _switching;
     private bool _reverting;
 
-    public HandbookViewModel(IWorkstationApi api, ToastState? toast = null)
+    public HandbookViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(HeadingText))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
+        Days = CreateDays();
         foreach (var day in Days)
         {
             day.PropertyChanged += (_, _) => Touch();
         }
     }
 
-    public string Title => "Handbuch";
+    public string Title => T(TextKeys.Keys.Handbook.Area.Title);
 
     public ObservableCollection<HandbookRow> Entries { get; } = [];
 
-    public IReadOnlyList<DayChoice> Days { get; } =
+    public IReadOnlyList<DayChoice> Days { get; }
+
+    private IReadOnlyList<DayChoice> CreateDays() =>
     [
-        new(DayOfWeek.Monday, "Montag"), new(DayOfWeek.Tuesday, "Dienstag"), new(DayOfWeek.Wednesday, "Mittwoch"), new(DayOfWeek.Thursday, "Donnerstag"),
-        new(DayOfWeek.Friday, "Freitag"), new(DayOfWeek.Saturday, "Samstag"), new(DayOfWeek.Sunday, "Sonntag"),
+        new(DayOfWeek.Monday, Translator.Translate(TextKeys.Keys.Common.Weekday.Monday.Name)), new(DayOfWeek.Tuesday, Translator.Translate(TextKeys.Keys.Common.Weekday.Tuesday.Name)), new(DayOfWeek.Wednesday, Translator.Translate(TextKeys.Keys.Common.Weekday.Wednesday.Name)), new(DayOfWeek.Thursday, Translator.Translate(TextKeys.Keys.Common.Weekday.Thursday.Name)),
+        new(DayOfWeek.Friday, Translator.Translate(TextKeys.Keys.Common.Weekday.Friday.Name)), new(DayOfWeek.Saturday, Translator.Translate(TextKeys.Keys.Common.Weekday.Saturday.Name)), new(DayOfWeek.Sunday, Translator.Translate(TextKeys.Keys.Common.Weekday.Sunday.Name)),
     ];
 
     [ObservableProperty]
@@ -91,7 +96,7 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
 
     public bool IsCreating => _current is null;
 
-    public string HeadingText => _current?.Title ?? "Neuer Eintrag";
+    public string HeadingText => _current?.Title ?? T(TextKeys.Keys.Handbook.Heading.NewEntry);
 
     public bool CanDelete => !IsCreating;
 
@@ -170,8 +175,8 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
             return false;
         }
 
-        TitleError = EntryTitle.Trim().Length == 0 ? "Der Titel fehlt. Trage ihn ein." : null;
-        TextError = Text.Trim().Length == 0 ? "Der Text fehlt. Trage ihn ein." : null;
+        TitleError = EntryTitle.Trim().Length == 0 ? T(TextKeys.Keys.Handbook.Error.TitleMissing) : null;
+        TextError = Text.Trim().Length == 0 ? T(TextKeys.Keys.Handbook.Error.TextMissing) : null;
         if (TitleError is not null || TextError is not null)
         {
             FocusTarget = TitleError is not null ? TitleField : TextField;
@@ -188,13 +193,13 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Eintrag wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Handbook.Error.NotSaved);
             return false;
         }
 
         Message = null;
         await ReloadAsync(saved.Id).ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -209,7 +214,7 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
     [RelayCommand]
     private async Task NewAsync()
     {
-        if (!await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this).ConfigureAwait(true))
+        if (!await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this, Translator).ConfigureAwait(true))
         {
             return;
         }
@@ -226,8 +231,8 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Eintrag löschen?",
-            $"Der Eintrag „{entry.Title}“ steht danach nicht mehr im Handbuch und erinnert nicht mehr am Tagesstart.", "Löschen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Handbook.Delete.Title),
+            T(TextKeys.Keys.Handbook.Delete.Message, new { title = entry.Title }), T(TextKeys.Keys.Common.Action.Delete))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -236,13 +241,13 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
         var result = await _api.DeleteAsync<object>($"api/handbook/{entry.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Error = result.Error ?? "Der Eintrag wurde nicht gelöscht.";
+            Error = result.Error ?? T(TextKeys.Keys.Handbook.Error.NotDeleted);
             return;
         }
 
         Error = null;
         await ReloadAsync(null).ConfigureAwait(true);
-        Message = "Gelöscht.";
+        Message = T(TextKeys.Keys.Handbook.Message.Deleted);
     }
 
     [RelayCommand]
@@ -293,7 +298,7 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
 
     private async Task LeaveToRowAsync(Guid id)
     {
-        if (await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this).ConfigureAwait(true))
+        if (await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this, Translator).ConfigureAwait(true))
         {
             Select(id);
         }
@@ -343,7 +348,7 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
         var result = await _api.GetAsync<List<HandbookEntryDto>>("api/handbook").ConfigureAwait(true);
         if (result.Value is not { } entries)
         {
-            LoadError = result.Error ?? "Das Handbuch wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Handbook.Error.NotLoaded);
             return false;
         }
 

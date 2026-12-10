@@ -135,7 +135,7 @@ public sealed record FiscalCredentialsDto(IReadOnlyList<string> ConfiguredFields
 public sealed record FiscalCheckDto(bool Available, string Message);
 
 /// <summary>
-/// Kasse mit Zustand. <c>Warnings</c> nennt, was die Rezeption oder Leitung tun muss, z. B. einen Ausfall an FinanzOnline melden.
+/// Kasse mit Zustand. <c>Warnings</c> nennt, was die Rezeption oder Leitung tun muss, z. B. einen Ausfall melden oder dokumentieren.
 /// <c>PaymentMethods</c>: an dieser Kasse wählbare Zahlungsarten (hängt vom Land und von der Konfiguration ab).
 /// <c>OtherSite</c>: die Kasse gehört zu einer anderen Stelle (Einzelplatz oder Server) und kassiert nur dort (ADR 0041); hier nur lesen.
 /// </summary>
@@ -337,6 +337,39 @@ public sealed record VoucherDto(
     int? Units = null,
     int? UnitsLeft = null,
     Guid? CustomerId = null);
+
+/// <summary>
+/// Treffer der Gutscheinsuche an der Kassa. <c>CodeMasked</c> zeigt nur die letzten vier Zeichen (Sichtschutz am Tresen).
+/// <c>Expired</c>: das Ablaufdatum ist vorbei. <c>BelongsToCustomer</c>: der Gutschein gehört zum Gast der Rechnung.
+/// <c>SoldOn</c>: Kaufdatum nach dem Verkaufsbeleg, im Ortsdatum des Standorts.
+/// </summary>
+public sealed record VoucherSearchHit(
+    Guid Id,
+    string CodeMasked,
+    VoucherKind Kind,
+    decimal Balance,
+    string Currency,
+    string? TreatmentName,
+    string? BuyerName,
+    string? RecipientName,
+    DateOnly? ValidUntil,
+    bool Expired,
+    int? UnitsLeft,
+    bool BelongsToCustomer,
+    DateOnly? SoldOn);
+
+/// <summary>Ab wann die Gutscheinsuche sucht: ab drei Zeichen, eine reine Zahl (Restwert) schon ab zwei.</summary>
+public static class VoucherSearchTerm
+{
+    public const int MinimumLength = 3;
+    private const int MinimumAmountLength = 2;
+
+    public static bool IsSearchable(string term) =>
+        term.Length >= MinimumLength || (term.Length >= MinimumAmountLength && term.All(char.IsAsciiDigit));
+}
+
+/// <summary>Höchstens 25 Treffer; <c>Total</c> zählt alle passenden Gutscheine.</summary>
+public sealed record VoucherSearchResult(IReadOnlyList<VoucherSearchHit> Hits, int Total);
 
 /// <summary>
 /// Signierter Beleg. <c>FiscalCode</c> ist der Inhalt des QR-Codes (AT: maschinenlesbarer Code nach RKSV).

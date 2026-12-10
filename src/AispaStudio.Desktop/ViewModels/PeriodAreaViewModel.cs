@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -37,7 +38,7 @@ public sealed class KindOption(object value, string label, Func<object> current,
 /// von der Seite gefragt (<see cref="UnsavedChanges"/>). Prüfen und Speichern macht die API; vorab prüft das Formular die Regeln des Servers, damit der Fehler am Feld steht.
 /// Rückmeldungen zu einer Aktion (Gespeichert, Gelöscht, Termine abgesagt) gehen als Toast an die Seite (<see cref="ToastRequested"/>, meldungen.md M1), Fehler stehen im Formular.
 /// </summary>
-public abstract partial class PeriodAreaViewModel : ViewModelBase, IEditableArea
+public abstract partial class PeriodAreaViewModel : LocalizedViewModel, IEditableArea
 {
     private readonly TimeProvider _time;
     private LocationDto? _location;
@@ -45,13 +46,15 @@ public abstract partial class PeriodAreaViewModel : ViewModelBase, IEditableArea
     private string? _savedSnapshot;
     private bool _applying;
 
-    protected PeriodAreaViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, string title, string firstDayMissing, string lastDayMissing)
+    protected PeriodAreaViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, string title, string firstDayMissing, string lastDayMissing,
+        ITranslator? translator = null, params string[] translated)
+        : base(translator, translated)
     {
         Api = api;
         User = user;
         _time = time;
         Title = title;
-        Period = new PeriodFormViewModel(firstDayMissing, lastDayMissing, () => Today);
+        Period = new PeriodFormViewModel(firstDayMissing, lastDayMissing, () => Today, Translator);
         Period.Changed += Touch;
     }
 
@@ -200,12 +203,12 @@ public abstract partial class PeriodAreaViewModel : ViewModelBase, IEditableArea
     {
     }
 
-    protected static string PhaseName(ClosurePhase phase) => phase switch
+    protected string PhaseName(ClosurePhase phase) => T(phase switch
     {
-        ClosurePhase.Planned => "Geplant",
-        ClosurePhase.Active => "Läuft",
-        _ => "Beendet",
-    };
+        ClosurePhase.Planned => TextKeys.Keys.Closures.Phase.Planned,
+        ClosurePhase.Active => TextKeys.Keys.Closures.Phase.Active,
+        _ => TextKeys.Keys.Closures.Phase.Ended,
+    });
 
     /// <summary>„01.03.2027 08:00“ in der Zeitzone des Standorts.</summary>
     protected string Stamp(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone).ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);

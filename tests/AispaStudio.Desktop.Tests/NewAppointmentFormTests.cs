@@ -149,7 +149,7 @@ public sealed class NewAppointmentFormTests
         Assert.Equal(new DateOnly(2027, 3, 1), booking.Date);
         Assert.True(booking.BookCommand.CanExecute(null));
         await booking.BookCommand.ExecuteAsync(null);
-        Assert.Equal(AispaStudio.Desktop.Controls.DateInputParser.FormatError, booking.DateError);
+        Assert.Equal(UiText.T(AispaStudio.Desktop.Controls.DateInputParser.FormatErrorKey), booking.DateError);
         Assert.Equal(BookingViewModel.DateField, focus);
         Assert.Equal("Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.", booking.Error);
         Assert.DoesNotContain(api.Calls, c => c.Route == "POST /api/appointments");

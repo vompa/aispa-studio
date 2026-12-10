@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Stripe Connect richtet die API über die Queue ein; die Maske fragt den Stand ab, bis er da ist. Schlüssel gehen nur hin: ein hinterlegter Schlüssel steht nur als
 /// „••••“ mit seinen letzten vier Zeichen da, die Felder bleiben leer, und ein leeres Feld behält den gespeicherten.
 /// </summary>
-public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null) : ViewModelBase, INativeArea
+public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(ConnectAccountLine), nameof(SecretKeyPlaceholder), nameof(WebhookSecretPlaceholder), nameof(OwnKeysAccountLine), nameof(Title), nameof(ConnectDescription), nameof(NoneDescription), nameof(ConnectButtonText)), INativeArea
 {
     /// <summary>Ereignisse, die Stripe an den Webhook schicken muss (wie im Web).</summary>
     public const string CheckoutEvents =
@@ -30,7 +31,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     private bool _applying;
 
-    public string Title => "Zahlungen";
+    public string Title => T(TextKeys.Keys.Payments.Area.Title);
 
     /// <summary>Abstand zwischen zwei Abfragen des Stands (wie im Web 1,5 s); Tests setzen 0.</summary>
     public TimeSpan PollDelay { get; set; } = TimeSpan.FromMilliseconds(1500);
@@ -79,7 +80,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     /// <summary>Titel der Fehlermeldung: „Nicht gespeichert“ beim Speichern, „Stripe nicht erreicht“ bei Verbinden und Stand abfragen.</summary>
     [ObservableProperty]
-    public partial string ErrorTitle { get; private set; } = "Nicht gespeichert";
+    public partial string ErrorTitle { get; private set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Payments.View.NotSaved);
 
     /// <summary>Der Toast der Shell für die Bestätigung nach dem Speichern.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(TimeProvider.System);
@@ -112,12 +113,12 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
     public bool ConnectAvailable => Account?.ConnectAvailable == true;
 
     public string ConnectDescription => ConnectAvailable
-        ? "Ein paar Klicks, keine Schlüssel. Stripe fragt Firmendaten und Bankkonto selbst ab und zahlt direkt an das Spa aus."
-        : "Auf diesem Server nicht eingerichtet; das richtet der Betreiber von AISPA einmal ein.";
+        ? T(TextKeys.Keys.Payments.View.ConnectDescription)
+        : T(TextKeys.Keys.Payments.View.ConnectDescription2);
 
     public string NoneDescription => Account?.ServerAccount == true
-        ? "Es gilt das Stripe-Konto dieses Servers."
-        : "Online gibt es dann keine Gutscheine und keine Ausfallgebühr.";
+        ? T(TextKeys.Keys.Payments.View.NoneDescription)
+        : T(TextKeys.Keys.Payments.View.NoneDescription2);
 
     public bool ShowPlatformHint => !ConnectAvailable;
 
@@ -133,20 +134,20 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     public bool HasConnectAccount => Account?.ConnectAccountId is not null;
 
-    public string ConnectAccountLine => Account?.ConnectAccountId is { } id ? $"Konto: {Account.AccountName ?? "ohne Namen"} ({id})" : "";
+    public string ConnectAccountLine => Account?.ConnectAccountId is { } id ? T(TextKeys.Keys.Payments.View.AccountLine, new { name = Account.AccountName ?? T(TextKeys.Keys.Payments.View.AccountWithoutName), id }) : "";
 
     public bool ShowConnectButton => Account is not { Mode: PaymentAccountMode.Connect, Ready: true };
 
-    public string ConnectButtonText => HasConnectAccount ? "Einrichtung bei Stripe fortsetzen" : "Mit Stripe verbinden";
+    public string ConnectButtonText => HasConnectAccount ? T(TextKeys.Keys.Payments.View.ConnectButtonText) : T(TextKeys.Keys.Payments.View.ConnectButtonText2);
 
     public bool CanOpenStripe => Account?.ConnectOnboardingUrl is not null;
 
     public bool ShowCheck => Account is { Mode: PaymentAccountMode.Connect, ConnectAccountId: not null };
 
     /// <summary>Der hinterlegte Schlüssel nur als Punkte mit den letzten vier Zeichen, nie im Klartext.</summary>
-    public string SecretKeyPlaceholder => Mask(Account?.SecretKeyHint) is { } masked ? $"Hinterlegt: {masked}" : "sk_live_…";
+    public string SecretKeyPlaceholder => Mask(Account?.SecretKeyHint) is { } masked ? T(TextKeys.Keys.Payments.Keys.StoredMasked, new { masked }) : "sk_live_…";
 
-    public string WebhookSecretPlaceholder => Account?.HasWebhookSecret == true ? "Hinterlegt" : "whsec_…";
+    public string WebhookSecretPlaceholder => Account?.HasWebhookSecret == true ? T(TextKeys.Keys.Payments.Keys.Stored) : "whsec_…";
 
     public bool ShowTestKeyWarning => Account is { SecretKeyHint: not null, LiveMode: false };
 
@@ -154,7 +155,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     public bool HasWebhookUrl => WebhookUrl is not null;
 
-    public string OwnKeysAccountLine => Account?.AccountName is { } name ? $"Stripe-Konto: {name}" : "";
+    public string OwnKeysAccountLine => Account?.AccountName is { } name ? T(TextKeys.Keys.Payments.Keys.StripeAccount, new { name }) : "";
 
     public bool HasOwnKeysAccount => Account?.AccountName is not null;
 
@@ -172,7 +173,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         var result = await api.GetAsync<PaymentAccountDto>("api/tenant/payments").ConfigureAwait(true);
         if (result.Value is not { } account)
         {
-            LoadError = result.Error ?? "Das Zahlungskonto wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Payments.View.LoadError);
             return;
         }
 
@@ -205,19 +206,19 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         }
 
         Error = null;
-        ErrorTitle = "Nicht gespeichert";
+        ErrorTitle = T(TextKeys.Keys.Payments.View.ErrorTitle);
         IsBusy = true;
         var input = new PaymentAccountInput(Mode, SecretKey.Length == 0 ? null : SecretKey, WebhookSecret.Length == 0 ? null : WebhookSecret);
         var result = await api.PutAsync<PaymentAccountDto>("api/tenant/payments", input).ConfigureAwait(true);
         IsBusy = false;
         if (result.Value is not { } account)
         {
-            Error = result.Error ?? "Das Zahlungskonto wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Payments.View.Error);
             return false;
         }
 
         Show(account);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         if (account.Mode == PaymentAccountMode.OwnKeys)
         {
@@ -234,12 +235,12 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
     {
         Error = null;
         IsBusy = true;
-        ErrorTitle = "Stripe nicht erreicht";
+        ErrorTitle = T(TextKeys.Keys.Payments.View.ErrorTitle2);
         var result = await api.PostAsync<PaymentAccountDto>("api/tenant/payments/connect", null).ConfigureAwait(true);
         if (result.Value is not { } account)
         {
             IsBusy = false;
-            Error = result.Error ?? "Die Verbindung mit Stripe wurde nicht gestartet.";
+            Error = result.Error ?? T(TextKeys.Keys.Payments.View.Error2);
             return;
         }
 
@@ -254,12 +255,12 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
     {
         Error = null;
         IsBusy = true;
-        ErrorTitle = "Stripe nicht erreicht";
+        ErrorTitle = T(TextKeys.Keys.Payments.View.ErrorTitle3);
         var result = await api.PostAsync<PaymentAccountDto>("api/tenant/payments/check", null).ConfigureAwait(true);
         if (result.Value is not { } account)
         {
             IsBusy = false;
-            Error = result.Error ?? "Der Stand wurde nicht abgefragt.";
+            Error = result.Error ?? T(TextKeys.Keys.Payments.View.Error3);
             return;
         }
 

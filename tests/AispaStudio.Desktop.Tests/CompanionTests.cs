@@ -52,8 +52,51 @@ public sealed class CompanionTests
         companion.ShowPage("kunden-ohne-thema");
         Assert.False(companion.HasTopic);
         Assert.Empty(companion.Intro);
-        Assert.Equal("im-netz", ShellViewModel.PageKey("Im Netz"));
-        Assert.Equal("geraete", ShellViewModel.PageKey("Geräte"));
+    }
+
+    private static CompanionViewModel CompanionWithPages()
+    {
+        var pages = new[] { new HelpTopic("seite-kassa", "Kassa-Seite", [new HelpParagraph([new HelpSpan("Hier wird kassiert.")])]),
+            new HelpTopic("seite-kalender", "Kalender-Seite", [new HelpParagraph([new HelpSpan("Hier stehen die Termine.")])]) };
+        return new CompanionViewModel(new StubApi().Client(), new MemorySettingsStore(), true, AssistantAudience.Reception,
+            find: id => pages.FirstOrDefault(t => t.Id == id));
+    }
+
+    [Fact]
+    public void Erklaerung_zur_Seite_ist_standardmaessig_eingeklappt()
+    {
+        var companion = CompanionWithPages();
+
+        companion.ShowPage("kassa");
+
+        Assert.True(companion.HasTopic);
+        Assert.False(companion.TopicOpen);
+    }
+
+    [Fact]
+    public void Aufgeklappte_Erklaerung_bleibt_beim_Seitenwechsel_aufgeklappt()
+    {
+        var companion = CompanionWithPages();
+        companion.ShowPage("kassa");
+
+        companion.TopicOpen = true;
+        companion.ShowPage("kalender");
+
+        Assert.True(companion.TopicOpen);
+        Assert.Equal("seite-kalender", companion.Topic?.Id);
+    }
+
+    [Fact]
+    public void Eingeklappte_Erklaerung_bleibt_beim_Seitenwechsel_eingeklappt()
+    {
+        var companion = CompanionWithPages();
+        companion.ShowPage("kassa");
+        companion.TopicOpen = true;
+        companion.TopicOpen = false;
+
+        companion.ShowPage("kalender");
+
+        Assert.False(companion.TopicOpen);
     }
 
     [Fact]

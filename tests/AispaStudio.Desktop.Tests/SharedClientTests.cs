@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.Versioning;
 using System.Xml.Linq;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 
 namespace AispaStudio.Desktop.Tests;
@@ -60,12 +61,12 @@ public sealed class SharedClientTests
     [Fact]
     public async Task Abgelehnte_Buchung_liefert_Begruendung_und_Ablehnung()
     {
-        var rejected = new BookingRejected("Raum belegt", [new BookingConflict(ResourceKind.Room, Guid.NewGuid(), "Raum A", "schon gebucht")]);
+        var rejected = new BookingRejected("Raum belegt", [new BookingConflict(ResourceKind.Room, Guid.NewGuid(), "Raum A", "ist belegt"), new BookingConflict(ResourceKind.Room, Guid.Empty, "Räume", "Kein Raum ist frei")]);
         var api = new StubApi().On("POST /api/appointments", rejected, HttpStatusCode.Conflict).Client();
 
         var result = await api.PostAsync<AppointmentDto>("api/appointments", new { }, Ct);
 
-        Assert.Equal("Raum belegt Raum A: schon gebucht.", result.Error);
+        Assert.Equal("Raum belegt Raum A ist belegt. Räume: Kein Raum ist frei.", result.Error);
         Assert.Equal(HttpStatusCode.Conflict, result.Status);
         Assert.Equal("Raum belegt", result.Rejection?.Message);
     }
@@ -119,6 +120,23 @@ public sealed class SharedClientTests
         Assert.DoesNotContain("Verbindung verweigert", json.Error, StringComparison.Ordinal);
         // Die Ursache steht einmal im Protokoll (beim Übergang zu „ohne Verbindung“), nicht bei jedem weiteren Versuch.
         Assert.Equal("Verbindung verweigert", Assert.Single(logged).Message);
+    }
+
+    [Fact]
+    public async Task Meldungen_des_Zugangs_kommen_in_der_Windows_App_aus_dem_Katalog()
+    {
+        var translator = new I18NextTranslator();
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+        var stub = new StubApi().On("GET /api/locations", null, HttpStatusCode.InternalServerError);
+        var api = new ApiClient(new Uri("http://localhost/"), new MemorySessionStore(), stub, translator: translator);
+
+        var failed = await api.GetAsync<List<LocationDto>>("api/locations", Ct);
+        stub.Down = true;
+        var offline = await api.GetAsync<List<LocationDto>>("api/locations", Ct);
+
+        Assert.Equal(translator.Translate(TextKeys.Keys.App.Client.StatusError, new { status = 500 }), failed.Error);
+        Assert.Equal(translator.Translate(TextKeys.Keys.App.Client.Unreachable), offline.Error);
+        Assert.NotEqual("Keine Verbindung. Verbindung prüfen und erneut versuchen.", offline.Error);
     }
 
     /// <summary>Der Typ selbst oder ein Typargument darin (<c>Func&lt;ApiClient&gt;</c>, <c>Lazy&lt;HttpClient&gt;</c>) ist ein HTTP-Typ.</summary>

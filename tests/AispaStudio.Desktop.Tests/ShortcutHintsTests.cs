@@ -41,7 +41,7 @@ public sealed partial class ShortcutHintsTests
         var missed = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Source, "*.*", SearchOption.AllDirectories).Where(IsSource))
         {
-            foreach (Match match in NamedShortcut().Matches(File.ReadAllText(file)))
+            foreach (Match match in NamedShortcut().Matches(UiText.Axaml(file)))
             {
                 if (ShortcutHints.Parse(match.Groups["text"].Value) is null)
                 {
@@ -64,7 +64,7 @@ public sealed partial class ShortcutHintsTests
         foreach (var file in Directory.EnumerateFiles(Source, "*.axaml", SearchOption.AllDirectories).Where(IsSource))
         {
             var name = Path.GetFileName(file);
-            var text = File.ReadAllText(file);
+            var text = UiText.Axaml(file);
             if (text.Contains("InputGesture=", StringComparison.Ordinal) || text.Contains("HotKey=", StringComparison.Ordinal))
             {
                 problems.Add($"{name}: InputGesture oder HotKey");

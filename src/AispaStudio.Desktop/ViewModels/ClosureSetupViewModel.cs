@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,13 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// danach raus; beginnt der Termin in weniger als 2 Stunden, geht sie sofort, 0 sendet immer sofort (ADR 0081). Eine Einstellung, die man selten ändert, steht deshalb hinter „Einrichtung“
 /// und nicht mehr als Karte über der Liste. Gültig sind ganze Zahlen von 0 bis 60.
 /// </summary>
-public sealed partial class ClosureSetupViewModel(IWorkstationApi api) : ObservableObject
+public sealed partial class ClosureSetupViewModel(IWorkstationApi api, ITranslator? translator = null) : ObservableObject
 {
+    private readonly ITranslator _translator = translator ?? Translations.German;
+
     public const int MaxDelayMinutes = 60;
-
-    public const string GuestDelayHint = "Sagt das Team ab, geht die Nachricht erst danach raus. Beginnt der Termin in weniger als 2 Stunden, geht sie sofort. 0 sendet immer sofort.";
-
-    private const string DelayError = "Bitte eine ganze Zahl von 0 bis 60 eingeben.";
 
     private Guid? _locationId;
     private int? _savedDelay;
@@ -62,14 +61,14 @@ public sealed partial class ClosureSetupViewModel(IWorkstationApi api) : Observa
 
         if (GuestDelayMinutes is not { } minutes || minutes != decimal.Truncate(minutes) || minutes is < 0 or > MaxDelayMinutes)
         {
-            GuestDelayError = DelayError;
+            GuestDelayError = _translator.Translate(TextKeys.Keys.Closures.Setup.DelayError);
             return;
         }
 
         var result = await api.PutAsync<GuestMessageDelayDto>($"api/locations/{locationId}/guest-message-delay", new GuestMessageDelayDto((int)minutes)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            GuestDelayError = result.Error ?? "Die Wartezeit wurde nicht gespeichert. Bitte noch einmal versuchen.";
+            GuestDelayError = result.Error ?? _translator.Translate(TextKeys.Keys.Closures.Setup.NotSaved);
             return;
         }
 
@@ -77,6 +76,6 @@ public sealed partial class ClosureSetupViewModel(IWorkstationApi api) : Observa
         GuestDelayError = null;
         GuestDelayMinutes = saved.Minutes;
         SaveGuestDelayCommand.NotifyCanExecuteChanged();
-        ToastRequested?.Invoke("Wartezeit gespeichert");
+        ToastRequested?.Invoke(_translator.Translate(TextKeys.Keys.Closures.Setup.Saved));
     }
 }

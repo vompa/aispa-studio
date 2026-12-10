@@ -89,7 +89,7 @@ public sealed partial class ViewTests
     }, local: new SampleLocal());
 
     [Fact]
-    public Task Geraete_als_Leitung_ohne_Empfangsgeraet_haben_einen_Primaerknopf() => Render("hell", "geraete-primaer", async (window, main) =>
+    public Task Geraete_als_Leitung_ohne_Empfangsgeraet_haben_je_Karte_mit_Einstellungen_einen_Primaerknopf() => Render("hell", "geraete-primaer", async (window, main) =>
     {
         await SignedInCalendar(main);
         var shell = (ShellViewModel)main.Content!;
@@ -99,7 +99,10 @@ public sealed partial class ViewTests
 
         Assert.True(shell.Devices.CanManageDevice);
         Assert.False(shell.Devices.IsSharedDevice);
-        Assert.Equal(1, VisiblePrimaries(window));
+        // „Speichern“ je Abschnitt (T-210): Bondrucker und Kartenterminal; design.md 5.1 erlaubt einen primären Knopf je Karte.
+        Assert.Equal(2, VisiblePrimaries(window));
+        Assert.Contains("primary", Named<Button>(window, "SavePrinter").Classes);
+        Assert.Contains("primary", Named<Button>(window, "SaveTerminal").Classes);
         return shell.Devices;
     });
 

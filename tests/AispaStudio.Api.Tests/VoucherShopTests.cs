@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using AispaStudio.Api.Online;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -199,6 +203,50 @@ public sealed class VoucherShopTests(ApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Offene_Bestellungen_stehen_oben_auch_wenn_ueber_100_neuere_folgen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var other = await spa.CreateLocationAsync("Graz", [DayOfWeek.Monday], Ct);
+        var start = DateTimeOffset.UtcNow.AddDays(-30);
+        var paid = Order(spa, spa.Location.Id, VoucherOrderStatus.Paid, start.AddHours(1));
+        var failed = Order(spa, spa.Location.Id, VoucherOrderStatus.Failed, start);
+        var elsewhere = Order(spa, other.Id, VoucherOrderStatus.Paid, start);
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+            online.VoucherOrders.AddRange(paid, failed, elsewhere);
+            online.VoucherOrders.AddRange(Enumerable.Range(0, 101)
+                .Select(i => Order(spa, spa.Location.Id, VoucherOrderStatus.Issued, start.AddDays(1).AddMinutes(i))));
+            await online.SaveChangesAsync(Ct);
+        }
+
+        var listed = await spa.GetAsync<List<VoucherOrderStaffEntry>>($"/api/locations/{spa.Location.Id}/voucher-orders", Ct);
+
+        Assert.Equal([paid.Id, failed.Id], listed.Take(2).Select(o => o.Id));
+        Assert.Equal(102, listed.Count);
+        Assert.All(listed.Skip(2), o => Assert.Equal(VoucherOrderStatus.Issued, o.Status));
+        Assert.Equal(listed.Skip(2).OrderByDescending(o => o.CreatedAt).Select(o => o.Id), listed.Skip(2).Select(o => o.Id));
+        Assert.DoesNotContain(listed, o => o.Id == elsewhere.Id);
+    }
+
+    private static VoucherOrder Order(TestSpa spa, Guid locationId, VoucherOrderStatus status, DateTimeOffset createdAt) => new()
+    {
+        TokenHash = RandomNumberGenerator.GetBytes(32),
+        LocationId = locationId,
+        CustomerId = spa.Customer.Id,
+        Amount = 50m,
+        Currency = "EUR",
+        BuyerEmail = "kauf@example.at",
+        Language = "de",
+        CreatedAt = createdAt,
+        PrivacyAcceptedAt = createdAt,
+        PrivacyNoticeVersion = "1",
+        Provider = "Test",
+        Status = status,
+    };
 
     [Fact]
     public async Task Bestellungen_sieht_nur_das_Team_mit_Kassenrecht()

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Abschnitt. Der Standort gilt für alle Reiter der Berichte gemeinsam; der Tag für alle außer „Management“, das einen eigenen Zeitraum hat. Alle Kennzahlen rechnet die API; die Maske
 /// zeigt nur an.
 /// </summary>
-public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISavesFiles, IFocusTarget
+public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea, ISavesFiles, IFocusTarget
 {
     public const string DayTab = "day";
     public const string BriefingTab = "briefing";
@@ -25,13 +26,13 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
     public const string BusinessInfoTab = "businessInfo";
 
     /// <summary>Die Reiterleiste in ihrer Reihenfolge: „Berichte“ zuerst und Startreiter (T-110), dahinter der Alltag, die Betriebsinfo zuletzt.</summary>
-    private static readonly (string Id, string Title)[] Strip =
+    private static readonly (string Id, string TitleKey)[] Strip =
     [
-        (ManagementTab, "Berichte"),
-        (BriefingTab, "Tagesstart"),
-        (DayTab, "Mein Tag"),
-        (HygieneTab, "Hygiene"),
-        (BusinessInfoTab, "Betriebsinfo"),
+        (ManagementTab, TextKeys.Keys.Reports.Tab.Management),
+        (BriefingTab, TextKeys.Keys.Reports.Tab.Briefing),
+        (DayTab, TextKeys.Keys.Reports.Tab.Day),
+        (HygieneTab, TextKeys.Keys.Reports.Tab.Hygiene),
+        (BusinessInfoTab, TextKeys.Keys.Reports.Tab.BusinessInfo),
     ];
 
     private readonly IWorkstationApi _api;
@@ -44,15 +45,16 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
     public ToastState Toast { get; }
 
     /// <param name="benchmarkOn">Modul „Vergleich mit anderen Spas“ (ADR 0041); aus, etwa im Einzelplatz, fehlt das Kästchen im Management.</param>
-    public ReportsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, bool benchmarkOn = true)
+    public ReportsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, bool benchmarkOn = true, ITranslator? translator = null)
+        : base(translator, nameof(Title))
     {
         Toast = toast ?? new ToastState(time);
         (_api, _user) = (api, user);
-        DayPlan = new DayPlanReportViewModel(api, time, user.EmployeeId);
-        Briefing = new BriefingReportViewModel(api, time);
-        Hygiene = new HygieneReportViewModel(api, time, user);
-        Compliance = new ComplianceReportViewModel(api, time);
-        Management = new ManagementReportViewModel(api, time)
+        DayPlan = new DayPlanReportViewModel(api, time, user.EmployeeId, Translator);
+        Briefing = new BriefingReportViewModel(api, time, Translator);
+        Hygiene = new HygieneReportViewModel(api, time, user, Translator);
+        Compliance = new ComplianceReportViewModel(api, time, Translator);
+        Management = new ManagementReportViewModel(api, time, Translator)
         {
             ShowToast = text => Toast.Show(text),
             CanCompare = benchmarkOn,
@@ -61,7 +63,7 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         };
         if (CanSeeBusinessInfo)
         {
-            BusinessInfo = new BusinessInfoViewModel(api, user, Toast);
+            BusinessInfo = new BusinessInfoViewModel(api, user, Toast, Translator);
             BusinessInfo.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(BusinessInfoViewModel.HasUnsavedChanges))
@@ -72,12 +74,12 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
             };
         }
 
-        TabTitles = [.. Strip.Where(t => IsAllowed(t.Id)).Select(t => t.Title)];
+        TabTitles = [.. Strip.Where(t => IsAllowed(t.Id)).Select(t => T(t.TitleKey))];
         Date = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
         Tab = FirstAllowedTab();
     }
 
-    public string Title => BusinessInfo is { HasUnsavedChanges: true } ? BusinessInfo.Title : "Zahlen";
+    public string Title => BusinessInfo is { HasUnsavedChanges: true } ? BusinessInfo.Title : T(TextKeys.Keys.Report.Area.Figures);
 
     /// <summary>Die Titel der Reiter, die die Person sieht, in der Reihenfolge der Leiste.</summary>
     public IReadOnlyList<string> TabTitles { get; }
@@ -277,7 +279,7 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is not { } list)
         {
-            LoadError = locations.Error ?? "Die Standorte konnten nicht geladen werden.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Reports.View.LoadError);
             _loading = null;
             return;
         }

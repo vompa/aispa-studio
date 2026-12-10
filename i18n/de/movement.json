@@ -1,0 +1,74 @@
+{
+  "bookingPanel": {
+    "textBlock": {
+      "text": "Bewegung buchen"
+    },
+    "receiptTab": {
+      "content": "Wareneingang",
+      "automationName": "Wareneingang"
+    },
+    "refillTab": {
+      "content": "Nachfüllen",
+      "automationName": "Nachfüllen"
+    },
+    "transferTab": {
+      "content": "Umbuchen",
+      "automationName": "Umbuchen"
+    },
+    "correctionTab": {
+      "content": "Korrektur",
+      "automationName": "Korrektur"
+    },
+    "formField": {
+      "label": "Material",
+      "help": "In Euro, ohne Umsatzsteuer. Leer lässt den Einstandspreis unverändert."
+    },
+    "formField2": {
+      "label": "Erfasst in"
+    },
+    "formField3": {
+      "label": "Charge"
+    },
+    "formField4": {
+      "label": "Ablaufdatum"
+    },
+    "infoBar": {
+      "title": "Nicht gebucht"
+    },
+    "bookButton": {
+      "content": "Buchen",
+      "toolTip": "Buchen (Strg+S)"
+    }
+  },
+  "booking": {
+    "unitCostLabel": "Preis netto je {{name}}",
+    "unitCostLabel2": "Preis netto je Einheit",
+    "placeLabel": "Von Lagerort",
+    "targetLabel": "Nach Lagerort",
+    "amountLabel": "Menge mit Vorzeichen",
+    "amountHelp": "z. B. −2 für Bruch",
+    "reasonLabel": "Grund (freiwillig)",
+    "error": "Es fehlt: {{missing}}.",
+    "itemError": "Bitte ein Material wählen.",
+    "targetError": "Bitte ein Ziel wählen.",
+    "reasonError": "Bitte einen Grund eintragen.",
+    "unitCostError": "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein.",
+    "error2": "Die Bewegung wurde nicht gebucht.",
+    "missingInput": "das Material",
+    "missingInput2": "die Menge",
+    "missingInput3": "das Ziel",
+    "missingInput4": "der Grund",
+    "amountProblem": "Bitte eine Menge eintragen.",
+    "amountProblem2": "Die Menge ist keine Zahl. Gib sie z. B. als 2,5 ein.",
+    "amountProblem3": "Die Menge darf nicht 0 sein. Gib z. B. −2 für Bruch ein.",
+    "amountProblem4": "Die Menge muss größer als 0 sein.",
+    "leaveTitle": "Bewegung noch buchen?",
+    "leaveMessage": "Ohne Buchen gehen die Eingaben in „{{area}}“ verloren.",
+    "booked": "Gebucht: {{quantity}} {{unit}} {{item}}, {{place}}",
+    "bookedMoved": "Gebucht: {{quantity}} {{unit}} {{item}}, {{source}} → {{target}}",
+    "bookedAdded": "Gebucht: {{quantity}} {{unit}} {{item}} hinzugefügt, {{place}}",
+    "bookedRemoved": "Gebucht: {{quantity}} {{unit}} {{item}} abgezogen, {{place}}",
+    "bookedPlain": "Gebucht",
+    "movementTargetLabel": "{{name}} (ins Hauptlager)"
+  }
+}

@@ -14,7 +14,7 @@ Weitere PCs im Spa verbinden sich bei Bedarf mit diesem PC. Mehr dazu steht unte
 
 ## Einzelplatz einschalten {#einschalten}
 
-Das Setup `AispaStudioApp-win-Setup.exe` installiert AISPA Studio. Das Setup braucht keine Administratorrechte. Es holt fehlende Voraussetzungen nach. Updates kommen von selbst: Die App lädt einen neuen Stand im Hintergrund. Beim nächsten Start spielt die App den neuen Stand ein. Läuft die App dabei schon an diesem PC, wartet das Update bis zum nächsten Start. Dasselbe gilt, wenn die App gerade sichert.
+Das Setup `AispaStudioApp-win-Setup.exe` installiert AISPA Studio. Das Setup braucht keine Administratorrechte. Es holt fehlende Voraussetzungen nach. Updates kommen von selbst: Die App lädt einen neuen Stand im Hintergrund. Beim nächsten Start spielt die App den neuen Stand ein. Läuft die App dabei schon an diesem PC, wartet das Update bis zum nächsten Start. Dasselbe gilt, wenn die App gerade sichert. Vor jedem Update legt der Einzelplatz selbst einen Stand ab. Die letzten zwei bleiben liegen.
 
 Ist auf einem PC noch nichts eingerichtet, zeigt der erste Start die Startauswahl. **Neues Spa auf diesem PC einrichten** schaltet den Einzelplatz ein. Die App startet dann neu und zeigt „Spa einrichten“. Die App merkt sich die Wahl. Jeder weitere Start läuft als Einzelplatz. Darunter stehen:
 
@@ -53,6 +53,8 @@ Zum Ansehen in der Startauswahl **Beispiel-Spa ansehen** wählen. Für Skripte u
 - Die Seite „Anmelden“ (`/anmelden/`) und „Mein Tag“ (`/mein-tag/`) gibt es auch im Browser auf diesem PC. Die Adresse zeigt die App beim Einrichten an (`http://127.0.0.1:…`).
 - Die Verwaltung läuft nur in der Windows-App.
 - Startet der Einzelplatz nicht, zeigt die App „Einzelplatz startet nicht“. Dort stehen der Grund und der Pfad zum Protokoll. Von dort geht auch „Aus einer Sicherung wiederherstellen“.
+- Die Datenbank läuft nur mit der PostgreSQL-Version, die sie angelegt hat. Bringt ein Update eine andere Version mit, startet die App die Datenbank nicht. Die App nennt beide Versionen. Die Daten gehen dabei nicht verloren. Ein Wechsel der Version braucht einen eigenen Umzug der Daten. Dafür den Support rufen.
+- Die Setup-Installation und der ZIP-Ordner teilen sich diesen Datenordner. Hat die neuere App die Daten schon umgestellt, startet die ältere App nicht. Die App meldet, dass die Datenbank zu einem neueren Stand gehört. Die Daten bleiben unverändert. Dann die neuere App starten.
 
 Ohne Abgleich ist der PC die einzige Kopie aller Daten. Deshalb gehört zum Einzelplatz immer die tägliche Sicherung. Mehr dazu steht unter „Sicherung“.
 
@@ -129,10 +131,11 @@ Der Schlüsselcode ist ein Code aus 24 Zeichen. Die Leitung sieht ihn am ersten 
 
 ## Aus einer Sicherung wiederherstellen {#wiederherstellen}
 
-Das Wiederherstellen ist für zwei Fälle gedacht:
+Das Wiederherstellen ist für drei Fälle gedacht:
 
 - ein neuer PC, nachdem der alte PC ausgefallen ist,
-- die Zugangsdaten auf diesem PC sind nicht mehr lesbar, zum Beispiel nach einem neuen Windows-Konto.
+- die Zugangsdaten auf diesem PC sind nicht mehr lesbar, zum Beispiel nach einem neuen Windows-Konto,
+- die Datenbank auf diesem PC startet nicht mehr, die Zugangsdaten sind aber lesbar.
 
 Der Link „Aus einer Sicherung wiederherstellen …“ steht unter „Spa einrichten“ und auf der Seite „Einzelplatz startet nicht“.
 
@@ -140,6 +143,7 @@ Der Link „Aus einer Sicherung wiederherstellen …“ steht unter „Spa einri
 - AISPA Studio legt vorhandene Daten auf diesem PC beiseite und löscht sie nicht. Die Daten liegen dann in einem Ordner mit „vor-wiederherstellung“ und Datum im Namen.
 - Danach meldet sich jede Person an wie zum Zeitpunkt der Sicherung. Alle Eingaben nach der Sicherung fehlen.
 - War der PC „Im Netz“ freigegeben, den PC neu freigeben. Dabei entsteht ein neuer Verbindungscode.
+- Gespeicherte Zugänge stehen nicht in der Sicherung. Dazu zählen der TSE-Zugang, die Zahlungszugänge, das Mailkonto und der KI-Schlüssel. Auf einem neuen PC sind sie unlesbar. Diese Zugänge nach dem Wiederherstellen neu eintragen, bevor die Kassa bucht.
 
 ### Sicherungsdatei {#sicherungsdatei}
 

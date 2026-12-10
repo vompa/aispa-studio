@@ -68,7 +68,7 @@ public sealed partial class ViewTests
         Assert.Equal(["Status", "Gebucht", "Storniert"], values);
         Assert.Equal("Stornierung zurücknehmen", Label(Assert.Single(VisiblePrimaries(panel))));
         Assert.True(Named<Button>(panel, "RestoreButton").IsEnabled);
-        Assert.Equal(["Stornierung zurücknehmen", "Termin öffnen", "Kundenkarte öffnen", "Alles zu diesem Termin"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
+        Assert.Equal(["Stornierung zurücknehmen", "Termin öffnen", "Kundenkarte öffnen", UiText.T("activity.view.textBlock17.text")], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
         // Für das Handbuchbild: der Tooltip des fokussierten Primärknopfs verdeckt sonst „Termin öffnen“.
         var restore = Named<Button>(panel, "RestoreButton");
         ToolTip.SetIsOpen(restore, false);
@@ -105,7 +105,7 @@ public sealed partial class ViewTests
         Assert.Contains("Zahlung", VisibleTexts(panel));
         Assert.Equal("Beleg anzeigen", Label(Assert.Single(VisiblePrimaries(panel))));
         Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Control>(), c => c.Name == "ValuesCard" && c.IsEffectivelyVisible);
-        Assert.Equal(["Beleg anzeigen", "Termin öffnen", "Kundenkarte öffnen", "Alles zu diesem Termin"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
+        Assert.Equal(["Beleg anzeigen", "Termin öffnen", "Kundenkarte öffnen", UiText.T("activity.view.textBlock17.text")], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
         return shell.Calendar;
     }, PanelApi());
 

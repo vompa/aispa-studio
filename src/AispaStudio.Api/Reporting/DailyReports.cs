@@ -110,9 +110,13 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
                 action.Add(new(a.Id, a.Start, $"{Time(a.Start, zone)} {a.Treatment.Name}: {names.GetValueOrDefault(a.EmployeeId, "Therapeut")} hat zu der Zeit keinen Dienst."));
             }
 
-            if (dayCards[a.Id].AnamnesisStatus.StartsWith("Fragebogen fehlt", StringComparison.Ordinal))
+            if (dayCards[a.Id].PlaceholderGuest is not null)
             {
-                action.Add(new(a.Id, a.Start, $"{Time(a.Start, zone)} {dayCards[a.Id].CustomerName}: Erstbesuch ohne Gesundheitsfragebogen."));
+                action.Add(AboutGuest(a.Id, a.Start, zone, dayCards[a.Id].CustomerName, "Name fehlt, Bogen erst danach."));
+            }
+            else if (dayCards[a.Id].AnamnesisStatus.StartsWith("Fragebogen fehlt", StringComparison.Ordinal))
+            {
+                action.Add(AboutGuest(a.Id, a.Start, zone, dayCards[a.Id].CustomerName, "Erstbesuch ohne Gesundheitsfragebogen."));
             }
         }
 
@@ -132,12 +136,12 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         {
             if (card.VisitNumber == 1)
             {
-                guests.Add(new(card.AppointmentId, card.Start, $"{Time(card.Start, zone)} {card.CustomerName}: Erstbesuch ({card.TreatmentName})."));
+                guests.Add(AboutGuest(card.AppointmentId, card.Start, zone, card.CustomerName, $"Erstbesuch ({card.TreatmentName})."));
             }
 
             if (card.Occasion is { } occasion)
             {
-                guests.Add(new(card.AppointmentId, card.Start, $"{Time(card.Start, zone)} {card.CustomerName}: {occasion}."));
+                guests.Add(AboutGuest(card.AppointmentId, card.Start, zone, card.CustomerName, $"{occasion}."));
             }
         }
 
@@ -145,11 +149,14 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         var equipment = await db.Equipment.AsNoTracking().Where(e => e.LocationId == locationId).ToDictionaryAsync(e => e.Id, e => e.Name, ct);
         var resourceIds = rooms.Keys.Concat(equipment.Keys).ToList();
         var blocks = await db.ResourceBookings.AsNoTracking()
-            .Where(b => b.AppointmentId == null && resourceIds.Contains(b.ResourceId) && b.From < until && b.Until > from)
+            .Where(b => b.AppointmentId == null && b.AreaVisitId == null && resourceIds.Contains(b.ResourceId) && b.From < until && b.Until > from)
             .OrderBy(b => b.From)
             .ToListAsync(ct);
         var roomItems = blocks.Select(b => new BriefingItem(null, b.From,
-            $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}: {b.Reason}")).ToList();
+            $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}: {b.Reason}")
+        {
+            TextWithoutGuest = $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}",
+        }).ToList();
 
         var registerItems = new List<BriefingItem>();
         var registers = new List<BriefingRegister>();
@@ -181,6 +188,10 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         return new(locationId, date, summary, appointments.Count, utilization, staff, action, guests, roomItems, registerItems,
             Servings: servingTotals, Reminders: reminders, Registers: registers);
     }
+
+    /// <summary>Eine Zeile zu einem Gast. Jede Zeile mit Gastnamen entsteht hier, damit die KI sie ohne den Namen bekommt.</summary>
+    private static BriefingItem AboutGuest(Guid appointmentId, DateTimeOffset start, TimeZoneInfo zone, string guest, string what) =>
+        new(appointmentId, start, $"{Time(start, zone)} {guest}: {what}") { TextWithoutGuest = $"{Time(start, zone)} Gast: {what}" };
 
     internal static string RosterLabel(RosterKind kind) => kind switch
     {

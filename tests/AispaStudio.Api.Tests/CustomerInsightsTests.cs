@@ -45,6 +45,9 @@ public sealed class CustomerInsightsTests(ApiFixture fixture)
         Assert.Equal(new CustomerRevenue("EUR", 237m, 237m), Assert.Single(owner.Revenue!));
         Assert.Equal([("Anna", 2, (decimal?)158m), ("Ben", 1, 79m)], owner.Employees.Select(e => (e.Name, e.Visits, e.Revenue)));
         Assert.Equal((true, "Mann holt ab"), (owner.MaySeeReceptionNote, owner.ReceptionNote));
+        // Die Zahl der Termine zählt wie die Terminliste jeden Status, auch den nicht erschienenen.
+        var listed = await spa.GetAsync<List<AppointmentDto>>($"/api/customers/{spa.Customer.Id}/appointments", Ct);
+        Assert.Equal((4, 4), (listed.Count, owner.AppointmentCount));
 
         using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
         var atDesk = await TestSpa.ReadAsync<CustomerInsights>(await reception.GetAsync(path, Ct), Ct);

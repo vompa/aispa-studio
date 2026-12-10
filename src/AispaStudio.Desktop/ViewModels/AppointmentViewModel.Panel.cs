@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -14,7 +15,9 @@ public sealed record GroupPartRow(AppointmentDto Appointment, string Time, strin
     /// <summary>Zweite Zeile: „Hot-Stone-Massage · Marco Berger · Raum Zeder“.</summary>
     public string Detail => string.Join(" · ", new[] { Treatment, Person, Room }.Where(p => !string.IsNullOrEmpty(p)));
 
-    public string Status => CalendarItem.StatusName(Appointment.Status);
+    public ITranslator Texts { get; init; } = Translations.German;
+
+    public string Status => CalendarItem.StatusName(Appointment.Status, Texts);
 
     /// <summary>Name für den Screenreader wie bei der Terminkarte: „14:00–14:50 Paul Muster, Massage · Anna · Raum Zeder, Gebucht“.</summary>
     public string AccessibleName => $"{Time} {Guest}, {Detail}, {Status}";
@@ -37,7 +40,8 @@ public sealed record RoomDayRow(string Time, string Guest, string Treatment, boo
 }
 
 /// <summary>Karte „Raum-Infos“ neben dem Seitenpanel: Raumart, Raumpflege, Behandlungen (aufklappbar) und die Termine des Raums an dem Tag; Link zur Verwaltung.</summary>
-public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts facts, IReadOnlyList<RoomDayRow> day, string dayTitle, Action? editInAdmin) : ViewModelBase
+public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts facts, IReadOnlyList<RoomDayRow> day, string dayTitle, Action? editInAdmin,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(TreatmentsTitle), nameof(ToggleTreatmentsText), nameof(MoreDayRowsText))
 {
     /// <summary>Ab so vielen Zeilen klappt die Liste der Behandlungen auf und zu.</summary>
     private const int CollapsedTreatmentRows = 6;
@@ -58,14 +62,13 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     /// <summary>Name für den Screenreader: „Raum Lavendel, Einzelraum“.</summary>
     public string AccessibleName => $"{room.Name}, {facts.Kind}";
 
-    public IReadOnlyList<RoomTreatmentRow> TreatmentRows { get; } = MergeVariants(facts.Treatments);
+    public IReadOnlyList<RoomTreatmentRow> TreatmentRows { get; } = MergeVariants(facts.Treatments, translator);
 
     /// <summary>„11 Behandlungen“, „1 Behandlung“ bzw. „Keine Behandlung zugeordnet“.</summary>
     public string TreatmentsTitle => TreatmentRows.Count switch
     {
-        0 => "Keine Behandlung zugeordnet",
-        1 => "1 Behandlung",
-        var n => $"{n} Behandlungen",
+        0 => T(TextKeys.Keys.Room.Info.TreatmentsTitle),
+        var n => T(TextKeys.Keys.Room.Info.TreatmentCount, new { count = n }),
     };
 
     public bool HasTreatments => TreatmentRows.Count > 0;
@@ -78,7 +81,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
 
     public IReadOnlyList<RoomTreatmentRow> VisibleTreatments => IsTreatmentsExpanded ? TreatmentRows : [.. TreatmentRows.Take(CollapsedTreatmentRows)];
 
-    public string ToggleTreatmentsText => IsTreatmentsExpanded ? "Weniger anzeigen" : "Alle anzeigen";
+    public string ToggleTreatmentsText => IsTreatmentsExpanded ? T(TextKeys.Keys.Room.Info.ToggleTreatmentsText) : T(TextKeys.Keys.Room.Info.ToggleTreatmentsText2);
 
     [RelayCommand]
     private void ToggleTreatments() => IsTreatmentsExpanded = !IsTreatmentsExpanded;
@@ -115,7 +118,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     public bool HasMoreDayRows => day.Count > MaxDayRows;
 
     /// <summary>„und 3 weitere“.</summary>
-    public string MoreDayRowsText => $"und {day.Count - MaxDayRows} weitere";
+    public string MoreDayRowsText => T(TextKeys.Keys.Appointment.RoomInfo.MoreDayRows, new { rest = day.Count - MaxDayRows });
 
     public bool CanEdit => editInAdmin is not null;
 
@@ -126,7 +129,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     /// Fasst Varianten desselben Namens zusammen: „Massage (60 Min.)“ und „Massage (90 Min.)“ werden „Massage“ mit „60 und 90 Min.“.
     /// Die Reihenfolge richtet sich nach dem ersten Vorkommen; Namen ohne Dauer in Klammern bleiben, wie sie sind.
     /// </summary>
-    public static IReadOnlyList<RoomTreatmentRow> MergeVariants(IEnumerable<string> names)
+    public static IReadOnlyList<RoomTreatmentRow> MergeVariants(IEnumerable<string> names, ITranslator? translator = null)
     {
         var order = new List<string>();
         var minutes = new Dictionary<string, List<int>>(StringComparer.Ordinal);
@@ -146,17 +149,17 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
             }
         }
 
-        return [.. order.Select(name => new RoomTreatmentRow(name, DurationText(minutes[name])))];
+        return [.. order.Select(name => new RoomTreatmentRow(name, DurationText(minutes[name], translator ?? Translations.German)))];
     }
 
-    private static string DurationText(List<int> minutes)
+    private static string DurationText(List<int> minutes, ITranslator texts)
     {
         var sorted = minutes.Distinct().Order().Select(m => m.ToString(CultureInfo.InvariantCulture)).ToList();
         return sorted.Count switch
         {
             0 => "",
-            1 => $"{sorted[0]} Min.",
-            _ => $"{string.Join(", ", sorted[..^1])} und {sorted[^1]} Min.",
+            1 => texts.Translate(TextKeys.Keys.Appointment.RoomInfo.Duration, new { minutes = sorted[0] }),
+            _ => texts.Translate(TextKeys.Keys.Appointment.RoomInfo.Durations, new { first = string.Join(", ", sorted[..^1]), last = sorted[^1] }),
         };
     }
 }
@@ -187,7 +190,7 @@ public partial class AppointmentViewModel
     public bool CanShowOverview => !IsPlaceholder;
 
     public CustomerOverviewViewModel Overview => _overview ??= new CustomerOverviewViewModel(Api, Appointment.CustomerId, Time,
-        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null);
+        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null, Translator);
 
     [RelayCommand]
     private void ClearError() => Error = null;
@@ -212,12 +215,40 @@ public partial class AppointmentViewModel
 
     public bool IsEditingCustomer => CustomerForm is not null;
 
+    /// <summary>Reiter „Kunde“ im Terminpanel ist gewählt (T-237); nur möglich, solange das Kundenformular offen ist, sonst steht „Termin“.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAppointmentTabActive))]
+    public partial bool IsCustomerTabActive { get; private set; }
+
+    public bool IsAppointmentTabActive => !IsCustomerTabActive;
+
+    partial void OnCustomerFormChanged(CustomerContactFormViewModel? value)
+    {
+        if (value is null)
+        {
+            IsCustomerTabActive = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ShowAppointmentTab() => IsCustomerTabActive = false;
+
+    [RelayCommand]
+    private void ShowCustomerTab() => IsCustomerTabActive = IsEditingCustomer;
+
     /// <summary>Stift neben dem Gastnamen: Anrede, Rufname, Pronomen, Titel, Telefon, E-Mail, Anschrift … ergänzen, ohne die Kundenkarte zu öffnen.</summary>
     [RelayCommand]
     private async Task EditCustomerAsync()
     {
         if (!CanEditCustomer)
         {
+            return;
+        }
+
+        if (IsEditingCustomer)
+        {
+            // Formular schon offen (Reiter „Termin“ gewählt): zurück zu den Eingaben, nicht neu laden.
+            IsCustomerTabActive = true;
             return;
         }
 
@@ -235,6 +266,7 @@ public partial class AppointmentViewModel
                 CustomerForm = null;
                 await CustomerChanged!().ConfigureAwait(true);
             },
-            () => CustomerForm = null);
+            () => CustomerForm = null, Translator);
+        IsCustomerTabActive = true;
     }
 }

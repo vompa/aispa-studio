@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,10 +14,7 @@ public sealed record VoucherStatusChoice(string Label, string? Query);
 /// </summary>
 public sealed partial class VoucherListPrintViewModel : ObservableObject
 {
-    public static IReadOnlyList<VoucherStatusChoice> StatusChoices { get; } =
-    [
-        new("Alle", null), new("aktiv", "active"), new("aufgebraucht", "redeemed"), new("abgelaufen", "expired"), new("storniert", "voided"),
-    ];
+    public IReadOnlyList<VoucherStatusChoice> StatusChoices { get; }
 
     private readonly Guid _locationId;
     private readonly bool _isAllowed;
@@ -24,15 +22,24 @@ public sealed partial class VoucherListPrintViewModel : ObservableObject
     private readonly IConfirmDialogs? _dialogs;
     private readonly Action<string> _showToast;
     private readonly Action _close;
+    private readonly ITranslator _translator;
 
-    public VoucherListPrintViewModel(Guid locationId, bool isAllowed, IAispaApi api, IConfirmDialogs? dialogs, Action<string> showToast, Action close)
+    public VoucherListPrintViewModel(Guid locationId, bool isAllowed, IAispaApi api, IConfirmDialogs? dialogs, Action<string> showToast, Action close,
+        ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         _locationId = locationId;
         _isAllowed = isAllowed;
         _api = api;
         _dialogs = dialogs;
         _showToast = showToast;
         _close = close;
+        StatusChoices =
+        [
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.All), null), new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Active), "active"),
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Redeemed), "redeemed"), new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Expired), "expired"),
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Voided), "voided"),
+        ];
         SelectedStatus = StatusChoices[0];
         Document = DocumentFor();
     }
@@ -116,13 +123,13 @@ public sealed partial class VoucherListPrintViewModel : ObservableObject
 
     private void Refresh()
     {
-        RangeError = From is { } from && Until is { } until && until < from ? "Das Ende darf nicht vor dem Beginn liegen." : null;
+        RangeError = From is { } from && Until is { } until && until < from ? _translator.Translate(TextKeys.Keys.Pos.VoucherList.EndBeforeStart) : null;
         Document = DocumentFor();
     }
 
     private DocumentActionsViewModel DocumentFor() =>
-        new(new DocumentSource("Gutscheinliste", Path, IsAllowed: _isAllowed && RangeError is null,
-            DisabledHint: RangeError ?? "Die Gutscheinliste druckt nur die Kassenaufsicht oder wer „Berichte mit Beträgen“ sehen darf."),
-            _api, _dialogs)
+        new(new DocumentSource(_translator.Translate(TextKeys.Keys.Pos.VoucherList.Title), Path, IsAllowed: _isAllowed && RangeError is null,
+            DisabledHint: RangeError ?? _translator.Translate(TextKeys.Keys.Pos.VoucherList.NotAllowed)),
+            _api, _dialogs, translator: _translator)
         { ShowToast = _showToast };
 }

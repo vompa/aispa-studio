@@ -177,6 +177,108 @@ public sealed class PersonCardTests
         Assert.Empty(card.Overview.Tiles);
     }
 
+    [Fact]
+    public async Task Rechts_steht_nur_eine_Leiste_eine_neue_ersetzt_die_offene_und_fragt_bei_Eingaben()
+    {
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Alternative)
+            .Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Alternative);
+        var team = new TeamViewModel(Api().Client(), TestData.Owner(), new ManualTime(Monday)) { Dialogs = dialogs };
+        await team.LoadAsync();
+        var card = await Choose(team, "Lena Huber");
+        card.SelectTab(PersonCardViewModel.HrFileTab);
+        await card.HrFile!.AddNoteCommand.ExecuteAsync(null);
+        card.HrFile.Text = "Eingabe";
+
+        // Abbrechen: das offene Formular bleibt, das neue öffnet nicht
+        await card.Regulations!.AddRuleCommand.ExecuteAsync(null);
+        Assert.Single(dialogs.Asked);
+        Assert.False(card.Regulations.HasForm);
+        Assert.Equal("Eingabe", card.HrFile.Text);
+
+        // Verwerfen: das neue ersetzt das alte; ohne Eingaben wird nicht gefragt
+        await card.Regulations.AddRuleCommand.ExecuteAsync(null);
+        Assert.False(card.HrFile.HasForm);
+        Assert.True(card.Regulations.IsFormOpen);
+        await card.HrFile.AddNoteCommand.ExecuteAsync(null);
+        Assert.False(card.Regulations.HasForm);
+        Assert.Equal(2, dialogs.Asked.Count);
+
+        // Ein Formular in einem anderen Bereich ist nur ausgeblendet und bleibt mit seinen Eingaben
+        card.HrFile.Text = "Bleibt";
+        card.SelectTab(PersonCardViewModel.DutiesTab);
+        await card.Duties!.AddCertificateCommand.ExecuteAsync(null);
+        card.Duties.CertificateName = "Brandschutz";
+        Assert.Equal(2, dialogs.Asked.Count);
+        Assert.Equal("Bleibt", card.HrFile.Text);
+
+        // Kreuz oder Esc mit Eingaben fragt; „Abbrechen“ lässt die Leiste stehen
+        card.Duties.IsFormOpen = false;
+        Assert.Equal(3, dialogs.Asked.Count);
+        Assert.True(card.Duties.IsFormOpen);
+
+        // „Verlauf“ ersetzt die sichtbare Leiste, erst nach der Rückfrage
+        card.IsHistoryOpen = true;
+        Assert.False(card.IsHistoryOpen);
+        Assert.Equal("Brandschutz", card.Duties.CertificateName);
+        card.IsHistoryOpen = true;
+        Assert.True(card.IsHistoryOpen);
+        Assert.False(card.Duties.HasForm);
+        Assert.Equal(5, dialogs.Asked.Count);
+
+        // Zurück im anderen Bereich steht dessen Formular wieder da und ersetzt den Verlauf; ein neues Formular schließt ihn
+        card.SelectTab(PersonCardViewModel.HrFileTab);
+        Assert.False(card.IsHistoryOpen);
+        Assert.Equal("Bleibt", card.HrFile.Text);
+        card.SelectTab(PersonCardViewModel.DutiesTab);
+        card.IsHistoryOpen = true;
+        await card.Duties.AddDutyCommand.ExecuteAsync(null);
+        Assert.False(card.IsHistoryOpen);
+        Assert.True(card.Duties.IsFormOpen);
+        Assert.Equal(5, dialogs.Asked.Count);
+    }
+
+    [Fact]
+    public async Task Person_eines_fremden_Standorts_zeigt_in_den_Abschnitten_keinen_Ladefehler()
+    {
+        var denied = new { title = "Kein Zugang zu diesem Standort." };
+        var api = Api().On("GET /api/staff-duties/types", new List<DutyTypeDto>());
+        foreach (var route in new[] { "leave-account/2026", "hr-file", "regulations", "duties", "certificates" })
+        {
+            api.On($"GET /api/employees/{Lena.Id}/{route}", denied, HttpStatusCode.Forbidden);
+        }
+
+        var card = await Choose(await Loaded(api), "Lena Huber");
+        await card.Leave!.LoadAsync();
+        await card.HrFile!.LoadAsync();
+        await card.Regulations!.LoadAsync();
+        await card.Duties!.LoadAsync();
+
+        Assert.Equal((null, null, null, null), (card.Leave.Error, card.HrFile.LoadError, card.Regulations.LoadError, card.Duties.LoadError));
+        Assert.Equal((true, true, true, true), (card.Leave.ShowsNoAccess, card.HrFile.ShowsNoAccess, card.Regulations.ShowsNoAccess, card.Duties.ShowsNoAccess));
+        Assert.Equal((false, false, false, false), (card.Leave.ShowsLoading, card.HrFile.ShowsLoading, card.Regulations.ShowsLoading, card.Duties.ShowsLoading));
+        Assert.Equal((false, false, false), (card.HrFile.ShowsAddButtons, card.Regulations.ShowsAddButtons, card.Duties.ShowsAddButtons));
+    }
+
+    [Fact]
+    public async Task Person_eines_fremden_Standorts_zeigt_im_Verlauf_keinen_Ladefehler()
+    {
+        var denied = new { title = "Kein Zugang zu diesem Standort." };
+        var api = Api();
+        foreach (var route in new[] { "roster-history", "hr-file/history", "regulations/history", "duties/history" })
+        {
+            api.On($"GET /api/employees/{Lena.Id}/{route}", denied, HttpStatusCode.Forbidden);
+        }
+
+        var card = await Choose(await Loaded(api), "Lena Huber");
+        HistorySectionViewModel[] sections = [card.RosterHistory!, card.HrHistory!, card.RegulationsHistory!, card.DutiesHistory!];
+        foreach (var section in sections)
+        {
+            await section.LoadAsync();
+        }
+
+        Assert.All(sections, s => Assert.Equal((null, true, false, false), (s.Error, s.ShowsNoAccess, s.IsEmpty, s.IsLoading)));
+    }
+
     [Theory]
     [InlineData(0, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.RosterTab)]
     [InlineData(1, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.TimesTab)]
@@ -402,7 +504,7 @@ public sealed class PersonCardTests
             HttpStatusCode.BadRequest);
         var team = await Loaded(api);
         var card = await Choose(team, "Lena Huber");
-        card.Access!.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Owner);
+        card.Access!.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Owner);
         card.SelectTab(PersonCardViewModel.WorkTimeArea);
 
         Assert.False(await team.SaveChangesAsync());

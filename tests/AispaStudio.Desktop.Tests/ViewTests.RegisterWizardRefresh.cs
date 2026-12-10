@@ -117,7 +117,7 @@ public sealed partial class ViewTests
 
     private static async Task CreateRegisterAsync(RegisterWizardViewModel wizard)
     {
-        wizard.Country = RegisterWizardViewModel.Countries[2];
+        wizard.Country = CountryOption.For()[2];
         await wizard.NextCommand.ExecuteAsync(null);
         await wizard.NextCommand.ExecuteAsync(null);
         wizard.Code = "WIEN-1";

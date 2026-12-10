@@ -1,6 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
-using AispaStudio.Desktop.Services;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,9 +11,9 @@ public static class ClosureLanguage
 {
     public static string Code(string? language) => (string.IsNullOrWhiteSpace(language) ? "de" : language).ToUpperInvariant();
 
-    public static string Name(string? language) => language?.ToLowerInvariant() switch
+    public static string Name(string? language, ITranslator? translator = null) => language?.ToLowerInvariant() switch
     {
-        null or "" or "de" => "Deutsch",
+        null or "" or "de" => (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Language.German),
         { } code => GuestLanguages.Name(code) ?? code.ToUpperInvariant(),
     };
 }
@@ -21,22 +21,25 @@ public static class ClosureLanguage
 /// <summary>Ein Termin in der Rückfrage „Termine absagen?“: mit Häkchen, Gast, Zeit und Behandlung, Weg und Sprache der Nachricht und Hinweis auf Geld, das zurückgeht oder zu erstatten ist.</summary>
 public sealed partial class ClosureAppointmentRow : ObservableObject
 {
-    public ClosureAppointmentRow(ClosureAppointmentDto appointment, TimeZoneInfo zone, Action changed, string? currency = null)
+    public ClosureAppointmentRow(ClosureAppointmentDto appointment, TimeZoneInfo zone, Action changed, string? currency = null, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         Appointment = appointment;
         _changed = changed;
         var start = TimeZoneInfo.ConvertTime(appointment.Start, zone);
         Guest = appointment.CustomerName;
         Detail = $"{DayLayout.ShortDay(DateOnly.FromDateTime(start.DateTime))} {start.ToString("HH:mm", CultureInfo.InvariantCulture)} · {appointment.TreatmentName}";
-        ChannelText = ChannelName(appointment.Channel);
+        ChannelText = ChannelName(appointment.Channel, texts);
         LanguageCode = ClosureLanguage.Code(appointment.Language);
-        LanguageName = ClosureLanguage.Name(appointment.Language);
-        var deposit = appointment.DepositAmount is { } amount ? $"Anzahlung {Money.Format(amount, currency)} wird retourniert" : "Anzahlung zu erstatten";
+        LanguageName = ClosureLanguage.Name(appointment.Language, texts);
+        var deposit = appointment.DepositAmount is { } amount
+            ? texts.Translate(TextKeys.Keys.Closures.Cancel.DepositRefunded, new { amount = Money.Format(amount, currency) })
+            : texts.Translate(TextKeys.Keys.Closures.Cancel.DepositToRefund);
         Hint = (appointment.HasDeposit, appointment.PrepaidOnPlatform) switch
         {
-            (true, true) => $"{deposit} · bei Treatwell bezahlt",
+            (true, true) => texts.Translate(TextKeys.Keys.Closures.Cancel.DepositAndTreatwell, new { deposit }),
             (true, false) => deposit,
-            (false, true) => "bei Treatwell bezahlt",
+            (false, true) => texts.Translate(TextKeys.Keys.Closures.Cancel.PaidAtTreatwell),
             _ => null,
         };
     }
@@ -63,7 +66,7 @@ public sealed partial class ClosureAppointmentRow : ObservableObject
     public bool HasHint => Hint is not null;
 
     /// <summary>Alles in einer Zeile für Screenreader: Gast, Zeit, Weg der Nachricht, Hinweis. Die Sprache nennt es nur, wenn sie nicht Deutsch ist.</summary>
-    public string Name => $"{Guest}, {Detail}, {ChannelText}{(LanguageCode == "DE" ? "" : $", {LanguageName}")}{(Hint is null ? "" : $", {Hint}")}";
+    public string Name => string.Join(", ", new[] { Guest, Detail, ChannelText, LanguageCode == "DE" ? null : LanguageName, Hint }.OfType<string>());
 
     /// <summary>Alle Termine sind zu Beginn gewählt (die Rückfrage sagt nichts ab, bevor jemand den roten Knopf drückt).</summary>
     [ObservableProperty]
@@ -71,27 +74,28 @@ public sealed partial class ClosureAppointmentRow : ObservableObject
 
     partial void OnIsCheckedChanged(bool value) => _changed();
 
-    public static string ChannelName(ClosureChannel channel) => channel switch
+    public static string ChannelName(ClosureChannel channel, ITranslator? translator = null) => channel switch
     {
-        ClosureChannel.Email => "Mail",
+        ClosureChannel.Email => (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Cancel.Channel.Mail),
         ClosureChannel.Sms => "SMS",
-        _ => "kein Kontakt",
+        _ => (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Cancel.Channel.None),
     };
 }
 
 /// <summary>Ein Wartelisten-Eintrag in der Rückfrage (Ä48): sein Wunschzeitraum fällt in die Schließzeit; er bekommt eine kurze Nachricht in seiner Sprache und bleibt auf der Liste.</summary>
 public sealed partial class ClosureWaitlistRow : ObservableObject
 {
-    public ClosureWaitlistRow(ClosureWaitlistDto entry, Action changed)
+    public ClosureWaitlistRow(ClosureWaitlistDto entry, Action changed, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         Entry = entry;
         _changed = changed;
         Guest = entry.CustomerName;
-        var from = DayLayout.ShortDay(entry.From);
-        Detail = $"Wunsch {(entry.From == entry.Until ? from : $"{from} bis {DayLayout.ShortDay(entry.Until)}")} · {entry.TreatmentName}";
-        ChannelText = ClosureAppointmentRow.ChannelName(entry.Channel);
+        Detail = texts.Translate(entry.From == entry.Until ? TextKeys.Keys.Closures.Cancel.WishDay : TextKeys.Keys.Closures.Cancel.WishRange,
+            new { from = DayLayout.ShortDay(entry.From), until = DayLayout.ShortDay(entry.Until), treatment = entry.TreatmentName });
+        ChannelText = ClosureAppointmentRow.ChannelName(entry.Channel, texts);
         LanguageCode = ClosureLanguage.Code(entry.Language);
-        LanguageName = ClosureLanguage.Name(entry.Language);
+        LanguageName = ClosureLanguage.Name(entry.Language, texts);
     }
 
     private readonly Action _changed;
@@ -138,18 +142,18 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
 
     private readonly Func<ReplyRevisionKind, string, Task<(string? Text, string? Problem)>> _revise;
     private readonly string? _currency;
+    private readonly ITranslator _translator;
     private bool _updating;
 
     public CancelClosureDialogViewModel(ClosureCancellationPreview preview, TimeZoneInfo zone, Action<ConfirmResult> answer,
-        Func<ReplyRevisionKind, string, Task<(string? Text, string? Problem)>> revise, string? currency = null)
-        : base(new ConfirmRequest("Termine absagen?",
-            "Die gewählten Termine sind danach abgesagt („storniert durch Betrieb“), ohne Ausfallgebühr; eine geleistete Anzahlung geht über die Kassa zurück. Die Gäste bekommen die Nachricht unten in ihrer Sprache; vorher geht nichts hinaus.",
-            "Termine absagen"), answer)
+        Func<ReplyRevisionKind, string, Task<(string? Text, string? Problem)>> revise, string? currency = null, ITranslator? translator = null)
+        : base(Question(translator ?? Translations.German), answer)
     {
+        _translator = translator ?? Translations.German;
         _revise = revise;
         _currency = currency;
-        Rows = [.. preview.Appointments.Select(a => new ClosureAppointmentRow(a, zone, OnSelectionChanged, currency))];
-        WaitlistRows = [.. (preview.Waitlist ?? []).Select(w => new ClosureWaitlistRow(w, OnSelectionChanged))];
+        Rows = [.. preview.Appointments.Select(a => new ClosureAppointmentRow(a, zone, OnSelectionChanged, currency, _translator))];
+        WaitlistRows = [.. (preview.Waitlist ?? []).Select(w => new ClosureWaitlistRow(w, OnSelectionChanged, _translator))];
         Subject = preview.SuggestedSubject;
         Text = preview.SuggestedText;
         AiAvailable = preview.AiAvailable;
@@ -167,14 +171,14 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
 
     public bool IsEmpty => Rows.Count == 0 && WaitlistRows.Count == 0;
 
-    public string EmptyText { get; } = "In der Schließzeit gibt es keinen offenen Termin und keinen Eintrag der Warteliste mehr.";
+    public string EmptyText => _translator.Translate(TextKeys.Keys.Closures.Cancel.Empty);
 
-    public string ListLabel => $"Termine in der Schließzeit ({(Rows.Count == 1 ? "1 Termin" : $"{Rows.Count} Termine")})";
+    public string ListLabel => _translator.Translate(TextKeys.Keys.Closures.Cancel.ListLabel, new { count = Rows.Count });
 
-    public string WaitlistLabel => $"Warteliste ({WaitlistRows.Count})";
+    public string WaitlistLabel => _translator.Translate(TextKeys.Keys.Closures.Cancel.WaitlistLabel, new { total = WaitlistRows.Count });
 
     /// <summary>Was die Nachricht an die Warteliste tut, in einem Satz unter der Überschrift.</summary>
-    public string WaitlistHint { get; } = "Der Wunsch fällt in die Schließzeit. Die Gäste bekommen eine kurze Nachricht in ihrer Sprache und bleiben auf der Liste, sofern sie nicht abspringen.";
+    public string WaitlistHint => _translator.Translate(TextKeys.Keys.Closures.Cancel.WaitlistHint);
 
     /// <summary>Die KI kann umformulieren (Schlüssel eingerichtet).</summary>
     public bool AiAvailable { get; }
@@ -274,9 +278,8 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
     /// <summary>Hinweis unter dem Textfeld: wie die Platzhalter wirken, welche Sprache der Text hat oder dass die KI umformuliert hat; ein Fehler ersetzt ihn.</summary>
     public string TextHint => TextError
         ?? (AiWritten
-            ? AiLabels.RevisedNotice
-            : "Je Gast ersetzt AISPA Studio {Anrede}, {Behandlung} und {Zeit}. Der Text ist die deutsche Vorlage zur Art der Schließzeit und frei bearbeitbar; Gäste mit einer anderen Sprache "
-                + "(Englisch, Französisch, Italienisch) bekommen die Standardvorlage ihrer Sprache. Eine Rückzahlung der Anzahlung ergänzt AISPA Studio dort, wo es eine gibt.");
+            ? _translator.Translate(TextKeys.Keys.Ai.Label.RevisedNotice)
+            : _translator.Translate(TextKeys.Keys.Closures.Cancel.TextHint));
 
     partial void OnTextChanged(string value)
     {
@@ -303,55 +306,60 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
         var chosen = Selected;
         var waiting = SelectedWaitlist;
         var channels = chosen.Select(r => r.Appointment.Channel).Concat(waiting.Select(r => r.Entry.Channel)).ToList();
-        Summary = chosen.Count == 0 && waiting.Count == 0 && !IsEmpty ? "Kein Termin gewählt." : Summarize(channels);
+        Summary = chosen.Count == 0 && waiting.Count == 0 && !IsEmpty ? _translator.Translate(TextKeys.Keys.Closures.Cancel.NoneChosen) : Summarize(channels, _translator);
         LanguageSummary = SummarizeLanguages(chosen.Where(r => r.Appointment.Channel != ClosureChannel.None).Select(r => r.Appointment.Language)
-            .Concat(waiting.Where(r => r.Entry.Channel != ClosureChannel.None).Select(r => r.Entry.Language)));
-        RefundSummary = SummarizeRefunds(chosen.Select(r => r.Appointment.DepositAmount), _currency);
+            .Concat(waiting.Where(r => r.Entry.Channel != ClosureChannel.None).Select(r => r.Entry.Language)), _translator);
+        RefundSummary = SummarizeRefunds(chosen.Select(r => r.Appointment.DepositAmount), _currency, _translator);
         SendText = (chosen.Count, waiting.Count) switch
         {
-            (0, > 0) => waiting.Count == 1 ? "1 Eintrag benachrichtigen" : $"{waiting.Count} Einträge benachrichtigen",
-            ( > 0, > 0) => $"{(chosen.Count == 1 ? "1 Termin absagen" : $"{chosen.Count} Termine absagen")}, {waiting.Count} benachrichtigen",
-            (1, _) => "1 Termin absagen",
-            _ => $"{chosen.Count} Termine absagen",
+            (0, > 0) => _translator.Translate(TextKeys.Keys.Closures.Cancel.NotifyEntries, new { count = waiting.Count }),
+            ( > 0, > 0) => _translator.Translate(TextKeys.Keys.Closures.Cancel.CancelAndNotify, new { count = chosen.Count, waiting = waiting.Count }),
+            _ => _translator.Translate(TextKeys.Keys.Closures.Cancel.CancelAppointments, new { count = chosen.Count }),
         };
         CanSend = chosen.Count > 0 || waiting.Count > 0;
         OnPropertyChanged(nameof(AllChecked));
         OnPropertyChanged(nameof(AllWaitlistChecked));
     }
 
+    private static ConfirmRequest Question(ITranslator translator) => new(translator.Translate(TextKeys.Keys.Closures.Cancel.Title),
+        translator.Translate(TextKeys.Keys.Closures.Cancel.Message), translator.Translate(TextKeys.Keys.Closures.Cancel.Confirm));
+
     /// <summary>„2 Nachrichten werden gesendet (1 Mail, 1 SMS). 1 Gast hat keinen Kontakt und wird nicht benachrichtigt.“</summary>
-    public static string Summarize(IEnumerable<ClosureChannel> channels)
+    public static string Summarize(IEnumerable<ClosureChannel> channels, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var list = channels.ToList();
         var mail = list.Count(c => c == ClosureChannel.Email);
         var sms = list.Count(c => c == ClosureChannel.Sms);
         var none = list.Count - mail - sms;
         var total = mail + sms;
-        var ways = string.Join(", ", new[] { mail > 0 ? $"{mail} Mail" : null, sms > 0 ? $"{sms} SMS" : null }.OfType<string>());
-        var text = total == 0 ? "Es wird keine Nachricht gesendet." : $"{(total == 1 ? "1 Nachricht wird" : $"{total} Nachrichten werden")} gesendet ({ways}).";
-        return none == 0 ? text : $"{text} {(none == 1 ? "1 Gast hat" : $"{none} Gäste haben")} keinen Kontakt und {(none == 1 ? "wird" : "werden")} nicht benachrichtigt.";
+        var ways = string.Join(", ", new[]
+        {
+            mail > 0 ? texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.Mail, new { mail }) : null,
+            sms > 0 ? texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.Sms, new { sms }) : null,
+        }.OfType<string>());
+        var text = total == 0 ? texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.NoMessage) : texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.Messages, new { count = total, ways });
+        return none == 0 ? text : $"{text} {texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.NoContact, new { count = none })}";
     }
 
     /// <summary>„Nachrichten nach Sprache: 2 Deutsch, 1 Englisch.“ in der Reihenfolge Deutsch, Englisch, Französisch, Italienisch; leer, wenn es keine Nachricht gibt.</summary>
-    public static string SummarizeLanguages(IEnumerable<string?> languages)
+    public static string SummarizeLanguages(IEnumerable<string?> languages, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var counts = languages.GroupBy(l => ClosureLanguage.Code(l)).ToDictionary(g => g.Key, g => g.Count());
         string[] order = ["DE", "EN", "FR", "IT"];
         var parts = order.Concat(counts.Keys.Except(order).Order(StringComparer.Ordinal)).Where(counts.ContainsKey)
-            .Select(code => $"{counts[code]} {ClosureLanguage.Name(code)}");
-        return counts.Count == 0 ? "" : $"Nachrichten nach Sprache: {string.Join(", ", parts)}.";
+            .Select(code => $"{counts[code]} {ClosureLanguage.Name(code, texts)}");
+        return counts.Count == 0 ? "" : texts.Translate(TextKeys.Keys.Closures.Cancel.Summary.Languages, new { languages = string.Join(", ", parts) });
     }
 
     /// <summary>„Eine Anzahlung (30,00 €) geht über die Kassa zurück (Storno-Beleg, auf dem Zahlungsweg der Einzahlung).“ Leer ohne Anzahlung.</summary>
-    public static string SummarizeRefunds(IEnumerable<decimal?> amounts, string? currency)
+    public static string SummarizeRefunds(IEnumerable<decimal?> amounts, string? currency, ITranslator? translator = null)
     {
         var refunds = amounts.OfType<decimal>().ToList();
-        return refunds.Count switch
-        {
-            0 => "",
-            1 => $"Eine Anzahlung ({Money.Format(refunds[0], currency)}) geht über die Kassa zurück (Storno-Beleg, auf dem Zahlungsweg der Einzahlung).",
-            _ => $"{refunds.Count} Anzahlungen ({Money.Format(refunds.Sum(), currency)}) gehen über die Kassa zurück (je ein Storno-Beleg, auf dem Zahlungsweg der Einzahlung).",
-        };
+        return refunds.Count == 0
+            ? ""
+            : (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Cancel.Summary.Refunds, new { count = refunds.Count, amount = Money.Format(refunds.Sum(), currency) });
     }
 
     /// <summary>„Absagen“: antwortet mit „bestätigt“; die Auswahl und die Texte liest der Fragende aus diesem Objekt.</summary>
@@ -361,10 +369,10 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
         // Der Text gehört zu den Terminen: nur Einträge der Warteliste brauchen keinen.
         if (Selected.Count > 0)
         {
-            SubjectError = Subject.Trim().Length == 0 ? "Bitte einen Betreff eintragen."
-                : Subject.Trim().Length > MaxSubject ? $"Der Betreff darf höchstens {MaxSubject} Zeichen haben." : null;
-            TextError = Text.Trim().Length == 0 ? "Bitte den Text der Nachricht eintragen."
-                : Text.Trim().Length > MaxText ? $"Der Text darf höchstens {MaxText} Zeichen haben." : null;
+            SubjectError = Subject.Trim().Length == 0 ? _translator.Translate(TextKeys.Keys.Closures.Cancel.SubjectMissing)
+                : Subject.Trim().Length > MaxSubject ? _translator.Translate(TextKeys.Keys.Closures.Cancel.SubjectTooLong, new { max = MaxSubject }) : null;
+            TextError = Text.Trim().Length == 0 ? _translator.Translate(TextKeys.Keys.Closures.Cancel.TextMissing)
+                : Text.Trim().Length > MaxText ? _translator.Translate(TextKeys.Keys.Closures.Cancel.TextTooLong, new { max = MaxText }) : null;
             if (SubjectError is not null || TextError is not null)
             {
                 RequestFocus(SubjectError is not null ? SubjectField : TextField);
@@ -390,7 +398,7 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
         IsRevising = false;
         if (text is null)
         {
-            TextError = problem ?? "Die KI konnte den Text nicht umformulieren.";
+            TextError = problem ?? _translator.Translate(TextKeys.Keys.Closures.Cancel.ReviseFailed);
             return;
         }
 

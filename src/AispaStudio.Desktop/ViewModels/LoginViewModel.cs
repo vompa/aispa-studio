@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
+using Avalonia.Utilities;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -32,9 +34,35 @@ public enum SetupStep
 /// im Einzelplatz-Betrieb mit Benutzername und Passwort (ADR 0041), ein Startpasswort wird gleich hier geändert.
 /// Ist dieser PC ein Empfangsgerät (ADR 0042), wählt man stattdessen seinen Namen und gibt die PIN ein.
 /// Läuft die API in der Entwicklungsumgebung, gibt es zusätzlich die Testkonten des Beispiel-Spas zur Auswahl.
+/// Die Texte kommen aus dem Katalog (ADR 0112); ohne Übersetzer gilt <see cref="Translations.German"/>.
 /// </summary>
-public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task> signedIn) : ViewModelBase
+public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task> signedIn, ITranslator? translator = null)
+    : ViewModelBase, IWeakEventSubscriber<EventArgs>
 {
+    private readonly ITranslator _text = translator ?? Translations.German;
+    private bool _followsLanguage;
+
+    /// <summary>Text aus dem Katalog; ab dem ersten Text folgen die berechneten Texte dem Sprachwechsel.</summary>
+    private string T(string key, object? values = null)
+    {
+        if (!_followsLanguage)
+        {
+            _followsLanguage = true;
+            Translations.LanguageChanged.Subscribe(_text, this);
+        }
+
+        return _text.Translate(key, values);
+    }
+
+    void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e)
+    {
+        foreach (var name in (string[])[nameof(DeviceText), nameof(PinTitle), nameof(CodeStep), nameof(OtherAccountText), nameof(StartupTitle),
+            nameof(SetupStepText), nameof(SetupHint)])
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
     /// <summary>Einzelplatz: statt einzurichten aus einer Sicherung wiederherstellen (ADR 0041, Schritt 5).</summary>
     public RestoreViewModel? Restore
     {
@@ -80,7 +108,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     public bool IsQuickSwitch => Device is not null;
 
-    public string DeviceText => Device is { } d ? $"Empfangsgerät „{d.Name}“ · {d.LocationName}" : "";
+    public string DeviceText => Device is { } d ? T(TextKeys.Keys.Login.Device, new { name = d.Name, location = d.LocationName }) : "";
 
     public ObservableCollection<QuickSwitchChoice> People { get; } = [];
 
@@ -93,7 +121,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     public bool HasPerson => Person is not null;
 
-    public string PinTitle => Person is { } p ? $"PIN für {p.Name}" : "";
+    public string PinTitle => Person is { } p ? T(TextKeys.Keys.Login.QuickSwitch.PinTitle, new { name = p.Name }) : "";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(QuickSwitchCommand))]
@@ -117,15 +145,15 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     /// <summary>Erster Schritt zum Code: die Seite „Anmelden“ im Browser.</summary>
     public string CodeStep => SignInPage is null
-        ? "Im Browser die Seite „Anmelden“ des Spas öffnen und anmelden."
-        : $"Im Browser {SignInPage} öffnen und anmelden.";
+        ? T(TextKeys.Keys.Login.Code.StepOpenPage)
+        : T(TextKeys.Keys.Login.Code.StepOpenUrl, new { url = SignInPage.ToString() });
 
     /// <summary>Weg aus „Der Code stimmt nicht“: wo es einen neuen Code gibt.</summary>
     private string NewCodeHint => SignInPage is null
-        ? "Einen neuen Code gibt es im Browser auf der Seite „Anmelden“ des Spas mit „Code für die Windows-App“."
-        : $"Einen neuen Code gibt es im Browser unter {SignInPage} mit „Code für die Windows-App“.";
+        ? T(TextKeys.Keys.Login.Code.NewCodePage)
+        : T(TextKeys.Keys.Login.Code.NewCodeUrl, new { url = SignInPage.ToString() });
 
-    public string OtherAccountText => IsStandalone ? "Anderes Konto: mit Passwort anmelden" : "Anderes Konto: mit Code anmelden";
+    public string OtherAccountText => T(IsStandalone ? TextKeys.Keys.Login.QuickSwitch.OtherAccountPassword : TextKeys.Keys.Login.QuickSwitch.OtherAccountCode);
 
     /// <summary>Ob dieser PC ein Empfangsgerät ist und wer dort per PIN wechseln kann.</summary>
     public async Task LoadQuickSwitchAsync()
@@ -200,16 +228,15 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     [NotifyPropertyChangedFor(nameof(HasDemoHint), nameof(StartupTitle))]
     public partial bool IsDemo { get; private set; }
 
-    /// <summary>Hinweis über dem Anmeldefeld; die Passwort-Anmeldung gibt es nur im Einzelplatz.</summary>
-    public const string DemoHint = "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo";
-
+    /// <summary>Hinweis über dem Anmeldefeld (<c>login.demoHint</c>); die Passwort-Anmeldung gibt es nur im Einzelplatz.</summary>
     public bool HasDemoHint => IsDemo && IsStandalone;
 
     /// <summary>
     /// Überschrift der Startanzeige: im Beispiel-Spa meldet die API Production und das Einspielen dauert eine halbe Minute. Bei bereitem
     /// Start mit Hinweis (z. B. abgelaufene Beispieldaten, T-091) startet nichts mehr.
     /// </summary>
-    public string StartupTitle => !_startupPending ? "Hinweis zum Start" : IsDemo ? "Beispiel-Spa wird eingerichtet" : "Entwicklung: API startet noch";
+    public string StartupTitle => T(!_startupPending ? TextKeys.Keys.Login.Startup.Notice
+        : IsDemo ? TextKeys.Keys.Login.Startup.Demo : TextKeys.Keys.Login.Startup.Development);
 
     /// <summary>Einzelplatz-Betrieb, noch kein Spa angelegt: Einrichtung gleich hier (oder im Browser über die lokale API).</summary>
     [ObservableProperty]
@@ -249,7 +276,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     public bool ShowSetupFinish => ShowSetupForm && IsSetupAccountStep;
 
-    public string SetupStepText => $"Schritt {(int)SetupStage + 1} von 3";
+    public string SetupStepText => T(TextKeys.Keys.Login.Setup.Step, new { step = (int)SetupStage + 1, total = 3 });
 
     private bool CanSetupContinue => SetupStage switch
     {
@@ -306,7 +333,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         Error = null;
         if (NewPassword != NewPasswordRepeat)
         {
-            Error = "Die beiden neuen Passwörter stimmen nicht überein.";
+            Error = T(TextKeys.Keys.Login.Error.NewPasswordsDiffer);
             return;
         }
 
@@ -320,17 +347,19 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         await CompleteAsync(result).ConfigureAwait(true);
     }
 
-    public string SetupHint => $"Dieser PC betreibt AISPA Studio allein, ohne Server. Legen Sie einmal das Spa und Ihr Inhaber-Konto an; das Team bekommt danach unter „Zugänge“ Benutzername und Startpasswort.{(SignInPage is null ? "" : $" Die Anmeldung im Browser: {SignInPage}")}";
+    public string SetupHint => SignInPage is null
+        ? T(TextKeys.Keys.Login.Setup.Hint)
+        : $"{T(TextKeys.Keys.Login.Setup.Hint)} {T(TextKeys.Keys.Login.Setup.HintSignInPage, new { url = SignInPage.ToString() })}";
 
-    public static IReadOnlyList<CountryChoice> Countries { get; } =
-        [new("AT", "Österreich"), new("DE", "Deutschland"), new("CH", "Schweiz")];
+    /// <summary>Länder zur Auswahl; die Namen stehen in der Sprache beim Öffnen der Anmeldung.</summary>
+    public IReadOnlyList<CountryChoice> Countries { get; } = CountryChoice.All(translator ?? Translations.German);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CompleteSetupCommand), nameof(SetupContinueCommand))]
     public partial string SpaName { get; set; } = "";
 
     [ObservableProperty]
-    public partial CountryChoice Country { get; set; } = Countries[0];
+    public partial CountryChoice Country { get; set; } = CountryChoice.All(translator ?? Translations.German)[0];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CompleteSetupCommand), nameof(SetupContinueCommand))]
@@ -513,7 +542,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         Error = null;
         if (Password != NewPasswordRepeat)
         {
-            Error = "Die beiden Passwörter stimmen nicht überein.";
+            Error = T(TextKeys.Keys.Login.Error.PasswordsDiffer);
             return;
         }
 
@@ -537,7 +566,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         Error = null;
         if (NewPassword != NewPasswordRepeat)
         {
-            Error = "Die beiden neuen Passwörter stimmen nicht überein.";
+            Error = T(TextKeys.Keys.Login.Error.NewPasswordsDiffer);
             return;
         }
 
@@ -545,7 +574,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         var result = await api.ChangePasswordAsync(Password, NewPassword).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Das Passwort konnte nicht geändert werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Login.Error.PasswordNotChanged);
             return;
         }
 
@@ -593,13 +622,13 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     {
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Anmeldung fehlgeschlagen.";
+            Error = result.Error ?? T(TextKeys.Keys.Login.Error.SignInFailed);
             return;
         }
 
         if (result.Value.Access is null)
         {
-            Error = "Für dieses Konto ist kein Zugang eingerichtet oder er wurde gesperrt.";
+            Error = T(TextKeys.Keys.Login.Error.NoAccess);
             return;
         }
 
@@ -618,4 +647,12 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 public sealed record CountryChoice(string Code, string Label)
 {
     public override string ToString() => Label;
+
+    /// <summary>Österreich, Deutschland und Schweiz mit den Namen aus dem Katalog.</summary>
+    internal static IReadOnlyList<CountryChoice> All(ITranslator text) =>
+    [
+        new("AT", text.Translate(TextKeys.Keys.Login.Setup.CountryAt)),
+        new("DE", text.Translate(TextKeys.Keys.Login.Setup.CountryDe)),
+        new("CH", text.Translate(TextKeys.Keys.Login.Setup.CountryCh)),
+    ];
 }

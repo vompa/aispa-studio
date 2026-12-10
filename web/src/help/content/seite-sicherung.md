@@ -7,7 +7,7 @@ stichwoerter: Sicherung, Backup, Datensicherung, sichern, Wiederherstellungsschl
 ---
 # Seite „Sicherung“ in der Windows-App
 
-Die App sichert die Datenbank einmal am Tag in einen Ordner. Die App behält die letzten 14 Sicherungen.
+Die App sichert die Datenbank einmal am Tag in einen Ordner. Die App behält die letzten 14 Tage und die erste Sicherung jedes Monats.
 
 Die Seite „Sicherung“ gibt es nur im Einzelplatz-Betrieb, wenn die Datenbank auf diesem PC liegt. Fehlt eine Sicherung oder ist sie älter als sieben Tage, erinnert ein gelber Hinweis. Der Hinweis steht oben auf jeder anderen Seite. Auf der Seite „Sicherung“ zeigt „Stand“ den Zustand selbst.
 

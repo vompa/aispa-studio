@@ -20,14 +20,22 @@ Die Anamnese ist der Gesundheitsfragebogen des Gastes. Fehlt der Bogen, füllt d
 
 Die App lädt die Antworten erst mit dem Klick. Die Antworten stehen nur in der Karte.
 
+## Gast ohne Namen {#ohne-namen}
+
+Bei „Gast 2 · Name folgt“ gibt es keine Karte **Anamnese**. Erst [den Namen nachtragen](hilfe:kalender-paar-und-spa-tag#ohne-namen). Ein Anamnese-Link zu einem Termin gilt nicht mehr, sobald der Termin einer anderen Person gehört.
+
 ## Wer hat gelesen? {#abrufe}
 
 Inhaber, Manager und Standortleitung sehen in der Karte **Anamnese** den Knopf **Abrufe ansehen**. Er listet, wer die Gesundheitsdaten des Gastes wann gelesen hat. Die neuesten stehen zuerst. Die Liste nennt diese Arten:
 
 - **Behandlungskarte:** Gesundheitshinweise in „Mein Tag“ ([Eigenen Tag ansehen](hilfe:mein-tag-eigenen-tag-ansehen#gesundheit)).
-- **Bogen im Termin:** **Ansehen** in dieser Karte.
-- **Fotografierter Bogen:** ein Papierbogen beim Prüfen.
+- **Bogen im Termin:** **Ansehen** in dieser Karte oder **Übernehmen** eines Papierbogens.
+- **Fotografierter Bogen:** der Vorschlag oder das Foto beim Prüfen eines Papierbogens.
 - **Datenschutz-Auskunft:** die Auskunft als PDF mit den Antworten.
+- **KI-Assistent:** eine Frage nach dem Fragebogen ([Den KI-Assistenten fragen](hilfe:ki-assistent-fragen)).
+- **Allergie-Kennzeichen im Tagesplan:** der eigene Tagesplan liest den Bogen, meist einmal je Person, Gast und Tag.
+
+Beim Öffnen von **Papierbogen prüfen** entstehen mehrere Einträge **Fotografierter Bogen**.
 
 ![Abrufe in der Karte Anamnese](images/app/termin-anamnese-abrufe.png)
 

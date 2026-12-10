@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,15 +11,15 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Zertifikat in „Was läuft bald ab?“; abgelaufene mit Warnung als Text und Symbol.</summary>
-public sealed record ExpiringRow(string Text, bool IsExpired, string PersonName = "", ICommand? OpenCommand = null)
+public sealed record ExpiringRow(string Text, bool IsExpired, string PersonName = "", ICommand? OpenCommand = null, ITranslator? Translator = null)
 {
     /// <summary>Der Weg zur Person: ihre Karte öffnet bei den Zuständigkeiten (nur, wenn die Maske ihn anbietet).</summary>
     public bool CanOpen => OpenCommand is not null;
 
-    public string OpenName => $"Karte von {PersonName} öffnen";
+    public string OpenName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Duty.Overview.OpenName, new { name = PersonName });
 
     /// <summary>Für den Screenreader: die Warnung gehört zum Namen, nicht nur zum Symbol.</summary>
-    public string AutomationName => IsExpired ? $"Warnung: {Text}" : Text;
+    public string AutomationName => IsExpired ? (Translator ?? Translations.German).Translate(TextKeys.Keys.Duty.Overview.WarningName, new { text = Text }) : Text;
 }
 
 /// <summary>Ein Eintrag der Liste der Zuständigkeiten zum Bearbeiten; die Mindestzahl im Dienst gibt es nur beim Ersthelfer.</summary>
@@ -69,13 +70,14 @@ public sealed partial class DutyTypeRow(Guid? id, DutyTypeKey? key, Action chang
 /// und abgelaufene) und die pflegbare „Liste der Zuständigkeiten“ mit verlangtem Zertifikat und der Mindestzahl Ersthelferinnen im Dienst. Nur mit <c>ManageHrFile</c>; wer wofür zuständig ist, steht in der Tabelle
 /// <see cref="RightsTableViewModel"/>.
 /// </summary>
-public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Guid>? openPerson = null, ToastState? toast = null) : ViewModelBase, IEditableArea
+public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Guid>? openPerson = null, ToastState? toast = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(Title)), IEditableArea
 {
     private const string TypesPath = "api/staff-duties/types";
     private string _savedState = "";
     private bool _applying;
 
-    public string Title => "Zuständigkeiten";
+    public string Title => T(TextKeys.Keys.Duty.Overview.Title);
 
     [ObservableProperty]
     public partial bool IsLoaded { get; private set; }
@@ -115,13 +117,13 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
         var types = await api.GetAsync<List<DutyTypeDto>>(TypesPath).ConfigureAwait(true);
         if (expiring.Value is null || types.Value is null)
         {
-            LoadError = expiring.Error ?? types.Error ?? "Die Zuständigkeiten wurden nicht geladen.";
+            LoadError = expiring.Error ?? types.Error ?? T(TextKeys.Keys.Duty.Overview.Error.NotLoaded);
             return;
         }
 
         Expiring = [.. expiring.Value.Select(c => new ExpiringRow(
-            c.IsExpired ? $"{c.EmployeeName}: {c.Name}, abgelaufen am {Day(c.ValidUntil)}" : $"{c.EmployeeName}: {c.Name}, läuft am {Day(c.ValidUntil)} ab", c.IsExpired,
-            c.EmployeeName, openPerson is null ? null : new RelayCommand(() => openPerson(c.EmployeeId))))];
+            T(c.IsExpired ? TextKeys.Keys.Duty.Overview.Expiring.Expired : TextKeys.Keys.Duty.Overview.Expiring.ExpiresOn, new { person = c.EmployeeName, name = c.Name, day = Day(c.ValidUntil) }), c.IsExpired,
+            c.EmployeeName, openPerson is null ? null : new RelayCommand(() => openPerson(c.EmployeeId)), Translator: Translator))];
         _applying = true;
         Types.Clear();
         foreach (var type in types.Value)
@@ -167,8 +169,8 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
 
         foreach (var row in Types)
         {
-            row.NameError = string.IsNullOrWhiteSpace(row.Name) ? "Bitte einen Namen eingeben." : null;
-            row.MinimumError = row.ShowsMinimum && row.MinimumOnDuty is not (null or (>= 0 and <= 20)) ? "Bitte 0 bis 20 eingeben." : null;
+            row.NameError = string.IsNullOrWhiteSpace(row.Name) ? T(TextKeys.Keys.Duty.Overview.Error.NameMissing) : null;
+            row.MinimumError = row.ShowsMinimum && row.MinimumOnDuty is not (null or (>= 0 and <= 20)) ? T(TextKeys.Keys.Duty.Overview.Error.MinimumRange) : null;
         }
 
         if (Types.Any(t => t.NameError is not null || t.MinimumError is not null))
@@ -195,7 +197,7 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
         }
 
         await LoadAsync().ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 

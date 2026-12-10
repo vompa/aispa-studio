@@ -31,14 +31,17 @@ internal static class ReceiptDocument
     public static string FileName(ReceiptDto receipt) => DocumentFiles.PdfName(Label(receipt), $"{receipt.RegisterCode}-{receipt.Number}");
 
     /// <summary>Kopf: der Belegkopf der Kasse (Firmenname, Anschrift, UID) ersetzt die Firmendaten, dazu UID und Firmenbuch des Standorts, wenn sie dort fehlen; der Standort steht nicht noch einmal.</summary>
-    public static DocumentHeader Header(DocumentHeader standard, ReceiptDto receipt)
+    public static DocumentHeader Header(DocumentHeader standard, ReceiptDto receipt) => Header(standard, receipt.ReceiptHeader, receipt.Company);
+
+    /// <summary>Derselbe Kopf ohne Beleg, für den Tagesabschluss der Kasse.</summary>
+    public static DocumentHeader Header(DocumentHeader standard, string receiptHeader, LocationCompany? company)
     {
-        var lines = receipt.ReceiptHeader.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
-        foreach (var company in CompanyLines(receipt.Company))
+        var lines = receiptHeader.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+        foreach (var companyLine in CompanyLines(company))
         {
-            if (!lines.Any(l => l.Contains(company, StringComparison.OrdinalIgnoreCase)))
+            if (!lines.Any(l => l.Contains(companyLine, StringComparison.OrdinalIgnoreCase)))
             {
-                lines.Add(company);
+                lines.Add(companyLine);
             }
         }
 
@@ -78,34 +81,35 @@ internal static class ReceiptDocument
             pdf.Paragraph(substitute);
         }
 
+        string Money(decimal amount) => DocumentBuilder.Money(amount, currency);
         pdf.Heading("Positionen");
-        pdf.Table([new("Position", 4), new($"Betrag {currency}", 1, DocumentAlign.Right)], Lines(receipt), DocumentRow.Of("Summe", DocumentBuilder.Money(receipt.Total)));
+        pdf.Table([new("Position", 4), new($"Betrag {currency}", 1, DocumentAlign.Right)], Lines(receipt, currency), DocumentRow.Of("Summe", Money(receipt.Total)));
         if (receipt.Taxes.Count > 0)
         {
             pdf.Table(
                 [new("Steuersatz", 2), new("Netto", 1, DocumentAlign.Right), new("USt", 1, DocumentAlign.Right), new("Brutto", 1, DocumentAlign.Right)],
-                receipt.Taxes.Select(t => DocumentRow.Of($"{DocumentBuilder.Number(t.Percent)} % USt", DocumentBuilder.Money(t.Net), DocumentBuilder.Money(t.Tax), DocumentBuilder.Money(t.Gross))));
+                receipt.Taxes.Select(t => DocumentRow.Of($"{DocumentBuilder.Number(t.Percent)} % USt", Money(t.Net), Money(t.Tax), Money(t.Gross))));
         }
 
         pdf.Heading("Zahlung");
         var payments = receipt.Payments
-            .Select(p => (PaymentMethods.Label(p.Method) + (p.VoucherCode is { } code ? $" {code}" : ""), DocumentBuilder.Money(p.Amount)))
+            .Select(p => (PaymentMethods.Label(p.Method) + (p.VoucherCode is { } code ? $" {code}" : ""), Money(p.Amount)))
             .ToList();
         if (receipt.Tip != 0)
         {
-            payments.Insert(0, (TipLabel, DocumentBuilder.Money(receipt.Tip)));
+            payments.Insert(0, (TipLabel, Money(receipt.Tip)));
         }
 
         if (receipt.Change > 0)
         {
-            payments.Add(("Rückgeld", DocumentBuilder.Money(receipt.Change)));
+            payments.Add(("Rückgeld", Money(receipt.Change)));
         }
 
         pdf.KeyValues(payments);
         if (receipt.IssuedVouchers.Count > 0)
         {
             pdf.Heading("Gutscheine");
-            pdf.KeyValues(receipt.IssuedVouchers.Select(v => ($"Gutschein {v.Code}", $"{currency} {DocumentBuilder.Money(v.InitialValue)}")));
+            pdf.KeyValues(receipt.IssuedVouchers.Select(v => ($"Gutschein {v.Code}", $"{currency} {Money(v.InitialValue)}" + (v.ValidUntil is { } until ? $"\nEinzulösen bis {DocumentBuilder.Date(until)}" : ""))));
         }
 
         if (receipt.SignatureDeviceFailed)
@@ -147,14 +151,14 @@ internal static class ReceiptDocument
     }
 
     /// <summary>Positionen wie auf dem Bon: Preis vor dem Rabatt, darunter der Rabatt grau, damit die Spalte die Summe ergibt.</summary>
-    private static IEnumerable<DocumentRow> Lines(ReceiptDto receipt)
+    private static IEnumerable<DocumentRow> Lines(ReceiptDto receipt, string currency)
     {
         foreach (var line in receipt.Lines)
         {
-            yield return DocumentRow.Of(line.Quantity > 1 ? $"{line.Quantity} × {line.Description}" : line.Description, DocumentBuilder.Money(line.Amount + line.Discount));
+            yield return DocumentRow.Of(line.Quantity > 1 ? $"{line.Quantity} × {line.Description}" : line.Description, DocumentBuilder.Money(line.Amount + line.Discount, currency));
             if (line.Discount != 0)
             {
-                yield return new DocumentRow([$"   {line.DiscountNote ?? "Rabatt"}", DocumentBuilder.Money(-line.Discount)], Muted: true);
+                yield return new DocumentRow([$"   {line.DiscountNote ?? "Rabatt"}", DocumentBuilder.Money(-line.Discount, currency)], Muted: true);
             }
         }
     }

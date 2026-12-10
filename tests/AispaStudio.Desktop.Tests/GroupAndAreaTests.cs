@@ -166,7 +166,7 @@ public sealed class GroupAndAreaTests
         Assert.True(group.IsOffline);
         Assert.StartsWith("Ohne Verbindung: Beginn selbst eintragen", group.SlotsNote, StringComparison.Ordinal);
         group.OfflineStartText = "14:30";
-        Assert.Equal("14:30 vormerken", group.BookText);
+        Assert.Equal("Mo. 1.3. 14:30 vormerken", group.BookText);
         await group.BookCommand.ExecuteAsync(null);
 
         var pending = Assert.Single(cache.Pending);
@@ -189,6 +189,29 @@ public sealed class GroupAndAreaTests
         Assert.Equal(1, await client.SyncAsync(TestContext.Current.CancellationToken));
         Assert.Empty(cache.Pending);
         Assert.Empty(cache.Failed);
+    }
+
+    [Fact]
+    public async Task Anderes_Datum_wechselt_Kopf_Knopf_und_Kalendertag()
+    {
+        var api = Api().On(Availability, new List<GroupSlot> { Slot(13) })
+            .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", TestData.Day());
+        var vm = await OpenAsync(api);
+        vm.OpenGroupBookingCommand.Execute(null);
+        var group = vm.GroupBooking!;
+        await group.SearchSlotsAsync();
+        group.Slot = group.Slots[0];
+        var changed = new List<string?>();
+        group.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        group.DateText = "02.03.2027";
+
+        Assert.Contains(nameof(GroupBookingViewModel.PanelSubtitle), changed);
+        Assert.Equal(new DateOnly(2027, 3, 2), vm.Date);
+        Assert.Same(group, vm.GroupBooking);
+        await group.SearchSlotsAsync();
+        group.Slot = group.Slots[0];
+        Assert.Equal(UiText.T("group.booking.bookText", new { text = "Di. 2.3. 13:00" }), group.BookText);
     }
 
     [Fact]
@@ -260,7 +283,7 @@ public sealed class GroupAndAreaTests
         await group.SearchSlotsAsync();
         var searches = api.Calls.Count(c => c.Route == Availability);
 
-        group.Steps[0].Entries[1].Choice = TreatmentChoice.None;
+        group.Steps[0].Entries[1].Choice = TreatmentChoice.None();
         await group.SearchSlotsAsync();
 
         Assert.Equal("Bitte erst für jeden Gast eine Behandlung wählen.", group.SlotsNote);
@@ -306,7 +329,7 @@ public sealed class GroupAndAreaTests
         Assert.Equal("Verfügbar, sobald eine gemeinsame Zeit frei ist; anderen Tag wählen.", group.BookBlocker);
         Assert.False(group.BookCommand.CanExecute(null));
 
-        group.Steps[0].Entries[1].Choice = TreatmentChoice.None;
+        group.Steps[0].Entries[1].Choice = TreatmentChoice.None();
         Assert.Null(group.BookBlocker);
         await group.BookCommand.ExecuteAsync(null);
         Assert.Equal("Bitte für Paul Muster eine Behandlung wählen.", group.Guests[1].TreatmentError);
@@ -464,6 +487,7 @@ public sealed class GroupAndAreaTests
 
         Assert.True(vm.HasAreas);
         Assert.Equal("2 / 12", Assert.Single(vm.AreaGlances).Text);
+        Assert.Equal("höchstens 12 / 12", AreaGlance.Of(day, TestData.At(10), isToday: false).Text);
         Assert.Equal(["Raum Zeder", "Finnische Sauna"], vm.Columns.Select(c => c.Title));
         Assert.Equal("jetzt 2 von 12 Plätzen belegt · höchstens 12", card.Summary);
         Assert.Equal(2, card.Bars.Count);
@@ -597,7 +621,7 @@ public sealed class GroupAndAreaTests
         Assert.Equal(2, request.Persons);
         Assert.Equal(TestData.At(10), request.From);
         Assert.Equal(TestData.At(13), request.Until);
-        Assert.Equal("Der Bereich ist zu dieser Zeit voll. Finnische Sauna: hat ab 11:00 nur noch 1 Platz frei.", error);
+        Assert.Equal("Der Bereich ist zu dieser Zeit voll. Finnische Sauna hat ab 11:00 nur noch 1 Platz frei.", error);
         Assert.Equal("Eva Muster: Finnische Sauna 10:00–13:00 gebucht.", info);
         Assert.False(panel.Search.HasCustomer);
         Assert.Equal("1", panel.PersonsText);

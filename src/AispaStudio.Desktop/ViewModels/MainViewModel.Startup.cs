@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -5,9 +6,9 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Stand für den Startbildschirm (Design-Brief 5.31): ob er zu sehen ist, was die Statuszeile sagt und wann der Hinweis „dauert länger“ kommt.</summary>
 public partial class MainViewModel
 {
-    private const string ConnectingStep = "Verbinden";
+    private string ConnectingStep => T(TextKeys.Keys.Startup.Step.Connecting);
 
-    private const string ServerStartingText = "AISPA Studio wird gestartet …";
+    private string ServerStartingText => T(TextKeys.Keys.Startup.Status.Starting);
 
     /// <summary>
     /// Vorgabe für <see cref="StartupScreenDelay"/>; ein Haken für die Bildtests, die das Fenster mit echten Timern öffnen: dort erscheint der
@@ -35,11 +36,11 @@ public partial class MainViewModel
 
     /// <summary>Kurzer Stand in der Statuszeile („Datenbank wird vorbereitet …“).</summary>
     [ObservableProperty]
-    public partial string StartupStatus { get; private set; } = ServerStartingText;
+    public partial string StartupStatus { get; private set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Startup.Status.Starting);
 
     /// <summary>Phase für die technischen Angaben („Migrating“, „Seeding“).</summary>
     [ObservableProperty]
-    public partial string StartupStep { get; private set; } = ConnectingStep;
+    public partial string StartupStep { get; private set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Startup.Step.Connecting);
 
     /// <summary>Die Anmeldung braucht eine Verbindung. Die Arbeitsfläche ist mit gemerktem Zugriff auch offline bedienbar (ADR 0005).</summary>
     public bool CanShowContent => CanStart && !IsIdleSigningOut && Content is not null

@@ -1,6 +1,7 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -257,6 +258,139 @@ public sealed partial class ViewTests
 
         return shell.AdminPage;
     }, DashboardApi());
+
+    private static StubApi FiguresApi() => DashboardApi()
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(false) with
+        {
+            CashDifferences = [new CashDifferenceDay(new DateOnly(2026, 10, 2), 2, 1.38m, -2.50m, -1.12m), new CashDifferenceDay(new DateOnly(2026, 10, 3), 1, 0m, -12m, -12m)],
+            OpenVouchers = new OpenVoucherList(132, 9_480.50m,
+            [
+                new OpenVoucherRow("••••9RDT", "Wertgutschein", new DateOnly(2021, 4, 12), new DateOnly(2026, 4, 12), 50m, null, true),
+                new OpenVoucherRow("••••K2PA", "Paket", new DateOnly(2025, 11, 3), new DateOnly(2028, 12, 31), 420m, 6, false),
+                new OpenVoucherRow("••••77QM", "Leistungsgutschein", new DateOnly(2026, 9, 20), null, 79m, null, false),
+            ]),
+            LateCancellations = new LateCancellationSummary(3, 8, 1, 0),
+            SickLeave = new SickLeaveSummary(7, 3),
+            TaxByRate = [new TaxLineDto(TaxCategory.Normal, 20m, 19_320m, 16_100m, 3_220m), new TaxLineDto(TaxCategory.Reduced1, 10m, 1_100m, 1_000m, 100m)],
+            NotTaxable = [new NonTaxableAmount("Wertgutscheine (nicht steuerbar)", 1_450m)],
+            LaborCosts =
+            [
+                new LaborCostRow(PersonId, "Anna", 142.5m, 36m, false, 5_130m), new LaborCostRow(Guid.NewGuid(), "Ben", 80m, 30m, true, 2_400m),
+                new LaborCostRow(Guid.NewGuid(), "Chiara", 12m, null, false, null),
+            ],
+        });
+
+    [Fact]
+    public Task Management_Zahlentabellen_stehen_mit_Zeilen_und_Summe_in_ihrem_Reiter() => Render("hell", "berichte-dashboard-zahlentabellen", async (window, main) =>
+    {
+        // Given ein Bericht mit Kassendifferenzen an zwei Tagen; When der Reiter Umsatz offen ist
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+
+        // Then steht die Tabelle mit beiden Tagen und der Summe sichtbar da
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        var cash = Named<ContentControl>(window, "ManagementCashDifferences");
+        var taxes = Named<ContentControl>(window, "ManagementTaxes");
+        ScrollToTopOf(scroll, taxes);
+        await Pump(Settling);
+        Assert.True(taxes.IsEffectivelyVisible);
+        Assert.Contains("3.320,00 €", VisibleBlocks(taxes).Select(t => t.Text));
+        Assert.Contains(VisibleBlocks(taxes), t => t.Text?.EndsWith("Nicht in der Tabelle, weil nicht steuerbar: Wertgutscheine 1.450,00 €.", StringComparison.Ordinal) == true);
+        Assert.True(cash.IsEffectivelyVisible);
+        var texts = VisibleBlocks(cash).Select(t => t.Text).ToList();
+        Assert.Contains("Kassendifferenz je Tag", texts);
+        Assert.Contains("-14,50 €", texts);
+        SaveShot(window, "t-148-umsatz", "hell");
+
+        // And die offenen Gutscheine stehen mit gekürztem Code und der Summe aller da
+        var vouchers = Named<ContentControl>(window, "ManagementOpenVouchers");
+        ScrollToTopOf(scroll, vouchers);
+        await Pump(Settling);
+        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
+        Assert.Contains("••••K2PA · Paket, 6 offen", voucherTexts);
+        Assert.Contains("Summe aller 132", voucherTexts);
+        Assert.False(Named<Button>(window, "ManagementVoucherToggle").IsEffectivelyVisible);
+        SaveShot(window, "t-149-gutscheine", "hell");
+
+        // And im Reiter No-Shows und Stornos stehen die Stornos nach dem Zeitpunkt der Absage
+        reports.Management.SelectedSection = ReportArea.Losses;
+        await Pump(Settling);
+        var notice = Named<ContentControl>(window, "ManagementLateCancellations");
+        ScrollToTopOf(scroll, notice);
+        await Pump(Settling);
+        Assert.Contains("Unter 24 Stunden vor Beginn", VisibleBlocks(notice).Select(t => t.Text));
+        SaveShot(window, "t-149-stornos", "hell");
+
+        // And im Reiter Personal stehen die Lohnkosten; die Summe sagt, dass eine Person ohne Satz fehlt
+        reports.Management.SelectedSection = ReportArea.Staff;
+        await Pump(Settling);
+        var wages = Named<ContentControl>(window, "ManagementLaborCosts");
+        ScrollToTopOf(scroll, wages);
+        await Pump(Settling);
+        Assert.True(wages.IsEffectivelyVisible);
+        var sick = Named<ContentControl>(window, "ManagementSickLeave");
+        ScrollToTopOf(scroll, sick);
+        await Pump(Settling);
+        Assert.Contains("Im Vergleichszeitraum", VisibleBlocks(sick).Select(t => t.Text));
+        SaveShot(window, "t-149-personal", "hell");
+        var wageTexts = VisibleBlocks(wages).Select(t => t.Text).ToList();
+        Assert.Contains("Summe ohne 1 Person ohne Satz", wageTexts);
+        Assert.Contains("7.530,00 €", wageTexts);
+        SaveShot(window, "t-148-personal", "hell");
+        return shell.AdminPage;
+    }, FiguresApi());
+
+    [Fact]
+    public Task Management_Gutscheine_Alle_zeigen_wechselt_zwischen_zehn_und_allen_geladenen_Zeilen() => Render("hell", "berichte-dashboard-gutscheine-alle", async (window, main) =>
+    {
+        // Given 100 geladene offene Gutscheine bei 132 insgesamt; When der Reiter Umsatz offen ist
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        var vouchers = Named<ContentControl>(window, "ManagementOpenVouchers");
+        var toggle = Named<Button>(window, "ManagementVoucherToggle");
+        ScrollToTopOf(scroll, vouchers);
+        await Pump(Settling);
+        int Rows() => VisibleBlocks(vouchers).Count(t => t.Text?.StartsWith("••••", StringComparison.Ordinal) == true);
+
+        // Then stehen zuerst zehn Zeilen da, der Knopf heißt „Alle zeigen“ und der Hinweis nennt zehn von 132
+        Assert.Equal(10, Rows());
+        Assert.Equal("Alle zeigen", toggle.Content);
+        Assert.Equal("Alle zeigen: alle geladenen offenen Gutscheine", AutomationProperties.GetName(toggle));
+        Assert.Contains(VisibleBlocks(vouchers), t => t.Text?.EndsWith("Gezeigt: 10 von 132.", StringComparison.Ordinal) == true);
+
+        // And nach dem Klick stehen alle 100 da, der Fokus bleibt am Knopf und die Ansicht springt nicht ans Listenende
+        var offsetBefore = scroll.Offset.Y;
+        ClickCenter(window, toggle);
+        await Pump(Settling);
+        Assert.Equal(offsetBefore, scroll.Offset.Y);
+        Assert.Equal(100, Rows());
+        Assert.Equal("Weniger zeigen", toggle.Content);
+        Assert.Contains(VisibleBlocks(vouchers), t => t.Text?.EndsWith("Gezeigt: 100 von 132.", StringComparison.Ordinal) == true);
+        Assert.True(toggle.IsFocused);
+
+        // And nach dem zweiten Klick wieder zehn, und der Knopf liegt im sichtbaren Bereich (die Tabelle ist kürzer geworden)
+        toggle.BringIntoView();
+        await Pump(Settling);
+        ClickCenter(window, toggle);
+        await Pump(Settling);
+        Assert.Equal(10, Rows());
+        Assert.Equal("Alle zeigen", toggle.Content);
+        var inViewport = toggle.TranslatePoint(new Point(0, toggle.Bounds.Height), scroll)?.Y;
+        Assert.InRange(inViewport ?? double.MaxValue, 0, scroll.Viewport.Height);
+        return shell.AdminPage;
+    }, VouchersApi());
+
+    private static StubApi VouchersApi() => DashboardApi()
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(false) with
+        {
+            OpenVouchers = new OpenVoucherList(132, 9_480.50m,
+            [
+                .. Enumerable.Range(1, 100).Select(i => new OpenVoucherRow($"••••{i:D4}", "Wertgutschein", new DateOnly(2026, 9, 20), new DateOnly(2027, 1, 1).AddDays(i), 10m + i, null, false)),
+            ]),
+        });
 
     [Fact]
     public Task Management_Reiterleiste_hat_einen_Tab_Stopp_Pfeil_rechts_bewegt_den_Fokus_und_Enter_waehlt() => Render("hell", "berichte-dashboard-reiterleiste", async (window, main) =>
@@ -534,6 +668,20 @@ public sealed partial class ViewTests
         SaveShot(window, "berichte-dashboard-ueberblick-pflichtkarten", theme);
         return shell.AdminPage;
     }, DashboardApi());
+
+    [Fact]
+    public Task Management_Ueberblick_blendet_Krank_ohne_das_Recht_darauf_aus() => Render("hell", "berichte-dashboard-ueberblick-ohne-krank", async (window, main) =>
+    {
+        // Given Pflichtberichte, in denen der Server den Krankenstand zurückhält
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+
+        // Then fehlen in der Karte die Spalte und ihre Werte, die übrigen Spalten bleiben
+        var texts = VisibleBlocks(Named<Border>(window, "OverviewWorkingTimeCard")).Select(t => t.Text).ToList();
+        Assert.Contains("Urlaub (Tage)", texts);
+        Assert.DoesNotContain("Krank (Tage)", texts);
+        Assert.DoesNotContain("0", texts);
+        return shell.AdminPage;
+    }, DashboardApi().On(ComplianceRoute, Compliance() with { SickLeaveHidden = true, WorkingTime = [Compliance().WorkingTime[0] with { SickDays = 0, Warnings = [] }] }));
 
     [Fact]
     public Task Management_Ueberblick_zeigt_ohne_offene_Gutscheine_und_Dienste_die_Leerzustaende() => Render("hell", "berichte-dashboard-ueberblick-pflichtkarten-leer", async (window, main) =>

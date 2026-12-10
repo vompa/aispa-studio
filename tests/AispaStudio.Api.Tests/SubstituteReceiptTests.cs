@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -104,6 +108,26 @@ public sealed class SubstituteReceiptTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
     }
 
+    [Fact]
+    public async Task Die_Nacherfassung_zieht_den_Kundenrabatt_nicht_ab_weil_der_Ersatzbeleg_ihn_nicht_gewaehrt_hat()
+    {
+        // Given eine Kundin mit 10 % Rabatt, ihr Termin ohne Verbindung zum vollen Preis kassiert
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        await spa.PutAsync<CustomerDto>($"/api/customers/{spa.Customer.Id}/discount", new CustomerDiscount(10m), Ct);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct);
+        await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        var input = new SubstituteReceiptInput(Guid.CreateVersion7(), "E-R1", DateTimeOffset.UtcNow.AddMinutes(-10), spa.Customer.Id, [appointment.Id],
+            null, [new PaymentInput(PaymentMethod.Cash, 79m, null, null)], 79m);
+
+        // When er nacherfasst wird
+        var receipt = await ReenterAsync(spa, register, input);
+
+        // Then steht auf dem Beleg, was auf dem Ersatzbeleg steht
+        var line = Assert.Single(receipt.Lines);
+        Assert.Equal((79m, 0m), (line.Amount, line.Discount));
+    }
+
     [Theory]
     [InlineData(FiscalCountry.AT, 50, "FinanzOnline")]
     [InlineData(FiscalCountry.DE, 50, "dokumentieren")]
@@ -132,6 +156,31 @@ public sealed class SubstituteReceiptTests(ApiFixture fixture)
         {
             Assert.Contains(expected, warning, StringComparison.Ordinal);
         }
+    }
+
+    [Theory]
+    [InlineData(FiscalCountry.AT, "ohne unnötigen Aufschub über FinanzOnline melden, im Allgemeinen längstens binnen einer Woche. Auch das Ende des Ausfalls melden.")]
+    [InlineData(FiscalCountry.DE, "Ursache unverzüglich beheben lassen. Ausfallzeit und Ausfallgrund dokumentieren.")]
+    [InlineData(FiscalCountry.CH, "Ursache beheben lassen und den Ausfall dokumentieren.")]
+    public async Task Dauert_der_Signaturausfall_ueber_48_Stunden_warnt_die_Kasse_nach_den_Regeln_des_Landes(FiscalCountry country, string expected)
+    {
+        // Given eine Kasse, deren Signatureinrichtung seit 49 Stunden ausgefallen ist
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers",
+            new CashRegisterInput(spa.Location.Id, $"T-{Guid.NewGuid():N}"[..14], country, "Test-Spa GmbH\nTeststraße 1", "Test-Spa GmbH", null, null), Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        await db.CashRegisters.Where(r => r.Id == register.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.SignatureDeviceFailedSince, DateTimeOffset.UtcNow.AddHours(-49)), Ct);
+
+        // When die Kasse ihren Stand zeigt
+        var warnings = (await spa.GetAsync<CashRegisterDto>($"/api/pos/registers/{register.Id}", Ct)).Warnings;
+
+        // Then nennt die Warnung den Weg des Landes, FinanzOnline nur in Österreich
+        var warning = Assert.Single(warnings, w => w.StartsWith("Der Ausfall", StringComparison.Ordinal));
+        Assert.EndsWith(expected, warning, StringComparison.Ordinal);
+        Assert.Equal(country == FiscalCountry.AT, warnings.Any(w => w.Contains("FinanzOnline", StringComparison.Ordinal)));
     }
 
     [Fact]

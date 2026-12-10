@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.ViewModels;
 
 // ---------- Export des Dienstplans und der Abwesenheiten der Woche für die Leitung (Export/Import, Aufgabe D) ----------
@@ -10,7 +12,7 @@ public sealed partial class RosterPlanViewModel
     /// Standort und Woche werden beim Klick gelesen; die Bestätigung ist der Toast der Shell.
     /// </summary>
     public ExportViewModel? Export => _context.IsOwnerLevel
-        ? _export ??= new ExportViewModel(_context.Api, ExportOptions())
+        ? _export ??= new ExportViewModel(_context.Api, ExportOptions(), translator: Translator)
         {
             Saved = text => _context.Toast.Show(text),
             Failed = text => Error = text,
@@ -44,9 +46,9 @@ public sealed partial class RosterPlanViewModel
 
     private List<ExportOption> ExportOptions() =>
     [
-        .. ListExportOptions.Pair("Dienstplan der Woche", format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}"),
-        .. ListExportOptions.Pair("Abwesenheiten",
-            format => $"{StaffExportPath}?list=absences&from={ListExportOptions.Day(WeekStart)}&until={ListExportOptions.Day(WeekStart.AddDays(6))}&format={format}"),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Plan.PairLabel), format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}", Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Export.Absences),
+            format => $"{StaffExportPath}?list=absences&from={ListExportOptions.Day(WeekStart)}&until={ListExportOptions.Day(WeekStart.AddDays(6))}&format={format}", Translator),
     ];
 
     private string StaffExportPath => $"api/locations/{SelectedLocation?.Id}/staff/export";

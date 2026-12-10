@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Controls;
 
@@ -8,15 +9,18 @@ namespace AispaStudio.Desktop.Controls;
 /// </summary>
 public static class TimeInputParser
 {
-    public const string FormatError = "Bitte die Uhrzeit im Format 09:30 eingeben.";
+    public const string FormatErrorKey = TextKeys.Keys.Input.Time.Format;
 
-    public const string RangeError = "Die Uhrzeit liegt zwischen 00:00 und 23:59.";
+    public const string RangeErrorKey = TextKeys.Keys.Input.Time.Range;
 
-    public const string MissingError = "Die Uhrzeit fehlt. Bitte im Format 09:30 eingeben.";
+    public const string MissingErrorKey = TextKeys.Keys.Input.Time.Missing;
 
-    public const string EndBeforeStartError = "Ende liegt vor dem Beginn.";
+    public const string EndBeforeStartErrorKey = TextKeys.Keys.Input.Time.EndBeforeStart;
 
-    public const string EndEqualsStartError = "Das Ende muss nach dem Beginn liegen.";
+    public const string EndEqualsStartErrorKey = TextKeys.Keys.Input.Time.EndEqualsStart;
+
+    /// <summary>Der deutsche Text zu <see cref="EndBeforeStartErrorKey"/> für Aufrufer ohne Übersetzer.</summary>
+    public static string EndBeforeStartError => Translations.German.Translate(EndBeforeStartErrorKey);
 
     /// <summary>Tippen erlaubt: Ziffern, Doppelpunkt, Punkt und Komma.</summary>
     public const string AllowedCharacters = "0123456789:.,";
@@ -29,14 +33,16 @@ public static class TimeInputParser
     public static TimeOnly? TryParse(string? text) => Parse(text).Value;
 
     /// <summary>Für ViewModels, wo die Uhrzeit Pflicht ist: die Uhrzeit oder ein Fehlertext (auch bei leerer Eingabe).</summary>
-    public static (TimeOnly? Time, string? Error) ParseRequired(string? text)
+    public static (TimeOnly? Time, string? Error) ParseRequired(string? text, ITranslator? translator = null)
     {
-        var result = Parse(text);
-        return result.IsEmpty ? (null, MissingError) : (result.Value, result.Error);
+        var texts = translator ?? Translations.German;
+        var result = Parse(text, texts);
+        return result.IsEmpty ? (null, texts.Translate(MissingErrorKey)) : (result.Value, result.Error);
     }
 
-    public static InputResult<TimeOnly> Parse(string? text)
+    public static InputResult<TimeOnly> Parse(string? text, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var raw = (text ?? "").Trim();
         if (raw.Length == 0)
         {
@@ -45,16 +51,16 @@ public static class TimeInputParser
 
         if (raw.Length > MaxLength || raw.Any(c => !AllowedCharacters.Contains(c, StringComparison.Ordinal)))
         {
-            return InputResult.Fail<TimeOnly>(FormatError);
+            return InputResult.Fail<TimeOnly>(texts.Translate(FormatErrorKey));
         }
 
         if (!TrySplit(raw, out var hours, out var minutes))
         {
-            return InputResult.Fail<TimeOnly>(FormatError);
+            return InputResult.Fail<TimeOnly>(texts.Translate(FormatErrorKey));
         }
 
         return hours is > 23 || minutes is > 59
-            ? InputResult.Fail<TimeOnly>(RangeError)
+            ? InputResult.Fail<TimeOnly>(texts.Translate(RangeErrorKey))
             : InputResult.Ok<TimeOnly>(new TimeOnly(hours, minutes));
     }
 

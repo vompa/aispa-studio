@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 
@@ -81,7 +82,7 @@ public sealed class AppointmentFilesTests
 
         dialog.Until = new DateOnly(2027, 2, 27);
         dialog.ExportCommand.Execute(null);
-        Assert.Equal(AppointmentListDialogViewModel.EndBeforeStart, dialog.Error);
+        Assert.Equal(UiText.T("calendar.appointmentList.endBeforeStart"), dialog.Error);
         Assert.Same(dialog, dialogs.Open);
 
         dialog.Until = new DateOnly(2027, 3, 7);
@@ -111,11 +112,11 @@ public sealed class AppointmentFilesTests
     [Theory]
     [InlineData("2027-03-01", "2027-03-01", null)]
     [InlineData("2027-03-01", "2028-02-29", null)]
-    [InlineData("2027-03-01", "2028-03-01", AppointmentListDialogViewModel.TooLong)]
-    [InlineData("2027-03-02", "2027-03-01", AppointmentListDialogViewModel.EndBeforeStart)]
-    [InlineData(null, "2027-03-01", AppointmentListDialogViewModel.MissingRange)]
+    [InlineData("2027-03-01", "2028-03-01", "calendar.appointmentList.tooLong")]
+    [InlineData("2027-03-02", "2027-03-01", "calendar.appointmentList.endBeforeStart")]
+    [InlineData(null, "2027-03-01", "calendar.appointmentList.missingRange")]
     public void Zeitraum_der_Terminliste_wird_geprueft(string? from, string? until, string? error) =>
-        Assert.Equal(error, AppointmentListDialogViewModel.RangeError(from is null ? null : DateOnly.Parse(from, CultureInfo.InvariantCulture), until is null ? null : DateOnly.Parse(until, CultureInfo.InvariantCulture)));
+        Assert.Equal(error is null ? null : UiText.T(error), AppointmentListDialogViewModel.RangeError(from is null ? null : DateOnly.Parse(from, CultureInfo.InvariantCulture), until is null ? null : DateOnly.Parse(until, CultureInfo.InvariantCulture)));
 
     [Fact]
     public async Task Personenkarte_Kalenderdatei_holt_90_Tage_ab_heute()
@@ -135,6 +136,24 @@ public sealed class AppointmentFilesTests
 
         Assert.Contains(api.Calls, c => c.Route == route);
         Assert.Equal("Gespeichert: Kalender_Lena.ics", card.CalendarFileSaved);
+    }
+
+    [Fact]
+    public async Task Personenkarte_Kalenderdatei_bei_fremdem_Standort_weicht_dem_Hinweis_ohne_Fehler()
+    {
+        var (api, _) = RosterTests.Setup();
+        var today = DateOnly.FromDateTime(new RosterTests.RosterClock().GetLocalNow().DateTime);
+        api.On($"GET /api/employees/{RosterSample.Lena.Id}/ics?from={today:yyyy-MM-dd}&until={today.AddDays(90):yyyy-MM-dd}",
+            new { title = "Kein Zugang zu diesem Standort." }, HttpStatusCode.Forbidden);
+        var team = await RosterTests.Loaded(api);
+        team.Open(RosterSample.Lena.Id, PersonCardViewModel.RosterTab, null);
+        var card = team.Card!;
+
+        await card.CalendarFile!.ExportCommand.ExecuteAsync(card.CalendarFileOption);
+
+        Assert.Null(card.Error);
+        Assert.False(card.HasCalendarFile);
+        Assert.True(card.ShowsNoCalendarFile);
     }
 
     [Fact]

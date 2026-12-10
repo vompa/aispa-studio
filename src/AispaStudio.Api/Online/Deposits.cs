@@ -114,8 +114,7 @@ internal sealed class Deposits(
         deposit.ProviderReference = null;
         deposit.PaymentUrl = null;
         var tenantId = await TenantModel.TenantOfAsync(db.Locations.Where(l => l.Id == deposit.LocationId), ct) ?? Guid.Empty;
-        var payment = new PaymentStart(tenantId, deposit.Id, deposit.Amount, deposit.Currency, $"Anzahlung {treatmentName}, {locationName}", deposit.Email,
-            returnUrl, deposit.Attempts);
+        var payment = PaymentFor(deposit, tenantId, treatmentName, locationName, returnUrl, deposit.Attempts);
         if (_test is { } test && test.Name == deposit.Provider)
         {
             deposit.ProviderReference = (await test.StartAsync(payment, ct)).Reference;
@@ -126,6 +125,10 @@ internal sealed class Deposits(
         await online.SaveChangesAsync(ct);
         await bus.PublishAsync(new StartOnlinePayment(payment));
     }
+
+    /// <summary>Was der Anbieter für die Zahlungsseite dieser Anzahlung bekommt.</summary>
+    public static PaymentStart PaymentFor(DepositOrder deposit, Guid tenantId, string treatmentName, string locationName, string returnUrl, int attempt) =>
+        new(tenantId, deposit.Id, deposit.Amount, deposit.Currency, $"Anzahlung {treatmentName}, {locationName}", deposit.Email, returnUrl, attempt);
 
     /// <summary>
     /// Der Anbieter hat die Zahlung bestätigt. Idempotent; der Anzahlungsbeleg entsteht entkoppelt über die Queue. Auch wenn der Termin
@@ -151,11 +154,12 @@ internal sealed class Deposits(
             .Where(d => d.Id == depositId && d.Status == OnlineDepositStatus.Pending && d.ProviderReference == providerReference)
             .ExecuteUpdateAsync(u => u.SetProperty(d => d.Status, OnlineDepositStatus.Failed).SetProperty(d => d.PaymentUrl, (string?)null), ct);
 
-    /// <summary>Nur im Testbetrieb: Zahlung simulieren oder abbrechen.</summary>
+    /// <summary>Nur im Testbetrieb: Zahlung simulieren oder abbrechen. Nicht, wenn an der Kassa schon bezahlt ist.</summary>
     public async Task<bool> TestAsync(Guid appointmentId, bool paid, CancellationToken ct)
     {
         var deposit = await online.Deposits.AsNoTracking().FirstOrDefaultAsync(d => d.AppointmentId == appointmentId, ct);
-        if (deposit is not { Status: OnlineDepositStatus.Pending, ProviderReference: { } reference } || !IsTest(deposit))
+        if (deposit is not { Status: OnlineDepositStatus.Pending, ProviderReference: { } reference } || !IsTest(deposit)
+            || await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct))
         {
             return false;
         }
@@ -172,16 +176,23 @@ internal sealed class Deposits(
         return true;
     }
 
-    /// <summary>Nach Abbruch oder Ablauf neu beginnen, solange der Termin noch bevorsteht.</summary>
+    /// <summary>Nach Abbruch oder Ablauf neu beginnen, solange der Termin noch bevorsteht und nicht schon an der Kassa bezahlt ist.</summary>
     public async Task<bool> RetryAsync(Appointment appointment, string returnUrl, CancellationToken ct)
     {
         var deposit = await online.Deposits.FirstOrDefaultAsync(d => d.AppointmentId == appointment.Id, ct);
-        if (deposit is not { Status: OnlineDepositStatus.Failed } || appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow())
+        if (deposit is not { Status: OnlineDepositStatus.Failed } || appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow()
+            || await AppointmentDepositQueries.IsDepositPaidAsync(db, appointment.Id, ct))
         {
             return false;
         }
 
-        deposit.Status = OnlineDepositStatus.Pending;
+        // Nur aus „abgebrochen“: Eine gleichzeitig gemeldete Zahlung gewinnt. Das Speichern danach schreibt den Status nicht mehr.
+        if (await online.Deposits.Where(d => d.Id == deposit.Id && d.Status == OnlineDepositStatus.Failed && d.ProviderReference == deposit.ProviderReference)
+                .ExecuteUpdateAsync(u => u.SetProperty(d => d.Status, OnlineDepositStatus.Pending), ct) != 1)
+        {
+            return false;
+        }
+
         var location = await db.Locations.AsNoTracking().Where(l => l.Id == appointment.LocationId).Select(l => l.Name).FirstAsync(ct);
         await StartAsync(deposit, appointment.Treatment.Name, location, returnUrl, ct);
         return true;
@@ -207,9 +218,29 @@ internal sealed class Deposits(
         }
     }
 
+    /// <summary>
+    /// „Spa sagt ab“ bei einem einzelnen Termin (ADR 0047, T-269): die online bezahlte Anzahlung geht zurück. Nur wenn der Termin auch wirklich als Absage des Betriebs
+    /// gespeichert ist; war er schon vom Gast abgesagt, bleibt alles, wie es ist. Eine an der Kassa bezahlte Anzahlung wird nicht angefasst.
+    /// </summary>
+    public async Task RefundAfterTeamCancellationAsync(Guid appointmentId, CancellationToken ct)
+    {
+        if (await db.Appointments.AsNoTracking().AnyAsync(a => a.Id == appointmentId && a.Status == AppointmentStatus.Cancelled && a.CancelledByBusiness, ct))
+        {
+            await RefundAfterCancellationAsync(appointmentId, ct, RefundOnlineDepositHandler.TeamReason);
+        }
+    }
+
     public async Task<IReadOnlyDictionary<Guid, OnlineDeposit>> ForAppointmentsAsync(IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct)
     {
         var found = await online.Deposits.AsNoTracking().Where(d => appointmentIds.Contains(d.AppointmentId)).ToListAsync(ct);
+        var paid = await AppointmentDepositQueries.WithPaidDepositAsync(db, appointmentIds, ct);
+        found.RemoveAll(d => IsUnpaid(d) && paid.Contains(d.AppointmentId));
+        // Offen, aber ohne Zahlungsseite: Sie wurde wegen einer inzwischen stornierten Anzahlung an der Kassa beendet. Der Gast schaut nach, also eine neue.
+        foreach (var stale in found.Where(d => d.Status == OnlineDepositStatus.Pending && d.PaymentUrl is null && d.ProviderReference is not null && !IsTest(d)))
+        {
+            await bus.PublishAsync(new RenewOnlineDeposit(stale.Id));
+        }
+
         var receiptIds = found.Where(d => d.ReceiptId is not null).Select(d => d.ReceiptId!.Value).ToList();
         var receipts = receiptIds.Count == 0
             ? []
@@ -229,7 +260,7 @@ internal sealed class Deposits(
         }
 
         var deposit = await online.Deposits.AsNoTracking().FirstOrDefaultAsync(d => d.AppointmentId == appointmentId, ct);
-        if (deposit is null)
+        if (deposit is null || (IsUnpaid(deposit) && await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct)))
         {
             return (true, null);
         }
@@ -256,7 +287,21 @@ internal sealed class Deposits(
         return $"Storno-Beleg {code} Nr. {voided.Number} vom {voided.IssuedAt:dd.MM.yyyy}, zurück: {PaymentMethods.Way(voided.Payments.Select(p => p.Method))}. {voided.VoidReason}";
     }
 
+    /// <summary>Welche der Termine eine an der Kassa bezahlte Anzahlung haben (nicht storniert und nicht der Beleg der Online-Zahlung).</summary>
+    public async Task<HashSet<Guid>> PaidAtRegisterAsync(IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct)
+    {
+        var paid = await db.AppointmentDeposits.AsNoTracking()
+            .Where(d => appointmentIds.Contains(d.AppointmentId) && d.VoidedAt == null)
+            .Select(d => new { d.AppointmentId, d.ReceiptId }).ToListAsync(ct);
+        var receiptIds = paid.Select(d => (Guid?)d.ReceiptId).ToList();
+        var fromOnline = await online.Deposits.AsNoTracking().Where(d => receiptIds.Contains(d.ReceiptId)).Select(d => d.ReceiptId).ToListAsync(ct);
+        return paid.Where(d => !fromOnline.Contains(d.ReceiptId)).Select(d => d.AppointmentId).ToHashSet();
+    }
+
     private bool IsTest(DepositOrder d) => _test is { } p && p.Name == d.Provider;
+
+    /// <summary>Online noch offen oder abgebrochen: Ist an der Kassa schon bezahlt, wird sie nirgends mehr verlangt.</summary>
+    private static bool IsUnpaid(DepositOrder d) => d.Status is OnlineDepositStatus.Pending or OnlineDepositStatus.Failed;
 
     private OnlineDeposit ToOnline(DepositOrder d, string? receipt) =>
         new(d.Amount, d.Currency, d.Percent, d.Status, d.Status == OnlineDepositStatus.Pending && !IsTest(d) ? d.PaymentUrl : null, IsTest(d),
@@ -264,7 +309,7 @@ internal sealed class Deposits(
 
     internal static DepositStaffDto ToStaff(DepositOrder d, Appointment a, AppointmentDeposit? booked, string? voidNote = null)
     {
-        // Sagt der Betrieb ab (Schließzeit, ADR 0073), ist das nie eine späte Absage des Gastes: die Anzahlung bleibt nicht beim Spa.
+        // Sagt der Betrieb ab (Schließzeit, ADR 0073, oder „Spa sagt ab“ am Termin, ADR 0047), ist das nie eine späte Absage des Gastes: die Anzahlung bleibt nicht beim Spa.
         var late = a.Status == AppointmentStatus.Cancelled && !a.CancelledByBusiness && a.UpdatedAt > a.Start.AddHours(-d.DeadlineHours);
         var settled = booked?.SettledOnReceiptId is not null;
         var voided = booked?.VoidedAt is not null;
@@ -281,7 +326,7 @@ internal sealed class Deposits(
             OnlineDepositStatus.Receipted when voided => voidNote is null ? "Der Anzahlungsbeleg wurde an der Kassa storniert." : $"Der Anzahlungsbeleg wurde an der Kassa storniert. {voidNote}",
             OnlineDepositStatus.Refunded when voidNote is not null => $"Nach dem Storno des Anzahlungsbelegs zurückerstattet. {voidNote}",
             OnlineDepositStatus.Receipted when kept => "Einbehalten: nicht erschienen oder nach der Stornofrist abgesagt. Zum Erstatten „Anzahlung retournieren“ wählen (Inhaber und Manager).",
-            OnlineDepositStatus.Receipted when a.CancelledByBusiness => "Vom Betrieb abgesagt; zum Erstatten die Anzahlung an der Kassa retournieren (Inhaber und Manager).",
+            OnlineDepositStatus.Receipted when a.CancelledByBusiness => "Vom Betrieb abgesagt; die Anzahlung wird erstattet. Bleibt dieser Stand, an der Kassa retournieren (Inhaber und Manager).",
             OnlineDepositStatus.Receipted when a.Status == AppointmentStatus.Cancelled => "Rechtzeitig storniert; die Erstattung läuft über das Storno des Anzahlungsbelegs.",
             OnlineDepositStatus.Receipted => "Bezahlt mit Anzahlungsbeleg; wird beim Kassieren der Behandlung abgezogen.",
             OnlineDepositStatus.Cancelled => "Abgebrochen, es wurde nichts bezahlt.",

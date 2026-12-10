@@ -105,6 +105,13 @@ internal sealed class RoleAssistant(
             return Answer(denied.Text, block: denied);
         }
 
+        // Ein freies Wort („Einbruch“) kann in den Betriebsinformationen stehen; nur lesbare Treffer, sonst weiter wie bisher.
+        if (intent.Task == AssistantTask.Unknown
+            && await answers.TryFreeSearchAsync(question.Question, new AnswerContext(access, location, zone, now, today, question.GuestId, null, null), ct) is { } free)
+        {
+            return Answer(free.Text, block: free);
+        }
+
         if (intent.Task == AssistantTask.Help || intent.Task == AssistantTask.Unknown)
         {
             // Ohne erkannte Absicht nur bei einem klaren Treffer, sonst geht es wie bisher mit freien Zeiten weiter.
@@ -159,14 +166,15 @@ internal sealed class RoleAssistant(
     /// <summary>
     /// Der Gast, den „sie“, „er“ oder „der Gast“ meint (Ä315): der Gast des offenen Termins, wenn der Zugang dessen Standort sieht, sonst die offene Kundenkarte, sonst
     /// der zuletzt genannte Gast der Leiste. Kunden sind über den Mandantenfilter getrennt; nur Gäste, die es gibt, zählen.
+    /// Ist der offene Termin der eines Gastes ohne Namen, ist niemand gemeint, auch nicht die buchende Person.
     /// </summary>
     private async Task<Guid?> ReferredGuestAsync(UserAccess access, AssistantReference? reference, CancellationToken ct)
     {
         if (reference?.AppointmentId is { } appointmentId
-            && await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId).Select(a => new { a.CustomerId, a.LocationId }).FirstOrDefaultAsync(ct) is { } open
+            && await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId).Select(a => new { a.CustomerId, a.LocationId, a.PlaceholderGuest }).FirstOrDefaultAsync(ct) is { } open
             && access.CanSee(open.LocationId))
         {
-            return open.CustomerId;
+            return open.PlaceholderGuest is null ? open.CustomerId : null;
         }
 
         foreach (var id in new[] { reference?.CustomerId, reference?.LastGuestId })
@@ -272,7 +280,7 @@ internal sealed class RoleAssistant(
         var text = suggestions.Count == 0
             ? CustomerText(language, "none", treatment.Name, null)
             : CustomerText(language, "slots", treatment.Name, string.Join(", ", suggestions.Select(s => When(s.Start, zone, language))));
-        return new OnlineAssistantAnswer(text, language, suggestions, CustomerDisclosure(language));
+        return new OnlineAssistantAnswer(text, language, suggestions, CustomerDisclosure(language), await portal.ShortNoticeBeforeAsync(location.Id, ct));
     }
 
     /// <summary>
@@ -446,6 +454,7 @@ internal sealed class RoleAssistant(
         var now = time.GetUtcNow();
         var next = (await db.Appointments.AsNoTracking().Include(a => a.Treatment)
                 .Where(a => ids.Contains(a.CustomerId) && a.Start > now && a.Status == AppointmentStatus.Booked)
+                .OwnVisits()
                 .ToListAsync(ct))
             .GroupBy(a => a.CustomerId).ToDictionary(g => g.Key, g => g.MinBy(a => a.Start)!);
         // Ä316: je Gast eine Zeile (Kontakt und nächster Termin darunter), ein Klick öffnet die Kundenkarte.

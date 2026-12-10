@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Stock;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,16 +29,40 @@ internal sealed class StockAnswers(AispaDbContext db) : IAnswerGiver
         return question.Topic == BusinessTopic.StockLow ? await LowAsync(question, context, ct) : await LevelAsync(question, context, ct);
     }
 
+    /// <summary>
+    /// Freie Suche für Fragen ohne erkannte Absicht („Kosmetik“): Material des Standorts nach Bezeichnung, Lieferantennummer oder Code. Nur wer das Lager sehen darf (Recht
+    /// „Kalender ansehen“) bekommt Treffer; sonst und ohne Treffer null, ohne Meldung. Die Antwort ist die des Bestands.
+    /// </summary>
+    public async Task<AssistantBlock?> TryFreeSearchAsync(string text, AnswerContext context, CancellationToken ct)
+    {
+        var words = BusinessContactSearch.Words(text);
+        if (words.Count == 0 || !context.Has(AccessRight.ViewCalendar))
+        {
+            return null;
+        }
+
+        var inLocation = db.StockMovements.AsNoTracking().Where(m => m.LocationId == context.Location.Id).Select(m => m.ItemId).Distinct();
+        var items = await db.StockItems.AsNoTracking().Where(i => i.IsActive && inLocation.Contains(i.Id)).ToListAsync(ct);
+        var found = items.Where(i => words.Any(w => new[] { i.Name, i.Barcode, i.SupplierArticleNumber }.Any(v => v is not null
+            && NameMatch.KeyWords(v).Any(k => BusinessContactSearch.Matches(w.Key, k))))).OrderBy(i => i.Name, StringComparer.Ordinal).ToList();
+        return found.Count == 0 ? null : await LevelOfAsync(BusinessTopic.StockLevel, found, context, ct);
+    }
+
     private async Task<AssistantBlock> LevelAsync(BusinessQuestion question, AnswerContext context, CancellationToken ct)
     {
-        var source = $"Lagerbestand des {context.PlaceOf}";
         var items = await db.StockItems.AsNoTracking().Where(i => i.IsActive).ToListAsync(ct);
         var found = CatalogAnswers.Mentioned(items, Noise.Replace(question.Text, " "), i => i.Name);
         if (found.Count == 0)
         {
-            return Blocks.NotFound(question.Topic, $"Im Lager des {context.PlaceOf} gibt es dazu kein Material.", source);
+            return Blocks.NotFound(question.Topic, $"Im Lager des {context.PlaceOf} gibt es dazu kein Material.", $"Lagerbestand des {context.PlaceOf}");
         }
 
+        return await LevelOfAsync(question.Topic, found, context, ct);
+    }
+
+    private async Task<AssistantBlock> LevelOfAsync(BusinessTopic topic, List<StockItem> found, AnswerContext context, CancellationToken ct)
+    {
+        var source = $"Lagerbestand des {context.PlaceOf}";
         var ids = found.Select(i => i.Id).ToList();
         var rows = await db.StockMovements.AsNoTracking().Where(m => m.LocationId == context.Location.Id && ids.Contains(m.ItemId))
             .GroupBy(m => new { m.ItemId, m.StoragePlaceId }).Select(g => new { g.Key.ItemId, g.Key.StoragePlaceId, Quantity = g.Sum(m => m.Quantity) }).ToListAsync(ct);
@@ -54,7 +79,7 @@ internal sealed class StockAnswers(AispaDbContext db) : IAnswerGiver
                 : $"{item.Name}: {string.Join(", ", own.Select(o => $"{Qty(o.Quantity)} {item.Unit} im {(places.TryGetValue(o.StoragePlaceId, out var p) ? p.Name : "Lager")}"))}; gesamt {Qty(total)} {item.Unit}.";
             return total < item.MinimumQuantity ? $"{line} Unter dem Mindestbestand von {Qty(item.MinimumQuantity)} {item.Unit}." : line;
         });
-        return Blocks.Answer(question.Topic, string.Join(' ', lines), source);
+        return Blocks.Answer(topic, string.Join(' ', lines), source);
     }
 
     private async Task<AssistantBlock> LowAsync(BusinessQuestion question, AnswerContext context, CancellationToken ct)

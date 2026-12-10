@@ -34,6 +34,13 @@ public partial class PersonCardView : UserControl
     public PersonCardView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is PersonCardViewModel { CalendarFile: { } calendarFile })
+            {
+                StorageFileSaver.BindWindow(calendarFile.Files, calendarFile, window, saver => calendarFile.Files = saver);
+            }
+        });
         DataContextChanged += (_, _) =>
         {
             if (_card is not null)
@@ -45,11 +52,6 @@ public partial class PersonCardView : UserControl
             if (_card is null)
             {
                 return;
-            }
-
-            if (_card.CalendarFile is { } calendarFile)
-            {
-                calendarFile.Files ??= new StorageFileSaver(this);
             }
 
             _card.SectionRequested += ShowSection;
@@ -77,7 +79,8 @@ public partial class PersonCardView : UserControl
             }
 
             block.BringIntoView(new Rect(0, 0, block.Bounds.Width, Math.Min(block.Bounds.Height, 40)));
-            if (top.FocusManager?.GetFocusedElement() is Visual focused && block.IsVisualAncestorOf(focused))
+            // Steht der Fokus in einer Seitenleiste (nach abgelehntem Speichern im ungültigen Feld eines Formulars), bleibt er dort.
+            if (top.FocusManager?.GetFocusedElement() is Visual focused && (block.IsVisualAncestorOf(focused) || focused.FindAncestorOfType<SidePanel>() is not null))
             {
                 return;
             }

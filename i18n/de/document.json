@@ -1,0 +1,52 @@
+{
+  "actions": {
+    "printButton": {
+      "toolTip": "Druckt das PDF auf dem Standarddrucker von Windows."
+    },
+    "saveButton": {
+      "toolTip": "Speichert das PDF über den Speicherdialog von Windows.",
+      "automationName": "PDF speichern"
+    },
+    "textBlock": {
+      "text": "PDF speichern"
+    },
+    "saveSplitButton": {
+      "toolTip": "Speichert das PDF über den Speicherdialog von Windows.",
+      "automationName": "PDF speichern"
+    },
+    "textBlock2": {
+      "text": "PDF speichern"
+    },
+    "sendButton": {
+      "toolTip": "Schickt das PDF nach einer Rückfrage per Mail.",
+      "automationName": "Per Mail senden"
+    },
+    "textBlock3": {
+      "text": "Per Mail senden"
+    },
+    "saveReceiptFormat": "PDF im Bon-Format speichern",
+    "print": "Drucken",
+    "fileType": "PDF-Datei",
+    "missingRight": "Dafür fehlt das Recht.",
+    "printDialogOpen": "Druckdialog geöffnet",
+    "printNotNoted": "Der Druck wurde nicht vermerkt: {{error}}",
+    "saved": "Gespeichert: {{file}}",
+    "notSaved": "Nicht gespeichert: {{error}}",
+    "draftMissing": "Die Vorbelegung der Mail kam nicht an.",
+    "sentTo": "Gesendet an {{to}}",
+    "documentMissing": "Das Dokument kam nicht an."
+  },
+  "send": {
+    "invalidAddress": "Das ist keine gültige Mailadresse.",
+    "missingAddress": "Bitte eine Mailadresse eintragen.",
+    "missingSubject": "Bitte einen Betreff eintragen.",
+    "title": "{{title}} per Mail senden?",
+    "message": "Der Empfänger bekommt das PDF als Anhang. Betreff und Text lassen sich vorher anpassen.",
+    "confirm": "Senden"
+  },
+  "print": {
+    "windowTitle": "AISPA Studio – Drucken",
+    "noPrinter": "Kein Drucker eingerichtet",
+    "noDialog": "Der Druckdialog ließ sich nicht öffnen"
+  }
+}

@@ -4,6 +4,7 @@
                         xmlns:contracts="using:AispaStudio.Contracts"
                         xmlns:ui="using:AispaStudio.Desktop.Controls"
                         xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
                         x:Class="AispaStudio.Desktop.Views.CostsView"
                         x:DataType="vm:CostsViewModel"
                         ui:SaveShortcut.IsScope="True">
@@ -13,26 +14,26 @@
   -->
   <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="24" Margin="0,0,16,16">
-      <ui:InfoBar Severity="Error" Title="Kosten nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                  ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T costs.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T costs.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T costs.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
 
       <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Vollkosten pro Behandlung" Classes="h2" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T costs.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
           <ui:HelpButton Grid.Column="1" Topic="kosten" Section="berechnung" />
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="12">
-          <ui:FormField Label="Standort">
+          <ui:FormField Label="{loc:T costs.view.formField.label}">
             <ComboBox x:Name="CostLocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" DisplayMemberBinding="{Binding Name, x:DataType=contracts:LocationDto}" Width="240" />
           </ui:FormField>
-          <ui:FormField Label="Monat">
+          <ui:FormField Label="{loc:T costs.view.formField2.label}">
             <ComboBox x:Name="CostMonthField" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" Width="200" />
           </ui:FormField>
         </StackPanel>
         <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding CapacityText}" />
         <ui:InfoBar x:Name="MissingNoticeBar" Severity="Warning" Message="{Binding MissingNotice}" IsVisible="{Binding HasMissingNotice}" />
-        <TextBlock Classes="muted" Text="Keine Behandlungen mit Räumen an diesem Standort." IsVisible="{Binding ShowEmpty}" />
+        <TextBlock Classes="muted" Text="{loc:T costs.view.textBlock3.text}" IsVisible="{Binding ShowEmpty}" />
         <Border Classes="card" Padding="12" IsVisible="{Binding ShowTable}">
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel Grid.IsSharedSizeScope="True" Spacing="4">
@@ -50,19 +51,19 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Contribution" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Behandlung" Classes="tablehead" />
-                <TextBlock Grid.Column="1" Text="Preis netto" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="2" Text="Material" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="3" Text="Personal" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="4" Text="Raum" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="5" Text="Raumpflege" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="6" Text="Gemeinkosten" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="7" Text="Vollkosten" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="8" Text="Marge" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="9" Text="Termine" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="10" Text="Deckungsbeitrag" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Text="{loc:T costs.view.textBlock4.text}" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="{loc:T costs.view.textBlock5.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="2" Text="{loc:T costs.view.textBlock6.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="{loc:T costs.view.textBlock7.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="4" Text="{loc:T costs.view.textBlock8.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="5" Text="{loc:T costs.view.textBlock9.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="6" Text="{loc:T costs.view.textBlock10.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="7" Text="{loc:T costs.view.textBlock11.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="8" Text="{loc:T costs.view.textBlock12.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="9" Text="{loc:T costs.view.textBlock13.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="10" Text="{loc:T costs.view.textBlock14.text}" Classes="tablehead" HorizontalAlignment="Right" />
               </Grid>
-              <ItemsControl x:Name="CostRows" ItemsSource="{Binding Rows}" AutomationProperties.Name="Vollkosten">
+              <ItemsControl x:Name="CostRows" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T costs.view.costRows.automationName}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CostRow">
                     <Border Classes="tablerow">
@@ -96,7 +97,7 @@
                         <TextBlock Text="{Binding MissingText}" Classes="small error" TextWrapping="Wrap" MaxWidth="480" HorizontalAlignment="Left" IsVisible="{Binding HasMissing}" />
                         <StackPanel Spacing="4" Margin="12,4,0,4" IsVisible="{Binding IsOpen}">
                           <ItemsControl ItemsSource="{Binding Parts}" />
-                          <Button Content="Material pflegen" Command="{Binding OpenTreatmentCommand}" IsVisible="{Binding CanOpenTreatment}" HorizontalAlignment="Left" />
+                          <Button Content="{loc:T costs.view.button.content}" Command="{Binding OpenTreatmentCommand}" IsVisible="{Binding CanOpenTreatment}" HorizontalAlignment="Left" />
                         </StackPanel>
                       </StackPanel>
                     </Border>
@@ -110,44 +111,44 @@
 
       <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left" IsVisible="{Binding IsLoaded}">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Kostensätze des Standorts" Classes="h2" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T costs.view.textBlock15.text}" Classes="h2" VerticalAlignment="Center" />
           <ui:HelpButton Grid.Column="1" Topic="kosten" Section="kostensaetze" />
         </Grid>
         <StackPanel Spacing="24" IsEnabled="{Binding CanEdit}">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
-              <ui:FormField Label="Raumpflege pro Stunde (€)">
+              <ui:FormField Label="{loc:T costs.view.formField3.label}">
                 <ui:MoneyField x:Name="CleaningHourlyField" Value="{Binding CleaningHourly}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Standard-Stundensatz Personal (€)">
+              <ui:FormField Grid.Column="1" Label="{loc:T costs.view.formField4.label}">
                 <ui:MoneyField x:Name="DefaultStaffHourlyField" Value="{Binding DefaultStaffHourly}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="2" Label="Gemeinkosten pro Monat (€)">
+              <ui:FormField Grid.Column="2" Label="{loc:T costs.view.formField5.label}">
                 <ui:MoneyField x:Name="OtherMonthlyField" Value="{Binding OtherMonthly}" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Label="Geplante Raumauslastung (%)" IsRequired="True" Error="{Binding UtilizationError}">
+              <ui:FormField Grid.Row="1" Label="{loc:T costs.view.formField6.label}" IsRequired="True" Error="{Binding UtilizationError}">
                 <ui:NumberField x:Name="PlannedUtilizationField" Value="{Binding PlannedUtilization}" Minimum="1" Maximum="100" DecimalPlaces="0" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Grid.Column="1" Label="Produktive Arbeitszeit (%)" IsRequired="True" Error="{Binding ProductivityError}">
+              <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T costs.view.formField7.label}" IsRequired="True" Error="{Binding ProductivityError}">
                 <ui:NumberField x:Name="StaffProductivityField" Value="{Binding StaffProductivity}" Minimum="1" Maximum="100" DecimalPlaces="0" />
               </ui:FormField>
             </Grid>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Gemeinkosten: Rezeption, Energie, Versicherung, Software und Ähnliches; sie werden wie die Miete auf die Raumminuten verteilt." />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T costs.view.textBlock16.text}" />
           </StackPanel>
 
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Räume" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T costs.view.textBlock17.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="kosten" Section="raeume" />
             </Grid>
             <TextBlock x:Name="RoomCostsEmpty" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Rooms.Count}"
-                       Text="Noch kein Raum angelegt. Räume entstehen unter „Betrieb“ › „Standorte &amp; Räume“." />
+                       Text="{loc:T costs.view.roomCostsEmpty.text}" />
             <Grid ColumnDefinitions="*,200,200" ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding Rooms.Count}">
-              <TextBlock Text="Raum" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Miete und Nebenkosten pro Monat (€)" Classes="group" TextWrapping="Wrap" />
-              <TextBlock Grid.Column="2" Text="Pflegematerial je Reinigung (€)" Classes="group" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:T costs.view.textBlock18.text}" Classes="group" />
+              <TextBlock Grid.Column="1" Text="{loc:T costs.view.textBlock19.text}" Classes="group" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="2" Text="{loc:T costs.view.textBlock20.text}" Classes="group" TextWrapping="Wrap" />
             </Grid>
-            <ItemsControl x:Name="RoomCostList" ItemsSource="{Binding Rooms}" AutomationProperties.Name="Raumkosten">
+            <ItemsControl x:Name="RoomCostList" ItemsSource="{Binding Rooms}" AutomationProperties.Name="{loc:T costs.view.roomCostList.automationName}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:RoomCostRow">
                   <Grid ColumnDefinitions="*,200,200" ColumnSpacing="12" Margin="0,4">
@@ -162,28 +163,32 @@
 
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Personal" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T costs.view.textBlock21.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="kosten" Section="personal" />
             </Grid>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Arbeitgeberkosten pro bezahlter Stunde in Euro. Leer: Standard-Stundensatz." />
-            <TextBlock x:Name="EmployeeCostsEmpty" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Employees.Count}"
-                       Text="Noch niemand im Team. Personen werden im Bereich „Team“ angelegt." />
-            <ItemsControl x:Name="EmployeeCostList" ItemsSource="{Binding Employees}" AutomationProperties.Name="Personalkosten">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:EmployeeCostRow">
-                  <Grid ColumnDefinitions="*,200" ColumnSpacing="12" Margin="0,4">
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <ui:MoneyField Grid.Column="1" Value="{Binding HourlyCost}" AutomationProperties.Name="{Binding HourlyName}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <TextBlock x:Name="EmployeeCostsDenied" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowsNoHourlyRates}"
+                       Text="{loc:T costs.view.employeeCostsDenied.text}" />
+            <StackPanel Spacing="12" IsVisible="{Binding !ShowsNoHourlyRates}">
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T costs.view.textBlock22.text}" />
+              <TextBlock x:Name="EmployeeCostsEmpty" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Employees.Count}"
+                         Text="{loc:T costs.view.employeeCostsEmpty.text}" />
+              <ItemsControl x:Name="EmployeeCostList" ItemsSource="{Binding Employees}" AutomationProperties.Name="{loc:T costs.view.employeeCostList.automationName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EmployeeCostRow">
+                    <Grid ColumnDefinitions="*,200" ColumnSpacing="12" Margin="0,4">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <ui:MoneyField Grid.Column="1" Value="{Binding HourlyCost}" AutomationProperties.Name="{Binding HourlyName}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </StackPanel>
         </StackPanel>
 
-        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowReadOnlyHint}" Text="Nur lesen: Kostensätze ändern Inhaber, Manager und Standortleitung." />
-        <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                    ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowReadOnlyHint}" Text="{loc:T costs.view.textBlock23.text}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T costs.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                    ActionText="{loc:T costs.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
         <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}"
                     IsVisible="{Binding CanEdit}" />
       </StackPanel>

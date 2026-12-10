@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,10 +12,12 @@ public sealed partial class ScanQuestionRow : ObservableObject
 {
     private readonly AnamnesisQuestion _question;
     private readonly string? _reason;
+    private readonly ITranslator _translator;
     private readonly Action _changed;
 
-    public ScanQuestionRow(AnamnesisQuestion question, ExtractedAnswer? suggestion, Action changed)
+    public ScanQuestionRow(AnamnesisQuestion question, ExtractedAnswer? suggestion, Action changed, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         _question = question;
         _reason = suggestion?.Reason;
         _changed = () => { };
@@ -28,17 +31,17 @@ public sealed partial class ScanQuestionRow : ObservableObject
 
     public string Label => _question.Label;
 
-    public string DetailsLabel => _question.DetailsLabel ?? "Antwort";
+    public string DetailsLabel => _question.DetailsLabel ?? _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.Answer);
 
     public bool IsYesNo => _question.Kind == AnamnesisQuestionKind.YesNo;
 
     public bool IsMissing => IsYesNo && Yes is null;
 
-    public string UncertainText => $"Unsicher: {_reason ?? "mit dem Foto vergleichen"}";
+    public string UncertainText => _reason is null ? _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.UncertainCompare) : _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.Uncertain, new { reason = _reason });
 
-    public string YesName => $"{Label}: Ja";
+    public string YesName => _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.YesName, new { label = Label });
 
-    public string NoName => $"{Label}: Nein";
+    public string NoName => _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.NoName, new { label = Label });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(YesChecked), nameof(NoChecked), nameof(IsMissing))]
@@ -94,31 +97,36 @@ public sealed partial class ScanQuestionRow : ObservableObject
 /// </summary>
 public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, IDisposable
 {
-    private const string PhotoFailed = "Foto nicht geladen. Den Bogen schließen und erneut öffnen.";
-
     private static readonly TimeSpan ReadingPause = TimeSpan.FromSeconds(2);
 
     private readonly IWorkstationApi _api;
     private readonly string _path;
     private readonly TimeProvider _time;
+    private readonly ITranslator _text;
     private readonly CancellationTokenSource _closing = new();
     private readonly CancellationToken _closingToken;
 
-    public ScanReviewDialogViewModel(IWorkstationApi api, string anamnesisPath, Guid scanId, TimeProvider time, Action<ConfirmResult> answer)
-        : base(new ConfirmRequest("Papierbogen prüfen", AiLabels.Disclaimer, "Übernehmen", CancelText: "Schließen"), answer)
+    public ScanReviewDialogViewModel(IWorkstationApi api, string anamnesisPath, Guid scanId, TimeProvider time, Action<ConfirmResult> answer, ITranslator? translator = null)
+        : base(DialogRequest(translator ?? Translations.German), answer)
     {
+        _text = translator ?? Translations.German;
+        PhotoStatus = _text.Translate(TextKeys.Keys.Confirm.ScanReview.PhotoLoading);
         _api = api;
         _path = $"{anamnesisPath}/scans/{scanId}";
         _time = time;
         _closingToken = _closing.Token;
     }
 
+    private static ConfirmRequest DialogRequest(ITranslator text) => new(
+        text.Translate(TextKeys.Keys.Confirm.ScanReview.Title), text.Translate(TextKeys.Keys.Ai.Label.Disclaimer), text.Translate(TextKeys.Keys.Common.Action.Apply),
+        CancelText: text.Translate(TextKeys.Keys.Common.Action.Close));
+
     [ObservableProperty]
     public partial Bitmap? Photo { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPhotoStatus))]
-    public partial string? PhotoStatus { get; private set; } = "Foto wird geladen …";
+    public partial string? PhotoStatus { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasForm))]
@@ -192,9 +200,9 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
 
     private int OpenCount => Questions.Count(q => q.IsUncertain) + (IsSignatureUncertain ? 1 : 0);
 
-    public string MissingText => MissingCount > 0 ? $"Noch ohne Ja/Nein: {MissingCount} Frage(n)." : "";
+    public string MissingText => MissingCount > 0 ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Missing, new { count = MissingCount }) : "";
 
-    public string OpenText => OpenCount > 0 ? $"Noch gelb: {OpenCount} Feld(er)." : "";
+    public string OpenText => OpenCount > 0 ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Open, new { count = OpenCount }) : "";
 
     public bool HasMissing => MissingCount > 0;
 
@@ -224,7 +232,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
             if (result.Value is not { } scan || form.Value is not { } definition)
             {
                 IsReading = false;
-                Error = "Der Bogen konnte nicht geladen werden.";
+                Error = _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotLoaded);
                 return;
             }
 
@@ -240,12 +248,12 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
     {
         IsReading = false;
         IsReadByAi = scan.Reader != "Manuell";
-        ReaderText = IsReadByAi ? $"Gelesen von {scan.Reader}. Gelb: mit dem Foto vergleichen." : "Keine KI-Übernahme: vom Foto übertragen.";
+        ReaderText = IsReadByAi ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Reader.Ai, new { reader = scan.Reader }) : _text.Translate(TextKeys.Keys.Confirm.ScanReview.Reader.Manual);
         Note = scan.Note;
         Signature = scan.Signature ?? "";
         HasConsentOnPaper = scan.ConsentChecked == true;
         IsSignatureUncertain = scan.SignatureUncertain;
-        Questions = [.. form.Questions.Select(q => new ScanQuestionRow(q, scan.Answers.FirstOrDefault(a => a.Key == q.Key), RefreshCounts))];
+        Questions = [.. form.Questions.Select(q => new ScanQuestionRow(q, scan.Answers.FirstOrDefault(a => a.Key == q.Key), RefreshCounts, _text))];
         RefreshCounts();
     }
 
@@ -261,7 +269,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
 
             if (image.Value is not { } bytes)
             {
-                PhotoStatus = PhotoFailed;
+                PhotoStatus = _text.Translate(TextKeys.Keys.Confirm.ScanReview.PhotoFailed);
                 return;
             }
 
@@ -274,7 +282,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
             // Ist der Dialog zu, braucht das Foto niemand mehr; sonst lief das Zeitlimit ab.
             if (!_closing.IsCancellationRequested)
             {
-                PhotoStatus = PhotoFailed;
+                PhotoStatus = _text.Translate(TextKeys.Keys.Confirm.ScanReview.PhotoFailed);
             }
         }
     }
@@ -306,15 +314,15 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
     {
         foreach (var question in Questions)
         {
-            question.MissingError = question.IsMissing ? "Bitte Ja oder Nein wählen." : null;
+            question.MissingError = question.IsMissing ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.AnswerMissing) : null;
         }
 
-        SignatureError = string.IsNullOrWhiteSpace(Signature) ? "Bitte den Namen wie auf dem Bogen eintragen." : null;
-        SignedError = IsSigned ? null : "Bitte bestätigen, dass der Bogen unterschrieben ist.";
-        ConsentError = HasConsentOnPaper ? null : "Bitte bestätigen, dass die Einwilligung auf dem Papier angekreuzt ist.";
+        SignatureError = string.IsNullOrWhiteSpace(Signature) ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.SignatureMissing) : null;
+        SignedError = IsSigned ? null : _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.SignedMissing);
+        ConsentError = HasConsentOnPaper ? null : _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.ConsentMissing);
         if (MissingCount > 0 || SignatureError is not null || SignedError is not null || ConsentError is not null)
         {
-            Error = "Nicht übernommen. Bitte die markierten Angaben ergänzen.";
+            Error = _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.MarkedMissing);
             RequestFocus(MissingCount > 0 ? AnswerField : SignatureError is not null ? SignatureField : SignedError is not null ? SignedField : ConsentField);
             return;
         }
@@ -330,7 +338,9 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
         }
         else
         {
-            Error = "Nicht übernommen. Alle Fragen, Einwilligung und Unterschrift prüfen.";
+            Error = (int)result.Status is < 400 or >= 500 || string.IsNullOrWhiteSpace(result.Error)
+                ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotAccepted)
+                : _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotAcceptedReason, new { reason = result.Error });
         }
     }
 
@@ -347,7 +357,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
         }
         else
         {
-            Error = "Foto konnte nicht verworfen werden.";
+            Error = _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.PhotoNotDiscarded);
         }
     }
 

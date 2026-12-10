@@ -134,9 +134,9 @@ public sealed partial class ViewTests
             return visible;
         }
 
-        Assert.Equal("Wertgutschein verkaufen", Label(shell.Pos.SellVoucherCommand));
-        Assert.Equal("Behandlung verkaufen", Label(shell.Pos.SellTreatmentVoucherCommand));
-        Assert.Equal("Paket verkaufen", Label(shell.Pos.SellPackageCommand));
+        Assert.Equal(UiText.T("pos.view.textBlock26.text"), Label(shell.Pos.SellVoucherCommand));
+        Assert.Equal(UiText.T("pos.view.button7.content"), Label(shell.Pos.SellTreatmentVoucherCommand));
+        Assert.Equal(UiText.T("pos.view.button8.content"), Label(shell.Pos.SellPackageCommand));
 
         // Die längeren Knöpfe drücken die Felder daneben nicht zusammen: Wert und Behandlung nutzen die Breite der Spalte.
         var value = page.GetVisualDescendants().OfType<FormField>().Single(f => f.Label == "Wert (€)");

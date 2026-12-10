@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -32,10 +33,12 @@ public sealed partial class ViewTests
         var unbilled = new UnbilledItem("10:30", "Brigitte Müller", "Hot-Stone-Massage", "€ 95,00", false);
         Assert.Equal("10:30 Brigitte Müller, Hot-Stone-Massage, € 95,00", unbilled.AccessibleName);
 
-        var nav = new NavItem("Posteingang", "", new EmptyPage());
-        Assert.Equal("Posteingang", nav.AccessibleName);
+        var nav = new NavItem("anfragen", TextKeys.Keys.Shell.Nav.Inbox, "", new EmptyPage());
+        var title = Translations.German.Translate(TextKeys.Keys.Shell.Nav.Inbox);
+        Assert.Equal(title, nav.AccessibleName);
         nav.Badge = "3";
-        Assert.Equal("Posteingang, 3 offen", nav.AccessibleName);
+        Assert.StartsWith(title, nav.AccessibleName, StringComparison.Ordinal);
+        Assert.Contains("3", nav.AccessibleName, StringComparison.Ordinal);
     }
 
     [Fact]

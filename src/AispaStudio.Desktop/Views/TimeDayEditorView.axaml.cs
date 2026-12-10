@@ -7,8 +7,9 @@ using Avalonia.Threading;
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>
-/// Die Zeiten eines Tages (R05 Slice 99): Abschnitte, Verlauf, Nachtragen, Ändern und Entfernen; das Verhalten steht im Modell. Die Ansicht setzt nur den Fokus: beim Öffnen der Eingabe in den
-/// Beginn (masken.md, R13), nach abgelehntem Speichern ins erste Feld mit Meldung (R8). Ohne Eingabe gibt es kein Feld, der Tag rückt nur ins Bild.
+/// Die Zeiten eines Tages (R05 Slice 99): Abschnitte, Verlauf, Nachtragen, Ändern und Entfernen; das Verhalten steht im Modell. Die Ansicht setzt den Fokus: beim Öffnen der Eingabe in den
+/// Beginn (masken.md, R13), nach abgelehntem Speichern ins erste Feld mit Meldung (R8). Ohne Eingabe gibt es kein Feld, den Fokus setzt dann die Seitenleiste.
+/// Beim Öffnen rollt sie außerdem die ganze Eingabe samt Pflichtfeld „Grund“ ins Bild (T-212).
 /// </summary>
 public partial class TimeDayEditorView : UserControl
 {
@@ -22,7 +23,7 @@ public partial class TimeDayEditorView : UserControl
             Listen(DataContext as TimeDayEditorViewModel);
             if (_model is not null)
             {
-                Dispatcher.UIThread.Post(ShowDay, DispatcherPriority.Loaded);
+                Dispatcher.UIThread.Post(FocusStartIfEditing, DispatcherPriority.Loaded);
             }
         };
     }
@@ -55,18 +56,30 @@ public partial class TimeDayEditorView : UserControl
         }
     }
 
-    private void ShowDay()
-    {
-        TimeDay.BringIntoView();
-        FocusStartIfEditing();
-    }
-
     private void FocusStartIfEditing()
     {
         if (_model?.IsEditing == true)
         {
-            StartField.BringIntoView();
             StartField.Focus();
+            ShowEditor();
+        }
+    }
+
+    /// <summary>
+    /// Steht die Eingabe nicht ganz im Bild, rückt ihr Anfang so weit nach oben, wie die Rollfläche reicht; BringIntoView am Beginn ließe den „Grund“ darunter verschwinden.
+    /// </summary>
+    private void ShowEditor()
+    {
+        UpdateLayout();
+        if (TimeDayScroll.Content is not Visual content || TimeEditor.TranslatePoint(default, content) is not { } top)
+        {
+            return;
+        }
+
+        var offset = TimeDayScroll.Offset;
+        if (top.Y < offset.Y || top.Y + TimeEditor.Bounds.Height > offset.Y + TimeDayScroll.Viewport.Height)
+        {
+            TimeDayScroll.Offset = offset.WithY(top.Y);
         }
     }
 

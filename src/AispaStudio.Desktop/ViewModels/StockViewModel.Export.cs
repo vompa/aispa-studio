@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,10 +10,6 @@ namespace AispaStudio.Desktop.ViewModels;
 // ---------- Export der Lager-Listen für die Leitung (Export/Import, Aufgabe D; Dialog seit P7) ----------
 public sealed partial class StockViewModel : ISavesFiles
 {
-    public const string ExportErrorTitle = "Export nicht erstellt";
-    public const string AvailabilityMissing = "Der Export ist gerade nicht möglich. Versuchen Sie es noch einmal.";
-    public const string OpenFolderText = "Ordner öffnen";
-
     private string? _savedPath;
 
     /// <summary>Der Speicherdialog des Fensters; die Ansicht setzt ihn beim Einhängen.</summary>
@@ -53,14 +50,14 @@ public sealed partial class StockViewModel : ISavesFiles
         var availability = await Api.GetAsync<StockExportAvailabilityDto>($"api/stock/locations/{location.Id}/export/availability").ConfigureAwait(true);
         if (availability.Value is not { } lists)
         {
-            ExportError = availability.Error ?? AvailabilityMissing;
+            ExportError = availability.Error ?? T(TextKeys.Keys.Stock.Export.Unavailable);
             return;
         }
 
         var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
         var excel = _settings.Load().StockExportFormat != "csv";
         StockExportDialogViewModel? dialog = null;
-        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done))
+        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done, Translator))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog is not { Selected: { } list })
         {
@@ -72,7 +69,7 @@ public sealed partial class StockViewModel : ISavesFiles
         var path = string.Create(CultureInfo.InvariantCulture, $"api/stock/locations/{location.Id}/export?list={list}{range}&format={dialog.Format}");
         var option = ExportOption.For(dialog.IsExcel ? ExportFormat.Xlsx : ExportFormat.Csv, () => path);
         ExportViewModel? export = null;
-        export = new ExportViewModel(Api, [option])
+        export = new ExportViewModel(Api, [option], translator: Translator)
         {
             Files = Files,
             Saved = text => ShowToast(text, export?.SavedPath),
@@ -86,7 +83,7 @@ public sealed partial class StockViewModel : ISavesFiles
     private void ShowToast(string text, string? savedPath)
     {
         _savedPath = savedPath;
-        Toast.Show(text, OpenFolderText, savedPath is null ? null : OpenSavedFolderCommand);
+        Toast.Show(text, T(TextKeys.Keys.Stock.Export.OpenFolder), savedPath is null ? null : OpenSavedFolderCommand);
     }
 
     [RelayCommand]

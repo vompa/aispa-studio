@@ -49,15 +49,15 @@ public sealed partial class ViewTests
         bool In(Control column, Func<Control, bool> match) => column.GetVisualDescendants().OfType<Control>().Any(c => c.IsEffectivelyVisible && match(c));
         bool Text(Control column, string text) => In(column, c => c is TextBlock { Text: { } t } && t == text);
         Assert.True(In(sales, c => c is Button { DataContext: ArticleDto }));
-        Assert.True(Text(sales, "Wertgutschein verkaufen"));
-        Assert.True(In(sales, c => c is Button { Content: "Behandlung verkaufen" }));
-        Assert.True(In(sales, c => c is Button { Content: "Paket verkaufen" }));
+        Assert.True(Text(sales, UiText.T("pos.view.textBlock26.text")));
+        Assert.True(In(sales, c => c is Button { Content: string label } && label == UiText.T("pos.view.button7.content")));
+        Assert.True(In(sales, c => c is Button { Content: string label } && label == UiText.T("pos.view.button8.content")));
         Assert.False(In(sales, c => c.Name == "PosScanField"));
         Assert.True(In(today, c => c.Name == "PosScanField"));
         Assert.True(Text(today, "Heute abzurechnen"));
-        Assert.True(Text(today, "Geparkte Rechnungen"));
+        Assert.True(Text(today, UiText.T("pos.view.textBlock16.text")));
         Assert.False(In(today, c => c is Button { DataContext: ArticleDto }));
-        Assert.False(In(today, c => c is Button { Content: "Paket verkaufen" }));
+        Assert.False(In(today, c => c is Button { Content: string label } && label == UiText.T("pos.view.button8.content")));
         return shell.Pos;
     });
 
@@ -187,7 +187,7 @@ public sealed partial class ViewTests
 
         // Kein sichtbarer Text der Spalte ist mit „…“ gekürzt, auch nicht der Knopf „Wertgutschein verkaufen“.
         var texts = sales.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(t.Text)).ToList();
-        Assert.Contains(texts, t => t.Text == "Wertgutschein verkaufen");
+        Assert.Contains(texts, t => t.Text == UiText.T("pos.view.textBlock26.text"));
         Assert.All(texts, t => Assert.DoesNotContain(t.TextLayout.TextLines, line => line.HasCollapsed));
         return shell.Pos;
     });
@@ -220,7 +220,7 @@ public sealed partial class ViewTests
         WriteFocusOrder("kassa-spalte", order);
         var all = string.Join(" | ", order);
 
-        Assert.StartsWith("Gast, Code oder Artikel suchen", order[0], StringComparison.Ordinal);
+        Assert.StartsWith(UiText.T("pos.view.posScanField.automationName"), order[0], StringComparison.Ordinal);
         var header = order.IndexOf("Artikel und Gutscheine (Button)");
         Assert.True(header > 0, all);
         // Die nächste Tab-Stelle nach dem Kopf ist die erste Artikel-Kachel.

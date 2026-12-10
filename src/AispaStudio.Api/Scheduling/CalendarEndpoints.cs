@@ -288,12 +288,28 @@ internal static class CalendarEndpoints
             .RequirePermission(AccessRight.Book)
             .WithSummary("Trägt für einen Gast ohne Namen (Gruppe) den Gast ein, bei allen seinen Terminen der Buchung.");
 
+        // Kern, nicht Modul Online-Buchung (ADR 0059): An der Kassa wird auch im Einzelplatz angezahlt.
+        group.MapGet("/appointments/{appointmentId:guid}/deposit/register", async Task<Results<Ok<RegisterDepositDto>, NotFound>> (
+                Guid appointmentId, IRegisterDepositQuery query, CancellationToken ct) =>
+                await query.ForAsync(appointmentId, ct) is { } deposit ? TypedResults.Ok(deposit) : TypedResults.NotFound())
+            .RequirePermission(AccessRight.Book)
+            .WithName("GetRegisterDeposit")
+            .WithSummary("Ob sich für den Termin an der Kassa eine Anzahlung kassieren lässt, mit Vorschlag und Preis, und eine dort schon bezahlte Anzahlung.");
+
         group.MapPost("/appointments/{appointmentId:guid}/cancel", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
-                Guid appointmentId, CancelAppointmentRequest request, BookingService booking, CancellationToken ct) =>
-                Respond(await booking.CancelAsync(appointmentId, request.Reason, ct, expectedVersion: request.ExpectedVersion)))
+                Guid appointmentId, CancelAppointmentRequest request, BookingService booking, Deposits deposits, CancellationToken ct) =>
+            {
+                var outcome = await booking.CancelAsync(appointmentId, request.Reason, ct, request.ByBusiness, request.ExpectedVersion);
+                if (request.ByBusiness && outcome is BookingOutcome.Success)
+                {
+                    await deposits.RefundAfterTeamCancellationAsync(appointmentId, ct);
+                }
+
+                return Respond(outcome);
+            })
             .WithName("CancelAppointment")
             .RequirePermission(AccessRight.Book)
-            .WithSummary("Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde.");
+            .WithSummary("Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. Mit byBusiness („Spa sagt ab“) fällt keine Ausfallgebühr an, und eine online bezahlte Anzahlung geht selbst über den Storno-Beleg zurück; eine an der Kassa bezahlte bleibt zum Retournieren von Hand.");
 
         group.MapGet("/appointments/{appointmentId:guid}/restoration", async Task<Ok<AppointmentRestoration>> (
                 Guid appointmentId, ClosureCancellations notices, BookingService booking, AispaDbContext db, TimeProvider time, CancellationToken ct) =>
@@ -367,12 +383,20 @@ internal static class CalendarEndpoints
             .WithSummary("Die Rückfrage hat gezeigt, dass sich die Stornierung zur alten Zeit nicht zurücknehmen lässt (Vergangenheit oder belegt). Prüft das selbst und hält dann "
                 + "den offenen Fall fest, wenn der Betrieb abgesagt hat; er steht in „failed-restores“, bis ein Ersatztermin gebucht ist (T-156).");
 
+        group.MapPost("/appointments/{appointmentId:guid}/restoration/dismissal", async Task<Results<NoContent, NotFound>> (
+                Guid appointmentId, IFailedRestores failures, CancellationToken ct) =>
+                await failures.DismissAsync(appointmentId, ct) ? TypedResults.NoContent() : TypedResults.NotFound())
+            .WithName("DismissFailedRestore")
+            .RequirePermission(AccessRight.Book)
+            .WithSummary("„Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. "
+                + "Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen.");
+
         group.MapGet("/locations/{locationId:guid}/failed-restores", async Task<Ok<List<FailedRestoreDto>>> (Guid locationId, IFailedRestores failures, CancellationToken ct) =>
                 TypedResults.Ok(await failures.OpenAtAsync(locationId, ct)))
             .WithName("ListFailedRestores")
             .RequirePermission(AccessRight.Book)
             .WithSummary("Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin "
-                + "(Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).");
+                + "(Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180).");
 
         group.MapPost("/appointments/{appointmentId:guid}/platform-accepted", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
                 Guid appointmentId, BookingService booking, CancellationToken ct) =>
@@ -875,6 +899,7 @@ internal static class CalendarEndpoints
         var history = await db.Appointments.AsNoTracking()
             .Where(a => ids.Contains(a.CustomerId) && a.Start < dayStart
                 && (a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.NoShow))
+            .OwnVisits()
             .Select(a => new { a.Id, a.CustomerId, a.GroupId, a.Start, a.Status })
             .ToListAsync(ct);
         var yearAgo = dayStart.AddYears(-1);

@@ -110,7 +110,7 @@ public sealed partial class ViewTests
         Assert.Equal("Termine morgen?", Named<TextBox>(panel, "CompanionQuestion").Text);
         Assert.True(Named<StackPanel>(panel, "ErrorBar").IsEffectivelyVisible);
         Assert.Contains("Der Assistent konnte die Frage gerade nicht beantworten.", TextsIn(panel));
-        Assert.True(VisibleButton(panel, "Erneut fragen").IsEffectivelyVisible);
+        Assert.True(VisibleButton(panel, UiText.T("companion.content.infoBar.actionText")).IsEffectivelyVisible);
         Assert.False(Named<Border>(panel, "AnswerCard").IsEffectivelyVisible);
         return shell.Companion;
     }, Api().On("POST /api/assistant", null, HttpStatusCode.InternalServerError));
@@ -122,7 +122,7 @@ public sealed partial class ViewTests
         await AskByKeyboard(window, "Kaffee?");
 
         Assert.Equal("Kaffee?", Named<TextBox>(panel, "CompanionQuestion").Text);
-        Assert.Contains(CompanionViewModel.EmptyAnswer, TextsIn(panel));
+        Assert.Contains(UiText.T("companion.view.emptyAnswer"), TextsIn(panel));
         Assert.False(Named<Border>(panel, "AnswerCard").IsEffectivelyVisible);
         return shell.Companion;
     }, Api().On("POST /api/assistant", new AssistantAnswer(AssistantAudience.Management, "", [], [], "Antwort einer KI.", [])));
@@ -146,14 +146,14 @@ public sealed partial class ViewTests
     }, ListApi());
 
     [Fact]
-    public Task Langer_Behandlungsname_bleibt_einzeilig_mit_Auslassung_und_Tooltip() => Render("hell", "ki-antwort-lang", async (window, main) =>
+    public Task Langer_Behandlungsname_bricht_um_statt_abgeschnitten_zu_werden_mit_Tooltip() => Render("hell", "ki-antwort-lang", async (window, main) =>
     {
         var (shell, panel) = await CompanionOpen(window, main);
         await AskByKeyboard(window, "Termine morgen?");
 
         var detail = AnswerRows(panel)[2].GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == $"{LongTreatment} · Lena");
-        Assert.Single(detail.TextLayout.TextLines);
-        Assert.True(detail.TextLayout.TextLines[0].HasCollapsed);
+        Assert.True(detail.TextLayout.TextLines.Count > 1);
+        Assert.DoesNotContain(detail.TextLayout.TextLines, l => l.HasCollapsed);
         Assert.Equal(detail.Text, ToolTip.GetTip(detail));
         return shell.Companion;
     }, ListApi());

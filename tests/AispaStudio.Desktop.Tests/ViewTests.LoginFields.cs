@@ -254,9 +254,10 @@ public sealed partial class ViewTests
     [InlineData("Views/ShellView.axaml")]
     [InlineData("ViewModels/LoginViewModel.cs")]
     [InlineData("ViewModels/ShellViewModel.cs")]
+    [InlineData("../../i18n/de/shell.json")]
     public void Anmeldung_und_Konto_Flyout_siezen_ohne_du_und_dein(string file)
     {
-        var source = File.ReadAllText(Path.Combine(DesktopSourceDir, file));
+        var source = UiText.Axaml(Path.Combine(DesktopSourceDir, file));
         var hits = QuotedText().Matches(source).SelectMany(q => DuForm().Matches(q.Value).Select(m => $"{m.Value} in {q.Value}")).ToList();
 
         Assert.True(hits.Count == 0, string.Join(Environment.NewLine, hits));

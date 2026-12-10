@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Help;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -32,8 +33,8 @@ public sealed partial class CompanionViewModel
 
     /// <summary>Kopf des Hilfe-Bereichs: „Hilfe: “ und der Abschnitt, ohne Abschnitt das Thema.</summary>
     public string HelpTitle => Help is { } help && _find(help.Topic) is { } topic
-        ? $"Hilfe: {(help.Section is not null && topic.Blocks.OfType<HelpHeading>().FirstOrDefault(h => h.Id == help.Section) is { } heading ? heading.Text : topic.Title)}"
-        : "Hilfe";
+        ? T(TextKeys.Keys.Companion.Help.TitleFor, new { subject = help.Section is not null && topic.Blocks.OfType<HelpHeading>().FirstOrDefault(h => h.Id == help.Section) is { } heading ? heading.Text : topic.Title })
+        : T(TextKeys.Keys.Companion.Help.Title);
 
     /// <summary>Der erste Absatz des Abschnitts: steht da, bis die Hilfe-Seite geladen ist (der Browser liegt dann darüber), und ohne Browser in Tests.</summary>
     public ObservableCollection<HelpParagraph> HelpLead { get; } = [];

@@ -7,7 +7,8 @@ namespace AispaStudio.Api.Scheduling;
 
 /// <summary>
 /// Vorschlag für die Vorlieben aus den erledigten Besuchen: Person, Wochentag und Tageszeit, wenn mindestens drei Besuche da sind und
-/// mindestens 60 % davon gleich sind. Eine gemeinsame Buchung (Spa-Tag) zählt einmal, mit ihrem ersten Teil.
+/// mindestens 60 % davon gleich sind. Eine gemeinsame Buchung (Spa-Tag) zählt einmal, mit ihrem ersten Teil. Wer nicht mehr aktiv ist,
+/// wird nicht vorgeschlagen.
 /// </summary>
 internal static class CustomerPreferenceHistory
 {
@@ -28,6 +29,7 @@ internal static class CustomerPreferenceHistory
         var since = now.AddYears(-2);
         var rows = await db.Appointments.AsNoTracking()
             .Where(a => a.CustomerId == customerId && a.Status == AppointmentStatus.Completed && a.Start >= since)
+            .OwnVisits()
             .Join(db.Locations, a => a.LocationId, l => l.Id, (a, l) => new { a.Id, a.GroupId, a.Start, a.EmployeeId, l.TimeZone })
             .ToListAsync(ct);
         var visits = rows.GroupBy(r => r.GroupId ?? r.Id).Select(g => g.OrderBy(r => r.Start).First()).ToList();
@@ -41,10 +43,11 @@ internal static class CustomerPreferenceHistory
         var employee = visits.GroupBy(v => v.EmployeeId).OrderByDescending(g => g.Count()).First();
         string? employeeName = null;
         Guid? employeeId = null;
-        if (employee.Count() >= count * Share)
+        if (employee.Count() >= count * Share
+            && await db.Employees.AsNoTracking().Where(e => e.Id == employee.Key && e.IsActive).Select(e => e.DisplayName).FirstOrDefaultAsync(ct) is { } name)
         {
             employeeId = employee.Key;
-            employeeName = await db.Employees.AsNoTracking().Where(e => e.Id == employee.Key).Select(e => e.DisplayName).FirstOrDefaultAsync(ct);
+            employeeName = name;
             parts.Add($"{employee.Count()} von {count} Besuchen bei {employeeName}");
         }
 

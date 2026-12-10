@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.Controls;
 
 /// <summary>Was ein Zahlenfeld verlangt: Grenzen und wie viele Nachkommastellen erlaubt sind (0 = ganze Zahl).</summary>
@@ -9,11 +11,11 @@ public sealed record NumberRules(decimal? Minimum = null, decimal? Maximum = nul
 /// </summary>
 public static class NumberInputParser
 {
-    public const string FormatError = "Bitte eine Zahl eingeben.";
+    public const string FormatErrorKey = TextKeys.Keys.Input.Number.Format;
 
-    public const string WholeError = "Bitte eine ganze Zahl eingeben.";
+    public const string WholeErrorKey = TextKeys.Keys.Input.Number.Whole;
 
-    public const string MissingError = "Die Zahl fehlt. Bitte eine Zahl eingeben.";
+    public const string MissingErrorKey = TextKeys.Keys.Input.Number.Missing;
 
     /// <summary>Tippen erlaubt: Ziffern, Komma (Dezimalzeichen), Punkt (Tausendertrenner) und bei einem Minimum unter 0 das Minus.</summary>
     public static string AllowedCharacters(NumberRules rules) => rules.Minimum < 0 ? "0123456789,.-" : "0123456789,.";
@@ -24,8 +26,9 @@ public static class NumberInputParser
     /// <summary>Für ViewModels: die Zahl oder null, wenn leer oder nicht lesbar.</summary>
     public static decimal? TryParse(string? text, NumberRules? rules = null) => Parse(text, rules).Value;
 
-    public static InputResult<decimal> Parse(string? text, NumberRules? rules = null)
+    public static InputResult<decimal> Parse(string? text, NumberRules? rules = null, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         rules ??= new NumberRules();
         var raw = (text ?? "").Trim();
         if (raw.Length == 0)
@@ -36,17 +39,19 @@ public static class NumberInputParser
         if (!GermanNumbers.TryRead(raw, dotMayBeDecimal: false, out var negative, out var integerDigits, out var fractionDigits)
             || (negative && rules.Minimum is not < 0))
         {
-            return InputResult.Fail<decimal>(FormatError);
+            return InputResult.Fail<decimal>(texts.Translate(FormatErrorKey));
         }
 
         fractionDigits = fractionDigits.TrimEnd('0');
         if (fractionDigits.Length > rules.DecimalPlaces)
         {
-            return InputResult.Fail<decimal>(rules.DecimalPlaces == 0 ? WholeError : $"Höchstens {rules.DecimalPlaces} Nachkommastellen.");
+            return InputResult.Fail<decimal>(rules.DecimalPlaces == 0
+                ? texts.Translate(WholeErrorKey)
+                : texts.Translate(TextKeys.Keys.Input.Number.DecimalPlaces, new { count = rules.DecimalPlaces }));
         }
 
         var value = GermanNumbers.ToDecimal(negative, integerDigits, fractionDigits);
-        return RangeError(value, rules) is { } error ? InputResult.Fail<decimal>(error) : InputResult.Ok<decimal>(value);
+        return RangeError(value, rules, texts) is { } error ? InputResult.Fail<decimal>(error) : InputResult.Ok<decimal>(value);
     }
 
     /// <summary>Ein Schritt; das Ergebnis liegt in den Grenzen (kein Umlauf). Ohne Wert beginnt er beim Minimum, sonst bei 0.</summary>
@@ -57,11 +62,11 @@ public static class NumberInputParser
         return Math.Clamp(target, rules.Minimum ?? decimal.MinValue, rules.Maximum ?? decimal.MaxValue);
     }
 
-    private static string? RangeError(decimal value, NumberRules rules) => (rules.Minimum, rules.Maximum) switch
+    private static string? RangeError(decimal value, NumberRules rules, ITranslator texts) => (rules.Minimum, rules.Maximum) switch
     {
-        ({ } min, { } max) when value < min || value > max => $"Der Wert liegt zwischen {Format(min, rules)} und {Format(max, rules)}.",
-        ({ } min, null) when value < min => $"Der Wert ist mindestens {Format(min, rules)}.",
-        (null, { } max) when value > max => $"Der Wert ist höchstens {Format(max, rules)}.",
+        ({ } min, { } max) when value < min || value > max => texts.Translate(TextKeys.Keys.Input.Number.Between, new { min = Format(min, rules), max = Format(max, rules) }),
+        ({ } min, null) when value < min => texts.Translate(TextKeys.Keys.Input.Number.AtLeast, new { min = Format(min, rules) }),
+        (null, { } max) when value > max => texts.Translate(TextKeys.Keys.Input.Number.AtMost, new { max = Format(max, rules) }),
         _ => null,
     };
 }

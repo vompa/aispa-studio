@@ -10,8 +10,6 @@ public partial class HttpApiClient
 {
     private const string SharedDevicePath = "api/auth/shared-device";
     protected const string QuickSwitchStatePath = "api/auth/quick-switch";
-    private const string UnconfirmedDevice = "Der Server hat die Änderung des Empfangsgeräts nicht eindeutig bestätigt.";
-    private const string ClosedDeviceContext = "Die Serververbindung wurde beendet.";
     private long _deviceRevision;
     private bool _changingDevice;
 
@@ -31,7 +29,7 @@ public partial class HttpApiClient
             {
                 if (ServerContextClosed)
                 {
-                    return new(default, ClosedDeviceContext, HttpStatusCode.Conflict);
+                    return new(default, ServerContextClosedMessage, HttpStatusCode.Conflict);
                 }
 
                 transport = CopyTransport(allowRedirects: false);
@@ -47,7 +45,7 @@ public partial class HttpApiClient
             {
                 if (ServerContextClosed)
                 {
-                    return new(default, ClosedDeviceContext, HttpStatusCode.Conflict);
+                    return new(default, ServerContextClosedMessage, HttpStatusCode.Conflict);
                 }
             }
 
@@ -82,7 +80,7 @@ public partial class HttpApiClient
             {
                 if (ServerContextClosed)
                 {
-                    return new(default, ClosedDeviceContext, HttpStatusCode.Conflict);
+                    return new(default, ServerContextClosedMessage, HttpStatusCode.Conflict);
                 }
 
                 ApplyDeviceCookie(issued);
@@ -93,7 +91,7 @@ public partial class HttpApiClient
             {
                 if (ServerContextClosed)
                 {
-                    return new(default, ClosedDeviceContext, HttpStatusCode.Conflict);
+                    return new(default, ServerContextClosedMessage, HttpStatusCode.Conflict);
                 }
 
                 SaveDeviceCookie(issued?.Value);

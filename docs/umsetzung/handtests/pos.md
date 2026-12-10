@@ -22,11 +22,11 @@ Start-Abweichung: **Kassa** öffnen, Reiter **Kassieren**, die Leiste „Artikel
 
 3. Unter „Gutschein verkaufen“ das Feld **Einzulösen bis** ansehen.
 Expected: Das Feld ist leer; darunter steht „In Österreich ohne Ablaufdatum; leer lassen.“
-Quelle: #068.1 · Stand: offen
+Quelle: #068.1 · Stand: gesehen 08.12.2026
 
 4. Ein Datum eintragen, z. B. `31.12.2028`, und das Feld verlassen.
 Expected: Unter dem Feld steht „In Österreich sind Fristen unter 5 Jahren ohne Auszahlungsmöglichkeit unwirksam.“; **Wertgutschein verkaufen** bleibt möglich.
-Quelle: #068.2 · Stand: offen
+Quelle: #068.2 · Stand: gesehen 08.12.2026
 
 5. Wert `50` eintragen, **Wertgutschein verkaufen**, bar bezahlen.
 Expected: Der Beleg zeigt unter „Gutschein …“ die Zeile „Einzulösen bis 31.12.2028“; der gedruckte Beleg ebenso.
@@ -34,7 +34,7 @@ Quelle: #068.3 · Stand: offen
 
 6. Das Feld leeren, einen Behandlungsgutschein verkaufen und bezahlen.
 Expected: Auf dem Beleg steht keine Zeile „Einzulösen bis“ (unbefristet).
-Quelle: #068.4 · Stand: offen
+Quelle: #068.4 · Stand: gesehen 08.12.2026
 
 7. Eine Kasse in Deutschland (Test-TSE) einrichten und die **Kassa** dieses Standorts öffnen.
 Expected: Das Feld ist mit dem 31.12. des dritten Jahres nach heute vorbelegt (Beispiel: im Jahr 2026 der 31.12.2029); ein früheres Datum zeigt „Kürzer als die übliche Frist bis …“.
@@ -106,7 +106,7 @@ Start-Abweichung: **Zahlen** öffnen, Reiter **Tagesstart**.
 
 21. In der **Kassa** den Tagesabschluss mit einem gezählten Betrag über 1.000 € durchführen (z. B. 1.250,50 €), den Betrag merken, dann zu **Zahlen** wechseln.
 Expected: Unter **Kassa** steht „Kassa <Kürzel>: Anfangsbestand“ mit genau diesem Betrag, mit Tausenderpunkt: „1.250,50 €“. (Beispieldaten zeigen schon Werte, z. B. Graz „711,90 €“; ein eigener Abschluss ist damit noch nicht gesehen.)
-Quelle: #017.1, #017.3 · Stand: offen (am 30.11.2026 mit 800,00 € an der Kassa WIEN-1 gesehen: Zahlen › Tagesstart zeigt „Kassa WIEN-1: Anfangsbestand“ mit 800,00 €; ein Betrag über 1.000 € mit Tausenderpunkt fehlt noch)
+Quelle: #017.1, #017.3 · Stand: gesehen 08.12.2026
 
 22. Eine Kassa ohne Abschluss ansehen (neue Kassa anlegen oder eine ohne Tagesabschluss wählen).
 Expected: Bei dieser Kassa steht „kein Abschluss“.
@@ -118,7 +118,7 @@ Quelle: #017.4 · Stand: offen
 
 24. Eine Kassa mit Warnung (z. B. Signatureinheit nicht erreichbar) ansehen.
 Expected: Die Warnung steht weiter als Warnband „Kassa <Kürzel>: …“ unter den Werten.
-Quelle: #017.5 · Stand: gesehen 30.11.2026
+Quelle: #017.5 · Stand: gesehen 08.12.2026
 
 ## Online-Zahlungen nachsehen
 
@@ -174,23 +174,23 @@ Quelle: #158.9 · Stand: offen
 
 36. Eine UID eintragen, ohne **UID prüfen** zu klicken, und **Empfänger übernehmen** wählen. In der Rückfrage **Zurück und prüfen** wählen.
 Expected: Die Rückfrage zeigt Anschrift mit Land und „Die UID ist nicht geprüft.“, die Knöpfe heißen **Trotzdem übernehmen** und **Zurück und prüfen**. Nach **Zurück und prüfen** liegt der Fokus auf **UID prüfen**, alle Eingaben sind noch da.
-Quelle: #158.10 · Stand: offen
+Quelle: #158.10 · Stand: gesehen 08.12.2026 (Länderzeile fehlt bei leerem Feld „Land“)
 
 ## Kassa ohne Verbindung: Termin nicht eingecheckt
 
 Start-Abweichung: **Kassa** öffnen, in „Später heute“ einen noch nicht eingecheckten Termin suchen. Den API-Dienst im Aspire-Dashboard anhalten (Verbindung kappen).
 
 37. Den Termin anklicken und **Einchecken und kassieren** wählen.
-Expected: Rückfrage „Der Termin wird eingecheckt und auf die Rechnung gelegt.“; während des Wartens läuft ein Fortschrittsbalken; danach „Server nicht erreichbar. Verbindung prüfen und erneut versuchen.“ ohne „Zielcomputer“, Host oder Port.
+Expected: Rückfrage „Der Termin wird eingecheckt und auf die Rechnung gelegt.“; während des Wartens läuft ein Fortschrittsbalken; danach „Keine Verbindung. Verbindung prüfen und erneut versuchen.“ ohne „Zielcomputer“, Host oder Port.
 Quelle: #039.1 · Stand: offen
 
 38. Den Termin noch einmal anklicken, dann die Leisten oben ansehen.
-Expected: Keine Rückfrage, stattdessen „Kassieren braucht eine Verbindung. Verbindung prüfen und erneut versuchen.“ Oben stehen höchstens zwei Leisten (Offline-Banner und diese Meldung); die Signatur-Warnung der Kasse fehlt.
+Expected: Es kommt wieder die Rückfrage, mit dem Zusatz „Ohne Verbindung wird das Einchecken vorgemerkt.“ Oben stehen höchstens zwei Leisten (Offline-Banner und diese Meldung); die Signatur-Warnung der Kasse fehlt.
 Quelle: #039.2, #039.3 · Stand: offen
 
 39. Den API-Dienst wieder starten, kurz warten.
 Expected: Das Banner verschwindet, die Warnung der Kasse steht wieder da (falls sie bestand); der Termin lässt sich einchecken und kassieren; im Protokoll `protokolle\app.log` steht die technische Ursache einmal.
-Quelle: #039.4 · Stand: offen
+Quelle: #039.4 · Stand: nicht bestanden: App zeigt „Online“, die offline entstandene Rechnung bleibt offline und Bezahlen gibt einen Ersatzbeleg aus (08.12.2026)
 
 ## Kassa ohne Verbindung: Ersatzbeleg und Nacherfassung
 
@@ -257,4 +257,4 @@ Quelle: #074.2 · Stand: Sonderumgebung: Compose
 - #041.1 (Befunde Kassa B19): doppelt zu #036.1 (abgeschlossen ☑)
 - #041.2 (Befunde Kassa B19): doppelt zu #036.2 (abgeschlossen ☑)
 
-Result: ☐
+Result: ☒ (08.12.2026: Schritt 39 nicht bestanden)

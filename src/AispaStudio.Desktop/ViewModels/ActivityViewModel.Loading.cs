@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -101,7 +102,7 @@ public sealed partial class ActivityViewModel
         var (from, until) = Range();
         if (until < from)
         {
-            Error = "Das Enddatum liegt vor dem Startdatum.";
+            Error = T(TextKeys.Keys.Activity.View.Error);
             return;
         }
 
@@ -122,7 +123,7 @@ public sealed partial class ActivityViewModel
         Selected = null;
         if (result.Value is not { } page)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Activity.View.Error2);
             HasMore = false;
             Refreshed();
             return;
@@ -156,7 +157,7 @@ public sealed partial class ActivityViewModel
         IsLoading = false;
         if (result.Value is not { } page)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Activity.View.Error3);
             Refreshed();
             return;
         }
@@ -243,7 +244,7 @@ public sealed partial class ActivityViewModel
             }
 
             Rows.Add(new ActivityRow(entry, local.ToString("HH:mm", CultureInfo.InvariantCulture),
-                entry.AppointmentStart is { } start ? ActivityRow.StartText(DayLayout.Local(start, zone)) : null, place.Currency, RowActions, IsAllLocations ? entry.LocationName : null));
+                entry.AppointmentStart is { } start ? ActivityRow.StartText(DayLayout.Local(start, zone), Translator) : null, place.Currency, RowActions, IsAllLocations ? entry.LocationName : null, Translator));
         }
 
         _nextBefore = page.NextBefore;
@@ -252,9 +253,10 @@ public sealed partial class ActivityViewModel
     }
 
     /// <summary>„Heute, Montag, 9. November“, „Gestern, Sonntag, 8. November“, sonst „Freitag, 6. November“; in einem anderen Jahr mit Jahreszahl.</summary>
-    private static string DayTitle(DateOnly day, DateOnly today)
+    private string DayTitle(DateOnly day, DateOnly today)
     {
         var text = day.ToString(day.Year == today.Year ? "dddd, d. MMMM" : "dddd, d. MMMM yyyy", German);
-        return day == today ? $"Heute, {text}" : day == today.AddDays(-1) ? $"Gestern, {text}" : text;
+        return day == today ? T(TextKeys.Keys.Activity.DayHeader.Today, new { date = text })
+            : day == today.AddDays(-1) ? T(TextKeys.Keys.Activity.DayHeader.Yesterday, new { date = text }) : text;
     }
 }

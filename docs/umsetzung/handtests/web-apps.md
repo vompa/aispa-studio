@@ -12,7 +12,7 @@ Quelle: #087.1 (Online-Buchung, Einwilligung in die Erinnerung) · Stand: offen
 
 2. Im Kundenbereich eine Behandlung und eine Zeit wählen und bis zu den Angaben gehen. Dann das Häkchen setzen und buchen.
 Expected: Unter dem Datenschutzhinweis steht das Häkchen „Ich möchte per E-Mail an meine nächste Behandlung erinnert werden (freiwillig) …“; es ist nicht gesetzt. Nach dem Buchen wird die Buchung bestätigt. Im Postfach des Gastes liegt zusätzlich eine Mail zum Bestätigen der Erinnerungen.
-Quelle: #087.2, #087.3 (Online-Buchung, Einwilligung in die Erinnerung) · Stand: offen
+Quelle: #087.2, #087.3 (Online-Buchung, Einwilligung in die Erinnerung) · Stand: gesehen 08.12.2026
 
 3. In der Windows-App den Termin im Kalender öffnen.
 Expected: Auf der Karte „Wiederbuchungs-Hinweis“ steht die Einwilligung als angefragt.
@@ -44,7 +44,7 @@ Quelle: #095.3 (Kundenbereich, „Ich komme später“) · Stand: offen
 
 10. Den Link eines Termins öffnen, der erst in einigen Tagen ist.
 Expected: „Ich komme später“ wird nicht angeboten.
-Quelle: #095.4 (Kundenbereich, „Ich komme später“) · Stand: offen
+Quelle: #095.4 (Kundenbereich, „Ich komme später“) · Stand: gesehen 08.12.2026 (Termin am Folgetag)
 
 ## „Mein Tag“ am Handy
 
@@ -60,7 +60,7 @@ Quelle: #094.1 („Mein Tag“, Urlaubskonto) · Stand: offen
 
 13. „Mein Tag“ als Person ohne eingetragenen Anspruch öffnen, Reiter **Abwesenheit**.
 Expected: „Genommen …, geplant …. Ein Anspruch ist für dieses Jahr noch nicht eingetragen.“
-Quelle: #094.2 („Mein Tag“, Urlaubskonto) · Stand: Sonderumgebung: Rollenwechsel
+Quelle: #094.2 („Mein Tag“, Urlaubskonto) · Stand: gesehen 08.12.2026 (als Therapeutin)
 
 14. Eine Behandlung mit dem Häkchen „Anamnese prüfen“ (Verwaltung › Behandlungen) haben; ein Gast mit ausgefülltem Fragebogen, in dem mindestens ein „Ja“ steht, hat heute einen Termin damit und einen weiteren mit einer Behandlung ohne das Häkchen. „Mein Tag“ als die Therapeutin des Gastes öffnen und den Tagesplan ansehen.
 Expected: Auf der Karte des Termins mit dem Häkchen steht „Anamnese prüfen: Der Fragebogen enthält Angaben, die für diese Behandlung wichtig sein können.“ (oder „Allergie angegeben …“, wenn das Ja bei den Allergien steht); der Inhalt des Bogens steht nicht da. Auf der Karte der Behandlung ohne das Häkchen steht kein Hinweis „Anamnese prüfen“.

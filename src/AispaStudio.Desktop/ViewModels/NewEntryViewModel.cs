@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,13 +17,13 @@ public enum NewEntryKind
 }
 
 /// <summary>Ein Knopf der Umschaltleiste.</summary>
-public sealed partial class NewEntryChoice(NewEntryKind kind, Action<NewEntryKind> select) : ViewModelBase
+public sealed partial class NewEntryChoice(NewEntryKind kind, Action<NewEntryKind> select, ITranslator? translator = null) : ViewModelBase
 {
     public NewEntryKind Kind { get; } = kind;
 
-    public string Label { get; } = NewEntryViewModel.LabelOf(kind);
+    public string Label { get; } = NewEntryViewModel.LabelOf(kind, translator);
 
-    public string ToolTip { get; } = $"{NewEntryViewModel.TitleOf(kind)} (Alt+{(int)kind + 1})";
+    public string ToolTip { get; } = $"{NewEntryViewModel.TitleOf(kind, translator)} (Alt+{(int)kind + 1})";
 
     [ObservableProperty]
     public partial bool IsOn { get; set; }
@@ -47,10 +48,10 @@ public sealed partial class NewEntryViewModel : ViewModelBase
         Guid? TreatmentId = null, string? Note = null, int? Minutes = null);
 
     /// <param name="create">Baut die Eingabe einer Art; das Datum ist das der bisherigen Eingabe, wenn sie eines hatte.</param>
-    public NewEntryViewModel(IReadOnlyList<NewEntryKind> kinds, NewEntryKind kind, Func<NewEntryKind, DateOnly?, ViewModelBase?> create)
+    public NewEntryViewModel(IReadOnlyList<NewEntryKind> kinds, NewEntryKind kind, Func<NewEntryKind, DateOnly?, ViewModelBase?> create, ITranslator? translator = null)
     {
         _create = create;
-        Choices = [.. kinds.Select(k => new NewEntryChoice(k, kind => Select(kind)))];
+        Choices = [.. kinds.Select(k => new NewEntryChoice(k, kind => Select(kind), translator))];
         Kind = kind;
         Content = _visited[kind] = create(kind, null);
         UpdateChoices();
@@ -208,20 +209,20 @@ public sealed partial class NewEntryViewModel : ViewModelBase
         }
     }
 
-    public static string LabelOf(NewEntryKind kind) => kind switch
+    public static string LabelOf(NewEntryKind kind, ITranslator? translator = null) => (translator ?? Translations.German).Translate(kind switch
     {
-        NewEntryKind.Appointment => "Termin",
-        NewEntryKind.Group => "Paar/Spa",
-        NewEntryKind.Break => "Pause",
-        NewEntryKind.Block => "Sperrzeit",
-        NewEntryKind.Note => "Notiz",
-        _ => "Sauna",
-    };
+        NewEntryKind.Appointment => TextKeys.Keys.NewEntry.Kind.Appointment,
+        NewEntryKind.Group => TextKeys.Keys.NewEntry.Kind.Group,
+        NewEntryKind.Break => TextKeys.Keys.NewEntry.Kind.Break,
+        NewEntryKind.Block => TextKeys.Keys.NewEntry.Kind.Block,
+        NewEntryKind.Note => TextKeys.Keys.NewEntry.Kind.Note,
+        _ => TextKeys.Keys.NewEntry.Kind.Area,
+    });
 
-    public static string TitleOf(NewEntryKind kind) => kind switch
+    public static string TitleOf(NewEntryKind kind, ITranslator? translator = null) => kind switch
     {
-        NewEntryKind.Group => "Paar oder Spa-Tag",
-        NewEntryKind.Area => "Sauna-Eintritt",
-        _ => LabelOf(kind),
+        NewEntryKind.Group => (translator ?? Translations.German).Translate(TextKeys.Keys.NewEntry.Title.Group),
+        NewEntryKind.Area => (translator ?? Translations.German).Translate(TextKeys.Keys.NewEntry.Title.Area),
+        _ => LabelOf(kind, translator),
     };
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.Online;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Scheduling;
@@ -15,8 +16,8 @@ internal static class AppointmentConfirmation
     /// <summary>Ein Teil der Buchung, wie die Bestätigung ihn zeigt.</summary>
     public sealed record Part(Appointment Appointment, string Guest, string EmployeeFirstName);
 
-    /// <summary>Alles, was die Bestätigung braucht: die Teile (der angefragte Termin zuerst in seiner Reihenfolge), Standort, Währung und die Regeln des Standorts.</summary>
-    public sealed record Booking(IReadOnlyList<Part> Parts, Location Location, LocationOnlineRules Rules, TimeZoneInfo Zone);
+    /// <summary>Alles, was die Bestätigung braucht: die Teile (der angefragte Termin zuerst in seiner Reihenfolge), Standort, Währung, die Regeln des Standorts und der Zeitpunkt der Erstellung.</summary>
+    public sealed record Booking(IReadOnlyList<Part> Parts, Location Location, LocationOnlineRules Rules, TimeZoneInfo Zone, DateTimeOffset CreatedAt);
 
     public static string FileName(Booking booking, Guid appointmentId)
     {
@@ -44,7 +45,7 @@ internal static class AppointmentConfirmation
         pdf.KeyValues([("Gast", main.Guest), ("Tag", Day(parts[0].Appointment.Start, booking.Zone))]);
         pdf.Heading(parts.Count > 1 ? "Ihre Termine" : "Ihr Termin");
         var withGuest = parts.Select(p => p.Guest).Distinct(StringComparer.Ordinal).Count() > 1;
-        pdf.Table(Columns(withGuest, currency), parts.Select(p => Row(p, withGuest, booking.Zone)), TotalRow(parts, withGuest));
+        pdf.Table(Columns(withGuest, currency), parts.Select(p => Row(p, withGuest, booking.Zone, currency)), TotalRow(parts, withGuest, currency));
         pdf.Heading("Wo");
         pdf.KeyValues([(booking.Location.Name, string.Join('\n', Address(booking.Location)))]);
         if (Cancellation(booking, parts[0].Appointment.Start) is { } cancellation)
@@ -79,7 +80,7 @@ internal static class AppointmentConfirmation
         new($"Preis {currency}", 1.5, DocumentAlign.Right),
     ];
 
-    private static DocumentRow Row(Part part, bool withGuest, TimeZoneInfo zone)
+    private static DocumentRow Row(Part part, bool withGuest, TimeZoneInfo zone, string currency)
     {
         var a = part.Appointment;
         var cells = new List<string> { DocumentBuilder.Time(a.Start, zone), a.Treatment.Name };
@@ -88,12 +89,12 @@ internal static class AppointmentConfirmation
             cells.Add(part.Guest);
         }
 
-        cells.AddRange([$"{(a.End - a.Start).TotalMinutes:0} Min.", part.EmployeeFirstName, DocumentBuilder.Money(a.Price)]);
+        cells.AddRange([$"{(a.End - a.Start).TotalMinutes:0} Min.", part.EmployeeFirstName, DocumentBuilder.Money(a.Price, currency)]);
         return new DocumentRow(cells);
     }
 
-    private static DocumentRow? TotalRow(List<Part> parts, bool withGuest) =>
-        parts.Count < 2 ? null : new DocumentRow([.. Enumerable.Repeat("", withGuest ? 4 : 3), "Summe", DocumentBuilder.Money(parts.Sum(p => p.Appointment.Price))], Bold: true);
+    private static DocumentRow? TotalRow(List<Part> parts, bool withGuest, string currency) =>
+        parts.Count < 2 ? null : new DocumentRow([.. Enumerable.Repeat("", withGuest ? 4 : 3), "Summe", DocumentBuilder.Money(parts.Sum(p => p.Appointment.Price), currency)], Bold: true);
 
     private static IEnumerable<string> Address(Location location)
     {
@@ -114,14 +115,18 @@ internal static class AppointmentConfirmation
         }
     }
 
-    /// <summary>Stornofrist und Hinweis des Standorts (Online-Regeln); ohne Frist und ohne Hinweis steht nichts da.</summary>
+    /// <summary>
+    /// Stornofrist und Hinweis des Standorts (Online-Regeln); ohne Frist und ohne Hinweis steht nichts da. Ist die Frist beim Erstellen schon vorbei,
+    /// steht statt des Zeitpunkts nur, dass sie abgelaufen ist.
+    /// </summary>
     private static string? Cancellation(Booking booking, DateTimeOffset start)
     {
         var lines = new List<string>();
-        if (booking.Rules.CancellationDeadlineHours > 0)
+        if (CardGuarantees.CancellationDeadline(start, booking.Rules.CancellationDeadlineHours) is { } until)
         {
-            var until = start.AddHours(-booking.Rules.CancellationDeadlineHours);
-            lines.Add($"Sie können kostenlos absagen oder verschieben bis {DocumentBuilder.DateTime(until, booking.Zone)} Uhr ({booking.Rules.CancellationDeadlineHours} Stunden vor dem Termin).");
+            lines.Add(until < booking.CreatedAt
+                ? "Die Frist für eine kostenlose Absage oder Verschiebung ist abgelaufen."
+                : $"Sie können kostenlos absagen oder verschieben bis {DocumentBuilder.DateTime(until, booking.Zone)} Uhr ({booking.Rules.CancellationDeadlineHours} Stunden vor dem Termin).");
         }
 
         if (!string.IsNullOrWhiteSpace(booking.Rules.CancellationPolicy))

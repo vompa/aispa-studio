@@ -259,4 +259,37 @@ public sealed class StandaloneAuthTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("Nur im Einzelplatz-Betrieb.", (await response.Content.ReadFromJsonAsync<ProblemDetails>(Ct))!.Title);
     }
+
+    [Fact]
+    public async Task Neues_Startpasswort_loescht_die_PIN_der_Person()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        await using var host = fixture.Factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("ConnectionStrings:aispadb", connection);
+            b.UseSetting("Hosting:Standalone", "true");
+        });
+        using var anonymous = Client(host);
+        var setup = await anonymous.PostAsJsonAsync("/api/auth/standalone/setup",
+            new StandaloneSetup("Spa am See", "AT", "Wien", "Ida Inhaberin", "ida", "sommer-2026"), TestSpa.Json, Ct);
+        setup.EnsureSuccessStatusCode();
+        using var ownerClient = Client(host, CookieOf(setup));
+        var locations = (await ownerClient.GetFromJsonAsync<List<LocationDto>>("/api/locations", TestSpa.Json, Ct))!;
+        var created = await ownerClient.PostAsJsonAsync("/api/staff/accounts",
+            new StaffAccountInput("rita", "Rita Rezeption", "start-1234", StaffRole.Reception, false, [locations[0].Id], null), TestSpa.Json, Ct);
+        var rita = (await created.Content.ReadFromJsonAsync<StaffMemberDto>(TestSpa.Json, Ct))!;
+        var login = await anonymous.PostAsJsonAsync("/api/auth/standalone/login", new PasswordLogin("rita", "start-1234", true), TestSpa.Json, Ct);
+        using var ritaClient = Client(host, CookieOf(login));
+        (await ritaClient.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin("2580"), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+
+        var registered = await ownerClient.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Empfang", locations[0].Id), TestSpa.Json, Ct);
+        registered.EnsureSuccessStatusCode();
+        using var device = Client(host, registered.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.device=", StringComparison.Ordinal)));
+        var before = await device.PostAsJsonAsync("/api/auth/quick-switch", new QuickSwitchRequest(rita.UserId, "2580"), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+
+        (await ownerClient.PostAsJsonAsync($"/api/staff/{rita.UserId}/password", new PasswordReset("reset-5678"), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+        var after = await device.PostAsJsonAsync("/api/auth/quick-switch", new QuickSwitchRequest(rita.UserId, "2580"), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
+    }
 }

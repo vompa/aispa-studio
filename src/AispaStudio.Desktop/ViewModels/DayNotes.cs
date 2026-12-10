@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -14,7 +15,7 @@ public sealed record DayNoteActions(
     Func<CalendarNoteDto, Task> Delete);
 
 /// <summary>Eine Tagesnotiz ohne Uhrzeit in der Gruppe „Notizen heute“: Haken, Text, Ändern und Löschen (mit Rückfrage).</summary>
-public sealed class DayNoteRow(CalendarNoteDto note)
+public sealed class DayNoteRow(CalendarNoteDto note, ITranslator? translator = null)
 {
     /// <summary>Wie viele Zeichen der Name der Knöpfe (für Screenreader) vom Text nennt.</summary>
     private const int NameLength = 40;
@@ -34,11 +35,13 @@ public sealed class DayNoteRow(CalendarNoteDto note)
     /// <summary>Ändern, Löschen und Abhaken gibt es nur mit Buchungsrecht.</summary>
     public bool CanChange => ToggleCommand is not null;
 
+    private string Named(string key) => (translator ?? Translations.German).Translate(key, new { text = Short });
+
     private string Short => Text.Length <= NameLength ? Text : $"{Text[..NameLength].TrimEnd()} …";
 
-    public string ToggleName => $"Notiz abhaken: {Short}";
+    public string ToggleName => Named(TextKeys.Keys.Calendar.DayNote.ToggleName);
 
-    public string EditName => $"Notiz ändern: {Short}";
+    public string EditName => Named(TextKeys.Keys.Calendar.DayNote.EditName);
 
-    public string DeleteName => $"Notiz löschen: {Short}";
+    public string DeleteName => Named(TextKeys.Keys.Calendar.DayNote.DeleteName);
 }

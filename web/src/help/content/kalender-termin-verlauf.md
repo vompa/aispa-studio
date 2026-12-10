@@ -22,7 +22,7 @@ Jeder Eintrag sagt, was geschah. Darunter stehen Datum und Uhrzeit in der Ortsze
 - „Verschoben von Lena: 14:00 → 15:30“: An einem anderen Tag steht das Datum dabei. Bei einer anderen Person oder einem anderen Raum stehen beide Namen dabei.
 - „Storniert von Lena: Gast krank“: Dahinter steht der Grund aus der Rückfrage. Bei einer Schließzeit steht „Vom Betrieb abgesagt“.
 - „Als nicht erschienen markiert von Lena“, „Eingecheckt von Lena“, „Notiz geändert von Lena“.
-- „Bezahlt bar: 85,00 € von Lena (Beleg …)“, „Anzahlung …“ und „Beleg … storniert …“: Zahlungen zum Termin. Diese Zeilen sehen alle, die die Kassa sehen.
+- „Bezahlt bar: 85,00 € kassiert von Lena (Beleg …)“, „Anzahlung …“ und „Beleg … storniert …“: Zahlungen zum Termin. Diese Zeilen sehen alle, die die Kassa sehen.
 
 ## Ausfallgebühr und Erinnerungen {#ausfallgebuehr}
 
@@ -34,8 +34,15 @@ Im Terminfenster stehen weitere Abschnitte, sobald es dazu etwas gibt:
 - **Anzahlung** zeigt, ob der Gast angezahlt hat, mit Betrag und Prozent.
 - Verlangt der Standort eine Anzahlung, schickt **Anzahlung per Link** dem Gast einen Link. Das gilt, wenn die Rezeption den Termin gebucht hat. Der Link kommt per Mail, ohne Mailadresse per SMS.
 - Auf dem Link bezahlt der Gast. Der Anzahlungsbeleg entsteht an der Kassa. Beim Kassieren zieht die Kassa den Beleg ab.
-- Bezahlt der Gast nicht, bleibt der Termin trotzdem stehen. Solange nichts bezahlt ist, schickt **Link erneut senden** einen neuen Link.
+- Bezahlt der Gast nicht, bleibt der Termin trotzdem stehen. Solange nichts bezahlt ist, schickt **Link erneut senden** einen neuen Link. Steht die Anzahlung schon auf einer Rechnung an der Kassa, lehnt AISPA Studio ab.
 - Der Knopf **Link erneut senden** fehlt, wenn der Gast weder Mailadresse noch Handynummer hat (SMS nur, wenn ein SMS-Anbieter eingerichtet ist). Er fehlt auch, wenn für die Ausfallgebühr schon eine Karte eingetragen oder angefordert ist.
+- Gibt es für den Termin schon eine Anzahlung an der Kassa, fehlt **Anzahlung per Link**. Das gilt schon, wenn sie auf einer offenen Rechnung steht.
+- Ist die Anzahlung an der Kassa bezahlt, zum Beispiel bar, verlangt AISPA Studio nichts mehr. Erinnerung, automatische Freigabe und erneutes Bezahlen entfallen. Auch die Seite des Gastes fordert keine Zahlung.
+- Ein offener Online-Zahlauftrag wird dabei geschlossen. Die schon geöffnete Zahlungsseite gilt nicht mehr.
+- Zahlt der Gast im selben Moment trotzdem online, steht am Termin „Bezahlt, aber der Anzahlungsbeleg konnte nicht erstellt werden.“ Dieses Geld erstattet AISPA Studio nicht. Die Erstattung beim Zahlungsanbieter prüfen.
+- Wird die Barzahlung storniert, ist der Online-Zahlauftrag wieder offen. Der Gast kann über seinen Link erneut bezahlen. Die Zahlungsseite entsteht dabei neu und braucht einen Moment. Die offene Anzahlungszeile an der Kassa entfernen, sonst bekommt eine Online-Zahlung keinen Beleg.
+- Wird die Barzahlung vor Ablauf der Zahlungsfrist storniert, gilt die Frist weiter. Nach Ablauf der Frist bleibt der Termin ohne Zahlungsfrist stehen.
+- Ist an der Kassa eine Anzahlung bezahlt, fehlt auch **Karte per Link anfordern**.
 - Kam der Link per SMS, kommen auch diese Nachrichten als kurze SMS: Anzahlungsbeleg, Belastung der Ausfallgebühr und Erstattung.
 
 ![Termin mit dem Abschnitt Anzahlung, nachdem der Link verschickt ist](images/app/termin-anzahlung-anfordern.png)

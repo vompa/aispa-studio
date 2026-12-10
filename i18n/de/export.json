@@ -1,0 +1,15 @@
+{
+  "file": {
+    "calendarLabel": "Kalenderdatei (iCal)",
+    "notCreated": "Der Export konnte nicht erstellt werden.",
+    "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
+    "excelType": "Excel-Arbeitsmappe",
+    "wordType": "Word-Dokument",
+    "calendarType": "Kalenderdatei",
+    "vcardType": "vCard-Datei"
+  },
+  "list": {
+    "excel": "{{label}} (Excel)",
+    "csv": "{{label}} (CSV)"
+  }
+}

@@ -6,30 +6,19 @@ using Avalonia.Platform.Storage;
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>Der Speicherdialog von Windows für die Masken der Verwaltung: fragt nach dem Ort und schreibt die Bytes unverändert.</summary>
-public sealed class StorageFileSaver(Visual host) : IFileSaver, IReportsSavedPath
+public sealed class StorageFileSaver(Visual host) : IFileSaver, IReportsSavedPath, IWindowDefault
 {
     public string? LastSavedPath { get; private set; }
-    private ISavesFiles? DefaultFor { get; init; }
-    private Func<bool>? OwnerIsCurrent { get; init; }
+    private WindowOwner? Owner { get; init; }
+    WindowOwner? IWindowDefault.Owner => Owner;
 
-    internal static void BindWindow(ISavesFiles model, TopLevel window)
-    {
-        if (model.Files is null || model.Files is StorageFileSaver saver && saver.DefaultFor == model && saver.Window != window)
-        {
-            var main = window.DataContext as MainViewModel;
-            var shell = main?.Content as ShellViewModel;
-            model.Files = new StorageFileSaver(window)
-            {
-                DefaultFor = model,
-                // Navigation wechselt nur die Seite. Beim Abmelden oder Serverwechsel gibt Main die Shell frei.
-                OwnerIsCurrent = () => ReferenceEquals(window.DataContext as MainViewModel, main)
-                    && (main is null || shell is not null && ReferenceEquals(main.Content, shell)),
-            };
-        }
-    }
+    internal static void BindWindow(ISavesFiles model, TopLevel window) => BindWindow(model.Files, model, window, saver => model.Files = saver);
+
+    internal static void BindWindow(IFileSaver? current, object model, TopLevel window, Action<IFileSaver> set) =>
+        WindowBinding.Bind(current, model, window, owner => new StorageFileSaver(owner.Window) { Owner = owner }, set);
 
     private TopLevel? Window => TopLevel.GetTopLevel(host);
-    private bool CanSave => OwnerIsCurrent?.Invoke() != false;
+    private bool CanSave => Owner?.IsCurrent != false;
 
     public async Task<bool> SaveAsync(string suggestedName, string typeName, IReadOnlyList<string> patterns, byte[] content)
     {

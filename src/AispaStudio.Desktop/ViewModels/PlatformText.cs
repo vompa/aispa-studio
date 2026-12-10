@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -6,18 +7,24 @@ namespace AispaStudio.Desktop.ViewModels;
 public static class PlatformText
 {
     /// <summary>„Vorab über Treatwell bezahlt: 35,00 €“ oder „Zahlt vor Ort“; <c>null</c>, wenn der Termin keine Plattformbuchung ist.</summary>
-    public static string? Payment(PlatformPayment payment, decimal? prepaid, string? currency = null) => payment switch
+    public static string? Payment(PlatformPayment payment, decimal? prepaid, string? currency = null, ITranslator? translator = null)
     {
-        PlatformPayment.Prepaid => prepaid is { } amount ? $"Vorab über Treatwell bezahlt: {Money.Format(amount, currency)}" : "Vorab über Treatwell bezahlt",
-        PlatformPayment.OnSite => "Zahlt vor Ort",
-        _ => null,
-    };
+        var text = translator ?? Translations.German;
+        return payment switch
+        {
+            PlatformPayment.Prepaid => prepaid is { } amount
+                ? text.Translate(TextKeys.Keys.Calendar.Platform.PrepaidAmount, new { amount = Money.Format(amount, currency) })
+                : text.Translate(TextKeys.Keys.Calendar.Platform.Prepaid),
+            PlatformPayment.OnSite => text.Translate(TextKeys.Keys.Calendar.Platform.OnSite),
+            _ => null,
+        };
+    }
 
-    public const string AcceptInPlatform = "In Treatwell noch annehmen";
+    public static string AcceptInPlatform(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Platform.Accept);
 
-    public const string AcceptInPlatformHint = "Die Buchung steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen.";
+    public static string AcceptInPlatformHint(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Platform.AcceptHint);
 
-    public const string MoveInPlatform = "Buchung über Treatwell: nach dem Verschieben auch dort umbuchen.";
+    public static string MoveInPlatform(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Platform.Move);
 
-    public const string AssignmentOpen = "Zuordnung offen: Der Gast ist vorläufig angelegt. Unter „Anfragen“ klären, wer das ist.";
+    public static string AssignmentOpen(ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Platform.AssignmentOpen);
 }

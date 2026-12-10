@@ -32,7 +32,7 @@ Das Menü speichert, druckt oder sendet immer den ganzen Bericht. Der Bericht gi
 
 ## Was in welcher Datei steht {#inhalt}
 
-Alle Formate zeigen dasselbe in derselben Reihenfolge:
+Alle Formate zeigen dasselbe:
 
 - Titel mit Betrieb und Standort.
 - Zeitraum und Vergleichszeitraum.
@@ -45,11 +45,16 @@ Alle Formate zeigen dasselbe in derselben Reihenfolge:
 Dazu kommen:
 
 - No-Shows und Stornos je Person und je Behandlung.
+- Die [Stornos unter 24 Stunden](hilfe:berichte-kennzahlen-ansehen#kurzfristig), wenn Gäste im Zeitraum storniert haben.
 - Die Auslastung der Räume für die nächsten 14 Tage.
 - Mit dem Recht auf die Kundenliste die Gäste mit No-Show oder Storno.
 - Mit dem Recht auf die Kundenliste die Gäste ohne Folgetermin.
+- Mit „Berichte mit Beträgen“ die [Umsatzsteuer je Satz](hilfe:berichte-kennzahlen-ansehen#umsatzsteuer) und die [Kassendifferenz je Tag](hilfe:berichte-kennzahlen-ansehen#kassendifferenz).
+- Mit dem passenden Recht die [Lohnkosten](hilfe:berichte-kennzahlen-ansehen#lohnkosten).
+- Mit dem passenden Recht die Tage im [Krankenstand](hilfe:berichte-kennzahlen-ansehen#krankenstand). Das PDF aus **Per Mail senden** enthält sie nicht.
+- Mit „Berichte mit Beträgen“ die [offenen Gutscheine](hilfe:berichte-kennzahlen-ansehen#gutscheinliste) mit gekürztem Code. Das PDF aus **Per Mail senden** enthält die Liste nicht.
 
-Bei Quoten steht die Veränderung in Prozentpunkten. Die Ausgabe enthält immer den ganzen Bericht, gleich welcher Reiter auf der Seite offen ist. Der Wochen- und Monatsbericht per Mail hat weiter den bisherigen Aufbau mit den Alarmen.
+Bei Quoten steht die Veränderung in Prozentpunkten. Die Ausgabe enthält immer den ganzen Bericht, gleich welcher Reiter auf der Seite offen ist. In PDF und Word stehen lange Listen am Ende: Gäste und offene Gutscheine. Der Wochen- und Monatsbericht per Mail hat weiter den bisherigen Aufbau mit den Alarmen.
 
 **PDF:** A4 hoch, zum Beispiel `Management-Bericht-Wien-2026-11-01-bis-2026-11-26.pdf`.
 
@@ -73,9 +78,11 @@ Bei Quoten steht die Veränderung in Prozentpunkten. Die Ausgabe enthält immer 
 - **Gäste**
 - **No-Shows, Stornos je Person**
 - **No-Shows, Stornos je Behandlung**
+- Mit Einträgen: **Stornos unter 24 Stunden**
 - **Räume, nächste 14 Tage**
+- Mit dem Recht dazu und mit Einträgen: **Kassendifferenz je Tag**, **Umsatzsteuer je Satz**, **Nicht steuerbar**, **Lohnkosten**, **Offene Gutscheine** und **Krankenstand**
 - Mit dem Recht auf die Kundenliste: **Gäste mit No-Show oder Storno** und **Gäste ohne Folgetermin**
-- Dazu **Vergleich mit Spas** und **Hinweise**
+- **Hinweise**, mit eingeschaltetem Vergleich davor **Vergleich mit Spas**
 
 Weitere Angaben zur Mappe:
 
@@ -96,7 +103,7 @@ Weitere Angaben zur Mappe:
 
 - Die CSV-Datei hat keine Auffälligkeiten, keine Tabellen und keinen Verlauf.
 
-Der **Vergleich mit anderen Spas** steht in Excel, PDF und Word. Das gilt nur, wenn er auf der Seite eingeschaltet ist ([Mit anderen Spas vergleichen](hilfe:berichte-mit-anderen-spas-vergleichen)).
+Der **Vergleich mit anderen Spas** steht in Excel, PDF, Word und **Per Mail senden**. Das gilt nur mit dem Häkchen **Mit anderen Spas vergleichen** auf der Seite ([Mit anderen Spas vergleichen](hilfe:berichte-mit-anderen-spas-vergleichen)).
 
 ## Drucken, speichern und senden {#pdf}
 

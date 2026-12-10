@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,8 +16,6 @@ public sealed record ActivityLocationOption(LocationDto? Location, string Name)
 // ---------- Standort, Ausgabe, Uhrzeit, Trefferzahlen und Tagessummen (T-154) ----------
 public sealed partial class ActivityViewModel
 {
-    public const string AllLocationsName = "Alle Standorte";
-
     private IReadOnlyDictionary<DateOnly, ActivityDaySum>? _daySums;
     private bool _sumsFiltered;
     private ExportViewModel? _export;
@@ -52,7 +51,7 @@ public sealed partial class ActivityViewModel
         List<ActivityLocationOption> wanted = [.. all.Select(l => new ActivityLocationOption(l, l.Name))];
         if (all.Count > 1 && _user.Access?.AllLocations == true)
         {
-            wanted.Insert(0, new ActivityLocationOption(null, AllLocationsName));
+            wanted.Insert(0, new ActivityLocationOption(null, T(TextKeys.Keys.Activity.Filter.AllLocations)));
         }
 
         var suspended = _suspended;
@@ -96,9 +95,9 @@ public sealed partial class ActivityViewModel
     public string TimeFilterText => (TimeFrom, TimeUntil) switch
     {
         ({ } from, { } until) => $"{Hhmm(from)}–{Hhmm(until)}",
-        ({ } from, null) => $"ab {Hhmm(from)}",
-        (null, { } until) => $"bis {Hhmm(until)}",
-        _ => "Uhrzeit",
+        ({ } from, null) => T(TextKeys.Keys.Activity.TimeFilter.From, new { time = Hhmm(from) }),
+        (null, { } until) => T(TextKeys.Keys.Activity.TimeFilter.Until, new { time = Hhmm(until) }),
+        _ => T(TextKeys.Keys.Activity.TimeFilter.None),
     };
 
     private static string Hhmm(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -160,7 +159,7 @@ public sealed partial class ActivityViewModel
             return null;
         }
 
-        var text = $"Zahlungen {ActivityRow.Eur(sum.Payments, currency)}" + (sum.Voids != 0 ? $" · Stornos {ActivityRow.Eur(sum.Voids, currency)}" : "");
+        var text = T(TextKeys.Keys.Activity.DaySum.Payments, new { amount = ActivityRow.Eur(sum.Payments, currency) }) + (sum.Voids != 0 ? $" · {T(TextKeys.Keys.Activity.DaySum.Voids, new { amount = ActivityRow.Eur(sum.Voids, currency) })}" : "");
         return _sumsFiltered ? text + " (gefiltert)" : text;
     }
 
@@ -185,7 +184,7 @@ public sealed partial class ActivityViewModel
 
     /// <summary>Die Ausgabe des Verlaufs mit den Filtern der Liste; fehlt für alle anderen Rollen.</summary>
     public ExportViewModel? Export => CanExport
-        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair("Verlauf", ExportPath)])
+        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair(T(TextKeys.Keys.Activity.Export.List), ExportPath, Translator)], translator: Translator)
         {
             Saved = text => Toast.Show(text),
             Failed = text => Error = text,

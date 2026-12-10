@@ -5,6 +5,7 @@ using System.Text.Json;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos.Fiscal;
 using AispaStudio.Api.Pos.VatIds;
 using AispaStudio.Api.Scheduling;
@@ -233,7 +234,7 @@ internal static class PosEndpoints
                 Guid registerId, PosService pos, CancellationToken ct) => Respond(await pos.DecommissionAsync(registerId, ct)))
             .WithName("DecommissionCashRegister")
             .RequirePermission(AccessRight.ManageLocation)
-            .WithSummary("Kassa außer Betrieb nehmen (Schlussbeleg). Danach in FinanzOnline abmelden.");
+            .WithSummary("Kassa außer Betrieb nehmen (Schlussbeleg). Danach bei der Finanzverwaltung abmelden (AT: FinanzOnline, DE: ELSTER).");
 
         group.MapGet("/registers/{registerId:guid}/receipts", async Task<Results<Ok<List<ReceiptDto>>, NotFound>> (
                 Guid registerId, DateOnly date, AispaDbContext db, PosService pos, CancellationToken ct) =>
@@ -380,7 +381,7 @@ internal static class PosEndpoints
                 }
 
                 var closing = JsonSerializer.Deserialize<DayClosingDto>(stored, PosJson.Options)!;
-                var register = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => new { r.Code, r.IsPractice }).FirstAsync(ct);
+                var register = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => new { r.Code, r.IsPractice, r.ReceiptHeader }).FirstAsync(ct);
                 var code = register.Code;
                 closing = closing with { IsPractice = register.IsPractice };
                 var location = await RegisterLocationAsync(db, registerId, ct);
@@ -389,7 +390,12 @@ internal static class PosEndpoints
                     .Where(r => r.RegisterId == registerId && r.IssuedAt >= closing.From && r.IssuedAt < closing.Until && (r.Kind == ReceiptKind.Sale || r.Kind == ReceiptKind.Void))
                     .GroupBy(r => 1).Select(g => new DayClosingDocument.ReceiptRange(g.Min(r => r.Number), g.Max(r => r.Number))).FirstOrDefaultAsync(ct);
                 var movements = await db.CashMovements.AsNoTracking().Where(m => m.RegisterId == registerId && m.At >= closing.From && m.At < closing.Until).ToListAsync(ct);
-                var pdf = DayClosingDocument.Build(closing, code, numbers, movements, await headers.ForAsync(location.Id, user, ct), zone, location.Currency);
+                // Dieselbe Firmenanschrift wie auf dem Beleg: der Belegkopf der Kasse. Die Standortzeilen bleiben.
+                var site = await db.Locations.AsNoTracking().FirstAsync(l => l.Id == location.Id, ct);
+                var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == db.CurrentTenantId, ct);
+                var standard = await headers.ForAsync(location.Id, user, ct);
+                var header = ReceiptDocument.Header(standard, register.ReceiptHeader, CompanyProfiles.CompanyFor(site, tenant)) with { LocationLines = standard.LocationLines };
+                var pdf = DayClosingDocument.Build(closing, code, numbers, movements, header, zone, location.Currency);
                 return DocumentFiles.Pdf(pdf, DayClosingDocument.FileName(code, closing, zone));
             })
             .WithName("DayClosingPdf")
@@ -554,7 +560,7 @@ internal static class PosEndpoints
 
         group.MapPost("/bills/{billId:guid}/checkout", async Task<Results<Ok<ReceiptDto>, ValidationProblem, ProblemHttpResult>> (
                 Guid billId, CheckoutRequest request, ClaimsPrincipal user, PosService pos, IMessageBus bus, CancellationToken ct) =>
-                Respond(await StockAsync(bus, await pos.CheckoutAsync(billId, request, UserId(user), ct))))
+                Respond(await CloseOnlineDepositAsync(bus, await StockAsync(bus, await pos.CheckoutAsync(billId, request, UserId(user), ct)))))
             .WithName("Checkout")
             .WithSummary("Bezahlen und signierten Beleg erstellen. Mit Positionsbeträgen nur einen Teil (Rechnungssplitting).");
 
@@ -811,6 +817,17 @@ internal static class PosEndpoints
         if (result.Value is { } receipt)
         {
             await bus.PublishAsync(new BookReceiptStock(receipt.Id));
+        }
+
+        return result;
+    }
+
+    /// <summary>War eine Anzahlung dabei, beendet die Queue danach die offene Online-Zahlungsseite des Termins.</summary>
+    private static async Task<PosResult<ReceiptDto>> CloseOnlineDepositAsync(IMessageBus bus, PosResult<ReceiptDto> result)
+    {
+        if (result.Value is { } receipt)
+        {
+            await bus.PublishAsync(new CloseOnlineDeposit(receipt.Id));
         }
 
         return result;

@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Maske der Verwaltung mit Speichern und Verwerfen (R05 Slice 93): was die Rückfrage beim Verlassen braucht.</summary>
@@ -21,17 +22,22 @@ public interface IEditableArea
 /// </summary>
 public static class UnsavedChanges
 {
-    /// <summary>true, wenn die Maske verlassen werden darf: nichts geändert, gespeichert oder verworfen; false bei „Abbrechen“ oder wenn Speichern scheitert.</summary>
-    public static async Task<bool> ConfirmLeaveAsync(IConfirmDialogs? dialogs, IEditableArea area)
+    /// <summary>
+    /// true, wenn die Maske verlassen werden darf: nichts geändert, gespeichert oder verworfen; false bei „Abbrechen“ oder wenn Speichern scheitert. Wo nicht gespeichert, sondern z. B.
+    /// gebucht wird, ersetzen <paramref name="title"/> und <paramref name="message"/> Frage und Folge.
+    /// </summary>
+    public static async Task<bool> ConfirmLeaveAsync(IConfirmDialogs? dialogs, IEditableArea area, ITranslator? translator = null, string? saveText = null, bool focusCancel = false,
+        string? title = null, string? message = null)
     {
         if (!area.HasUnsavedChanges || dialogs is null)
         {
             return true;
         }
 
+        var text = translator ?? Translations.German;
         var answer = await dialogs.AskAsync(new ConfirmRequest(
-            "Änderungen speichern?", $"Ohne Speichern gehen die Änderungen in „{area.Title}“ verloren.", "Speichern",
-            IsDestructive: false, AlternativeText: "Verwerfen")).ConfigureAwait(true);
+            title ?? text.Translate(TextKeys.Keys.Confirm.Unsaved.Title), message ?? text.Translate(TextKeys.Keys.Confirm.Unsaved.Message, new { area = area.Title }),
+            saveText ?? text.Translate(TextKeys.Keys.Common.Action.Save), IsDestructive: false, AlternativeText: text.Translate(TextKeys.Keys.Common.Action.Discard), FocusCancel: focusCancel)).ConfigureAwait(true);
         switch (answer.Choice)
         {
             case ConfirmChoice.Confirmed:

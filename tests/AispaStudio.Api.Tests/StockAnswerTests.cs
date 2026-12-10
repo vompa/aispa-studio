@@ -132,4 +132,46 @@ public sealed class StockAnswerTests(ApiFixture fixture)
 
         Assert.Equal([["Massage", "Behandlung", "79,00 EUR"], ["Massage", "Artikel", "25,00 EUR"]], block.Table!.Rows);
     }
+
+    [Fact]
+    public async Task Ein_freies_Wort_findet_Material_nach_Bezeichnung_und_nach_Code()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var item = await spa.PostAsync<StockItemDto>("/api/stock/items", new StockItemInput("Kosmetiktücher", "Stück", 4m, 0m, null, Barcode: "9001234567890"), Ct);
+        await ReceiveAsync(spa, item, 7m);
+
+        var byName = await AnswerKit.AskAsync(spa.Client, "Kosmetik", spa.Location.Id);
+        var byCode = await AnswerKit.AskAsync(spa.Client, "9001234567890", spa.Location.Id);
+
+        Assert.Equal("Kosmetiktücher: 7 Stück im Hauptlager; gesamt 7 Stück.", byName.Block!.Text);
+        Assert.Equal("Lagerbestand des Standorts Wien", byName.Block.Source);
+        Assert.Equal(byName.Block.Text, byCode.Block!.Text);
+    }
+
+    [Fact]
+    public async Task Die_freie_Suche_nennt_Material_ohne_Recht_fuer_das_Lager_nicht_und_ohne_Meldung()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await ReceiveAsync(spa, await ItemAsync(spa, "Kosmetiktücher", 0m), 7m);
+        using var backoffice = await _kit.JoinAsync(spa, StaffRole.Backoffice);
+
+        var answer = await AnswerKit.AskAsync(backoffice, "Kosmetik", spa.Location.Id);
+
+        Assert.NotEqual(AssistantBlockKind.Denied, answer.Block?.Kind);
+        Assert.DoesNotContain("Kosmetiktücher", answer.Text + answer.Block?.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Die_freie_Suche_zeigt_nur_Material_mit_Bewegungen_am_Standort()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var other = await spa.CreateLocationAsync("Zweiter Standort", [DayOfWeek.Monday], Ct);
+        await ReceiveAsync(spa, await ItemAsync(spa, "Kosmetiktücher", 0m), 7m);
+
+        var here = await AnswerKit.AskAsync(spa.Client, "Kosmetik", spa.Location.Id);
+        var there = await AnswerKit.AskAsync(spa.Client, "Kosmetik", other.Id);
+
+        Assert.Contains("Kosmetiktücher", here.Block!.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kosmetiktücher", there.Text + there.Block?.Text, StringComparison.Ordinal);
+    }
 }

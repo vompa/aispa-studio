@@ -4,7 +4,7 @@ using AispaStudio.Contracts;
 namespace AispaStudio.Api.Tests;
 
 /// <summary>
-/// Dienstplan-Aushang als PDF (PDF-Ausgaben F, ADR 0092): A4 quer, Personen als Zeilen, die sieben Tage der Woche als Spalten mit Diensten, Abwesenheiten und Notizen. Es gilt nur der
+/// Dienstplan-Aushang als PDF (PDF-Ausgaben F, ADR 0092): A4 quer, Personen als Zeilen, die sieben Tage der Woche als Spalten mit Diensten und Abwesenheiten ohne Grund, Notizen nur auf Wunsch. Es gilt nur der
 /// veröffentlichte Stand; Entwürfe stehen nicht auf dem Aushang. Recht Leitung (<c>ManageLocation</c>), fremder Mandant 404. Erwartete Texte stehen von Hand in den Tests.
 /// </summary>
 public sealed class RosterPdfTests(ApiFixture fixture)
@@ -39,7 +39,7 @@ public sealed class RosterPdfTests(ApiFixture fixture)
     }
 
     [Fact]
-    public async Task Der_Aushang_ist_quer_nennt_die_Woche_je_Person_eine_Zeile_und_die_Dienste_Abwesenheiten_und_Notizen()
+    public async Task Der_Aushang_ist_quer_nennt_je_Person_die_Dienste_Abwesenheiten_ohne_Grund_und_Notizen_nur_auf_Wunsch()
     {
         var spa = await PlannedWeekAsync(fixture);
 
@@ -57,11 +57,15 @@ public sealed class RosterPdfTests(ApiFixture fixture)
         Assert.Contains("Ben", text, StringComparison.Ordinal);
         Assert.Contains("09:00–17:00", text, StringComparison.Ordinal);
         Assert.Contains("10:00–18:00", text, StringComparison.Ordinal);
-        Assert.Contains("Schlüssel", text, StringComparison.Ordinal);
-        Assert.Contains("mitbringen", text, StringComparison.Ordinal);
-        Assert.Contains("Urlaub", text, StringComparison.Ordinal);
-        Assert.Contains("Schulung", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Schlüssel", text, StringComparison.Ordinal);
+        Assert.Contains("abwesend", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Urlaub", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Schulung", text, StringComparison.Ordinal);
         Assert.Contains("07.03.", text, StringComparison.Ordinal);
+        var withNotes = PdfText.Text(await spa.Client.GetByteArrayAsync($"{Url(spa.Location.Id)}&notes=true", Ct));
+        Assert.Contains("Schlüssel", withNotes, StringComparison.Ordinal);
+        Assert.Contains("mitbringen", withNotes, StringComparison.Ordinal);
+        Assert.DoesNotContain("Urlaub", withNotes, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -73,8 +77,9 @@ public sealed class RosterPdfTests(ApiFixture fixture)
         await spa.PostAsync<RosterPublishResult>($"/api/locations/{spa.Location.Id}/roster/publish", new RosterPublishRequest(Monday, Monday.AddDays(6)), Ct);
         var (_, after) = await PdfAsync(spa.Client, spa.Location.Id);
 
-        Assert.DoesNotContain("Krank", PdfText.Text(before), StringComparison.Ordinal);
-        Assert.Contains("Krank", PdfText.Text(after), StringComparison.Ordinal);
+        Assert.Equal(2, PdfText.Text(before).Split("abwesend").Length - 1);
+        Assert.Equal(3, PdfText.Text(after).Split("abwesend").Length - 1);
+        Assert.DoesNotContain("Krank", PdfText.Text(after), StringComparison.Ordinal);
         Assert.Contains("Veröffentlicht am", PdfText.Text(after), StringComparison.Ordinal);
     }
 

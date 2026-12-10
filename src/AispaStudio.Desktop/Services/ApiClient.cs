@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -18,15 +19,18 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
     /// Mehrplatz im Netz: Verbindungscode des Haupt-PCs (<see cref="NetworkShare"/>). Dann gilt nur dessen selbst ausgestelltes Zertifikat.
     /// </param>
     public ApiClient(Uri baseAddress, ISessionStore store, HttpMessageHandler? handler = null, OfflineCache? offline = null,
-        ISessionStore? deviceStore = null, string? certificateCode = null, OfflineCache? deviceMetadata = null)
+        ISessionStore? deviceStore = null, string? certificateCode = null, OfflineCache? deviceMetadata = null, ITranslator? translator = null)
         : base(baseAddress, store, handler, deviceStore, certificateCode is null ? null : certificate => NetworkShare.Matches(certificate, certificateCode))
     {
+        _translator = translator ?? Translations.German;
         CertificateCode = certificateCode;
         Offline = offline;
         _deviceMetadata = offline ?? deviceMetadata;
         _deviceServer = BaseAddress.AbsoluteUri + "|" + CookieFingerprint(certificateCode);
         ReadInitialDeviceBinding();
     }
+
+    private readonly ITranslator _translator;
 
     /// <summary>Verbindungscode des Haupt-PCs, wenn diese App mit einem freigegebenen Einzelplatz im Netz arbeitet.</summary>
     public string? CertificateCode { get; }
@@ -90,7 +94,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
         {
             if (!IsCurrentSession(version))
             {
-                return new(default, "Die Anmeldung hat gewechselt.", HttpStatusCode.Conflict);
+                return new(default, _translator.Translate(TextKeys.Keys.App.Session.SignInChanged), HttpStatusCode.Conflict);
             }
 
             if (path == "api/auth/me" && result.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
@@ -102,7 +106,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
                     LocalStateFailed?.Invoke(error);
-                    return result with { Error = $"{result.Error} Die lokale Abmeldung konnte nicht vollständig gespeichert werden." };
+                    return result with { Error = _translator.Translate(TextKeys.Keys.App.Session.LocalSignOutIncomplete, new { error = result.Error }) };
                 }
             }
 
@@ -144,7 +148,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                 cache.Enqueue(change with { TenantId = tenant });
                 if (!current)
                 {
-                    return new(default, "Die Anmeldung oder der Betrieb hat gewechselt.", HttpStatusCode.Conflict) { Queued = true };
+                    return new(default, _translator.Translate(TextKeys.Keys.App.Session.SignInOrBusinessChanged), HttpStatusCode.Conflict) { Queued = true };
                 }
 
                 return new(preview(change), null, 0) { Queued = true };
@@ -198,7 +202,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
 
         var preview = new CustomerDto(input.ClientId!.Value, input.FirstName, input.LastName, input.Email, input.Phone, input.BirthDate, input.Note);
         var change = new PendingChange(Guid.NewGuid(), "api/customers", JsonSerializer.Serialize(input, Json),
-            $"Neu angelegt: {input.FirstName} {input.LastName}", DateTimeOffset.UtcNow, null);
+            _translator.Translate(TextKeys.Keys.App.Offline.CustomerCreated, new { firstName = input.FirstName, lastName = input.LastName }), DateTimeOffset.UtcNow, null);
         return QueueForTenant(Offline, tenant.Value, version, change, _ => preview, () =>
         {
             Offline.Put($"api/customers/{preview.Id}", JsonSerializer.Serialize(preview, Json));

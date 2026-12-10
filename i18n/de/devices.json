@@ -1,0 +1,234 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Geräte"
+    },
+    "textBlock2": {
+      "text": "Bondrucker und Kartenterminal an diesem PC. Die Einstellungen gelten nur für diesen Arbeitsplatz."
+    },
+    "textBlock3": {
+      "text": "Bondrucker"
+    },
+    "textBlock4": {
+      "text": "Netzwerkdrucker im Spa (Epson, Star, Bixolon). Den Beleg samt QR-Code erzeugt AISPA Studio."
+    },
+    "technicalDetails": {
+      "text": "Der Drucker versteht ESC/POS. „Netzwerk“ schickt die Daten an Port 9100, „Epson ePOS“ per HTTPS an Port 443."
+    },
+    "textBlock5": {
+      "text": "Adresse"
+    },
+    "textBox": {
+      "placeholderText": "z. B. 192.168.1.60 oder 192.168.1.60:9100",
+      "automationName": "Adresse des Bondruckers"
+    },
+    "connectionLabel": {
+      "text": "Anschluss"
+    },
+    "connectionComboBox": {
+      "automationName": "Anschluss des Bondruckers"
+    },
+    "connectionRaw": {
+      "content": "Netzwerk (Standard)"
+    },
+    "connectionEpos": {
+      "content": "Epson ePOS (verschlüsselt)"
+    },
+    "connectionHint": {
+      "text": "Epson-Drucker mit „Secure Printing“ (in der EU ab Werk seit 2025) drucken nur über Epson ePOS."
+    },
+    "textBlock6": {
+      "text": "Zeichen pro Zeile"
+    },
+    "comboBox": {
+      "automationName": "Zeichen pro Zeile"
+    },
+    "textBlock7": {
+      "text": "80 mm Papier: 42 oder 48 Zeichen, 58 mm Papier: 32 Zeichen."
+    },
+    "checkBox": {
+      "content": "Nach dem Kassieren und Stornieren automatisch drucken"
+    },
+    "button": {
+      "content": "Probedruck"
+    },
+    "textBlock8": {
+      "text": "Kartenterminal"
+    },
+    "textBlock9": {
+      "text": "Kartenterminals im Netz. Wählen Sie das Terminal nur an dem PC, neben dem es steht: nur dieser PC schickt Zahlungen an das Gerät."
+    },
+    "technicalDetails2": {
+      "text": "Das Terminal spricht ZVT oder OPI."
+    },
+    "comboBox2": {
+      "automationName": "Kartenterminal"
+    },
+    "saveTerminal": {
+      "content": "Speichern"
+    },
+    "removeTerminalButton": {
+      "content": "Gewähltes Terminal entfernen",
+      "toolTip": "Legt das Terminal still; es steht danach an keinem PC und in keiner Kassa mehr zur Wahl",
+      "uiDisabledHintText": "Verfügbar, sobald ein Terminal gewählt ist."
+    },
+    "textBlock10": {
+      "text": "Neues Terminal im Netz"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "newTerminalName": {
+      "placeholderText": "z. B. Empfang"
+    },
+    "formField2": {
+      "label": "Standort"
+    },
+    "formField3": {
+      "label": "Protokoll"
+    },
+    "newTerminalProtocol": {
+      "toolTip": "So spricht die Kassa mit dem Kartenterminal; das passende nennt der Zahlungsdienstleister"
+    },
+    "formField4": {
+      "label": "Adresse"
+    },
+    "addTerminal": {
+      "content": "Terminal anlegen"
+    },
+    "textBlock11": {
+      "text": "Anzeigen im Pausenraum"
+    },
+    "textBlock12": {
+      "text": "Ein Bildschirm im Pausenraum zeigt den Tag mit Initialen statt Namen. Er liest nur und ändert nichts. Öffnen Sie dort die Anzeige, tippen Sie den angezeigten Code hier ein und koppeln Sie ihn."
+    },
+    "button2": {
+      "content": "Kopplung aufheben"
+    },
+    "textBlock13": {
+      "text": "Code vom Bildschirm"
+    },
+    "textBlock14": {
+      "text": "Name der Anzeige"
+    },
+    "textBlock15": {
+      "text": "Standort"
+    },
+    "displayCode": {
+      "placeholderText": "z. B. K7QM-2XRT",
+      "automationName": "Code vom Bildschirm"
+    },
+    "displayNameBox": {
+      "automationName": "Name der Anzeige"
+    },
+    "displayLocationBox": {
+      "automationName": "Standort der Anzeige"
+    },
+    "pairDisplay": {
+      "content": "Anzeige koppeln"
+    },
+    "button3": {
+      "content": "Speichern"
+    },
+    "textBlock16": {
+      "text": "Empfangsgerät"
+    },
+    "textBlock17": {
+      "text": "Am Empfangsgerät wechselt das Team mit Name und PIN statt mit Code. Die PIN gilt nur auf angemeldeten Empfangsgeräten und nur für Personen mit Zugang an diesem Standort."
+    },
+    "button4": {
+      "content": "Kein Empfangsgerät mehr"
+    },
+    "textBlock18": {
+      "text": "Name des Geräts"
+    },
+    "textBlock19": {
+      "text": "Standort"
+    },
+    "textBlock20": {
+      "text": "Abmelden ohne Eingabe nach"
+    },
+    "deviceNameBox": {
+      "automationName": "Name des Geräts"
+    },
+    "deviceLocationBox": {
+      "automationName": "Standort"
+    },
+    "comboBox3": {
+      "automationName": "Abmelden ohne Eingabe nach"
+    },
+    "button5": {
+      "content": "Diesen PC als Empfangsgerät anmelden"
+    },
+    "sharedDeviceText": "Dieser PC ist Empfangsgerät „{{name}}“ in {{locationName}}. Nach {{idleMinutes}} Minuten ohne Eingabe meldet die App ab.",
+    "deviceNameError": "Bitte einen Namen für das Gerät eintragen.",
+    "deviceLocationError": "Bitte einen Standort wählen.",
+    "deviceError": "Die Geräteänderung konnte auf diesem PC nicht gespeichert werden. Prüfen Sie den lokalen Speicher.",
+    "newTerminalNameError": "Bitte einen Namen eintragen.",
+    "newTerminalLocationError": "Bitte einen Standort wählen.",
+    "newTerminalAddressError": "Bitte die Adresse des Terminals eintragen, z. B. 192.168.1.50:20007.",
+    "terminalText": "„{{name}}“ angelegt und ausgewählt. Mit „Speichern“ steuert dieser PC das Terminal an.",
+    "text": "Terminal entfernen?",
+    "text2": "„{{name}}“ steht danach an keinem PC und in keiner Kassa mehr zur Wahl; bisherige Zahlungen bleiben.",
+    "displayCodeError": "Bitte den Code vom Bildschirm eintragen.",
+    "displayNameError": "Bitte einen Namen für die Anzeige eintragen.",
+    "displayLocationError": "Bitte einen Standort wählen.",
+    "displayText": "„{{name}}“ gekoppelt. Die Anzeige zeigt den Tag in wenigen Sekunden.",
+    "text3": "Kopplung aufheben?",
+    "text4": "„{{name}}“ meldet sich ab und zeigt wieder einen Code. Zum erneuten Anzeigen den Code hier wieder koppeln.",
+    "text5": "Kopplung aufheben",
+    "displayText2": "Kopplung von „{{name}}“ aufgehoben.",
+    "savedText": "Gespeichert für diesen PC.",
+    "printerText": "Erst die Adresse des Druckers eintragen.",
+    "printerText2": "Probedruck geschickt.",
+    "terminalChoiceTitle": "Keines (Karte am eigenständigen Gerät oder anderer PC)",
+    "terminalRemoved": "„{{name}}“ entfernt.",
+    "terminalAddressExample": "z. B. 192.168.1.50:20007",
+    "widthCharacters_one": "{{count}} Zeichen",
+    "widthCharacters_other": "{{count}} Zeichen",
+    "unpairDisplayName": "Kopplung der Anzeige {{value}} aufheben",
+    "idleMinutes_one": "{{count}} Minute",
+    "idleMinutes_other": "{{count}} Minuten"
+  },
+  "printer": {
+    "unreachable": "Bondrucker unter {{address}} nicht erreichbar.",
+    "noResponse": "Der Bondrucker unter {{address}} antwortet nicht. Papier und Deckel prüfen, den Drucker aus- und wieder einschalten.",
+    "failed": "Der Bondrucker hat nicht gedruckt (Code {{code}}).",
+    "timeout": "Der Bondrucker unter {{address}} hat nicht rechtzeitig geantwortet. Vor dem erneuten Drucken am Drucker nachsehen, ob der Bon gedruckt ist.",
+    "invalidAddress": "Die Adresse „{{address}}“ des Bondruckers ist ungültig. Nur die IP-Adresse oder den Namen eintragen, ohne „https://“.",
+    "testPrint": "Probedruck"
+  },
+  "recovery": {
+    "title": "Empfangsgerät neu anmelden",
+    "message": "Wählen Sie den Standort dieses PCs und die Zeit bis zur Abmeldung ohne Eingabe.",
+    "confirm": "Gerät anmelden",
+    "nameMissing": "Bitte einen Namen für das Gerät eintragen.",
+    "locationMissing": "Bitte einen Standort wählen.",
+    "notConfirmed": "Die Neuanmeldung des Geräts konnte nicht bestätigt werden.",
+    "storeNotConfirmed": "Der Gerätestand konnte auf diesem PC nicht bestätigt werden. Prüfen Sie den lokalen Speicher und versuchen Sie es erneut."
+  },
+  "terminal": {
+    "protocolZvt": "ZVT (Deutschland, Österreich; meist Port 20007)",
+    "protocolOpi": "OPI (z. B. Worldline, Schweiz; meist Port 20002)",
+    "waiting": "Wartet auf Zahlungen.",
+    "payment": {
+      "running": "Zahlung {{amount}} läuft am Terminal …",
+      "done": "Zahlung {{amount}} genehmigt.",
+      "notDone": "Zahlung {{amount}} nicht genehmigt.",
+      "interrupted": "Verbindung zum Terminal während der Zahlung über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren."
+    },
+    "reversal": {
+      "running": "Storno {{amount}} läuft am Terminal …",
+      "done": "Storno {{amount}} storniert.",
+      "notDone": "Storno {{amount}} nicht storniert.",
+      "interrupted": "Verbindung zum Terminal während des Stornos über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren."
+    },
+    "refund": {
+      "running": "Gutschrift {{amount}} läuft am Terminal: bitte die Karte des Gastes vorlegen …",
+      "done": "Gutschrift {{amount}} gutgeschrieben.",
+      "notDone": "Gutschrift {{amount}} nicht gutgeschrieben.",
+      "interrupted": "Verbindung zum Terminal während der Gutschrift über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen."
+    },
+    "reportFailed": "Ergebnis konnte nicht gemeldet werden: {{error}}"
+  }
+}

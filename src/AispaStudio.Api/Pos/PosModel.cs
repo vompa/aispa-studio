@@ -23,6 +23,9 @@ internal static class PosModel
         Name = "Erlöse Produkte",
     };
 
+    /// <summary>Text der steuerfreien Zeile, mit der die Kassa in der Schweiz Barzahlungen auf 5 Rappen rundet; Auswertungen erkennen sie daran.</summary>
+    public const string CashRoundingDescription = "Rundungsdifferenz (5 Rappen)";
+
     public static readonly RevenueAccount MultiPurposeVouchers = new()
     {
         Id = new("0199f000-0000-7000-8000-000000003600"),

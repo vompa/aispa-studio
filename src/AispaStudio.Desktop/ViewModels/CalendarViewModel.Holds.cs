@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -48,10 +49,10 @@ public partial class CalendarViewModel
         {
             var when = DayLayout.ShortDayTime(hold.Start, _zone);
             var open = hold.MailId is { } mailId && InboxRequested is { } request ? () => _ = request(mailId) : (Action?)null;
-            all.Add(Message(state, $"hold:{hold.AppointmentId}", MessageKind.Hold, MessageSeverity.Warning, "Gast hat sich nicht gemeldet",
-                $"{hold.CustomerName}: {hold.TreatmentName}, {when} ist vorgemerkt. Bestätigen oder freigeben.", $"{hold.CustomerName} hat sich nicht gemeldet",
+            all.Add(Message(state, $"hold:{hold.AppointmentId}", MessageKind.Hold, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message12),
+                T(TextKeys.Keys.Calendar.View.Message13, new { customerName = hold.CustomerName, treatmentName = hold.TreatmentName, when }), T(TextKeys.Keys.Calendar.View.Message14, new { customerName = hold.CustomerName }),
                 trigger: hold.RemindAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture), since: hold.RemindAt,
-                actionLabel: "Zur Anfrage", action: open));
+                actionLabel: T(TextKeys.Keys.Calendar.View.Message15), action: open));
         }
     }
 }

@@ -74,6 +74,19 @@ public sealed class InboxAndWaitlistTests
         Assert.Equal("Vorschlag", detail.StatusText);
     }
 
+    [Theory]
+    [InlineData(99, false)]
+    [InlineData(100, true)]
+    public async Task Ab_100_erledigten_steht_dass_aeltere_fehlen(int done, bool hint)
+    {
+        var mails = Enumerable.Range(0, done).Select(_ => Summary(Guid.NewGuid(), InboundMailStatus.Booked))
+            .Append(Summary(MailId, InboundMailStatus.NeedsReview)).ToList();
+
+        var vm = await OpenAsync(Api().On("GET /api/inbox", mails));
+
+        Assert.Equal(hint, vm.OlderDoneHidden);
+    }
+
     [Fact]
     public async Task Antwort_erst_speichern_dann_senden_und_bis_gesendet_nachfragen()
     {

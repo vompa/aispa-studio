@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Api.Roster;
@@ -131,6 +132,24 @@ public sealed class TimeTrackingTests(ApiFixture fixture)
         Assert.Equal(35m, preview.Lines.Single(l => l.EmployeeId == spa.Anna.Id && l.Item == PayrollItem.Hours).Quantity);
         Assert.Equal(40m, preview.Lines.Single(l => l.EmployeeId == spa.Ben.Id && l.Item == PayrollItem.Hours).Quantity);
         Assert.Contains(preview.Warnings, w => w.StartsWith("An 9 Diensttagen wurde nicht gestempelt", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Stunden_in_Hinweisen_stehen_mit_Komma_auch_bei_anderer_Systemsprache()
+    {
+        (TimeSpan, TimeSpan)[] day = [(TimeSpan.FromHours(8), TimeSpan.FromHours(12.5)), (TimeSpan.FromHours(13), TimeSpan.FromHours(23))];
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            var warnings = WorkingTime.DayWarnings(day, null, WorkingTimeRules.Austria, checkBreaks: true);
+
+            Assert.Contains("Mehr als 10 Stunden Arbeitszeit (14,5 h).", warnings);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]

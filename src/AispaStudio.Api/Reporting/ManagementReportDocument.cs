@@ -32,6 +32,13 @@ internal sealed record ManagementReportDocument(
     public const string InsightsName = "Das fällt auf";
     public const string ComparisonNoteName = "Hinweis zum Vergleich";
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
+    public const string LaborCostsName = "Lohnkosten";
+    public const string OpenVouchersName = "Offene Gutscheine";
+    public const string LateCancellationsName = "Stornos unter 24 Stunden";
+    public const string SickLeaveName = "Krankenstand";
+    public const string TaxByRateName = "Umsatzsteuer je Satz";
+    public const string NotTaxableName = "Nicht steuerbar";
+    public const string CashDifferencesName = "Kassendifferenz je Tag";
     public const string LossesByEmployeeName = "No-Shows, Stornos je Person";
     public const string LossesByTreatmentName = "No-Shows, Stornos je Behandlung";
     public const string RoomLoadAheadName = "Räume, nächste 14 Tage";
@@ -41,7 +48,7 @@ internal sealed record ManagementReportDocument(
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
     /// <param name="guests">Gästenamen (beste und abwandernde Gäste) nur mit dem Recht der Kundenliste; sonst fehlt das Blatt.</param>
-    /// <param name="benchmark">Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist.</param>
+    /// <param name="benchmark">Vergleich mit anderen Spas; null ohne eingeschaltetes Modul oder wenn die Ausgabe ihn nicht verlangt.</param>
     /// <param name="aiSummary">KI-Auswertung, wenn gewählt und vorhanden; steht nur mit <paramref name="aiNotice"/> im Dokument.</param>
     /// <param name="analysis">Die übernommene KI-Auswertung („Mit KI auswerten“, T-096 E2) mit Hinweis, wenn die Person sie in den Bericht übernommen hat.</param>
     /// <param name="dashboard">Ausgabe aus der Maske: dazu „Das fällt auf“ (statt der Warnungen), die Ausfall-Tabellen je Person und Behandlung, die Raumauslastung der nächsten 14 Tage und, mit <paramref name="guests"/>, die Gästetabellen. Die Mail lässt es aus.</param>
@@ -145,6 +152,12 @@ internal sealed record ManagementReportDocument(
         return new ManagementReportDocument(header, "Management-Bericht", period, comparison, facts, sections, texts);
     }
 
+    /// <summary>
+    /// Die Abschnitte in der Reihenfolge von PDF und Word: die langen Listen je Gast und Gutschein stehen am Ende (T-254, B2). Die Arbeitsmappe behält <see cref="Sections"/>.
+    /// </summary>
+    public IEnumerable<ExportTable> PrintSections() =>
+        Sections.OrderBy(s => s.Name is GuestsName or OpenVouchersName or LostGuestsName or GuestsWithoutFollowUpName);
+
     /// <summary>Die Hinweise als Tabelle (Art, Text) für die Arbeitsmappe; der KI-Hinweis steht als eigene Zeile direkt unter dem KI-Text.</summary>
     public ExportTable NotesTable() => new(NotesName,
         [new("Art", ColumnKind.Text), new("Text", ColumnKind.Text)],
@@ -243,7 +256,7 @@ internal sealed record ManagementReportDocument(
             columns.Add(new("Umsatz brutto", ColumnKind.Money, ColumnHint.Bar));
         }
 
-        var top = (report.TopGuests ?? []).Select(g => Row(amounts, ["Beste Gäste", g.Name, g.Visits, null], [g.Spent], []));
+        var top = (report.TopGuests ?? []).Select(g => Row(amounts, ["Beste Gäste", g.Name, g.Visits, g.LastVisit], [g.Spent], []));
         var lapsing = (report.LapsingGuests ?? []).Select(g => Row(amounts, ["Abwandernde Stammgäste", g.Name, g.Visits, g.LastVisit], [null], []));
         return new ExportTable(GuestsName, columns, [.. top, .. lapsing]);
     }
@@ -253,6 +266,62 @@ internal sealed record ManagementReportDocument(
     {
         yield return Losses(LossesByEmployeeName, "Name", report.LossesByEmployee, amounts);
         yield return Losses(LossesByTreatmentName, "Behandlung", report.LossesByTreatment, amounts);
+        if (report.LaborCosts is { Count: > 0 } wages)
+        {
+            yield return new ExportTable(LaborCostsName,
+                [new("Name", ColumnKind.Text), new("Eingetragene Stunden", ColumnKind.Number), new("Arbeitgeberkosten je Stunde", ColumnKind.Money), new("Lohnkosten", ColumnKind.Money)],
+                [.. wages.Select(w => new object?[] { w.Name, w.Hours, w.HourlyCost, w.Cost })]);
+        }
+
+        if (report.TaxByRate is { Count: > 0 } taxes)
+        {
+            yield return new ExportTable(TaxByRateName,
+                [new("Steuersatz", ColumnKind.Percent), new("Netto", ColumnKind.Money), new("Umsatzsteuer", ColumnKind.Money), new("Brutto", ColumnKind.Money)],
+                [.. taxes.Select(t => new object?[] { t.Percent, t.Net, t.Tax, t.Gross })]);
+        }
+
+        if (report.NotTaxable is { Count: > 0 } notTaxable)
+        {
+            yield return new ExportTable(NotTaxableName,
+                [new("Art", ColumnKind.Text), new("Betrag", ColumnKind.Money)],
+                [.. notTaxable.Select(n => new object?[] { n.Label, n.Amount })]);
+        }
+
+        if (report.CashDifferences is { Count: > 0 } differences)
+        {
+            yield return new ExportTable(CashDifferencesName,
+                [new("Tag", ColumnKind.Date), new("Abschlüsse", ColumnKind.Number), new("Überschuss", ColumnKind.Money), new("Fehlbetrag", ColumnKind.Money), new("Saldo", ColumnKind.Money)],
+                [.. differences.Select(d => new object?[] { d.Date, d.Closings, d.Surplus, d.Shortfall, d.Balance })]);
+        }
+
+        if (report.OpenVouchers is { Rows.Count: > 0 } open)
+        {
+            var rows = open.Rows.Select(v => new object?[] { v.MaskedCode, v.Kind, v.SoldOn, v.ValidUntil, v.Expired ? "abgelaufen" : "offen", v.UnitsLeft, v.Balance }).ToList();
+            if (open.Count > open.Rows.Count)
+            {
+                rows.Add([$"und {open.Count - open.Rows.Count} weitere", null, null, null, null, null, open.Balance - open.Rows.Sum(v => v.Balance)]);
+            }
+
+            yield return new ExportTable(OpenVouchersName,
+                [new("Code", ColumnKind.Text), new("Art", ColumnKind.Text), new("Verkauft am", ColumnKind.Date), new("Gültig bis", ColumnKind.Date), new("Status", ColumnKind.Text),
+                    new("Offene Behandlungen", ColumnKind.Number), new("Restwert", ColumnKind.Money)],
+                rows);
+        }
+
+        if (report.LateCancellations is { } notice && notice.Late + notice.Earlier + notice.AfterStart + notice.Unknown + notice.Automatic > 0)
+        {
+            yield return new ExportTable(LateCancellationsName,
+                [new("Zeitpunkt der Absage", ColumnKind.Text), new("Termine", ColumnKind.Number)],
+                [["Unter 24 Stunden vor Beginn", notice.Late], ["24 Stunden oder früher", notice.Earlier], ["Erst nach Beginn eingetragen", notice.AfterStart], ["Zeitpunkt unbekannt", notice.Unknown], ["Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)", notice.Automatic]]);
+        }
+
+        if (report.SickLeave is { } sick)
+        {
+            yield return new ExportTable(SickLeaveName,
+                [new("Zeitraum", ColumnKind.Text), new("Krankenstandstage aller Personen", ColumnKind.Number)],
+                [["Im Zeitraum", sick.Days], ["Im Vergleichszeitraum", sick.PreviousDays]]);
+        }
+
         yield return new ExportTable(RoomLoadAheadName,
             [new("Datum", ColumnKind.Date), new("Auslastung", ColumnKind.Percent, ColumnHint.Bar), new("Termine", ColumnKind.Number)],
             [.. (report.RoomLoadAhead ?? []).Select(r => new object?[] { r.Date, (decimal)r.Utilization, r.Appointments })]);

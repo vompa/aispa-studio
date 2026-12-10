@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,26 +11,54 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Plattform einer Absenderregel in der Auswahl (<c>PLATFORM</c> in <c>SenderRulesSection.tsx</c>).</summary>
 public sealed record PlatformOption(SenderPlatform Value, string Label)
 {
+    public static IReadOnlyList<PlatformOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(SenderPlatform.Treatwell, "Treatwell"),
+            new(SenderPlatform.Other, text.Translate(TextKeys.Keys.Sender.Platform.Other)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Verarbeitung einer Absenderregel in der Auswahl (<c>HANDLING</c> in <c>SenderRulesSection.tsx</c>).</summary>
 public sealed record HandlingOption(SenderHandling Value, string Label)
 {
+    public static IReadOnlyList<HandlingOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(SenderHandling.Automatic, text.Translate(TextKeys.Keys.Sender.Handling.Automatic)),
+            new(SenderHandling.Suggest, text.Translate(TextKeys.Keys.Sender.Handling.Suggest)),
+            new(SenderHandling.Ignore, text.Translate(TextKeys.Keys.Sender.Handling.Ignore)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Eine Absenderregel in der Tabelle; jede Änderung an Plattform, Verarbeitung, Aktiv oder Notiz speichert die Zeile sofort.</summary>
-public sealed partial class SenderRuleRow : ObservableObject
+public sealed partial class SenderRuleRow : LocalizedViewModel
 {
     private readonly Func<SenderRuleRow, SenderRuleInput, Task> _changed;
     private bool _applying;
     private int _waiting;
     private SenderRuleDto _saved;
 
-    public SenderRuleRow(SenderRuleDto rule, Func<SenderRuleRow, SenderRuleInput, Task> changed, Func<SenderRuleRow, Task> delete)
+    public SenderRuleRow(SenderRuleDto rule, IReadOnlyList<PlatformOption> platforms, IReadOnlyList<HandlingOption> handlings, Func<SenderRuleRow, SenderRuleInput, Task> changed,
+        Func<SenderRuleRow, Task> delete, ITranslator? translator = null)
+        : base(translator, nameof(PlatformName), nameof(HandlingName), nameof(ActiveName), nameof(NoteName), nameof(DeleteName))
     {
+        _applying = true;
         _changed = changed;
+        Platforms = platforms;
+        Handlings = handlings;
+        Platform = platforms[0];
+        Handling = handlings[0];
         Id = rule.Id;
         Pattern = rule.Pattern;
         _saved = rule;
@@ -41,27 +70,32 @@ public sealed partial class SenderRuleRow : ObservableObject
 
     public string Pattern { get; }
 
+    /// <summary>Die Auswahllisten der Maske; <see cref="Platform"/> und <see cref="Handling"/> stammen daraus.</summary>
+    public IReadOnlyList<PlatformOption> Platforms { get; }
+
+    public IReadOnlyList<HandlingOption> Handlings { get; }
+
     public IAsyncRelayCommand DeleteCommand { get; }
 
     /// <summary>Die Regel ist gelöscht; ein noch laufender oder wartender Speichervorgang meldet nichts mehr.</summary>
     public bool IsRemoved { get; set; }
 
     /// <summary>Name für Screenreader zu Plattform und Verarbeitung (die Zeile nennt sonst nur den Typnamen).</summary>
-    public string PlatformName => $"Plattform von {Pattern}";
+    public string PlatformName => T(TextKeys.Keys.Sender.RuleRow.PlatformName, new { pattern = Pattern });
 
-    public string HandlingName => $"Verarbeitung von {Pattern}";
+    public string HandlingName => T(TextKeys.Keys.Sender.RuleRow.HandlingName, new { pattern = Pattern });
 
-    public string ActiveName => $"{Pattern} aktiv";
+    public string ActiveName => T(TextKeys.Keys.Sender.RuleRow.ActiveName, new { pattern = Pattern });
 
-    public string NoteName => $"Notiz zu {Pattern}";
+    public string NoteName => T(TextKeys.Keys.Sender.RuleRow.NoteName, new { pattern = Pattern });
 
-    public string DeleteName => $"Regel für {Pattern} löschen";
-
-    [ObservableProperty]
-    public partial PlatformOption Platform { get; set; } = SenderRulesViewModel.Platforms[0];
+    public string DeleteName => T(TextKeys.Keys.Sender.RuleRow.DeleteName, new { pattern = Pattern });
 
     [ObservableProperty]
-    public partial HandlingOption Handling { get; set; } = SenderRulesViewModel.Handlings[0];
+    public partial PlatformOption Platform { get; set; }
+
+    [ObservableProperty]
+    public partial HandlingOption Handling { get; set; }
 
     [ObservableProperty]
     public partial bool Active { get; set; }
@@ -97,8 +131,8 @@ public sealed partial class SenderRuleRow : ObservableObject
     private void Show(SenderRuleDto rule)
     {
         _applying = true;
-        Platform = SenderRulesViewModel.Platforms.First(p => p.Value == rule.Platform);
-        Handling = SenderRulesViewModel.Handlings.First(h => h.Value == rule.Handling);
+        Platform = Platforms.First(p => p.Value == rule.Platform);
+        Handling = Handlings.First(h => h.Value == rule.Handling);
         Active = rule.Active;
         Note = rule.Note ?? "";
         _applying = false;
@@ -131,27 +165,26 @@ public sealed partial class SenderRuleRow : ObservableObject
 /// Absenderregeln des Spas (ADR 0062), Teil der Maske „Postfach &amp; Nummern“ (R05 Slice 97) nach <c>SenderRulesSection.tsx</c>: welche Absender Buchungsplattformen sind und was mit
 /// ihren Mails geschieht. Die Tabelle ist eine eigene Speicherebene: Änderungen an einer Zeile gehen sofort an die API (PUT), unabhängig vom Formular des Postfachs.
 /// </summary>
-public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
+public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTarget
 {
     private readonly IWorkstationApi _api;
     private readonly Func<ConfirmRequest, Task<ConfirmResult>> _ask;
     private Task _pending = Task.CompletedTask;
 
-    public SenderRulesViewModel(IWorkstationApi api, Func<ConfirmRequest, Task<ConfirmResult>> ask)
+    public SenderRulesViewModel(IWorkstationApi api, Func<ConfirmRequest, Task<ConfirmResult>> ask, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _ask = ask;
+        Platforms = PlatformOption.For(Translator);
+        Handlings = HandlingOption.For(Translator);
+        NewPlatform = Platforms[0];
+        NewHandling = Handlings[0];
     }
 
-    public static IReadOnlyList<PlatformOption> Platforms { get; } =
-        [new(SenderPlatform.Treatwell, "Treatwell"), new(SenderPlatform.Other, "Andere Plattform")];
+    public IReadOnlyList<PlatformOption> Platforms { get; }
 
-    public static IReadOnlyList<HandlingOption> Handlings { get; } =
-    [
-        new(SenderHandling.Automatic, "Buchung automatisch übernehmen"),
-        new(SenderHandling.Suggest, "Nur als Vorschlag in den Posteingang"),
-        new(SenderHandling.Ignore, "Ignorieren"),
-    ];
+    public IReadOnlyList<HandlingOption> Handlings { get; }
 
     public ObservableCollection<SenderRuleRow> Rules { get; } = [];
 
@@ -179,10 +212,10 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
     partial void OnNewPatternChanged(string value) => PatternError = null;
 
     [ObservableProperty]
-    public partial PlatformOption NewPlatform { get; set; } = Platforms[0];
+    public partial PlatformOption NewPlatform { get; set; }
 
     [ObservableProperty]
-    public partial HandlingOption NewHandling { get; set; } = Handlings[0];
+    public partial HandlingOption NewHandling { get; set; }
 
     [ObservableProperty]
     public partial string NewNote { get; set; } = "";
@@ -212,7 +245,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.GetAsync<List<SenderRuleDto>>("api/intake/sender-rules").ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
-            LoadError = result.Error ?? "Die Absenderregeln wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotLoaded);
             return;
         }
 
@@ -232,7 +265,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
     {
         if (NewPattern.Trim().Length == 0)
         {
-            PatternError = "Bitte eine Adresse oder Domain eintragen, z. B. plattform.example.";
+            PatternError = T(TextKeys.Keys.Sender.Rules.Error.PatternMissing);
             FocusTarget = PatternField;
             return;
         }
@@ -241,7 +274,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.PostAsync<SenderRuleDto>("api/intake/sender-rules", input).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            Notify(result.Error ?? "Die Regel wurde nicht angelegt.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotCreated), InfoBarSeverity.Error);
             return;
         }
 
@@ -254,11 +287,11 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
 
         NewPattern = "";
         NewNote = "";
-        Notify($"Regel für {created.Pattern} angelegt.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Sender.Rules.Message.Created, new { pattern = created.Pattern }), InfoBarSeverity.Success);
         Refresh();
     }
 
-    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync);
+    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, Platforms, Handlings, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync, Translator);
 
     /// <summary>Die PUT-Aufrufe der Zeilen laufen nacheinander; jeder schickt den Stand der Zeile zu seiner Zeit.</summary>
     private Task Enqueue(Func<Task> work)
@@ -295,13 +328,13 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        Notify(result.Error ?? "Die Regel wurde nicht gespeichert.", InfoBarSeverity.Error);
+        Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotSaved), InfoBarSeverity.Error);
     }
 
     private async Task DeleteAsync(SenderRuleRow row)
     {
-        var answer = await _ask(new ConfirmRequest("Regel löschen?",
-            $"Mails von {row.Pattern} bearbeitet die Terminannahme danach wieder wie normale Anfragen.", "Löschen")).ConfigureAwait(true);
+        var answer = await _ask(new ConfirmRequest(T(TextKeys.Keys.Sender.Rules.Delete.Title),
+            T(TextKeys.Keys.Sender.Rules.Delete.Message, new { pattern = row.Pattern }), T(TextKeys.Keys.Common.Action.Delete))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -310,13 +343,13 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.DeleteAsync<object>($"api/intake/sender-rules/{row.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Die Regel wurde nicht gelöscht.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotDeleted), InfoBarSeverity.Error);
             return;
         }
 
         row.IsRemoved = true;
         Rules.Remove(row);
-        Notify($"Regel für {row.Pattern} gelöscht.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Sender.Rules.Message.Deleted, new { pattern = row.Pattern }), InfoBarSeverity.Success);
         Refresh();
     }
 

@@ -112,7 +112,7 @@ internal static class VoucherListDocument
                     new("Code", 2.75), new("Art", 1.65), new("Ausgestellt", 1.4), new($"Ausgangswert\n{data.Currency}", 1.65, DocumentAlign.Right), new($"Restwert\n{data.Currency}", 1.2, DocumentAlign.Right),
                     new("Gültig bis", 1.3, DocumentAlign.Center), new("Status", 1.45), new("Käufer", 2.3), new("Empfänger", 2.3), new("Kanal", 0.85), new("Versand", 2.75),
                 ],
-                data.Entries.Select(e => Row(e, today, header.Zone)),
+                data.Entries.Select(e => Row(e, today, header.Zone, data.Currency)),
                 compact: true);
         }
 
@@ -123,15 +123,15 @@ internal static class VoucherListDocument
         return pdf.Build();
     }
 
-    private static DocumentRow Row(Entry entry, DateOnly today, TimeZoneInfo zone)
+    private static DocumentRow Row(Entry entry, DateOnly today, TimeZoneInfo zone, string currency)
     {
         var voucher = entry.Voucher;
         return DocumentRow.Of(
             voucher.Code,
             Kind(entry),
             DocumentBuilder.Date(voucher.CreatedAt, zone),
-            DocumentBuilder.Money(voucher.InitialValue),
-            DocumentBuilder.Money(voucher.Balance),
+            DocumentBuilder.Money(voucher.InitialValue, currency),
+            DocumentBuilder.Money(voucher.Balance, currency),
             voucher.ValidUntil is { } until ? DocumentBuilder.Date(until) : Dash,
             StateText(StateOf(voucher, today)),
             entry.Buyer ?? Dash,
@@ -194,10 +194,10 @@ internal static class VoucherListDocument
     {
         var open = data.Entries.Where(e => StateOf(e.Voucher, today) == State.Active).ToList();
         var expired = data.Entries.Where(e => StateOf(e.Voucher, today) == State.Expired && e.Voucher.Balance > 0).ToList();
-        yield return ("Offene Restwerte (Verbindlichkeit)", $"{data.Currency} {DocumentBuilder.Money(open.Sum(e => e.Voucher.Balance))} aus {open.Count} aktiv{(open.Count == 1 ? "em Gutschein" : "en Gutscheinen")}");
+        yield return ("Offene Restwerte (Verbindlichkeit)", $"{data.Currency} {DocumentBuilder.Money(open.Sum(e => e.Voucher.Balance), data.Currency)} aus {open.Count} aktiv{(open.Count == 1 ? "em Gutschein" : "en Gutscheinen")}");
         if (expired.Count > 0)
         {
-            yield return ("Abgelaufen, noch nicht ausgebucht", $"{data.Currency} {DocumentBuilder.Money(expired.Sum(e => e.Voucher.Balance))} aus {expired.Count} {(expired.Count == 1 ? "Gutschein" : "Gutscheinen")}");
+            yield return ("Abgelaufen, noch nicht ausgebucht", $"{data.Currency} {DocumentBuilder.Money(expired.Sum(e => e.Voucher.Balance), data.Currency)} aus {expired.Count} {(expired.Count == 1 ? "Gutschein" : "Gutscheinen")}");
         }
     }
 

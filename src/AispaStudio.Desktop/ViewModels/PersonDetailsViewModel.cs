@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,7 +14,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Qualifikationen (eigener Reiter): vollständiger Name, Name im Haus, Farbe im Kalender, „Für Gäste mit Wunsch“, Sprachen und Wochenarbeitszeiten.
 /// Gespeichert wird mit der Leiste der Karte; ausgeschiedene Personen sind nur lesbar.
 /// </summary>
-public sealed partial class PersonDetailsViewModel : ViewModelBase
+public sealed partial class PersonDetailsViewModel : LocalizedViewModel
 {
     public const string NameField = "name";
 
@@ -29,7 +30,8 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
     private readonly Action _changed;
     private bool _applying;
 
-    public PersonDetailsViewModel(EmployeeDto? employee, IReadOnlyList<LocationDto> locations, Action changed, bool isReadOnly = false)
+    public PersonDetailsViewModel(EmployeeDto? employee, IReadOnlyList<LocationDto> locations, Action changed, bool isReadOnly = false, ITranslator? translator = null)
+        : base(translator, nameof(FreeDaysText))
     {
         _locations = [.. locations.Select(l => new Choice(l.Id, l.Name))];
         _changed = changed;
@@ -54,8 +56,12 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ColorSwatch))]
     public partial string Color { get; set; } = DefaultColor;
 
+    public IReadOnlyList<PersonGenderChoice> Genders => field ??= PersonGenderChoice.For(Translator);
+
+    private IReadOnlyList<WorkDayChoice> WorkDays => field ??= WorkDayChoice.For(Translator);
+
     [ObservableProperty]
-    public partial PersonGenderChoice Gender { get; set; } = PersonGenderChoice.All[0];
+    public partial PersonGenderChoice Gender { get; set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<LanguageOption> Languages { get; private set; } = [];
@@ -70,8 +76,8 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
         get
         {
             var worked = WorkingHours.Select(h => h.Day.Day).ToHashSet();
-            var free = WorkDayChoice.All.Where(d => !worked.Contains(d.Day)).Select(d => d.Label).ToList();
-            return free.Count == 0 ? "" : $"Frei: {string.Join(", ", free)}";
+            var free = WorkDays.Where(d => !worked.Contains(d.Day)).Select(d => d.Label).ToList();
+            return free.Count == 0 ? "" : T(TextKeys.Keys.Person.Details.FreeDays, new { days = string.Join(", ", free) });
         }
     }
 
@@ -95,7 +101,7 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
             return true;
         }
 
-        NameError = "Der Name der Person fehlt. Trage den vollständigen Namen ein.";
+        NameError = T(TextKeys.Keys.Person.Details.NameError);
         FocusTarget = NameField;
         return false;
     }
@@ -115,13 +121,13 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
         PreferredName = employee?.PreferredName ?? "";
         _savedColor = employee?.Color ?? DefaultColor;
         Color = _savedColor;
-        Gender = PersonGenderChoice.All.First(g => g.Gender == employee?.Gender);
+        Gender = Genders.First(g => g.Gender == employee?.Gender);
         var languages = employee?.Languages ?? [];
         Languages = [.. GuestLanguages.All.Select(l => new LanguageOption(l.Code, l.Name, languages.Contains(l.Code), Changed))];
         WorkingHours.Clear();
         foreach (var hours in employee?.WorkingHours ?? [])
         {
-            WorkingHours.Add(new WorkingHoursRow(hours, _locations, Changed, Remove));
+            WorkingHours.Add(new WorkingHoursRow(hours, _locations, Changed, Remove, Translator));
         }
 
         NameError = null;
@@ -135,11 +141,11 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
     {
         var last = WorkingHours.Count > 0 ? WorkingHours[^1] : null;
         var taken = WorkingHours.Select(h => h.Day.Day).ToHashSet();
-        var start = last is null ? 0 : WorkDayChoice.All.ToList().FindIndex(d => d.Day == last.Day.Day) + 1;
-        var day = Enumerable.Range(start, WorkDayChoice.All.Count).Select(i => WorkDayChoice.All[i % WorkDayChoice.All.Count]).FirstOrDefault(d => !taken.Contains(d.Day))
-            ?? WorkDayChoice.All[0];
+        var start = last is null ? 0 : WorkDays.ToList().FindIndex(d => d.Day == last.Day.Day) + 1;
+        var day = Enumerable.Range(start, WorkDays.Count).Select(i => WorkDays[i % WorkDays.Count]).FirstOrDefault(d => !taken.Contains(d.Day))
+            ?? WorkDays[0];
         var location = last?.Location?.Id ?? _locations[0].Id ?? Guid.Empty;
-        WorkingHours.Add(new WorkingHoursRow(new WorkingHours(location, day.Day, last?.Start ?? new(9, 0), last?.End ?? new(17, 0)), _locations, Changed, Remove));
+        WorkingHours.Add(new WorkingHoursRow(new WorkingHours(location, day.Day, last?.Start ?? new(9, 0), last?.End ?? new(17, 0)), _locations, Changed, Remove, Translator));
         Changed();
     }
 

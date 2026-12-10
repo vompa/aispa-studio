@@ -406,7 +406,7 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
         return await MoveAsync(id, move, ct, restore: true, check: check, keepConfirmation: start is null);
     }
 
-    /// <param name="byBusiness">Der Betrieb sagt ab (Schließzeit, ADR 0073): nie eine Ausfallgebühr, die Anzahlung ist zu erstatten.</param>
+    /// <param name="byBusiness">Der Betrieb sagt ab (Schließzeit, ADR 0073, oder „Spa sagt ab“, ADR 0047): nie eine Ausfallgebühr, die Anzahlung ist zu erstatten.</param>
     public async Task<BookingOutcome> CancelAsync(Guid id, string? reason, CancellationToken ct, bool byBusiness = false, uint? expectedVersion = null)
     {
         var appointment = await LoadAsync(id, ct);

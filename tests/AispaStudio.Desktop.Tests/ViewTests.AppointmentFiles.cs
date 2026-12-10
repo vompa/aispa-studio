@@ -46,7 +46,7 @@ public sealed partial class ViewTests
         await Pump();
         Assert.True(main.DialogHost.HasDialog);
         var texts = card.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
-        Assert.Contains(AppointmentListDialogViewModel.EndBeforeStart, texts);
+        Assert.Contains(UiText.T("calendar.appointmentList.endBeforeStart"), texts);
 
         main.DialogHost.Current!.CancelCommand.Execute(null);
         Assert.False((await asking).IsConfirmed);

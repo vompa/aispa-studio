@@ -120,12 +120,14 @@ public sealed class DocumentBuilderTests
     public void Eine_schmale_Tabelle_setzt_die_Zeilen_klein_und_bricht_dadurch_seltener_um()
     {
         DocumentColumn[] columns = [new("Name", 1), new("Rest", 21)];
-        DocumentRow[] rows = [DocumentRow.Of("Muster", "")];
+        DocumentRow[] rows = [DocumentRow.Of("Muster", string.Join(' ', Enumerable.Repeat("Muster", 100)))];
         var normal = new DocumentBuilder(PaperFormat.A4Landscape, Header).Table(columns, rows).Build();
         var compact = PdfText.Keep(new DocumentBuilder(PaperFormat.A4Landscape, Header).Table(columns, rows, compact: true).Build(), "builder-tabelle-klein");
 
-        Assert.DoesNotContain("Muster", PdfText.Text(normal).Split('\n'));
+        // Das Wort in der schmalen Spalte bleibt in beiden Größen ganz; die kleine Schrift braucht für den langen Text weniger Zeilen.
+        Assert.Contains("Muster", PdfText.Text(normal).Split('\n'));
         Assert.Contains("Muster", PdfText.Text(compact).Split('\n'));
+        Assert.True(PdfText.Text(compact).Split('\n').Length < PdfText.Text(normal).Split('\n').Length);
     }
 
     [Fact]

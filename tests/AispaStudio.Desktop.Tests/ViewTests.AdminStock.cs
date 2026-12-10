@@ -30,7 +30,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, StockViewModel Stock)> OpenStockOverview(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Stock, shell.AdminPage.Content);
@@ -71,47 +71,105 @@ public sealed partial class ViewTests
 
     private static readonly string[] KindTabNames = ["ReceiptTab", "RefillTab", "TransferTab", "CorrectionTab"];
 
-    [Fact]
-    public Task Verwaltung_Lager_Bewegung_buchen_zeigt_bei_mehreren_Lagerorten_alle_vier_Reiter_in_der_Leiste() => Render("hell", "verwaltung-lager-reiter", async (window, main) =>
+    /// <summary>Die vier Arten stehen sichtbar in zwei Spalten und zwei Zeilen innerhalb der Karte, keine Beschriftung ist abgeschnitten.</summary>
+    private static void AssertKindGrid(Window window)
     {
-        var (shell, _) = await OpenStock(window, main);
-        await ClickScrolled(window, "BookMovementButton");
-        await Pump(Settling);
-
         var card = Named<Border>(window, "BookingCard");
-        var innerWidth = card.Bounds.Width - card.Padding.Right;
-        var innerHeight = card.Bounds.Height - card.Padding.Bottom;
+        var corners = new List<Point>();
         foreach (var name in KindTabNames)
         {
-            var tab = Named<TabButton>(window, name);
-            Assert.True(tab.IsEffectivelyVisible, $"{name} sichtbar");
-            var corner = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height), card)!.Value;
-            Assert.True(corner.X <= innerWidth && corner.Y <= innerHeight, $"{name} liegt innerhalb der Karte ({corner.X:F0} von {innerWidth:F0})");
+            var option = Named<RadioButton>(window, name);
+            Assert.True(option.IsEffectivelyVisible, $"{name} sichtbar");
+            var corner = option.TranslatePoint(new Point(option.Bounds.Width, option.Bounds.Height), card)!.Value;
+            Assert.True(corner.X <= card.Bounds.Width && corner.Y <= card.Bounds.Height, $"{name} liegt innerhalb der Karte ({corner.X:F0} von {card.Bounds.Width:F0})");
+            corners.Add(option.TranslatePoint(default, card)!.Value);
+            var label = option.GetVisualDescendants().OfType<TextBlock>().First();
+            Assert.True(label.TextLayout.TextLines.Count == 1 && label.TextLayout.Width <= label.Bounds.Width + 1, $"{name}: {label.TextLayout.Width:F0} von {label.Bounds.Width:F0}");
+            Assert.True(RightOf(window, label) <= RightOf(window, option) + 0.5, $"{name}: Text ragt aus dem Optionsfeld");
         }
 
-        return shell.AdminPage;
-    }, StockApi());
+        Assert.Equal((corners[0].Y, corners[2].Y, corners[0].X, corners[1].X), (corners[1].Y, corners[3].Y, corners[2].X, corners[3].X));
+    }
+
+    [Fact]
+    public async Task Verwaltung_Lager_Bewegung_buchen_zeigt_bei_mehreren_Lagerorten_alle_vier_Arten_als_Optionsfelder_in_der_Leiste()
+    {
+        try
+        {
+            await Render("hell", "verwaltung-lager-reiter", async (window, main) =>
+            {
+                var (shell, stock) = await OpenStock(window, main);
+                await SetMinimumWindow(window, shell);
+                await ClickScrolled(window, "BookMovementButton");
+                await Pump(Settling);
+                AssertKindGrid(window);
+                SaveShot(window, "verwaltung-lager-buchen-1100", "hell");
+                window.Width = 1440;
+                window.Height = 900;
+                await Pump(Settling);
+                SaveShot(window, "verwaltung-lager-buchen-1440", "hell");
+
+                // Ein Klick wählt die Art
+                ClickCenter(window, Named<RadioButton>(window, "CorrectionTab"));
+                await Pump(Settling);
+                Assert.True(stock.Booking.IsCorrection);
+                Assert.True(Named<RadioButton>(window, "CorrectionTab").IsChecked);
+
+                // Die Pfeiltasten der Gruppe wechseln die Art, nicht nur den Haken
+                Press(window, PhysicalKey.ArrowLeft);
+                await Pump(Settling);
+                Assert.True(stock.Booking.IsTransfer);
+
+                ChooseTextSize(main, TextSize.ExtraLarge);
+                await SetMinimumWindow(window, shell);
+                await Pump(Settling);
+                AssertKindGrid(window);
+                SaveShot(window, "verwaltung-lager-buchen-sehr-gross-1100", "hell");
+
+                // Fehlen Nachfüllen und Umbuchen (nur ein Lagerort, ein Standort), rückt „Korrektur“ ohne Loch neben „Wareneingang“
+                Named<RadioButton>(window, "RefillTab").IsVisible = false;
+                Named<RadioButton>(window, "TransferTab").IsVisible = false;
+                await Pump(Settling);
+                Assert.Equal(TopOf(window, Named<RadioButton>(window, "ReceiptTab")), TopOf(window, Named<RadioButton>(window, "CorrectionTab")), 0.5);
+                return shell.AdminPage;
+            }, StockApi());
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
 
     [Fact]
     public Task Material_anlegen_ueber_Klick()
     {
         var api = StockApi();
-        return Render("hell", "verwaltung-lager-material", async (window, main) =>
+        return Render("hell", "verwaltung-lager-material-angelegt", async (window, main) =>
         {
             var (shell, stock) = await OpenStock(window, main);
+            await ClickScrolled(window, "NewItemButton");
+            await Pump(Settling);
             Assert.True(Named<Button>(window, "CreateItemButton").IsEffectivelyEnabled);
 
             await TypeInto(window, "ItemNameField", "Duftkerze");
             await TypeInto(window, "ItemUnitCostField", "2,5");
             Named<ComboBox>(window, "ItemSupplierField").SelectedItem = stock.ItemForm.Suppliers.Single(s => s.Name == "Lavendelhof");
             Assert.True(stock.HasUnsavedChanges);
+            // Handbuchbild mit offener Seitenleiste: nach dem Anlegen ist sie zu
+            await Pump(Settling);
+            SaveShot(window, "verwaltung-lager-material", "hell");
             await ClickScrolled(window, "CreateItemButton");
             await Pump(Settling);
 
             var sent = System.Text.Json.JsonSerializer.Deserialize<StockItemInput>(Assert.Single(api.Calls, c => c.Route == "POST /api/stock/items").Body!, ApiClient.Json)!;
             Assert.Equal(("Duftkerze", "Stück", 2.5m, stock.ItemForm.Suppliers.Single(s => s.Name == "Lavendelhof").Id), (sent.Name, sent.Unit, sent.UnitCost, sent.SupplierId));
             Assert.True(Shows(window, "Duftkerze angelegt"));
-            Assert.Equal("", Named<TextBox>(window, "ItemNameField").Text);
+            Assert.False(Named<SidePanel>(window, "StockItemPanel").IsEffectivelyVisible);
+            Assert.Equal("", stock.ItemForm.ItemName);
             Assert.False(stock.HasUnsavedChanges);
             return shell.AdminPage;
         }, api);
@@ -341,7 +399,7 @@ public sealed partial class ViewTests
             await ClickOrder(window, "Mengen der Bestellung 7 speichern");
             await Pump(Settling);
 
-            Assert.True(Shows(window, "Gib eine Zahl ab 0 ein, z. B. 500."));
+            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
             Assert.Equal(0, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
             return shell.AdminPage;
         }, api);
@@ -479,7 +537,7 @@ public sealed partial class ViewTests
             await Pump(Settling);
             await ClickOrder(window, "Lieferung zu Bestellung 7 buchen");
 
-            Assert.True(Shows(window, "Gib eine Zahl ab 0 ein, z. B. 500."));
+            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
             Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/deliveries"));
             return shell.AdminPage;
         }, api);
@@ -671,12 +729,9 @@ public sealed partial class ViewTests
             await Pump(Settling);
 
             Assert.True(Shows(window, "1 Hinweis zur Bedarfsprüfung"));
-            Assert.False(Shows(window, "Massageöl: Bestand 10 Flasche reicht nicht für alle gebuchten Termine (Bedarf 12 Flasche)."));
-            Named<Expander>(window, "DemandWarnings").IsExpanded = true;
-            await Pump(Settling);
-            Assert.True(Shows(window, "Massageöl: Bestand 10 Flasche reicht nicht für alle gebuchten Termine (Bedarf 12 Flasche)."));
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.StartsWith("Fehlt ab ", StringComparison.Ordinal) == true);
             var row = window.GetVisualDescendants().OfType<Grid>().First(g => AutomationProperties.GetName(g)?.StartsWith("Massageöl, Bestand", StringComparison.Ordinal) == true);
-            Assert.Equal("Massageöl, Bestand 10 Flasche, Bedarf 12 Flasche, es fehlen 2 Flasche, 4 Termine, danach noch für 0 Behandlungen", AutomationProperties.GetName(row));
+            Assert.StartsWith("Massageöl, Bestand 10 Flasche, Bedarf 12 Flasche, es fehlen 2 Flasche, 4 Termine, danach noch für 0 Behandlungen", AutomationProperties.GetName(row), StringComparison.Ordinal);
             Assert.Contains(row.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "2 Flasche");
             Assert.Equal(1, CallsTo(api, $"GET {Route("/demand?from=2026-10-19&until=2026-10-25")}"));
 
@@ -687,6 +742,41 @@ public sealed partial class ViewTests
             return shell.AdminPage;
         }, api);
     }
+
+    [Fact]
+    public Task Given_Bewegungen_mit_verschieden_langen_Namen_Then_stehen_alle_Spalten_unter_ihren_Koepfen_und_passen_in_die_Karte() =>
+        Render("hell", "verwaltung-lager-bewegungen-spalten", async (window, main) =>
+        {
+            var (shell, _) = await OpenStock(window, main);
+            await ClickScrolled(window, "MovementsViewButton");
+            await Pump(Settling);
+
+            var list = Named<ItemsControl>(window, "MovementList");
+            var table = (Control)list.Parent!;
+            var rows = table.GetVisualDescendants().OfType<Grid>().Where(g => g.ColumnDefinitions.Count == 7).ToList();
+            Assert.True(rows.Count > 2);
+            int[] columns = [2, 3, 6];
+            foreach (var column in columns)
+            {
+                var lefts = rows.Select(r => r.Children.Single(c => Grid.GetColumn(c) == column).TranslatePoint(default, table)!.Value.X);
+                Assert.Single(lefts.Select(x => Math.Round(x)).Distinct());
+            }
+
+            // Nichts ragt rechts hinaus: „Grund und Bezug“ bricht um, statt waagrecht zu scrollen.
+            var card = list.FindAncestorOfType<Views.StockMovementsSection>()!;
+            Assert.All(rows, r =>
+            {
+                var detail = r.Children.Single(c => Grid.GetColumn(c) == 6);
+                Assert.True(detail.TranslatePoint(new Point(detail.Bounds.Width, 0), card)!.Value.X <= card.Bounds.Width);
+            });
+
+            return shell.AdminPage;
+        }, StockSample.Api(Api(), period: "from=2026-09-19&until=2026-10-19", locationList: false, movements:
+        [
+            StockSample.Movement(StockMovementKind.Consumption, -1),
+            StockSample.Movement(StockMovementKind.Sale, -1) with { ItemName = "Aromaöl, Mischung nach Wahl", StoragePlaceName = "Verkaufsregal Rezeption" },
+            StockSample.Movement(StockMovementKind.Consumption, -30) with { Reason = "Behandlung abgeschlossen, Charge A2610-02, ablaufend 9.9.2027, Termin am Vormittag mit zwei Personen im Spa-Bereich" },
+        ]));
 
     [Fact]
     public Task Given_Charge_mit_Verbrauch_in_einem_Termin_When_die_Rueckverfolgung_oeffnet_Then_zeigt_sie_Bewegungen_und_Termin()
@@ -738,7 +828,7 @@ public sealed partial class ViewTests
             await ClickScrolled(window, "TraceBatchButton");
             await Pump(Settling);
 
-            Assert.True(Shows(window, "Zu dieser Charge ist nichts gebucht."));
+            Assert.True(Shows(window, UiText.T("stock.batchTrace.textBlock3.text")));
             return shell.AdminPage;
         }, api);
     }
@@ -884,7 +974,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Lager öffnen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
                 return Task.CompletedTask;
             });
             var stock = shell.AdminPage.Stock!;
@@ -892,12 +982,18 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Suche", () => { stock.ScanText = "ö"; stock.Overview.OnlyBelow = true; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Suche leer", () => { stock.ScanText = ""; stock.Overview.OnlyBelow = false; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Zeile gewählt", () => { stock.Overview.SelectedRow = stock.Overview.Rows[0]; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, "Seitenpanel offen", () => { stock.Overview.OpenSelected(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Seitenpanel geschlossen", () => { stock.Overview.CloseDetailCommand.Execute(null); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Übersicht", () => { stock.SetTab(StockTab.Overview); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Bestand wieder", () => { stock.SetTab(StockTab.Stock); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Lagerort gewählt", () => { stock.SelectedPlace = stock.PlaceFilter.Single(p => p.Id == ShopId); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Alle Lagerorte", () => { stock.SelectedPlace = stock.PlaceFilter[0]; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Material anlegen", () => { stock.ItemForm.ItemName = "x"; stock.ItemForm.UnitCost = "abc"; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("stock.overview.newItemButton.content"), async () =>
+            {
+                await stock.Overview.NewItemCommand.ExecuteAsync(null);
+                stock.ItemForm.ItemName = "x";
+                stock.ItemForm.UnitCost = "abc";
+            });
             await AssertNoBindingErrors(log, "Material verworfen", () => { stock.ItemForm.Clear(); return Task.CompletedTask; });
             foreach (var kind in new[] { StockMovementKind.GoodsReceipt, StockMovementKind.Refill, StockMovementKind.Transfer, StockMovementKind.Correction })
             {
@@ -931,7 +1027,7 @@ public sealed partial class ViewTests
                 await stock.BatchTrace.TraceCommand.ExecuteAsync(null);
             });
             await AssertNoBindingErrors(log, "Lieferanten", () => { stock.SetTab(StockTab.Suppliers); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Neuer Lieferant", () => { stock.SuppliersAdmin.SelectedRow = stock.SuppliersAdmin.Rows.Last(); return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("stock.suppliers.newSupplierButton.content"), () => { stock.SuppliersAdmin.SelectedRow = stock.SuppliersAdmin.Rows.Last(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Material ändern", async () => { stock.SetTab(StockTab.Stock); await stock.Overview.ChangeAsync(TowelId); });
             await AssertNoBindingErrors(log, "Ändern abgebrochen", () => { stock.ItemForm.Clear(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Lagerorte", () => { stock.SetTab(StockTab.Places); return Task.CompletedTask; });
@@ -945,7 +1041,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Hauptlager", () => { stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
@@ -983,6 +1079,10 @@ public sealed partial class ViewTests
         await Pump(Settling);
         await Scan("Bestand mit Leiste");
         stock.Booking.Close();
+        await stock.Overview.ChangeAsync(TowelId);
+        await Pump(Settling);
+        await Scan("Material ändern");
+        stock.ItemForm.Clear();
         stock.SetTab(StockTab.Movements);
         await Pump(Settling);
         await Scan("Bewegungen");

@@ -38,7 +38,7 @@ public sealed partial class ViewTests
         Assert.True(menu.IsEffectivelyVisible);
         Assert.True(Named<Control>(window, "CardAvatar").IsEffectivelyVisible);
         Assert.Equal("Lena Huber", title.Text);
-        Assert.True(Shows(window, "Zugang aktiv"));
+        Assert.True(Shows(window, UiText.T("person.access.activeField.content")));
 
         var before = TopOf(window, title);
         scroll.ScrollToEnd();
@@ -93,7 +93,7 @@ public sealed partial class ViewTests
         var active = Named<ToggleSwitch>(window, "ActiveField");
         Assert.True(active.IsEffectivelyVisible);
         Assert.Equal(true, active.IsChecked);
-        Assert.Equal("Zugang aktiv", active.Content);
+        Assert.Equal(UiText.T("person.access.activeField.content"), active.Content);
 
         var qualifications = Named<ItemsControl>(window, "PersonQualificationsField");
         var chips = qualifications.GetVisualDescendants().OfType<ToggleButton>().Where(b => b.Classes.Contains("choicechip")).ToList();

@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Text.Json;
+using AispaStudio.Api.Access;
 using AispaStudio.Api.Costs;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Pos;
@@ -16,13 +16,19 @@ namespace AispaStudio.Api.Reporting;
 /// Termine und Auslastung aus Kalender und Dienstplan, Margen aus der Vollkostenrechnung.
 /// </summary>
 internal sealed partial class ManagementReports(
-    AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings)
+    AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings,
+    ICashDifferenceQuery cashDifferences, ITaxByRateQuery taxes, ILaborCostQuery laborCosts,
+    IOpenVoucherQuery openVouchers, ILateCancellationQuery lateCancellations,
+    ISickLeaveQuery sickDays)
 {
     /// <summary>Ab dieser Summe der Kassendifferenzen (Beträge, Überschuss wie Fehlbetrag) im Zeitraum steht eine Warnung im Bericht.</summary>
     private const decimal CashDifferenceThreshold = 5.00m;
 
     /// <summary>Zusatz der Kachel „Offene Gutscheine“, wenn der Betrieb mehrere Standorte hat: Gutscheine gelten betriebsweit (Auftraggeber, 27.11.2026).</summary>
     private const string WholeBusinessNote = "ganzer Betrieb";
+
+    /// <summary>Mehr Zeilen zeigt die Gutscheinliste im Bericht nicht; Anzahl und Restwert darunter zählen trotzdem alle.</summary>
+    private const int VoucherRowLimit = 100;
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
@@ -58,21 +64,56 @@ internal sealed partial class ManagementReports(
     /// <summary>
     /// Kennzahlen eines Zeitraums. Ohne <paramref name="amounts"/> (Recht „Berichte mit Beträgen“) fehlen alle Geldbeträge schon hier,
     /// nicht erst in der Oberfläche. Gästenamen (beste, abwandernde und verlorene Gäste, Gäste ohne Folgetermin) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
-    /// rufen ohne auf.
+    /// rufen ohne auf. Lohnkosten nur mit <paramref name="wages"/> (<see cref="MaySeeLaborCosts"/>), die Liste der offenen Gutscheine nur mit
+    /// <paramref name="vouchers"/> und <paramref name="amounts"/>, den Krankenstand nur mit <paramref name="sickLeave"/> (<see cref="MaySeeSickLeave"/>); KI, Assistent und
+    /// Wochen- oder Monatsbericht per Mail rufen ohne diese drei auf.
     /// </summary>
     public async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, bool amounts, CancellationToken ct,
-        string compare = CompareModes.Previous, bool guests = false)
+        string compare = CompareModes.Previous, bool guests = false, bool wages = false, bool vouchers = false, bool sickLeave = false)
     {
         if (await ManagementAsync(locationId, from, until, ct, compare) is not { } report)
         {
             return null;
         }
 
+        if (wages)
+        {
+            report = report with { LaborCosts = await laborCosts.ByEmployeeAsync(locationId, from, until, ct) };
+        }
+
+        if (sickLeave)
+        {
+            var (compareFrom, compareUntil) = CompareRange(from, until, compare);
+            report = report with
+            {
+                SickLeave = new SickLeaveSummary(await sickDays.DaysAsync(locationId, from, until, ct), await sickDays.DaysAsync(locationId, compareFrom, compareUntil, ct)),
+            };
+        }
+
         report = guests
             ? report with { TopGuests = await TopGuestsAsync(locationId, from, until, amounts, TopGuestCount, ct) }
             : report with { LapsingGuests = null, LostGuests = null, GuestsWithoutFollowUp = null };
-        return amounts ? report : WithoutAmounts(report);
+        if (!amounts)
+        {
+            return WithoutAmounts(report);
+        }
+
+        if (vouchers)
+        {
+            var zone = LocalTime.Zone(await db.Locations.AsNoTracking().Where(l => l.Id == locationId).Select(l => l.TimeZone).SingleAsync(ct));
+            report = report with { OpenVouchers = await openVouchers.OpenAsync(LocalTime.LocalDate(time.GetUtcNow(), zone), zone, VoucherRowLimit, ct) };
+        }
+
+        return report;
     }
+
+    /// <summary>Lohnkosten zeigen den Stundensatz je Person; es gilt dessen Regel (<see cref="UserAccess.SeesHourlyRates"/>).</summary>
+    internal static bool MaySeeLaborCosts(UserAccess access) => access.SeesHourlyRates;
+
+    /// <summary>
+    /// Krankenstand ist ein Gesundheitsdatum: nur wer den Standort verwaltet oder Personalunterlagen liest. „Berichte mit Beträgen“ oder die Pflichtberichte reichen nicht.
+    /// </summary>
+    internal static bool MaySeeSickLeave(UserAccess access) => access.Has(AccessRight.ManageLocation) || access.Has(AccessRight.ViewStaffRecords);
 
     /// <summary>Wählbare Vergleiche (Abfrageparameter <c>compare</c>): Zeitraum davor, derselbe Abschnitt im Vormonat, derselbe Zeitraum im Vorjahr.</summary>
     internal static class CompareModes
@@ -123,6 +164,11 @@ internal sealed partial class ManagementReports(
             Insights = report.Insights is null ? null : [.. report.Insights.Where(i => !i.HasAmount)],
             Promotions = report.Promotions is null ? null : [.. report.Promotions.Select(p => p with { Discount = null, Revenue = null })],
             AmountsHidden = true,
+            CashDifferences = null,
+            TaxByRate = null,
+            NotTaxable = null,
+            LaborCosts = null,
+            OpenVouchers = null,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
             Forecast = report.Forecast is null ? null : [.. report.Forecast.Select(w => w with { BookedRevenue = null })],
             LossesByEmployee = report.LossesByEmployee is null ? null : [.. report.LossesByEmployee.Select(l => l with { LostRevenue = null })],
@@ -210,11 +256,8 @@ internal sealed partial class ManagementReports(
         var vouchers = await db.Vouchers.AsNoTracking().Where(v => v.Status == VoucherStatus.Active).SumAsync(v => v.Balance, ct);
         // Gutscheine gelten für den ganzen Betrieb; ab dem zweiten offenen Standort sagt die Kachel das (T-129).
         var multipleLocations = await db.Locations.AsNoTracking().CountAsync(l => l.ClosedFrom == null, ct) > 1;
-        var closings = await db.DayClosings.AsNoTracking()
-            .Where(c => registerIds.Contains(c.RegisterId) && c.Until >= start && c.Until < end)
-            .Select(c => c.Report)
-            .ToListAsync(ct);
-        var cashDifference = closings.Select(r => JsonSerializer.Deserialize<DayClosingDto>(r, PosJson.Options)!).Sum(c => Math.Abs(c.Difference));
+        var differenceDays = await cashDifferences.ByDayAsync(locationId, start, end, zone, ct);
+        var cashDifference = differenceDays.Sum(d => d.Surplus - d.Shortfall);
 
         // Mails der Terminannahme, über die die Rezeption noch entscheiden muss: Stand jetzt, nicht je Zeitraum, deshalb ohne Vergleich.
         var openMails = db.InboundMails.AsNoTracking().Where(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null));
@@ -308,6 +351,7 @@ internal sealed partial class ManagementReports(
                 + "Die Vorperiode ist unvollständig.");
         }
 
+        var taxSummary = await taxes.ByRateAsync(locationId, start, end, ct);
         var losses = await LossesAsync(locationId, start, end, ct);
         var today = LocalTime.LocalDate(now, zone);
         var insights = Insights(new InsightFacts
@@ -334,9 +378,13 @@ internal sealed partial class ManagementReports(
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
             ComparisonIncomplete = comparisonIncomplete,
+            CashDifferences = differenceDays,
+            TaxByRate = taxSummary.Rates,
+            NotTaxable = taxSummary.NotTaxable,
             LossesByEmployee = losses.ByEmployee,
             LossesByTreatment = losses.ByTreatment,
             CancelledByBusiness = losses.CancelledByBusiness,
+            LateCancellations = await lateCancellations.ByGuestsAsync(locationId, start, end, ct),
             LoadByWeekday = LoadByWeekday(
                 appointments.Select(a => (TimeZoneInfo.ConvertTime(a.Start, zone).DateTime, TimeZoneInfo.ConvertTime(a.End, zone).DateTime)),
                 plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId)
@@ -512,7 +560,7 @@ internal sealed partial class ManagementReports(
 
         var appointments = await db.Appointments.AsNoTracking()
             .Where(a => a.LocationId == location.Id && a.Start >= start && a.Start < end)
-            .Select(a => new { a.Id, a.CustomerId, a.EmployeeId, a.TreatmentId, a.Status, a.Start, a.End, a.BlockedFrom, a.BlockedUntil, a.Price })
+            .Select(a => new { a.Id, a.CustomerId, a.EmployeeId, a.TreatmentId, a.Status, a.Start, a.End, a.BlockedFrom, a.BlockedUntil, a.Price, a.PlaceholderGuest })
             .ToListAsync(ct);
         var held = appointments.Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow).ToList();
         var (contribution, contributionBasis) = await ContributionAsync(location.Id, zone, [.. held.Select(a => (a.Id, a.TreatmentId, a.Start))], start, end, ct);
@@ -534,10 +582,11 @@ internal sealed partial class ManagementReports(
             .Select(g => new { CustomerId = g.Key, First = g.Min(a => a.Start) })
             .ToListAsync(ct);
         var newCustomers = firstVisits.Count(f => f.First >= start);
-        var completed = held.Where(a => a.Status == AppointmentStatus.Completed).Select(a => a.CustomerId).Distinct().ToList();
+        var completed = held.Where(a => a.Status == AppointmentStatus.Completed && a.PlaceholderGuest == null).Select(a => a.CustomerId).Distinct().ToList();
         // Folgetermin ist jeder spätere Termin, der stattfindet oder stattgefunden hat (nicht storniert, kein No-Show).
         var rebooked = await db.Appointments.AsNoTracking()
             .Where(a => completed.Contains(a.CustomerId) && a.Start >= end && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow)
+            .OwnVisits()
             .Select(a => a.CustomerId).Distinct().CountAsync(ct);
 
         return new(
@@ -566,7 +615,7 @@ internal sealed partial class ManagementReports(
             appointments.Where(a => a.Status == AppointmentStatus.Cancelled).Sum(a => a.Price));
     }
 
-    public async Task<ComplianceReportDto?> ComplianceAsync(Guid locationId, DateOnly date, bool amounts, CancellationToken ct)
+    public async Task<ComplianceReportDto?> ComplianceAsync(Guid locationId, DateOnly date, bool amounts, bool sickLeave, CancellationToken ct)
     {
         var location = await db.Locations.AsNoTracking().FirstOrDefaultAsync(l => l.Id == locationId, ct);
         if (location is null)
@@ -597,7 +646,7 @@ internal sealed partial class ManagementReports(
                     duties.Add("Datenerfassungsprotokoll (DEP) mindestens vierteljährlich extern sichern.");
                     if (r.SignatureDeviceFailedSince is { } failed && now - failed > TimeSpan.FromHours(48))
                     {
-                        reminders.Add($"Kassa {r.Code}: Ausfall der Signatureinrichtung seit mehr als 48 Stunden, unverzüglich in FinanzOnline melden.");
+                        reminders.Add($"Kassa {r.Code}: Ausfall der Signatureinrichtung seit mehr als 48 Stunden, ohne unnötigen Aufschub über FinanzOnline melden, im Allgemeinen längstens binnen einer Woche. Auch das Ende des Ausfalls melden.");
                     }
 
                     export = $"{ApiVersion.Current}/pos/registers/{r.Id}/dep";
@@ -635,12 +684,12 @@ internal sealed partial class ManagementReports(
                     .Concat(WorkingTime.WeekWarnings(days.Sum(d => d.Hours) / days.Count * 7, days, rules))
                     .ToList();
                 return new WorkingTimeRecord(e.Id, e.DisplayName, Math.Round((decimal)days.Sum(d => d.Hours), 1), days.Count(d => d.Shifts.Any()),
-                    days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Vacation)), days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Sick)), warnings);
+                    days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Vacation)), sickLeave ? days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Sick)) : 0, warnings);
             })
             .ToList();
 
         return new(locationId, date, registers, amounts ? vouchers?.Sum ?? 0 : null, vouchers?.Count ?? 0, records, reminders,
-            packages?.Count ?? 0, packages?.Units ?? 0, !amounts);
+            packages?.Count ?? 0, packages?.Units ?? 0, !amounts, !sickLeave);
     }
 
 }

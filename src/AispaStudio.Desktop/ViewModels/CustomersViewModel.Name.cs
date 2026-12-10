@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -6,9 +7,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Anrede zur Auswahl in der Kundenkarte.</summary>
 public sealed record SalutationChoice(CustomerSalutation Value, string Label)
 {
-    public static IReadOnlyList<SalutationChoice> All { get; } =
-        [.. new[] { CustomerSalutation.None, CustomerSalutation.Female, CustomerSalutation.Male, CustomerSalutation.Diverse }
-            .Select(s => new SalutationChoice(s, PersonNames.Label(s)))];
+    public static IReadOnlyList<SalutationChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(CustomerSalutation.None, text.Translate(TextKeys.Keys.Choice.Salutation.None)), new(CustomerSalutation.Female, text.Translate(TextKeys.Keys.Choice.Salutation.Female)),
+            new(CustomerSalutation.Male, text.Translate(TextKeys.Keys.Choice.Salutation.Male)), new(CustomerSalutation.Diverse, text.Translate(TextKeys.Keys.Choice.Salutation.Diverse)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -16,8 +23,16 @@ public sealed record SalutationChoice(CustomerSalutation Value, string Label)
 /// <summary>„Titel in der Anrede“: nach dem Land des Standorts (null), immer oder nie.</summary>
 public sealed record GreetingTitleChoice(bool? Value, string Label)
 {
-    public static IReadOnlyList<GreetingTitleChoice> All { get; } =
-        [new(null, "nach Land"), new(true, "ja"), new(false, "nein")];
+    public static IReadOnlyList<GreetingTitleChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(null, text.Translate(TextKeys.Keys.Customers.GreetingTitle.ByCountry)),
+            new(true, text.Translate(TextKeys.Keys.Customers.GreetingTitle.Yes)),
+            new(false, text.Translate(TextKeys.Keys.Customers.GreetingTitle.No)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -47,7 +62,7 @@ public partial class CustomersViewModel
     public string SelectedPronouns => Selected?.Pronouns is { Length: > 0 } p ? $"({p})" : "";
 
     /// <summary>„Anrede: Frau“ für Tooltip und Namen des Symbols neben dem Namen im Kopf.</summary>
-    public string SelectedSymbolText => Selected is { } c ? $"Anrede: {PersonNames.Label(c.Salutation)}" : "";
+    public string SelectedSymbolText => Selected is { } c ? T(TextKeys.Keys.Customers.View.Salutation, new { salutation = PersonNames.Label(c.Salutation) }) : "";
 
     public string? SelectedSymbolIcon => Controls.Icons.Salutation(SelectedSymbol);
 
@@ -63,8 +78,23 @@ public partial class CustomersViewModel
 
     // ---------- Neu anlegen: Anrede, Rufname und vorangestellte Titel gleich mit ----------
 
-    [ObservableProperty]
-    public partial SalutationChoice NewSalutation { get; set; } = SalutationChoice.All[0];
+    public SalutationChoice NewSalutation
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = SalutationChoice.For(translator)[0];
+
+    private IReadOnlyList<SalutationChoice>? _salutations;
+
+    public IReadOnlyList<SalutationChoice> Salutations => CachedChoices(ref _salutations, SalutationChoice.For);
+
+    private void RenewSalutations()
+    {
+        var chosen = PositionOf(_salutations, NewSalutation);
+        _salutations = null;
+        OnPropertyChanged(nameof(Salutations));
+        NewSalutation = Salutations[chosen];
+    }
 
     [ObservableProperty]
     public partial string NewPreferredName { get; set; } = "";
@@ -75,7 +105,7 @@ public partial class CustomersViewModel
     private void ClearNew()
     {
         NewFirstName = NewLastName = NewPhone = NewEmail = NewNote = NewPreferredName = NewTitlesBefore = "";
-        NewSalutation = SalutationChoice.All[0];
+        NewSalutation = Salutations[0];
         NewMoreOpen = false;
         NewNameError = null;
     }
@@ -93,5 +123,5 @@ public partial class CustomersViewModel
     }
 
     private string GreetingText(CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting) =>
-        CustomerContactFormViewModel.GreetingText(_countries, salutation, titles, first, last, titleInGreeting);
+        CustomerContactFormViewModel.GreetingText(_countries, salutation, titles, first, last, titleInGreeting, Translator);
 }

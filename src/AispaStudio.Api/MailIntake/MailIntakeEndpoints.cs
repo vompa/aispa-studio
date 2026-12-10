@@ -17,25 +17,14 @@ internal static class MailIntakeEndpoints
     {
         var group = routes.MapGroup("/api/inbox").WithTags("Terminannahme").RequirePermission(AccessRight.Book);
 
-        group.MapGet("/", async (InboundMailStatus? status, AispaDbContext db, AccessService accessService, CancellationToken ct) =>
+        group.MapGet("/", async (InboundMailStatus? status, IInboxListQuery mails, AccessService accessService, CancellationToken ct) =>
             {
                 var access = (await accessService.CurrentAsync(ct))!;
-                var visible = access.LocationIds.ToList();
                 // Mails ohne erkannten Standort sieht jede Person mit Buchungsrecht; sonst nur die eigenen Standorte.
-                var query = db.InboundMails.AsNoTracking()
-                    .Where(m => access.AllLocations || m.LocationId == null || visible.Contains(m.LocationId.Value));
-                if (status is { } wanted)
-                {
-                    query = query.Where(m => m.Status == wanted);
-                }
-
-                return await query.OrderByDescending(m => m.ReceivedAt).Take(100)
-                    .Select(m => new InboundMailSummary(m.Id, m.Channel, m.From, m.FromName, m.Subject, m.ReceivedAt,
-                        m.Status, m.Kind, m.ReplyStatus, m.Summary, m.AppointmentId))
-                    .ToListAsync(ct);
+                return await mails.ListAsync(status, access.AllLocations, [.. access.LocationIds], ct);
             })
             .WithName("ListInboundMails")
-            .WithSummary("Eingegangene Mails der eigenen Standorte, neueste zuerst (höchstens 100), optional nach Bearbeitungsstand gefiltert.");
+            .WithSummary("Eingegangene Mails der eigenen Standorte, neueste zuerst: alle offenen (prüfen, Vorschlag, Fehler) und die neuesten 100 übrigen, optional nach Bearbeitungsstand gefiltert.");
 
         group.MapGet("/{mailId:guid}", async Task<Results<Ok<InboundMailDto>, NotFound>> (
                 Guid mailId, AispaDbContext db, IReplyReviser reviser, CancellationToken ct) =>

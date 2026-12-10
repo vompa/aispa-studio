@@ -30,6 +30,7 @@ internal static class OnlineSetup
         services.AddScoped<DepositRequests>();
         services.AddScoped<GuestMessages>();
         services.AddScoped<Deposits>();
+        services.AddScoped<IRegisterDepositQuery, RegisterDepositQuery>();
         services.AddSingleton<SavedCardCleanup>();
         services.AddSingleton<UnsecuredBookingRelease>();
         services.AddSingleton<PaymentRecovery>();

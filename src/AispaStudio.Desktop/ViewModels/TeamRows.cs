@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -93,26 +94,32 @@ public sealed partial class CardTab(string id, string label, Action<string> sele
 public sealed record RoleChoice(StaffRole Role, string Label)
 {
     /// <summary>Alle Rollen in der Reihenfolge des Web; die Auswahl zeigt alle, was nicht vergeben werden darf, lehnt die API mit Grund ab.</summary>
-    public static IReadOnlyList<RoleChoice> All { get; } =
-    [
-        new(StaffRole.Owner, "Inhaber"), new(StaffRole.GeneralManager, "Manager"), new(StaffRole.Manager, "Standortleitung"),
-        new(StaffRole.Reception, "Rezeption"), new(StaffRole.Backoffice, "Backoffice"), new(StaffRole.Therapist, "Therapeut:in"),
-    ];
+    public static IReadOnlyList<RoleChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(StaffRole.Owner, text.Translate(TextKeys.Keys.Team.RoleName.Owner)),
+            new(StaffRole.GeneralManager, text.Translate(TextKeys.Keys.Team.RoleName.GeneralManager)),
+            new(StaffRole.Manager, text.Translate(TextKeys.Keys.Team.RoleName.Manager)),
+            new(StaffRole.Reception, text.Translate(TextKeys.Keys.Team.RoleName.Reception)),
+            new(StaffRole.Backoffice, text.Translate(TextKeys.Keys.Team.RoleName.Backoffice)),
+            new(StaffRole.Therapist, text.Translate(TextKeys.Keys.Team.RoleName.Therapist)),
+        ];
+    }
 
-    public static string LabelOf(StaffRole role) => All.First(r => r.Role == role).Label;
+    public static string LabelOf(StaffRole role, ITranslator? translator = null) => For(translator).First(r => r.Role == role).Label;
 
     /// <summary>Hinweis unter der Rolle (<c>ROLE_HINT</c>).</summary>
-    public static string HintOf(StaffRole role) => role switch
+    public static string HintOf(StaffRole role, ITranslator? translator = null) => (translator ?? Translations.German).Translate(role switch
     {
-        StaffRole.Owner => "Alles an allen Standorten, auch Standorte anlegen und Inhaber ernennen. Der Inhaber bleibt Eigentümer des Kontos.",
-        StaffRole.GeneralManager =>
-            "Darf wie der Inhaber alles, legt aber keine Inhaber- und Manager-Zugänge an, ändert oder entfernt sie nicht und kündigt weder Lizenz noch Abrechnung.",
-        StaffRole.Manager => "Plant, pflegt Stammdaten und lädt Personen für die eigenen Standorte ein. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
-        StaffRole.Reception => "Bucht, verschiebt, storniert, checkt ein und legt Kunden an, liest die Anamnese. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
-        StaffRole.Backoffice =>
-            "Für Buchhaltung und Lohnverrechnung: liest Berichte mit Beträgen, Belege, Tagesabschlüsse, Dienstplan und Arbeitszeiten und exportiert sie. Bucht und kassiert nicht, sieht keine Kunden und ändert keine Einstellungen.",
-        _ => "Sieht den Kalender, liest die Anamnese und setzt den Status der eigenen Termine.",
-    };
+        StaffRole.Owner => TextKeys.Keys.Team.RoleHint.Owner,
+        StaffRole.GeneralManager => TextKeys.Keys.Team.RoleHint.GeneralManager,
+        StaffRole.Manager => TextKeys.Keys.Team.RoleHint.Manager,
+        StaffRole.Reception => TextKeys.Keys.Team.RoleHint.Reception,
+        StaffRole.Backoffice => TextKeys.Keys.Team.RoleHint.Backoffice,
+        _ => TextKeys.Keys.Team.RoleHint.Therapist,
+    });
 
     public override string ToString() => Label;
 }
@@ -120,11 +127,20 @@ public sealed record RoleChoice(StaffRole Role, string Label)
 /// <summary>Wochentag einer Arbeitszeit (Montag zuerst, wie <c>DAYS</c> im Web).</summary>
 public sealed record WorkDayChoice(DayOfWeek Day, string Label)
 {
-    public static IReadOnlyList<WorkDayChoice> All { get; } =
-    [
-        new(DayOfWeek.Monday, "Montag"), new(DayOfWeek.Tuesday, "Dienstag"), new(DayOfWeek.Wednesday, "Mittwoch"), new(DayOfWeek.Thursday, "Donnerstag"),
-        new(DayOfWeek.Friday, "Freitag"), new(DayOfWeek.Saturday, "Samstag"), new(DayOfWeek.Sunday, "Sonntag"),
-    ];
+    public static IReadOnlyList<WorkDayChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(DayOfWeek.Monday, text.Translate(TextKeys.Keys.Team.WorkDay.Monday)),
+            new(DayOfWeek.Tuesday, text.Translate(TextKeys.Keys.Team.WorkDay.Tuesday)),
+            new(DayOfWeek.Wednesday, text.Translate(TextKeys.Keys.Team.WorkDay.Wednesday)),
+            new(DayOfWeek.Thursday, text.Translate(TextKeys.Keys.Team.WorkDay.Thursday)),
+            new(DayOfWeek.Friday, text.Translate(TextKeys.Keys.Team.WorkDay.Friday)),
+            new(DayOfWeek.Saturday, text.Translate(TextKeys.Keys.Team.WorkDay.Saturday)),
+            new(DayOfWeek.Sunday, text.Translate(TextKeys.Keys.Team.WorkDay.Sunday)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -132,7 +148,16 @@ public sealed record WorkDayChoice(DayOfWeek Day, string Label)
 /// <summary>„Für Gäste mit Wunsch“: keine Angabe, Therapeutin oder Therapeut.</summary>
 public sealed record PersonGenderChoice(TherapistGender? Gender, string Label)
 {
-    public static IReadOnlyList<PersonGenderChoice> All { get; } = [new(null, "keine Angabe"), new(TherapistGender.Female, "Therapeutin"), new(TherapistGender.Male, "Therapeut")];
+    public static IReadOnlyList<PersonGenderChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(null, text.Translate(TextKeys.Keys.Team.PersonGender.NotStated)),
+            new(TherapistGender.Female, text.Translate(TextKeys.Keys.Team.PersonGender.Female)),
+            new(TherapistGender.Male, text.Translate(TextKeys.Keys.Team.PersonGender.Male)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -153,16 +178,15 @@ public sealed partial class LanguageOption(string code, string label, bool isChe
 /// <summary>Eine Wochenarbeitszeit: Tag, Standort, von–bis.</summary>
 public sealed partial class WorkingHoursRow : ObservableObject
 {
-    private const string OtherLocation = "Anderer Standort";
-
     private readonly Action _changed;
 
-    public WorkingHoursRow(WorkingHours hours, IReadOnlyList<Choice> locations, Action changed, Action<WorkingHoursRow> remove)
+    public WorkingHoursRow(WorkingHours hours, IReadOnlyList<Choice> locations, Action changed, Action<WorkingHoursRow> remove, ITranslator? translator = null)
     {
         // Ein Standort, den die angemeldete Person nicht sieht, bleibt mit seiner Id stehen wie im Web; die API behält solche Zeiten selbst (MasterDataEndpoints).
         var known = locations.FirstOrDefault(l => l.Id == hours.LocationId);
-        Locations = known is null ? [.. locations, new Choice(hours.LocationId, OtherLocation)] : locations;
-        Day = WorkDayChoice.All.First(d => d.Day == hours.Day);
+        Locations = known is null ? [.. locations, new Choice(hours.LocationId, (translator ?? Translations.German).Translate(TextKeys.Keys.Team.WorkingHours.OtherLocation))] : locations;
+        Days = WorkDayChoice.For(translator);
+        Day = Days.First(d => d.Day == hours.Day);
         Location = known ?? Locations[^1];
         Start = hours.Start;
         End = hours.End;
@@ -171,6 +195,8 @@ public sealed partial class WorkingHoursRow : ObservableObject
     }
 
     public IReadOnlyList<Choice> Locations { get; }
+
+    public IReadOnlyList<WorkDayChoice> Days { get; }
 
     public IRelayCommand RemoveCommand { get; }
 

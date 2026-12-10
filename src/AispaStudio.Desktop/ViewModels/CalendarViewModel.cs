@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Tageskalender der Rezeption: ein Standort, ein Tag, Spalten nach Team oder Räumen.
 /// Änderungen anderer Arbeitsplätze kommen live; eigene Buchungen erscheinen sofort nach der Antwort des Servers.
 /// </summary>
-public partial class CalendarViewModel : ViewModelBase
+public partial class CalendarViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly CurrentUser _user;
@@ -46,7 +47,11 @@ public partial class CalendarViewModel : ViewModelBase
     private sealed record MoveUndo(AppointmentDto Before, UndoKind Kind = UndoKind.Move, uint? After = null);
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
-        ITypeScaleController? typeScale = null)
+        ITypeScaleController? typeScale = null, ITranslator? translator = null)
+        : base(translator, nameof(WaitlistTitle), nameof(WaitlistLabel), nameof(WaitlistName), nameof(OverviewLabel), nameof(AllStaffLabel), nameof(RoomFilterLabel), nameof(AllKeys), nameof(DayTitle), nameof(CancelledLabel), nameof(CancelledName), nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
+            nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
+            nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
+            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(KeysLeft), nameof(KeysRight), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))
     {
         _typeScale = typeScale;
         if (typeScale is not null)
@@ -212,9 +217,9 @@ public partial class CalendarViewModel : ViewModelBase
 
     public IReadOnlyList<WaitlistRow> WaitlistPreview => [.. Waitlist.Take(3)];
 
-    public string WaitlistTitle => $"WARTELISTE · {Waitlist.Count}";
+    public string WaitlistTitle => T(TextKeys.Keys.Calendar.WaitlistChip.Title, new { number = Waitlist.Count });
 
-    public string WaitlistMore => $"und {Waitlist.Count - 3} weitere";
+    public string WaitlistMore => T(TextKeys.Keys.Calendar.View.WaitlistMore, new { more = Waitlist.Count - 3 });
 
     public bool HasWaitlistMore => Waitlist.Count > 3;
 
@@ -270,7 +275,12 @@ public partial class CalendarViewModel : ViewModelBase
 
     /// <summary>Kurzfassung des Tagesüberblicks für die Kopfzeile, z. B. „17 Termine · 2 da · 1 offen · 3 unbestätigt · 1 überfällig“.</summary>
     public string OverviewChip => Overview is { } o
-        ? $"{o.Appointments} Termine · {o.CheckedIn} da · {o.Open} offen{(o is { UsesConfirmation: true, Unconfirmed: > 0 } ? $" · {o.Unconfirmed} unbestätigt" : "")}{(o.Overdue > 0 ? $" · {o.Overdue} überfällig" : "")}"
+        ? string.Join(" · ", new[]
+        {
+            T(TextKeys.Keys.Calendar.View.OverviewChip, new { appointments = o.Appointments, checkedIn = o.CheckedIn, open = o.Open }),
+            o is { UsesConfirmation: true, Unconfirmed: > 0 } ? T(TextKeys.Keys.Calendar.View.OverviewUnconfirmed, new { unconfirmed = o.Unconfirmed }) : null,
+            o.Overdue > 0 ? T(TextKeys.Keys.Calendar.View.OverviewOverdue, new { overdue = o.Overdue }) : null,
+        }.OfType<string>())
         : "";
 
     /// <summary>Kompakte Kopfzeile: Zahl der Termine statt der Kurzfassung.</summary>
@@ -280,7 +290,7 @@ public partial class CalendarViewModel : ViewModelBase
     /// <summary>Text des Zählers in der Kopfzeile: die Kurzfassung, kompakt nur die Zahl der Termine.</summary>
     public string OverviewLabel => IsCompactHeader ? OverviewCompact : OverviewChip;
 
-    public string OverviewTip => ChipTip(OverviewChip, "Tagesüberblick und als Nächstes");
+    public string OverviewTip => ChipTip(OverviewChip, T(TextKeys.Keys.Calendar.View.ChipTipText7));
 
     /// <summary>Hinweis eines Chips der Kopfzeile: ein Satz ohne den Namen des Chips; nur kompakt, wo der Chip bloß Symbol und Zahl zeigt, steht der Name davor.</summary>
     private string ChipTip(string name, string text) => IsCompactHeader ? $"{name}: {text}" : text;
@@ -301,15 +311,15 @@ public partial class CalendarViewModel : ViewModelBase
 
     public string AreaLabel => IsCompactHeader ? AreaChipCompact : AreaChip;
 
-    public string AreaTip => ChipTip(AreaChip, "Belegung und Eintritte von Sauna und Ruheraum");
+    public string AreaTip => ChipTip(AreaChip, T(TextKeys.Keys.Calendar.View.ChipTipText8));
 
     /// <summary>Text des Chips in der Kopfzeile: „Warteliste 3“, kompakt nur die Zahl.</summary>
-    public string WaitlistLabel => IsCompactHeader ? Waitlist.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"Warteliste {Waitlist.Count}";
+    public string WaitlistLabel => IsCompactHeader ? Waitlist.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) : T(TextKeys.Keys.Calendar.WaitlistChip.Label, new { number = Waitlist.Count });
 
     /// <summary>Name des Chips für Screenreader: immer der volle Text, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
-    public string WaitlistName => $"Warteliste {Waitlist.Count}";
+    public string WaitlistName => T(TextKeys.Keys.Calendar.WaitlistChip.Label, new { number = Waitlist.Count });
 
-    public string WaitlistTip => ChipTip("Warteliste", Waitlist.Count == 1 ? "1 offener Wunsch" : $"{Waitlist.Count} offene Wünsche");
+    public string WaitlistTip => ChipTip(T(TextKeys.Keys.Calendar.WaitlistChip.Name), T(TextKeys.Keys.Calendar.View.WaitlistWishes, new { count = Waitlist.Count }));
 
     /// <summary>Standortwahl nur, wenn es mehr als einen Standort gibt.</summary>
     public bool HasLocationChoice => Locations.Count > 1;
@@ -333,7 +343,7 @@ public partial class CalendarViewModel : ViewModelBase
 
     public bool IsToday => Date == DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
-    public string DayTitle => Filter is { } filter ? filter.Title : IsToday ? "Heute" : Date.ToString("dddd", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
+    public string DayTitle => Filter is { } filter ? filter.Title : IsToday ? T(TextKeys.Keys.Calendar.Head.Today) : Date.ToString("dddd", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
 
     /// <summary>Datum unter dem Tagestitel; bei „Heute“ mit Wochentag, sonst steht der schon im Titel.</summary>
     public string DateShort => Filter is not null ? RangeText
@@ -398,7 +408,7 @@ public partial class CalendarViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasLocationChoice));
         if (Locations.Count == 0)
         {
-            Error = "Noch kein Standort angelegt. Standorte, Räume und Team pflegst du unter „Verwaltung“ → „Stammdaten“.";
+            Error = T(TextKeys.Keys.Calendar.View.Error);
             return;
         }
 
@@ -433,7 +443,7 @@ public partial class CalendarViewModel : ViewModelBase
     partial void OnDateChanged(DateOnly value)
     {
         // Die gemeinsame Buchung gilt für einen Tag; die Bereiche zeigen den neuen Tag.
-        if (GroupBooking is not null)
+        if (GroupBooking is { } group && group.Date != value)
         {
             NewEntry = null;
         }
@@ -480,14 +490,14 @@ public partial class CalendarViewModel : ViewModelBase
     /// <summary>Die Schaltfläche „Alle zeigen“ gibt es nur, wenn sie etwas ändert.</summary>
     public bool CanToggleAllStaff => HiddenStaffCount > 0;
 
-    public string AllStaffText => ShowAllStaff ? "Nur mit Dienst" : $"Alle zeigen ({HiddenStaffCount})";
+    public string AllStaffText => ShowAllStaff ? T(TextKeys.Keys.Calendar.View.AllStaffText) : T(TextKeys.Keys.Calendar.View.AllStaffText2, new { hiddenStaffCount = HiddenStaffCount });
 
     /// <summary>Kompakte Kopfzeile: die Zahl der verborgenen Personen, mit „Alle zeigen“ nur das Symbol.</summary>
     public string AllStaffCompact => ShowAllStaff ? "" : HiddenStaffCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
     public string AllStaffLabel => IsCompactHeader ? AllStaffCompact : AllStaffText;
 
-    public string AllStaffTip => ChipTip(AllStaffText, ShowAllStaff ? "Nur Mitarbeitende mit Dienst an diesem Standort" : "Auch Mitarbeitende ohne Dienst an diesem Standort, mit Grund");
+    public string AllStaffTip => ChipTip(AllStaffText, ShowAllStaff ? T(TextKeys.Keys.Calendar.View.ChipTipText10) : T(TextKeys.Keys.Calendar.View.ChipTipText11));
 
     partial void OnShowAllStaffChanged(bool value)
     {
@@ -553,7 +563,7 @@ public partial class CalendarViewModel : ViewModelBase
     public double SearchWidth => IsCompactHeader ? 130 : 200;
 
     /// <summary>Platzhalter des Suchfelds: kompakt ohne den Hinweis auf die Taste (er steht im Tooltip), damit nichts abgeschnitten wird.</summary>
-    public string SearchPlaceholder => IsCompactHeader ? "Suchen" : "Suchen (Strg+F)";
+    public string SearchPlaceholder => IsCompactHeader ? T(TextKeys.Keys.Calendar.Header.SearchShort) : T(TextKeys.Keys.Calendar.View.SearchPlaceholder);
 
     /// <summary>Sichtbare Fläche der Spalten; die Ansicht meldet sie bei jeder Größenänderung.</summary>
     public void SetViewport(double width, double height)
@@ -660,7 +670,7 @@ public partial class CalendarViewModel : ViewModelBase
         }
 
         OfflineNote = loaded.CachedAt is { } savedAt
-            ? $"Ohne Verbindung · Stand {DayLayout.Local(savedAt, _zone):dd.MM. HH:mm}"
+            ? T(TextKeys.Keys.Calendar.View.OfflineNote, new { savedAt = $"{DayLayout.Local(savedAt, _zone):dd.MM. HH:mm}" })
             : null;
         _week = span > 1 ? loaded.Days : null;
         _day = span > 1 ? Merge(loaded.Days) : loaded.Days[0];
@@ -863,7 +873,7 @@ public partial class CalendarViewModel : ViewModelBase
         Apply(current);
         if (Selected?.Appointment.Id != current.Id || _day?.Appointments.FirstOrDefault(a => a.Id == current.Id) is not { } shown)
         {
-            ShowProblem("Nicht geändert", message);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle27), message);
             return;
         }
 
@@ -917,18 +927,20 @@ public partial class CalendarViewModel : ViewModelBase
             Location?.Currency,
             SeriesFor(appointment),
             CanBook ? SeriesChangedAsync : null,
-            CanBook ? start => MoveToDayAsync(appointment, start) : null)
+            CanBook ? start => MoveToDayAsync(appointment, start) : null, translator: Translator)
         {
             Symbol = appointment.PlaceholderGuest is null && _day!.Guests?.FirstOrDefault(g => g.CustomerId == appointment.CustomerId) is { } guest
                 ? PersonNames.Symbol(guest.Salutation)
                 : null,
             Birthday = appointment.PlaceholderGuest is null && _day!.Guests?.FirstOrDefault(g => g.CustomerId == appointment.CustomerId) is { } birthdayGuest
-                ? BirthdayText.Line(birthdayGuest.Birthday)
+                ? BirthdayText.Line(birthdayGuest.Birthday, Translator)
                 : null,
             GroupParts = GroupPartsOf(appointment),
             OpenPart = OpenAppointment,
             CheckoutGroupRequested = CanBook ? CheckoutGroupRequested : null,
             CheckoutWithArticleRequested = CanBook ? CheckoutWithArticleRequested : null,
+            CollectDepositRequested = CanBook ? CollectDepositRequested : null,
+            ShownAppointment = () => Selected?.Appointment.Id,
             Countries = Countries(),
             CustomerChanged = () => CustomerChangedAsync(appointment.Id),
             RoomInfo = RoomInfoOf(appointment),
@@ -983,6 +995,9 @@ public partial class CalendarViewModel : ViewModelBase
         Rebuild();
     }
 
+    /// <summary>Die Verbindung zum Server ist weg oder wieder da: das offene Panel richtet Knöpfe und Karten danach aus (T-265).</summary>
+    public void ConnectionChanged() => Selected?.RefreshConnection();
+
     /// <summary>Öffnet Links und kopiert Text für die Kontaktzeilen im Termin-Panel; das Fenster setzt es beim Anzeigen.</summary>
     public IContactActions? ContactActions { get; set; }
 
@@ -994,6 +1009,9 @@ public partial class CalendarViewModel : ViewModelBase
 
     /// <summary>„Alle kassieren“ bei einer gemeinsamen Buchung.</summary>
     public Func<IReadOnlyList<AppointmentDto>, Task>? CheckoutGroupRequested { get; set; }
+
+    /// <summary>„Anzahlung kassieren …“ im Termin-Panel.</summary>
+    public Func<AppointmentDto, Task>? CollectDepositRequested { get; set; }
 
     /// <summary>Länder der Standorte für die Vorschau der Anrede.</summary>
     private IReadOnlyList<FiscalCountry> Countries() =>
@@ -1008,10 +1026,10 @@ public partial class CalendarViewModel : ViewModelBase
         }
 
         return [.. _day!.Appointments.Where(a => a.GroupId == groupId).OrderBy(a => a.Start).ThenBy(a => a.CustomerName, StringComparer.Ordinal).ThenBy(a => a.Id).Select(a => new GroupPartRow(a,
-            DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a),
+            DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a, Translator),
             a.PlaceholderGuest is null && _day.Guests?.FirstOrDefault(g => g.CustomerId == a.CustomerId) is { } guest ? PersonNames.Symbol(guest.Salutation) : null,
             a.TreatmentName, _resources.Employees.FirstOrDefault(e => e.Id == a.EmployeeId)?.InHouseName() ?? "",
-            _resources.Rooms.FirstOrDefault(r => r.Id == a.RoomId)?.Name ?? "", a.Id == appointment.Id))];
+            _resources.Rooms.FirstOrDefault(r => r.Id == a.RoomId)?.Name ?? "", a.Id == appointment.Id) { Texts = Translator })];
     }
 
     /// <summary>Infos zum Raum des Termins: Raumart, Raumpflege, Behandlungen und die Termine des Raums an dem Tag (der im Panel ist dabei).</summary>
@@ -1027,10 +1045,10 @@ public partial class CalendarViewModel : ViewModelBase
             .Where(a => a.RoomId == room.Id && (a.Id == appointment.Id || a.Status != AppointmentStatus.Cancelled)
                 && DateOnly.FromDateTime(DayLayout.Local(a.Start, _zone)) == day)
             .OrderBy(a => a.Start).ThenBy(a => a.Id)
-            .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a), a.TreatmentName, a.Id == appointment.Id)).ToList();
-        var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? "Heute" : $"Am {day:dd.MM.yyyy}";
-        return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources), rows, dayTitle,
-            CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null);
+            .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a, Translator), a.TreatmentName, a.Id == appointment.Id)).ToList();
+        var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? T(TextKeys.Keys.Calendar.Head.Today) : T(TextKeys.Keys.Calendar.RoomInfo.OnDay, new { date = $"{day:dd.MM.yyyy}" });
+        return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources, Translator), rows, dayTitle,
+            CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null, Translator);
     }
 
     /// <summary>Kundendaten im Panel geändert: neu laden und den Termin mit den neuen Daten zeigen.</summary>
@@ -1060,13 +1078,13 @@ public partial class CalendarViewModel : ViewModelBase
     }
 
     /// <summary>Alle Leisten sind 360 Pixel breit (wie KI und Hilfe), nur das Formular für die Kundendaten ist breiter.</summary>
-    public double PanelWidth => Selected is { IsEditingCustomer: true } ? 560 : 360;
+    public double PanelWidth => Selected is { IsCustomerTabActive: true } ? 560 : 360;
 
     /// <summary>Der Termin hat im Rahmen der Seitenleiste einen eigenen Kopf (Initialen, Gastname, Behandlung, Status); alle anderen Leisten den einfachen.</summary>
     public bool HasAppointmentHeader => Selected is not null;
 
-    /// <summary>Die Chips (Status, Dauer, Anamnese) nur bei einem Termin und nicht, solange seine Kundendaten offen sind; ohne Termin fällt die Zeile ganz weg (T-108).</summary>
-    public bool ShowAppointmentChips => Selected is { IsEditingCustomer: false };
+    /// <summary>Die Chips (Status, Dauer, Anamnese) nur bei einem Termin und nicht, solange der Reiter „Kunde“ gewählt ist; ohne Termin fällt die Zeile ganz weg (T-108).</summary>
+    public bool ShowAppointmentChips => Selected is { IsCustomerTabActive: false };
 
     partial void OnSelectedChanged(AppointmentViewModel? oldValue, AppointmentViewModel? newValue)
     {
@@ -1087,7 +1105,7 @@ public partial class CalendarViewModel : ViewModelBase
 
     private void OnSelectedPanelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(AppointmentViewModel.IsEditingCustomer))
+        if (e.PropertyName == nameof(AppointmentViewModel.IsCustomerTabActive))
         {
             OnPropertyChanged(nameof(PanelWidth));
             OnPropertyChanged(nameof(ShowAppointmentChips));
@@ -1110,9 +1128,9 @@ public partial class CalendarViewModel : ViewModelBase
         var day = _week is not null && Filter is null ? WeekDays().FirstOrDefault(d => d.Date == Date) ?? WeekDays()[0] : _day;
         var layout = _week is not null && Filter is { } filter
             ? WeekLayout.Build(WeekDays(), _resources, filter, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
-                _time.GetUtcNow())
+                _time.GetUtcNow(), Translator)
             : DayLayout.Build(day, _resources, ByRoom, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
-                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms);
+                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms, translator: Translator);
         HiddenStaffCount = ByRoom || Filter is not null ? 0 : DayLayout.HiddenStaffCount(day, _resources);
         UnavailableRoomCount = ByRoom && Filter is null ? DayLayout.UnavailableRoomCount(day, _resources) : 0;
         _teamColumns = ByRoom && Filter is null ? DayLayout.TeamColumnCount(day, _resources) : 0;
@@ -1132,9 +1150,9 @@ public partial class CalendarViewModel : ViewModelBase
         Upcoming = DayLayout.Upcoming(scoped, _resources, IsToday ? _time.GetUtcNow() : DateTimeOffset.MinValue, _zone);
         var overdue = DayLayout.Overdue(scoped, _resources, _time.GetUtcNow(), _zone);
         OverdueList = overdue.Items;
-        OverdueMoreText = overdue.More > 0 ? $"und {overdue.More} weitere" : "";
+        OverdueMoreText = overdue.More > 0 ? T(TextKeys.Keys.Calendar.View.OverdueMoreText, new { more = overdue.More }) : "";
         // In der 7-Tage-Ansicht trägt jeder Tag sein eigenes „heute“; die Zeile gilt nur für den einen Tag.
-        BirthdayLine = _week is null ? DayLayout.BirthdayLine(scoped, _zone) : null;
+        BirthdayLine = _week is null ? DayLayout.BirthdayLine(scoped, _zone, Translator) : null;
         RefreshNow();
         UpdateSlotMarks();
         ApplyGapMarks();
@@ -1400,20 +1418,20 @@ public partial class CalendarViewModel : ViewModelBase
 
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move",
             new MoveAppointmentRequest(start, ByRoom ? null : employeeId, ByRoom ? roomId : null, null, before.Version),
-            $"{before.CustomerName}, {DayLayout.DateText(LocalDateOf(before.Start))}: verschieben auf {DescribeMoved(before, moved)}", moved).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = GuestText(before), date = DayLayout.DateText(LocalDateOf(before.Start)), target = DescribeMoved(before, moved) }), moved).ConfigureAwait(true);
         if (result.Value is null)
         {
             Apply(before);
             if (result.Rejection is { Current: { } current } stale)
             {
                 Apply(current);
-                ShowProblem("Nicht verschoben", stale.Message);
+                ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle28), stale.Message);
                 _moveProblem = Problem;
                 return;
             }
 
-            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
-            ShowProblem("Nicht verschoben", notice?.Summary ?? result.Error,
+            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle29), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             _moveProblem = Problem;
             return;
@@ -1428,22 +1446,22 @@ public partial class CalendarViewModel : ViewModelBase
         if (result.Queued)
         {
             ShowPending();
-            ShowToast("Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast29));
             return;
         }
 
         Apply(result.Value);
         // Feste Therapeut:in: nicht stillschweigend zu jemand anderem; der Hinweis bleibt mit „Rückgängig“ stehen.
-        var fixedTo = _day?.Guests?.FirstOrDefault(g => g.CustomerId == before.CustomerId)?.Booking is { EmployeeFixed: true, EmployeeId: { } id }
+        var fixedTo = before.PlaceholderGuest is null && _day?.Guests?.FirstOrDefault(g => g.CustomerId == before.CustomerId)?.Booking is { EmployeeFixed: true, EmployeeId: { } id }
             && id != result.Value.EmployeeId && id == before.EmployeeId
-            ? _resources?.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? "eine andere Person"
+            ? _resources?.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? T(TextKeys.Keys.Calendar.View.OtherPerson)
             : null;
         var undo = new MoveUndo(before, After: result.Value.Version);
-        ShowToast($"Verschoben auf {WhenOf(result.Value)}", undo);
+        ShowToast(T(TextKeys.Keys.Calendar.View.MovedTo, new { when = WhenOf(result.Value) }), undo);
         if (fixedTo is not null)
         {
-            ShowProblem("Feste Therapeut:in", $"Die feste Therapeut:in des Gastes ist {fixedTo}; der Termin liegt jetzt bei einer anderen Person.",
-                isError: false, actionText: "Rückgängig", action: () => _ = UndoAsync(undo));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle30), T(TextKeys.Keys.Calendar.View.ShowProblemMessage5, new { fixedTo }),
+                isError: false, actionText: T(TextKeys.Keys.Calendar.View.ShowProblemActionText2), action: () => _ = UndoAsync(undo));
         }
     }
 
@@ -1469,7 +1487,7 @@ public partial class CalendarViewModel : ViewModelBase
         };
         var target = DateOnly.FromDateTime(DayLayout.Local(start, _zone));
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move", new MoveAppointmentRequest(start, null, null, null, before.Version),
-            $"{before.CustomerName}, {DayLayout.DateText(Date)}: verschieben auf {DescribeDay(preview)}", preview).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = GuestText(before), date = DayLayout.DateText(Date), target = DescribeDay(preview) }), preview).ConfigureAwait(true);
         if (result.Rejection is { Current: { } current } stale)
         {
             ShowStale(current, stale.Message);
@@ -1478,7 +1496,7 @@ public partial class CalendarViewModel : ViewModelBase
 
         if (result.Value is not { } moved)
         {
-            return ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf)?.Summary ?? result.Error;
+            return ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator)?.Summary ?? result.Error;
         }
 
         Selected = null;
@@ -1486,11 +1504,11 @@ public partial class CalendarViewModel : ViewModelBase
         if (result.Queued)
         {
             ShowPending();
-            ShowToast("Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast30));
         }
         else
         {
-            ShowToast($"Verschoben auf {WhenOf(moved)}", new MoveUndo(before, After: moved.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.MovedTo, new { when = WhenOf(moved) }), new MoveUndo(before, After: moved.Version));
         }
 
         if (target != Date)
@@ -1549,12 +1567,12 @@ public partial class CalendarViewModel : ViewModelBase
             if (result.Rejection is { Current: { } current } stale)
             {
                 Apply(current);
-                ShowProblem("Nicht zurückgenommen", stale.Message);
+                ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle31), stale.Message);
                 return;
             }
 
             // Ist die Zeit der Stornierung inzwischen belegt, nennt die Meldung den Konflikt; das Team nimmt dann im Panel zurück und verschiebt dabei.
-            ShowProblem("Nicht zurückgenommen", ConflictNotice.ToastText(result, _zone, Date), action: () => _ = UndoAsync(undo));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle32), ConflictNotice.ToastText(result, _zone, Date, Translator), action: () => _ = UndoAsync(undo));
             return;
         }
 
@@ -1562,9 +1580,9 @@ public partial class CalendarViewModel : ViewModelBase
         Problem = null;
         ShowToast(undo.Kind switch
         {
-            UndoKind.Cancel => $"Wieder gebucht: {result.Value.CustomerName}, {WhenOf(result.Value)}",
-            UndoKind.CheckIn => $"Einchecken zurückgenommen: {result.Value.CustomerName}",
-            _ => $"Zurück auf {WhenOf(result.Value)}",
+            UndoKind.Cancel => T(TextKeys.Keys.Calendar.View.BookedAgain, new { customer = GuestText(result.Value), when = WhenOf(result.Value) }),
+            UndoKind.CheckIn => T(TextKeys.Keys.Calendar.View.ShowToast31, new { customerName = GuestText(result.Value) }),
+            _ => T(TextKeys.Keys.Calendar.View.BackTo, new { when = WhenOf(result.Value) }),
         });
     }
 
@@ -1581,22 +1599,22 @@ public partial class CalendarViewModel : ViewModelBase
 
         if (before.Status != AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Cancelled)
         {
-            ShowToast("Termin storniert", new MoveUndo(before, UndoKind.Cancel, after.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast32), new MoveUndo(before, UndoKind.Cancel, after.Version));
         }
         else if (before.Status == AppointmentStatus.Booked && after.Status == AppointmentStatus.CheckedIn)
         {
-            ShowToast($"{after.CustomerName} eingecheckt", new MoveUndo(before, UndoKind.CheckIn, after.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.CheckedInToast, new { name = GuestText(after) }), new MoveUndo(before, UndoKind.CheckIn, after.Version));
         }
         else if (before.Status == AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Booked)
         {
-            ShowToast("Stornierung zurückgenommen");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast33));
         }
     }
 
     private void ShowToast(string text, MoveUndo? undo = null)
     {
         // Erst zeigen, dann merken: Beim Zeigen meldet der Toast Änderungen, und EndUndoWhenToastEnds sähe sonst noch die alte Aktion.
-        Toast.Show(text, "Rückgängig", undo is null ? null : UndoMoveCommand);
+        Toast.Show(text, T(TextKeys.Keys.Calendar.View.Show), undo is null ? null : UndoMoveCommand);
         _undo = undo;
         CanUndo = undo is not null;
     }

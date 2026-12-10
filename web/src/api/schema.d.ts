@@ -1339,7 +1339,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kennzahlen des Management-Berichts für from bis until (höchstens ein Jahr) als Excel oder CSV: Kennzahl, Wert, Vorperiode, Einheit; ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge. Mit content=report der ganze Bericht als Excel-Arbeitsmappe (ein Blatt je Abschnitt, Gäste nur mit dem Recht der Kundenliste, Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist). Mit format=docx der ganze Bericht als Word-Datei (A4 hoch, Inhalt wie das PDF, der Verlauf als Tabelle, nach jeder Kennzahlen-Gruppe „Anmerkungen:“); content entfällt, ai=true nimmt den schon geschriebenen KI-Kommentar mit Hinweis auf. Mit analysisId stehen Arbeitsmappe und Word-Datei mit der übernommenen KI-Auswertung und Hinweis da (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler). */
+        /** Kennzahlen des Management-Berichts für from bis until (höchstens ein Jahr) als Excel oder CSV: Kennzahl, Wert, Vorperiode, Einheit; ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge. Mit content=report der ganze Bericht als Excel-Arbeitsmappe (ein Blatt je Abschnitt, Gäste nur mit dem Recht der Kundenliste; der Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist, ohne Angabe oder mit benchmark=true, mit benchmark=false nicht, auch für Word). Mit format=docx der ganze Bericht als Word-Datei (A4 hoch, Inhalt wie das PDF, der Verlauf als Tabelle, nach jeder Kennzahlen-Gruppe „Anmerkungen:“); content entfällt, ai=true nimmt den schon geschriebenen KI-Kommentar mit Hinweis auf. Mit analysisId stehen Arbeitsmappe und Word-Datei mit der übernommenen KI-Auswertung und Hinweis da (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler). */
         get: operations["ExportManagementKpis"];
         put?: never;
         post?: never;
@@ -1597,7 +1597,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler) mit Hinweis. Steht im Export-Protokoll. */
+        /** Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; der Vergleich mit anderen Spas (nur mit eingeschaltetem Modul) ohne Angabe oder mit benchmark=true, mit benchmark=false nicht; mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler) mit Hinweis. Steht im Export-Protokoll. */
         get: operations["ManagementReportPdf"];
         put?: never;
         post?: never;
@@ -1617,7 +1617,7 @@ export interface paths {
         /** Vorbelegung für „Per Mail senden“: die eigene Mailadresse der angemeldeten Person, Betreff mit Standort und Zeitraum, kurzer Text. */
         get: operations["ManagementReportMailDraft"];
         put?: never;
-        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. Vermerk im Export-Protokoll mit Empfänger. */
+        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. Vermerk im Export-Protokoll mit Empfänger. */
         post: operations["SendManagementReportPdf"];
         delete?: never;
         options?: never;
@@ -1913,6 +1913,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointmentId}/deposit/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ob sich für den Termin an der Kassa eine Anzahlung kassieren lässt, mit Vorschlag und Preis, und eine dort schon bezahlte Anzahlung. */
+        get: operations["GetRegisterDeposit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments/{appointmentId}/cancel": {
         parameters: {
             query?: never;
@@ -1922,7 +1939,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. */
+        /** Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. Mit byBusiness („Spa sagt ab“) fällt keine Ausfallgebühr an, und eine online bezahlte Anzahlung geht selbst über den Storno-Beleg zurück; eine an der Kassa bezahlte bleibt zum Retournieren von Hand. */
         post: operations["CancelAppointment"];
         delete?: never;
         options?: never;
@@ -1981,6 +1998,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointmentId}/restoration/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** „Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen. */
+        post: operations["DismissFailedRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{locationId}/failed-restores": {
         parameters: {
             query?: never;
@@ -1988,7 +2022,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern). */
+        /** Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180). */
         get: operations["ListFailedRestores"];
         put?: never;
         post?: never;
@@ -2363,8 +2397,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Online-Konto, Verlauf der Änderungen; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. */
+        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk. */
         get: operations["CustomerDisclosurePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{customerId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export nach Art. 20 DSGVO als JSON-Datei: die Daten, die der Gast selbst bereitgestellt hat (Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Einwilligung in Werbung), immer alle Standorte; ohne interne Notizen, Vermerke, Kennzeichen, Stornogründe, Nachsorge, Zahlungen und Verlauf. Die Anamnese nur mit dem Recht „Anamnese lesen“, sonst „healthWithheld“. Anonymisierte Gäste sind nicht gefunden. */
+        get: operations["CustomerDataExport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3123,7 +3174,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kassa außer Betrieb nehmen (Schlussbeleg). Danach in FinanzOnline abmelden. */
+        /** Kassa außer Betrieb nehmen (Schlussbeleg). Danach bei der Finanzverwaltung abmelden (AT: FinanzOnline, DE: ELSTER). */
         post: operations["DecommissionCashRegister"];
         delete?: never;
         options?: never;
@@ -3804,6 +3855,40 @@ export interface paths {
         get: operations["VoucherListPdf"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/vouchers/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen; eine Zahl ab 2 Ziffern sucht nur den Restwert). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl. */
+        get: operations["SearchVouchers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/vouchers/{voucherId}/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Übernimmt einen Treffer der Gutscheinsuche und liefert den Gutschein mit vollem Code; 404, wenn er keinen Rest mehr hat. */
+        post: operations["PickVoucher"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4812,7 +4897,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten, Abwesenheiten und Notizen; nur der veröffentlichte Stand. */
+        /** Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten und Abwesenheiten (ohne Grund, nur „abwesend“); die Notizen der Tage nur mit notes=true. Nur der veröffentlichte Stand. */
         get: operations["RosterPdf"];
         put?: never;
         post?: never;
@@ -5456,7 +5541,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Bezahlte Online-Gutscheine eines Standorts, neueste zuerst; „Failed“ heißt bezahlt, aber nicht ausgestellt. */
+        /** Bezahlte Online-Gutscheine eines Standorts: alle offenen (bezahlt, nicht ausgestellt) zuerst, danach die neuesten 100 übrigen; „Paid“ mit Fehlertext und „Failed“ heißen bezahlt, aber nicht ausgestellt. */
         get: operations["ListOnlineVoucherOrders"];
         put?: never;
         post?: never;
@@ -5542,7 +5627,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Erstattungen online bezahlter Belege eines Standorts, neueste zuerst (höchstens 100), mit Beleg, Stornobeleg und Stand. */
+        /** Erstattungen online bezahlter Belege eines Standorts mit Beleg, Stornobeleg und Stand: alle offenen (läuft oder fehlgeschlagen) zuerst, danach die neuesten 100 erstatteten. */
         get: operations["ListOnlineRefunds"];
         put?: never;
         post?: never;
@@ -6124,7 +6209,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Das Foto des Papierbogens (zum Vergleichen beim Prüfen). */
+        /** Das Foto des Papierbogens (zum Vergleichen beim Prüfen); der Abruf wird protokolliert. */
         get: operations["GetAnamnesisScanImage"];
         put?: never;
         post?: never;
@@ -6143,7 +6228,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. */
+        /** Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. Die Antwort enthält den Bogen; der Abruf wird protokolliert. */
         post: operations["ConfirmAnamnesisScan"];
         delete?: never;
         options?: never;
@@ -6177,7 +6262,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen. */
+        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen. */
         post: operations["SignUpTenant"];
         delete?: never;
         options?: never;
@@ -6192,7 +6277,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Name, Land und Firmendaten des Spas. */
+        /** Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land. */
         get: operations["GetTenant"];
         /** Name, Land und Firmendaten ändern. Firmendaten gelten für alle Standorte ohne eigene Unternehmensangaben. */
         put: operations["UpdateTenant"];
@@ -6245,7 +6330,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Eingegangene Mails der eigenen Standorte, neueste zuerst (höchstens 100), optional nach Bearbeitungsstand gefiltert. */
+        /** Eingegangene Mails der eigenen Standorte, neueste zuerst: alle offenen (prüfen, Vorschlag, Fehler) und die neuesten 100 übrigen, optional nach Bearbeitungsstand gefiltert. */
         get: operations["ListInboundMails"];
         put?: never;
         post?: never;
@@ -7029,7 +7114,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. */
+        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person. */
         get: operations["AnalyzeTreatmentCosts"];
         put?: never;
         post?: never;
@@ -7198,11 +7283,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000. */
+        /** Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000; mit storagePlaceId nur die eines Lagerorts. */
         get: operations["ListStockMovements"];
         put?: never;
         /** Wareneingang (ins Hauptlager), Inventur (gezählter Bestand eines Lagerorts), Korrektur mit Grund, Nachfüllen oder Umbuchen an einen anderen Lagerort oder Standort. Inventur nur mit dem Recht für den Standort, die übrigen mit Buchen. */
         post: operations["AddStockMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/locations/{locationId}/movements/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zahl der Lagerbewegungen mit denselben Filtern wie die Liste, ohne deren Grenze. */
+        get: operations["CountStockMovements"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8020,7 +8122,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats. */
+        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen). */
         get: operations["GetComplianceReport"];
         put?: never;
         post?: never;
@@ -8917,6 +9019,23 @@ export interface paths {
         };
         /** Versandprotokoll: Terminerinnerungen und Wiederbuchungs-Hinweise der letzten Tage (Vorgabe 30, höchstens 366), neueste zuerst. Filter: kind (reminder, rebook), channel (email, sms, whatsapp), result (sent, failed, skipped, queued). */
         get: operations["ListDispatchLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dispatch-log/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zahl der Einträge des Versandprotokolls mit denselben Filtern wie die Liste, ohne deren Grenze. */
+        get: operations["CountDispatchLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10466,6 +10585,8 @@ export interface components {
             reason: null | string;
             /** Format: uint32 */
             expectedVersion?: null | number;
+            /** @default false */
+            byBusiness: boolean;
         };
         CancelClosureAppointmentsRequest: {
             appointmentIds: string[];
@@ -10581,6 +10702,18 @@ export interface components {
             maskedPan: null | string;
             authorizationCode: null | string;
             reference: null | string;
+        };
+        CashDifferenceDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            closings: number;
+            /** Format: double */
+            surplus: number;
+            /** Format: double */
+            shortfall: number;
+            /** Format: double */
+            balance: number;
         };
         CashMovementDto: {
             /** Format: uuid */
@@ -10936,6 +11069,8 @@ export interface components {
             packageUnitsLeft: number;
             /** @default false */
             amountsHidden: boolean;
+            /** @default false */
+            sickLeaveHidden: boolean;
         };
         CostAnalysisDto: {
             /** Format: uuid */
@@ -11179,6 +11314,8 @@ export interface components {
             birthday?: null | components["schemas"]["GuestBirthday"];
             vouchers?: null | components["schemas"]["GuestVoucher"][];
             purchases?: null | components["schemas"]["GuestPurchase"][];
+            /** Format: int32 */
+            appointmentCount?: null | number;
         };
         CustomerNameChange: {
             /** Format: date-time */
@@ -11979,6 +12116,8 @@ export interface components {
             visits: number;
             /** Format: double */
             spent: null | number;
+            /** Format: date */
+            lastVisit?: null | string;
         };
         GuestMessageDelayDto: {
             /** Format: int32 */
@@ -12054,7 +12193,7 @@ export interface components {
             appointmentStart: null | string;
         };
         /** @enum {unknown} */
-        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure";
+        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure" | "Assistant" | "AllergyFlag";
         HealthHint: {
             key: string;
             label: string;
@@ -12435,6 +12574,18 @@ export interface components {
             group?: null | string;
             note?: null | string;
         };
+        LaborCostRow: {
+            /** Format: uuid */
+            employeeId: string;
+            name: string;
+            /** Format: double */
+            hours: number;
+            /** Format: double */
+            hourlyCost: null | number;
+            defaultRate: boolean;
+            /** Format: double */
+            cost: null | number;
+        };
         LapsingGuest: {
             /** Format: uuid */
             customerId: string;
@@ -12443,6 +12594,21 @@ export interface components {
             lastVisit: string;
             /** Format: int32 */
             visits: number;
+        };
+        LateCancellationSummary: {
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            earlier: number;
+            /** Format: int32 */
+            afterStart: number;
+            /** Format: int32 */
+            unknown: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            automatic: number;
         };
         LeaveAccountDto: {
             /** Format: uuid */
@@ -12482,6 +12648,10 @@ export interface components {
             /** Format: double */
             percent?: null | number;
             approval?: null | components["schemas"]["SupervisorApproval"];
+        };
+        ListCountDto: {
+            /** Format: int32 */
+            total: number;
         };
         /** @enum {unknown} */
         LocalAiState: "Off" | "Unreachable" | "Missing" | "Downloading" | "Ready";
@@ -12676,6 +12846,13 @@ export interface components {
             /** Format: date */
             compareUntil?: null | string;
             trend?: null | components["schemas"]["TrendPoint"][];
+            cashDifferences?: null | components["schemas"]["CashDifferenceDay"][];
+            taxByRate?: null | components["schemas"]["TaxLineDto"][];
+            notTaxable?: null | components["schemas"]["NonTaxableAmount"][];
+            laborCosts?: null | components["schemas"]["LaborCostRow"][];
+            openVouchers?: null | components["schemas"]["OpenVoucherList"];
+            lateCancellations?: null | components["schemas"]["LateCancellationSummary"];
+            sickLeave?: null | components["schemas"]["SickLeaveSummary"];
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
@@ -12784,6 +12961,11 @@ export interface components {
             email?: null | string;
             phone?: null | string;
         };
+        NonTaxableAmount: {
+            label: string;
+            /** Format: double */
+            amount: number;
+        };
         OnlineAppointment: {
             /** Format: uuid */
             id: string;
@@ -12822,6 +13004,12 @@ export interface components {
             lateMinutes?: null | number;
             /** @default false */
             canReportLate: boolean;
+            /** @default false */
+            freeCancellationOver: boolean;
+            /** @default false */
+            depositPaidAtSpa: boolean;
+            /** Format: int32 */
+            placeholderGuest?: null | number;
         };
         /** @enum {unknown} */
         OnlineAppointmentState: "Booked" | "Cancelled" | "Past";
@@ -12830,6 +13018,8 @@ export interface components {
             language: string;
             suggestions: components["schemas"]["OnlineSuggestedTime"][];
             disclosure: string;
+            /** Format: date-time */
+            shortNoticeBefore?: null | string;
         };
         OnlineAssistantQuestion: {
             question: string;
@@ -12845,6 +13035,8 @@ export interface components {
             /** Format: date */
             lastBookableDate: string;
             days: components["schemas"]["OnlineDay"][];
+            /** Format: date-time */
+            shortNoticeBefore?: null | string;
         };
         OnlineBookingConfirmation: {
             appointment: components["schemas"]["OnlineAppointment"];
@@ -12868,6 +13060,7 @@ export interface components {
             /** @default false */
             acceptMarketing: boolean;
             therapistWish?: null | components["schemas"]["TherapistGender"];
+            shownDeadlinePassed?: null | boolean;
         };
         OnlineCardGuarantee: {
             /** Format: double */
@@ -13090,6 +13283,26 @@ export interface components {
             opens: string;
             /** Format: time */
             closes: string;
+        };
+        OpenVoucherList: {
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            balance: number;
+            rows: components["schemas"]["OpenVoucherRow"][];
+        };
+        OpenVoucherRow: {
+            maskedCode: string;
+            kind: string;
+            /** Format: date */
+            soldOn: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: double */
+            balance: number;
+            /** Format: int32 */
+            unitsLeft: null | number;
+            expired: boolean;
         };
         OperatorIntakeRouteDto: {
             /** Format: uuid */
@@ -13755,6 +13968,22 @@ export interface components {
         };
         /** @enum {unknown} */
         RegisterConfirmationKind: "FinanzOnlineRegistration" | "StartReceiptCheck" | "YearlyReceiptCheck" | "ElsterRegistration";
+        RegisterDepositDto: {
+            canCollect: boolean;
+            /** Format: double */
+            suggestedAmount: null | number;
+            /** Format: double */
+            price: number;
+            currency: string;
+            paid: null | components["schemas"]["RegisterDepositPayment"];
+        };
+        RegisterDepositPayment: {
+            /** Format: double */
+            amount: number;
+            /** Format: date-time */
+            paidAt: string;
+            receipt: string;
+        };
         /** @enum {unknown} */
         ReminderChannel: "Email" | "Sms" | "WhatsApp";
         ReminderSettingsDto: {
@@ -14417,6 +14646,12 @@ export interface components {
             start: string;
             /** Format: date-time */
             end: string;
+        };
+        SickLeaveSummary: {
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            previousDays: number;
         };
         SignInCodeRequest: {
             email: string;
@@ -15354,6 +15589,7 @@ export interface components {
             name: string;
             country: string;
             company?: null | components["schemas"]["CompanyProfile"];
+            disclosureBasis?: null | string;
         };
         TenantInput: {
             name: string;
@@ -15534,6 +15770,8 @@ export interface components {
             checkAnamnesis: boolean;
             /** @default false */
             hasHealthHints: boolean;
+            /** Format: int32 */
+            placeholderGuest?: null | number;
             displayName?: null | string;
         };
         TreatmentCostDto: {
@@ -15861,6 +16099,31 @@ export interface components {
         };
         /** @enum {unknown} */
         VoucherOrderStatus: "Pending" | "Paid" | "Issued" | "Cancelled" | "Failed" | "Refunded";
+        VoucherSearchHit: {
+            /** Format: uuid */
+            id: string;
+            codeMasked: string;
+            kind: components["schemas"]["VoucherKind"];
+            /** Format: double */
+            balance: number;
+            currency: string;
+            treatmentName: null | string;
+            buyerName: null | string;
+            recipientName: null | string;
+            /** Format: date */
+            validUntil: null | string;
+            expired: boolean;
+            /** Format: int32 */
+            unitsLeft: null | number;
+            belongsToCustomer: boolean;
+            /** Format: date */
+            soldOn: null | string;
+        };
+        VoucherSearchResult: {
+            hits: components["schemas"]["VoucherSearchHit"][];
+            /** Format: int32 */
+            total: number;
+        };
         /** @enum {unknown} */
         VoucherStatus: "Active" | "Redeemed" | "Voided";
         WaitlistCloseInput: {
@@ -19537,6 +19800,7 @@ export interface operations {
                 content?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20116,6 +20380,7 @@ export interface operations {
                 compare?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20159,6 +20424,7 @@ export interface operations {
                 until?: string;
                 compare?: string;
                 ai?: boolean;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20212,6 +20478,7 @@ export interface operations {
                 compare?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -21055,6 +21322,44 @@ export interface operations {
             };
         };
     };
+    GetRegisterDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterDepositDto"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CancelAppointment: {
         parameters: {
             query?: never;
@@ -21218,6 +21523,42 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    DismissFailedRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -22384,6 +22725,35 @@ export interface operations {
         };
     };
     CustomerDisclosurePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomerDataExport: {
         parameters: {
             query?: never;
             header?: never;
@@ -26359,6 +26729,85 @@ export interface operations {
             };
         };
     };
+    SearchVouchers: {
+        parameters: {
+            query?: {
+                q?: string;
+                customerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherSearchResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PickVoucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherDto"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListActivePromotions: {
         parameters: {
             query: {
@@ -29542,6 +29991,7 @@ export interface operations {
         parameters: {
             query?: {
                 week?: string;
+                notes?: boolean;
             };
             header?: never;
             path: {
@@ -32275,6 +32725,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnamnesisRecordDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -35515,6 +35974,7 @@ export interface operations {
             query: {
                 from: string;
                 until: string;
+                storagePlaceId?: string;
             };
             header?: never;
             path: {
@@ -35601,6 +36061,57 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    CountStockMovements: {
+        parameters: {
+            query: {
+                from: string;
+                until: string;
+                storagePlaceId?: string;
+            };
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCountDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -41317,6 +41828,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DispatchLogEntryDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CountDispatchLog: {
+        parameters: {
+            query?: {
+                kind?: string;
+                channel?: string;
+                result?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCountDto"];
                 };
             };
             /** @description Bad Request */

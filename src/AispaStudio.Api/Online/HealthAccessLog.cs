@@ -27,9 +27,13 @@ internal sealed class HealthAccessLog(AispaDbContext db, TimeProvider time)
     public const int ListLimit = 100;
 
     /// <summary>Hält einen Abruf fest; ohne angemeldete Person (Hintergrunddienst) nichts, denn dann hat niemand gelesen.</summary>
-    public async Task WriteAsync(ClaimsPrincipal principal, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct)
+    public Task WriteAsync(ClaimsPrincipal principal, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct) =>
+        WriteAsync(principal.FindFirstValue(ClaimTypes.NameIdentifier), customerId, appointmentId, purpose, ct);
+
+    /// <summary>Wie oben, wenn nur die Kennung der Person vorliegt (KI-Assistent).</summary>
+    public async Task WriteAsync(string? userId, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct)
     {
-        if (principal.FindFirstValue(ClaimTypes.NameIdentifier) is not { Length: > 0 } userId)
+        if (string.IsNullOrEmpty(userId))
         {
             return;
         }
@@ -43,6 +47,26 @@ internal sealed class HealthAccessLog(AispaDbContext db, TimeProvider time)
             At = time.GetUtcNow(),
         });
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Hält einen Abruf höchstens einmal je Person, Gast, Zweck und UTC-Kalendertag fest (Tagesplan, ADR 0013, Nachtrag 09.12.2026).
+    /// Ohne angemeldete Person nichts. Prüfung und Schreiben sind nicht atomar: zwei gleichzeitige Aufrufe können beide schreiben.
+    /// </summary>
+    public async Task WriteOncePerDayAsync(string? userId, Guid customerId, HealthAccessPurpose purpose, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(userId))
+        {
+            return;
+        }
+
+        var dayStart = new DateTimeOffset(time.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
+        if (await db.HealthDataAccesses.AnyAsync(a => a.UserId == userId && a.CustomerId == customerId && a.Purpose == purpose && a.At >= dayStart, ct))
+        {
+            return;
+        }
+
+        await WriteAsync(userId, customerId, null, purpose, ct);
     }
 
     /// <summary>Die letzten Abrufe zu einem Gast mit Name der Person und Behandlung des Termins.</summary>

@@ -1,0 +1,218 @@
+{
+  "dialog": {
+    "formField": {
+      "label": "Name des Geräts",
+      "help": "Excel (.xlsx) oder CSV, bis 10 MB."
+    },
+    "formField2": {
+      "label": "Standort"
+    },
+    "formField3": {
+      "label": "Abmelden ohne Eingabe nach"
+    },
+    "closureAll": {
+      "content": "Alle auswählen"
+    },
+    "closureWaitlistAll": {
+      "content": "Alle auswählen"
+    },
+    "formField4": {
+      "label": "Betreff (Mail)"
+    },
+    "formField5": {
+      "label": "Nachricht"
+    },
+    "closureText": {
+      "automationName": "Nachricht"
+    },
+    "button": {
+      "content": "Freundlicher formulieren (KI)"
+    },
+    "button2": {
+      "content": "Mit Entschuldigung (KI)"
+    },
+    "button3": {
+      "content": "Förmlicher formulieren (KI)"
+    },
+    "closureRebook": {
+      "content": "Umbuchung anbieten (Link in den Kundenbereich)"
+    },
+    "textBlock": {
+      "text": "Die KI liest den Bogen …"
+    },
+    "scanPhoto": {
+      "automationName": "Foto des ausgefüllten Papierbogens"
+    },
+    "scanNo": {
+      "content": "Nein"
+    },
+    "textBlock2": {
+      "text": "Unterschrift"
+    },
+    "formField6": {
+      "label": "Name wie auf dem Bogen"
+    },
+    "scanSignedBox": {
+      "content": "Der Bogen ist unterschrieben"
+    },
+    "scanConsentBox": {
+      "content": "Einwilligung ist auf dem Papier angekreuzt"
+    },
+    "discardScanButton": {
+      "content": "Foto verwerfen"
+    },
+    "formField7": {
+      "label": "Betreff"
+    },
+    "sendSubject": {
+      "automationName": "Betreff"
+    },
+    "formField8": {
+      "label": "Text"
+    },
+    "sendText": {
+      "automationName": "Text"
+    },
+    "formField9": {
+      "label": "Datei"
+    },
+    "textBlock3": {
+      "text": "Erste Zeile: Spaltenköpfe. Gesundheitsdaten, Wünsche und Vermerke werden nicht importiert."
+    },
+    "formField10": {
+      "label": "Zuordnung"
+    },
+    "textBlock4": {
+      "text": "Spalte in der Datei"
+    },
+    "textBlock5": {
+      "text": "Feld in AISPA"
+    },
+    "formField11": {
+      "label": "Datumsformat",
+      "help": "Der Import liest auch andere eindeutige Schreibweisen."
+    },
+    "importDateFormat": {
+      "automationName": "Datumsformat"
+    },
+    "textBlock6": {
+      "text": "Die ersten Zeilen"
+    },
+    "textBlock7": {
+      "text": "Dubletten"
+    },
+    "textBlock8": {
+      "text": "Überspringen lässt den Gast im Bestand unverändert. Ergänzen füllt nur leere Felder, nichts wird überschrieben."
+    },
+    "radioButton": {
+      "content": "Überspringen"
+    },
+    "radioButton2": {
+      "content": "Ergänzen"
+    },
+    "textBlock9": {
+      "text": "Fehlerhafte Zeilen"
+    },
+    "textBlock10": {
+      "text": "Diese Zeilen werden nicht importiert."
+    },
+    "importErrorsButton": {
+      "content": "Fehlerzeilen als Excel …"
+    },
+    "textBlock11": {
+      "text": "„Probelauf starten“ zählt, was der Import täte, und speichert nichts. Eine Dublette aus Schritt 3 steht im Ergebnis als „ergänzt“ oder „übersprungen“, je nach Wahl. „Importieren“ legt die Gäste an und trägt den Import im Verlauf ein."
+    },
+    "importProgress": {
+      "automationName": "Der Import läuft"
+    },
+    "checkButton": {
+      "content": "Probelauf starten"
+    },
+    "backButton": {
+      "content": "Zurück"
+    },
+    "formField12": {
+      "label": "Von"
+    },
+    "formField13": {
+      "label": "Bis"
+    },
+    "listExcel": {
+      "content": "Excel"
+    },
+    "listCsv": {
+      "content": "CSV"
+    },
+    "stackPanel": {
+      "automationName": "Inhalt der Datei"
+    },
+    "textBlock12": {
+      "text": "Inhalt"
+    },
+    "formField14": {
+      "label": "Von"
+    },
+    "formField15": {
+      "label": "Bis"
+    },
+    "textBlock13": {
+      "text": "Format"
+    },
+    "exportFormats": {
+      "automationName": "Format der Datei"
+    },
+    "exportExcelButton": {
+      "content": "Excel",
+      "automationName": "Excel"
+    },
+    "exportCsvButton": {
+      "content": "CSV",
+      "automationName": "CSV"
+    },
+    "scanYes": {
+      "content": "Ja"
+    },
+    "idleMinutes_one": "{{count}} Minute",
+    "idleMinutes_other": "{{count}} Minuten",
+    "noFileChosen": "Noch keine Datei gewählt",
+    "chosenFile": "Datei: {{value}}",
+    "columnFieldName": "Feld für Spalte {{value}}",
+    "sendTo": {
+      "label": "An"
+    }
+  },
+  "deletion": {
+    "confirmTitle": "„{{name}}“ löschen?",
+    "confirmMessage": "Danach ist „{{name}}“ gelöscht. Das lässt sich nicht rückgängig machen.",
+    "blockedTitle": "„{{name}}“ lässt sich nicht löschen",
+    "checkFailed": "Die Prüfung vor dem Löschen ist gescheitert."
+  },
+  "unsaved": {
+    "title": "Änderungen speichern?",
+    "message": "Ohne Speichern gehen die Änderungen in „{{area}}“ verloren."
+  },
+  "scanReview": {
+    "title": "Papierbogen prüfen",
+    "photoFailed": "Foto nicht geladen. Den Bogen schließen und erneut öffnen.",
+    "photoLoading": "Foto wird geladen …",
+    "missing_one": "Noch ohne Ja/Nein: {{count}} Frage(n).",
+    "missing_other": "Noch ohne Ja/Nein: {{count}} Frage(n).",
+    "open_one": "Noch gelb: {{count}} Feld(er).",
+    "open_other": "Noch gelb: {{count}} Feld(er).",
+    "error": {
+      "notLoaded": "Der Bogen konnte nicht geladen werden.",
+      "answerMissing": "Bitte Ja oder Nein wählen.",
+      "signatureMissing": "Bitte den Namen wie auf dem Bogen eintragen.",
+      "signedMissing": "Bitte bestätigen, dass der Bogen unterschrieben ist.",
+      "consentMissing": "Bitte bestätigen, dass die Einwilligung auf dem Papier angekreuzt ist.",
+      "markedMissing": "Nicht übernommen. Bitte die markierten Angaben ergänzen.",
+      "notAccepted": "Nicht übernommen. Alle Fragen, Einwilligung und Unterschrift prüfen.",
+      "notAcceptedReason": "Nicht übernommen. {{reason}}",
+      "photoNotDiscarded": "Foto konnte nicht verworfen werden."
+    },
+    "reader": {
+      "ai": "Gelesen von {{reader}}. Gelb: mit dem Foto vergleichen.",
+      "manual": "Keine KI-Übernahme: vom Foto übertragen."
+    }
+  }
+}

@@ -19,6 +19,14 @@ public partial class CustomersView : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
         KeyDown += OnKeyDown;
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is CustomersViewModel customers)
+            {
+                CalendarView.WindowContactActions.BindWindow(customers.ContactActions, customers, window, actions => customers.ContactActions = actions);
+                StorageFilePicker.BindWindow(customers.FilePicker, customers, window, picker => customers.FilePicker = picker);
+            }
+        });
     }
 
     private void Subscribe()
@@ -32,8 +40,6 @@ public partial class CustomersView : UserControl
         if (_customers is not null)
         {
             _customers.PropertyChanged += OnCustomersChanged;
-            _customers.ContactActions ??= new CalendarView.WindowContactActions(this);
-            _customers.FilePicker ??= new StorageFilePicker(this);
         }
     }
 

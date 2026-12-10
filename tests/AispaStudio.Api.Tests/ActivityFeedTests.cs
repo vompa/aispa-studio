@@ -81,8 +81,8 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(
         [
             (ActivityKind.ReceiptVoided, $"Beleg {register.Code} Nr. {cardReceipt.Number} storniert von Test Person: Falscher Gast"),
-            (ActivityKind.Paid, $"Bezahlt Karte: 79,00 € von Test Person (Beleg {register.Code} Nr. {cardReceipt.Number})"),
-            (ActivityKind.Paid, $"Bezahlt bar: 79,00 € von Test Person (Beleg {register.Code} Nr. {cashReceipt.Number})"),
+            (ActivityKind.Paid, $"Bezahlt Karte: 79,00 € kassiert von Test Person (Beleg {register.Code} Nr. {cardReceipt.Number})"),
+            (ActivityKind.Paid, $"Bezahlt bar: 79,00 € kassiert von Test Person (Beleg {register.Code} Nr. {cashReceipt.Number})"),
         ], page.Items.Select(i => (i.Kind, i.Text)));
         var paid = page.Items.Single(i => i.Text.Contains("bar", StringComparison.Ordinal));
         Assert.Equal((cash.Id, spa.Customer.Id, "Test Person", ActivityChannel.Reception), (paid.AppointmentId, paid.CustomerId, paid.Actor, paid.Channel));
@@ -98,7 +98,7 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(
         [
             $"Beleg {register.Code} Nr. {cardReceipt.Number} storniert von Test Person: Falscher Gast",
-            $"Bezahlt Karte: 79,00 € von Test Person (Beleg {register.Code} Nr. {cardReceipt.Number})",
+            $"Bezahlt Karte: 79,00 € kassiert von Test Person (Beleg {register.Code} Nr. {cardReceipt.Number})",
             "Eingecheckt automatisch",
             "Angelegt von Test Person",
         ], history.Select(e => e.Text));
@@ -121,7 +121,7 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(
         [
             (ActivityKind.ReceiptVoided, $"Beleg {register.Code} Nr. {receipt.Number} storniert von Test Person: Doppelt gebucht"),
-            (ActivityKind.Paid, $"Bezahlt bar: 24,00 € von Test Person für Tee (Beleg {register.Code} Nr. {receipt.Number})"),
+            (ActivityKind.Paid, $"Bezahlt bar: 24,00 € kassiert von Test Person für Tee (Beleg {register.Code} Nr. {receipt.Number})"),
         ], page.Items.Select(i => (i.Kind, i.Text)));
         Assert.All(page.Items, i => Assert.Null(i.AppointmentId));
         Assert.Equal((voided.Id, receipt.Id), (page.Items[0].ReceiptId, page.Items[1].ReceiptId));
@@ -907,6 +907,7 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
 
         var entry = Assert.Single(page.Items, i => i.Kind == ActivityKind.Deposit);
         Assert.Equal(24m, entry.Amount);
+        Assert.Equal($"Anzahlung 24,00 € Karte kassiert von Test Person (Beleg {register.Code} Nr. {receipt.Number})", entry.Text);
         Assert.Equal(24m, Assert.Single(page.DaySums!).Payments);
     }
 

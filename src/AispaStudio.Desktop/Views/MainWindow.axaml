@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+        xmlns:loc="using:AispaStudio.Desktop.Localization"
         xmlns:ui="using:AispaStudio.Desktop.Controls"
         xmlns:local="using:AispaStudio.Desktop.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,7 +10,7 @@
         x:Class="AispaStudio.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/aispa.ico"
-        Title="AISPA Studio – Rezeption"
+        Title="{loc:T shell.window.title}"
         FontFamily="{DynamicResource FontFamilyText}"
         Width="1440" Height="900" MinWidth="1100" MinHeight="680">
 

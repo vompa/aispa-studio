@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Help;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,7 +14,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// auf den übrigen Seiten, die keine Reiterschiene haben, die Leiste der Shell. Sie meldet sich nie von selbst; offen oder zu merkt sich die App.
 /// </summary>
 [AiOutput(AiFunctions.Assistant)]
-public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDisposable
+public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel, IDisposable
 {
     private readonly IWorkstationApi _api;
     private readonly ISettingsStore _store;
@@ -25,7 +26,8 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
 
     /// <param name="questions">Ablage der Fragen ohne Treffer (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
     public CompanionViewModel(IWorkstationApi api, ISettingsStore store, bool canAsk, AssistantAudience audience, Func<Guid?>? location = null,
-        Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null)
+        Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null, ITranslator? translator = null)
+        : base(translator, nameof(SourceText), nameof(HelpTitle), nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions), nameof(Gaps), nameof(WhyText), nameof(WhyTitle), nameof(Examples))
     {
         _api = api;
         _time = time ?? TimeProvider.System;
@@ -35,11 +37,14 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
         _location = location ?? (() => null);
         _find = find ?? HelpContent.Find;
         CanAsk = canAsk;
-        Examples = audience switch
+        _exampleKeys = audience switch
         {
-            AssistantAudience.Management => ["Wie lange haben wir heute offen?", "Top-Behandlungen diesen Monat", "Wie war der Umsatz letzte Woche?", "Wie lade ich eine neue Person ein?"],
-            AssistantAudience.Therapist => ["Wer arbeitet morgen?", "Was steht heute an?", "Welcher Raum ist jetzt frei?", "Wie hake ich die Vorbereitung ab?"],
-            _ => ["Wie lange haben wir heute offen?", "Wer arbeitet morgen?", "Wann ist morgen Nachmittag eine Massage frei?", "Welche Rabatte oder Aktionen laufen gerade?", "Top-Behandlungen diesen Monat"],
+            AssistantAudience.Management => [TextKeys.Keys.Companion.Example.OpeningHours, TextKeys.Keys.Companion.Example.TopTreatments,
+                TextKeys.Keys.Companion.Example.RevenueLastWeek, TextKeys.Keys.Companion.Example.InvitePerson],
+            AssistantAudience.Therapist => [TextKeys.Keys.Companion.Example.WorkingTomorrow, TextKeys.Keys.Companion.Example.DueToday,
+                TextKeys.Keys.Companion.Example.FreeRoom, TextKeys.Keys.Companion.Example.TickPreparation],
+            _ => [TextKeys.Keys.Companion.Example.OpeningHours, TextKeys.Keys.Companion.Example.WorkingTomorrow,
+                TextKeys.Keys.Companion.Example.FreeMassage, TextKeys.Keys.Companion.Example.RunningDiscounts, TextKeys.Keys.Companion.Example.TopTreatments],
         };
         IsOpen = store.Load().CompanionOpen;
         Presence.Update(IsOpen && !InCalendar);
@@ -87,25 +92,21 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
     /// <summary>Der Gast der letzten Antwort über einen Gast; nur in dieser Leiste und nur im Speicher.</summary>
     private Guid? _lastGuest;
 
-    public IReadOnlyList<string> Examples { get; private set; }
+    /// <summary>Beispielfragen; sie folgen der Oberflächensprache, und ein Klick schickt genau diesen Text (ADR 0112).</summary>
+    public IReadOnlyList<string> Examples => [.. (ReportsOnly ? ReportExampleKeys : _exampleKeys).Select(key => T(key))];
+
+    private static readonly string[] ReportExampleKeys =
+    [
+        TextKeys.Keys.Companion.Example.TopTreatments, TextKeys.Keys.Companion.Example.RevenueByTreatment,
+        TextKeys.Keys.Companion.Example.NoShows, TextKeys.Keys.Companion.Example.LoadExport,
+    ];
+
+    private readonly string[] _exampleKeys;
 
     /// <summary>
     /// Zugang ohne Kalender (Backoffice, ADR 0070): der Assistent beantwortet nur Auswertungen und Fragen zur Bedienung; die Beispiele nennen deshalb nur diese.
     /// </summary>
-    public bool ReportsOnly
-    {
-        get => _reportsOnly;
-        init
-        {
-            _reportsOnly = value;
-            if (value)
-            {
-                Examples = ["Top-Behandlungen diesen Monat", "Umsatz nach Behandlung im letzten Monat", "Wie viele Nicht-erschienen hatten wir?", "Wie lade ich einen Export?"];
-            }
-        }
-    }
-
-    private readonly bool _reportsOnly;
+    public bool ReportsOnly { get; init; }
 
     /// <summary>Der Assistent ist zu sehen: als gewählter Reiter im Kalender, sonst in der Leiste der Shell.</summary>
     [ObservableProperty]
@@ -141,7 +142,7 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
     }
 
     // ISidePanel: der Assistent als Reiter der Seitenleiste im Kalender (Design-Brief 5.28).
-    public string PanelTitle => "KI und Hilfe";
+    public string PanelTitle => T(TextKeys.Keys.Companion.View.PanelTitle);
 
     public string? PanelSubtitle => null;
 
@@ -149,9 +150,9 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
 
     public string PanelIcon => AispaStudio.Desktop.Controls.Icons.Logo;
 
-    public string PanelTabText => "KI und Hilfe";
+    public string PanelTabText => T(TextKeys.Keys.Companion.View.PanelTabText);
 
-    public string PanelCloseTip => "Schließen (Esc oder Strg+Leertaste)";
+    public string PanelCloseTip => T(TextKeys.Keys.Companion.View.PanelCloseTip);
 
     /// <summary>Hilfethema der offenen Seite; ohne Thema bietet die Leiste alle Hilfethemen an.</summary>
     [ObservableProperty]
@@ -159,6 +160,10 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
     public partial HelpTopic? Topic { get; private set; }
 
     public bool HasTopic => Topic is not null;
+
+    /// <summary>Die Erklärung zur Seite ist aufgeklappt. Standard: eingeklappt, damit die Suche Platz hat; der Zustand gilt für die Sitzung und bleibt beim Seitenwechsel.</summary>
+    [ObservableProperty]
+    public partial bool TopicOpen { get; set; }
 
     /// <summary>Absätze vor dem ersten Abschnitt: was die Seite tut.</summary>
     public ObservableCollection<HelpParagraph> Intro { get; } = [];
@@ -312,7 +317,7 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
             }
             else
             {
-                Error = result.Ok ? EmptyAnswer : result.Status == 0 ? "Der Assistent ist gerade nicht erreichbar." : "Der Assistent konnte die Frage gerade nicht beantworten.";
+                Error = result.Ok ? T(TextKeys.Keys.Companion.View.EmptyAnswer) : result.Status == 0 ? T(TextKeys.Keys.Companion.View.Error5) : T(TextKeys.Keys.Companion.View.Error6);
             }
         }
         finally
@@ -324,9 +329,6 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
             }
         }
     }
-
-    /// <summary>Meldung, wenn die Antwort nichts enthält, was die Leiste zeigen könnte.</summary>
-    public const string EmptyAnswer = "Der Assistent hat keine Antwort geliefert.";
 
     private static bool IsEmpty(AssistantAnswer answer) =>
         string.IsNullOrWhiteSpace(answer.Text) && answer.Block is null && answer.Help.Count == 0 && answer.Suggestions.Count == 0 && answer.Figures.Count == 0;

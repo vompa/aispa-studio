@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -51,7 +52,7 @@ public sealed partial class CompanionViewModel
 
     public bool HasMoreRows => !ShowsAllRows && Items.Count > VisibleRows;
 
-    public string ShowAllText => $"Alle zeigen ({Items.Count})";
+    public string ShowAllText => T(TextKeys.Keys.Companion.List.ShowAll, new { total = Items.Count });
 
     [RelayCommand]
     private void ShowAllRows() => ShowsAllRows = true;

@@ -1,0 +1,63 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Behandlungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Behandlungen …"
+    },
+    "newButton": {
+      "automationName": "Neue Behandlung"
+    },
+    "textBlock2": {
+      "text": "Neue Behandlung"
+    },
+    "treatmentSearch": {
+      "placeholderText": "Behandlung suchen",
+      "automationName": "Behandlungen durchsuchen"
+    },
+    "treatmentList": {
+      "automationName": "Behandlungen"
+    },
+    "textBlock3": {
+      "text": "Nicht angeboten"
+    },
+    "textBlock4": {
+      "text": "Keine Behandlung gefunden."
+    },
+    "showInactiveBox": {
+      "content": "Nicht mehr angebotene zeigen"
+    },
+    "textBlock5": {
+      "text": "Noch keine Behandlung"
+    },
+    "textBlock6": {
+      "text": "Ohne Behandlung gibt es nichts zu buchen. Dauer, Preis und Räume lassen sich danach jederzeit ändern."
+    },
+    "emptyNewButton": {
+      "content": "Behandlung anlegen"
+    },
+    "loadError": "Die Behandlungen wurden nicht geladen.",
+    "loadError2": "Die Behandlungen wurden nicht geladen.",
+    "text": "„{{title}}“ nicht mehr anbieten?",
+    "text2": "Gebuchte Termine bleiben bestehen. Neue Buchungen sind nicht mehr möglich. Über „Nicht mehr angebotene zeigen“ lässt sich die Behandlung wieder anbieten.",
+    "text3": "Nicht mehr anbieten",
+    "notice": "Die Behandlung wird weiter angeboten; das Deaktivieren hat nicht geklappt.",
+    "notice2": "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.",
+    "notice3": "Die nicht mehr angebotenen Behandlungen wurden nicht geladen."
+  },
+  "list": {
+    "headingCollapsed_one": "{{count}} Behandlung, eingeklappt",
+    "headingCollapsed_other": "{{count}} Behandlungen, eingeklappt",
+    "headingExpanded_one": "{{count}} Behandlung, aufgeklappt",
+    "headingExpanded_other": "{{count}} Behandlungen, aufgeklappt",
+    "notOfferedMeta": "{{meta}}, nicht angeboten",
+    "withoutCategory": "Ohne Kategorie",
+    "notOffered": "Diese Behandlung wird nicht mehr angeboten und steht deshalb nicht in der Liste.",
+    "newTreatment": "Neue Behandlung"
+  },
+  "area": {
+    "title": "Behandlungen"
+  }
+}

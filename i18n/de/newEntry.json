@@ -1,0 +1,14 @@
+{
+  "kind": {
+    "appointment": "Termin",
+    "group": "Paar/Spa",
+    "break": "Pause",
+    "block": "Sperrzeit",
+    "note": "Notiz",
+    "area": "Sauna"
+  },
+  "title": {
+    "group": "Paar oder Spa-Tag",
+    "area": "Sauna-Eintritt"
+  }
+}

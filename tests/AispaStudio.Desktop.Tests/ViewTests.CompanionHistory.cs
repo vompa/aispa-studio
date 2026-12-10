@@ -231,14 +231,18 @@ public sealed partial class ViewTests
     public Task Auf_der_Seite_Hilfe_zeigt_die_Leiste_nur_den_Assistenten() => Render("hell", "ki-hilfe-seite", async (window, main) =>
     {
         var (shell, panel) = await CompanionOpen(window, main);
-        Assert.Contains("Ganze Beschreibung öffnen", TextsAndButtons(panel));
+        // Das Thema ist anfangs eingeklappt (T-245); aufgeklappt beweist die Prüfung unten, dass die Seite „Hilfe“ den Teil ausblendet
+        shell.Companion.TopicOpen = true;
+        await Pump(Settling);
+        Assert.Contains(UiText.T("companion.content.openWholeTopic.content"), TextsAndButtons(panel));
 
         shell.Companion.ShowPage("hilfe");
         await Pump(Settling);
 
+        Assert.True(shell.Companion.TopicOpen);
         var texts = TextsAndButtons(panel);
-        Assert.DoesNotContain("Alle Hilfethemen", texts);
-        Assert.DoesNotContain("Ganze Beschreibung öffnen", texts);
+        Assert.DoesNotContain(UiText.T("companion.content.button.content"), texts);
+        Assert.DoesNotContain(UiText.T("companion.content.openWholeTopic.content"), texts);
         Assert.DoesNotContain(texts, t => t.StartsWith("Zu jeder Einstellung", StringComparison.Ordinal));
         Assert.Contains("Assistent", texts);
         return shell.Companion;

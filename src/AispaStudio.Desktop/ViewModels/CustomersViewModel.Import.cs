@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -24,14 +25,14 @@ public partial class CustomersViewModel
         }
 
         CustomerImportViewModel? dialog = null;
-        var answer = await dialogs.ShowAsync(done => dialog = new CustomerImportViewModel(api, FilePicker, () => Export.Files, done)).ConfigureAwait(true);
+        var answer = await dialogs.ShowAsync(done => dialog = new CustomerImportViewModel(api, FilePicker, () => Export.Files, done, Translator)).ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog?.Outcome is not { } result)
         {
             return;
         }
 
         // Mit fehlerhaften Zeilen muss das Ergebnis gelesen werden: Es bleibt als Hinweisleiste stehen (meldungen.md M2), der Toast kürzte es.
-        var text = $"Import: {CustomerImportViewModel.ResultText(result)}";
+        var text = T(TextKeys.Keys.Customers.Import.Notice, new { outcome = CustomerImportViewModel.ResultText(result, Translator) });
         if (result.Failed > 0)
         {
             Notice = $"{text}.";

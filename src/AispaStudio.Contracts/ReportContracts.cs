@@ -45,6 +45,8 @@ public sealed record PastTreatment(DateTimeOffset Start, string TreatmentName, s
 /// <c>HandsOnMinutes</c> und <c>ProcessingMinutes</c>: Einwirkzeit (Schritt 13). Nach so vielen Minuten am Gast ist die Person für die Einwirkzeit frei; 0 heißt keine.
 /// <c>CheckAnamnesis</c>: Die Behandlung verlangt „Anamnese prüfen“, und der letzte Bogen des Gastes enthält Angaben; nur ja oder nein.
 /// <c>Restock</c>: Raumcheck nach der Behandlung (ADR 0068), nur bei abgeschlossenem Termin mit Material unter der Mindestmenge des Raumschranks.
+/// <c>PlaceholderGuest</c>: Nummer eines Gastes ohne Namen; der Termin hat dann noch keine Person: <c>VisitNumber</c> ist 0, ohne Verlauf, Vorlieben, Anlass und
+/// Fragebogenstand. <c>CustomerId</c> bleibt die buchende Person.
 /// </summary>
 public sealed record TreatmentCard(
     Guid AppointmentId,
@@ -73,7 +75,8 @@ public sealed record TreatmentCard(
     int HandsOnMinutes = 0,
     int ProcessingMinutes = 0,
     bool CheckAnamnesis = false,
-    bool HasHealthHints = false)
+    bool HasHealthHints = false,
+    int? PlaceholderGuest = null)
 {
     /// <summary>Name der Behandlung ohne die Dauer am Ende („Lava-Hot-Stone-Massage (60 Min.)“ wird „Lava-Hot-Stone-Massage“); die Dauer steht in <c>DurationMinutes</c>.</summary>
     public string? DisplayName { get; init; }
@@ -99,7 +102,12 @@ public sealed record DayPlanDto(
 
 public sealed record BriefingStaff(Guid EmployeeId, string Name, string State, string? Times);
 
-public sealed record BriefingItem(Guid? AppointmentId, DateTimeOffset? At, string Text);
+public sealed record BriefingItem(Guid? AppointmentId, DateTimeOffset? At, string Text)
+{
+    /// <summary>Derselbe Satz ohne den Namen des Gastes und ohne frei eingegebenen Sperrgrund, für die KI-Zusammenfassung; leer, wenn <see cref="Text"/> keinen nennt. Bleibt im Server.</summary>
+    [JsonIgnore]
+    public string? TextWithoutGuest { get; init; }
+}
 
 /// <summary>
 /// Eine aktive Kassa des Standorts im Tagesstart. <c>OpeningCash</c> ist der gezählte Betrag des letzten Tagesabschlusses, leer ohne Abschluss. <c>Currency</c> folgt dem Land der Kasse
@@ -152,9 +160,9 @@ public sealed record RoomKpi(Guid RoomId, string Name, int Utilization, int Appo
 
 /// <summary>
 /// Gast in der Rangliste eines Zeitraums: abgeschlossene Besuche am Standort und, mit dem Recht „Berichte mit Beträgen“, die Summe seiner Belege dort;
-/// <c>Spent</c> ist sonst leer.
+/// <c>Spent</c> ist sonst leer. <c>LastVisit</c> ist der letzte dieser Besuche; leer ohne Besuch im Zeitraum.
 /// </summary>
-public sealed record GuestKpi(Guid CustomerId, string Name, int Visits, decimal? Spent);
+public sealed record GuestKpi(Guid CustomerId, string Name, int Visits, decimal? Spent, DateOnly? LastVisit = null);
 
 /// <param name="NetRevenue">Netto-Umsatz der Behandlung; leer ohne das Recht „Berichte mit Beträgen“. Dann ist die Liste nach Anzahl geordnet.</param>
 public sealed record TreatmentKpi(Guid TreatmentId, string Name, int Appointments, decimal? NetRevenue, decimal? MarginPerAppointment);
@@ -242,6 +250,42 @@ public sealed record ManagementReportDto(
     DateOnly? CompareUntil = null,
     IReadOnlyList<TrendPoint>? Trend = null)
 {
+    /// <summary>Kassendifferenzen je Tag aus den Tagesabschlüssen im Zeitraum (Übungskassen eingeschlossen); fehlt ohne das Recht „Berichte mit Beträgen“.</summary>
+    public IReadOnlyList<CashDifferenceDay>? CashDifferences { get; init; }
+
+    /// <summary>
+    /// Umsatzsteuer je Satz aus den Belegen (Verkauf und Storno) des Zeitraums: je Beleg gerechnet wie auf dem Beleg, dann je Satz summiert.
+    /// Nicht steuerbare Zeilen stehen nicht hier, sondern in <see cref="NotTaxable"/>. Fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public IReadOnlyList<TaxLineDto>? TaxByRate { get; init; }
+
+    /// <summary>
+    /// Nicht steuerbare Beträge derselben Belege, getrennt nach Art: Verkauf von Wertgutscheinen (versteuert wird die Einlösung) und die Rundungsdifferenz
+    /// der Schweizer Barzahlung. Arten mit Summe 0 fehlen; fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public IReadOnlyList<NonTaxableAmount>? NotTaxable { get; init; }
+
+    /// <summary>
+    /// Lohnkosten je Person mit eingetragenen Zeiten am Standort im Zeitraum: Stunden mal Arbeitgeberkosten je Stunde (heutiger Satz aus „Kosten“, ohne eigenen
+    /// Satz der Standardsatz des Standorts). Nur mit „Berichte mit Beträgen“ und zusätzlich dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen.
+    /// </summary>
+    public IReadOnlyList<LaborCostRow>? LaborCosts { get; init; }
+
+    /// <summary>
+    /// Offene Gutscheine und Pakete des ganzen Betriebs, Stand heute, die mit dem frühesten Ablaufdatum zuerst. Codes nur maskiert, ohne Gästedaten.
+    /// Fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public OpenVoucherList? OpenVouchers { get; init; }
+
+    /// <summary>Stornos durch Gäste für Termine im Zeitraum, geteilt nach dem Zeitpunkt der Absage; Absagen durch den Betrieb zählen nicht.</summary>
+    public LateCancellationSummary? LateCancellations { get; init; }
+
+    /// <summary>
+    /// Krankenstandstage aller Personen am Standort zusammen, im Zeitraum und im Vergleichszeitraum; ohne Namen. Nur mit dem Recht, den Standort zu verwalten
+    /// oder Personalunterlagen zu lesen.
+    /// </summary>
+    public SickLeaveSummary? SickLeave { get; init; }
+
     /// <summary>Auslastung Personal je Wochentag und Tageszeit im Zeitraum; nur Wochentage mit Diensten.</summary>
     public IReadOnlyList<WeekdayLoad>? LoadByWeekday { get; init; }
 
@@ -460,6 +504,7 @@ public sealed record WorkingTimeRecord(Guid EmployeeId, string Name, decimal Pla
 /// und Arbeitszeitaufzeichnungen des Monats aus dem Dienstplan. Fristen stehen in <c>Reminders</c>.
 /// <c>VoucherLiabilities</c> (Summe offener Gutscheine) fehlt ohne das Recht „Berichte mit Beträgen“ (<c>AmountsHidden</c>).
 /// <c>OpenPackages</c> und <c>PackageUnitsLeft</c>: noch nicht verbrauchte Pakete (z. B. 10er-Blöcke) und deren offene Behandlungen.
+/// <c>SickLeaveHidden</c>: ohne das Recht, den Standort zu verwalten oder Personalunterlagen zu lesen, fehlt der Krankenstand je Person; <c>SickDays</c> steht dann auf 0.
 /// </summary>
 public sealed record ComplianceReportDto(
     Guid LocationId,
@@ -471,4 +516,33 @@ public sealed record ComplianceReportDto(
     IReadOnlyList<string> Reminders,
     int OpenPackages = 0,
     int PackageUnitsLeft = 0,
-    bool AmountsHidden = false);
+    bool AmountsHidden = false,
+    bool SickLeaveHidden = false);
+
+/// <summary>
+/// Tagesabschlüsse eines Tages (Ortszeit des Abschlusses): <c>Surplus</c> die Summe der Überschüsse, <c>Shortfall</c> die Summe der Fehlbeträge (negativ),
+/// <c>Balance</c> beides zusammen. Die Warnung im Bericht zählt Überschüsse und Fehlbeträge als Beträge.
+/// </summary>
+public sealed record CashDifferenceDay(DateOnly Date, int Closings, decimal Surplus, decimal Shortfall, decimal Balance);
+
+/// <summary><c>HourlyCost</c> und <c>Cost</c> fehlen, wenn weder die Person noch der Standort einen Stundensatz hat; <c>DefaultRate</c>: es gilt der Standardsatz des Standorts.</summary>
+public sealed record LaborCostRow(Guid EmployeeId, string Name, decimal Hours, decimal? HourlyCost, bool DefaultRate, decimal? Cost);
+
+/// <summary>Ein nicht steuerbarer Betrag in <see cref="ManagementReportDto.NotTaxable"/>.</summary>
+public sealed record NonTaxableAmount(string Label, decimal Amount);
+
+/// <summary><c>Count</c> und <c>Balance</c> zählen alle offenen Gutscheine; <c>Rows</c> enthält höchstens die ersten davon.</summary>
+public sealed record OpenVoucherList(int Count, decimal Balance, IReadOnlyList<OpenVoucherRow> Rows);
+
+/// <summary><c>MaskedCode</c> zeigt nur die letzten Zeichen des Codes; <c>UnitsLeft</c> nur bei Paketen; <c>Expired</c>: das Ablaufdatum liegt vor heute.</summary>
+public sealed record OpenVoucherRow(string MaskedCode, string Kind, DateOnly SoldOn, DateOnly? ValidUntil, decimal Balance, int? UnitsLeft, bool Expired);
+
+/// <summary>
+/// <c>Late</c>: weniger als 24 Stunden vor Terminbeginn storniert; <c>Earlier</c>: 24 Stunden oder länger davor; <c>AfterStart</c>: erst nach Beginn eingetragen;
+/// <c>Unknown</c>: der Verlauf nennt keinen Zeitpunkt. <c>Automatic</c>: von AISPA Studio automatisch freigegeben (Anzahlung oder Karte fehlte) oder
+/// eine vom Team freigegebene Vormerkung, kein Storno durch den Gast und in keiner der anderen Zahlen.
+/// </summary>
+public sealed record LateCancellationSummary(int Late, int Earlier, int AfterStart, int Unknown, int Automatic = 0);
+
+/// <summary>Kalendertage mit Eintrag „Krankenstand“, über alle Personen addiert.</summary>
+public sealed record SickLeaveSummary(int Days, int PreviousDays);

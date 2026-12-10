@@ -137,7 +137,7 @@ public sealed record AssistantLink(
 
 /// <summary>
 /// Abschnitt „Unvollständig“ einer Antwort (ADR 0072, Nachtrag Runde 5b): <c>Text</c> nennt, was fehlt („Unvollständig: Anreise und Telefon fehlen beim Standort Wien.“),
-/// <c>Where</c> die Maske („Stammdaten › Standorte › Anschrift und Anreise“), <c>Fields</c> die Feldkennungen. <c>Link</c> öffnet die Maske am Feld und gibt es nur,
+/// <c>Where</c> die Maske („Verwaltung › Betrieb › Standorte &amp; Räume › Anschrift und Kontakt“), <c>Fields</c> die Feldkennungen. <c>Link</c> öffnet die Maske am Feld und gibt es nur,
 /// wer das Recht dazu hat; sonst steht in <c>Hint</c>, wer es eintragen kann („Nur Leitung“).
 /// </summary>
 public sealed record AssistantIncomplete(string Text, string Where, IReadOnlyList<string> Fields, AssistantLink? Link, string? Hint);
@@ -199,7 +199,9 @@ public sealed record OnlineAssistantQuestion(string Question);
 /// <summary>Vorgeschlagene freie Zeit; gebucht wird über die normale Online-Buchung.</summary>
 public sealed record OnlineSuggestedTime(Guid TreatmentId, string TreatmentName, DateTimeOffset Start);
 
-public sealed record OnlineAssistantAnswer(string Text, string Language, IReadOnlyList<OnlineSuggestedTime> Suggestions, string Disclosure);
+/// <summary><c>ShortNoticeBefore</c> wie bei <see cref="OnlineAvailability"/>: Vorschläge davor liegen schon in der Stornofrist.</summary>
+public sealed record OnlineAssistantAnswer(string Text, string Language, IReadOnlyList<OnlineSuggestedTime> Suggestions, string Disclosure,
+    DateTimeOffset? ShortNoticeBefore = null);
 
 /// <summary>
 /// Wunsch aus der KI-Anfrage im Kalender (Strg+K) als bearbeitbare Bausteine, in Ortszeit des Standorts.

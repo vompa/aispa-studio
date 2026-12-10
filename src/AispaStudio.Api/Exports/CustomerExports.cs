@@ -139,7 +139,7 @@ internal static class CustomerExports
 
     /// <summary>Abgeschlossene Besuche je Gast: Anzahl und letzter Beginn.</summary>
     private static async Task<Dictionary<Guid, (int Count, DateTimeOffset Last)>> VisitsAsync(AispaDbContext db, CancellationToken ct) =>
-        (await db.Appointments.AsNoTracking().Where(a => a.Status == AppointmentStatus.Completed)
+        (await db.Appointments.AsNoTracking().Where(a => a.Status == AppointmentStatus.Completed).OwnVisits()
             .GroupBy(a => a.CustomerId).Select(g => new { g.Key, Count = g.Count(), Last = g.Max(a => a.Start) }).ToListAsync(ct))
         .ToDictionary(v => v.Key, v => (v.Count, v.Last));
 

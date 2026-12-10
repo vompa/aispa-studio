@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
@@ -24,7 +25,7 @@ public sealed class HistoryPanel : SidePanel
 
     public HistoryPanel()
     {
-        Title = "Verlauf";
+        this.Bind(TitleProperty, new TExtension(TextKeys.Keys.Controls.HistoryPanel.Title).ProvideValue());
         _list.ItemTemplate = new FuncDataTemplate<HistorySectionViewModel>((section, _) => new HistorySectionView { DataContext = section });
         _list.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Spacing = 12 });
         var body = new ScrollViewer { Padding = new Thickness(16, 12, 16, 32), Content = _list };

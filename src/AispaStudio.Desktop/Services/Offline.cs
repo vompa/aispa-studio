@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -150,16 +151,16 @@ public sealed class MemoryOfflineStore : IOfflineStore
 /// Unter Windows im Benutzerprofil, verschlüsselt mit DPAPI: Kundendaten liest nur dasselbe Windows-Konto auf demselben PC.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class WindowsOfflineStore : IOfflineStore
+public sealed class WindowsOfflineStore(string? folder = null) : IOfflineStore
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio", "offline.bin");
+    private readonly string _filePath = Path.Combine(
+        folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio"), "offline.bin");
 
     public OfflineState Load()
     {
         try
         {
-            return File.Exists(FilePath) ? LoadStrict() : OfflineState.Empty();
+            return File.Exists(_filePath) ? LoadStrict() : OfflineState.Empty();
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or IOException)
         {
@@ -171,7 +172,7 @@ public sealed class WindowsOfflineStore : IOfflineStore
     {
         try
         {
-            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
+            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(_filePath), null, DataProtectionScope.CurrentUser));
             var state = JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json);
             return state is { Responses: not null, Pending: not null, Failed: not null }
                 ? state
@@ -185,14 +186,24 @@ public sealed class WindowsOfflineStore : IOfflineStore
 
     public void Save(OfflineState state)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
         var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(state, ApiClient.Json)), null, DataProtectionScope.CurrentUser);
-        var temp = FilePath + ".neu";
+        var temp = _filePath + ".neu";
         File.WriteAllBytes(temp, bytes);
-        File.Move(temp, FilePath, overwrite: true);
+        File.Move(temp, _filePath, overwrite: true);
     }
 
-    public void Clear() => File.Delete(FilePath);
+    public void Clear()
+    {
+        try
+        {
+            File.Delete(_filePath);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Kein Profilordner: Es gibt nichts zu löschen.
+        }
+    }
 }
 
 /// <summary>
@@ -215,8 +226,6 @@ public sealed partial class OfflineCache
     // mit Verbindung neu. Die Tagesliste der Kassa gehört nicht dazu: jede Zeile trägt Termin oder Besuch mit der Kunden-Id.
     private static readonly string[] NamedWithoutId = ["/appointment-holds", "/gap-suggestions", "/closure", "/room-closures", "/voucher-orders", "/failed-restores"];
 
-    private const string DeletedGuest = "Gelöschter Gast";
-
     // Nur Lesendes, das die Rezeption ohne Verbindung braucht. Anamnese, Gesundheit und Berichte bleiben ausgeschlossen.
     private static readonly string[] Cacheable =
     [
@@ -227,6 +236,7 @@ public sealed partial class OfflineCache
 
     private readonly IOfflineStore _store;
     private readonly TimeProvider _time;
+    private readonly ITranslator _translator;
     private readonly Lock _lock = new();
     internal Lock SyncRoot => _lock;
     private readonly HashSet<Guid> _decommissionedRegisters = [];
@@ -236,10 +246,11 @@ public sealed partial class OfflineCache
     private DateTimeOffset _lastSave = DateTimeOffset.MinValue;
     private bool _dirty;
 
-    public OfflineCache(IOfflineStore store, TimeProvider? time = null)
+    public OfflineCache(IOfflineStore store, TimeProvider? time = null, ITranslator? translator = null)
     {
         _store = store;
         _time = time ?? TimeProvider.System;
+        _translator = translator ?? Translations.German;
         ReadInitialState();
     }
 
@@ -782,6 +793,9 @@ public sealed partial class OfflineCache
             }
 
             // Vorgemerktes zu dem Gast bleibt (der Server entscheidet beim Abgleich), nennt ihn aber nicht mehr. Ein Ersatzbeleg bleibt, wie er ist.
+            // Der Platzhalter wird nur angezeigt und deshalb beim Ersetzen in der gewählten Sprache gespeichert.
+            var deletedGuest = _translator.Translate(TextKeys.Keys.App.Offline.DeletedGuest);
+            var deletedGuestChange = _translator.Translate(TextKeys.Keys.App.Offline.DeletedGuestChange);
             for (var i = 0; i < State.Pending.Count; i++)
             {
                 var p = State.Pending[i];
@@ -789,9 +803,9 @@ public sealed partial class OfflineCache
                 {
                     State.Pending[i] = p with
                     {
-                        Description = $"{DeletedGuest}: vorgemerkte Änderung",
-                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = DeletedGuest },
-                        Visit = p.Visit is null ? null : p.Visit with { CustomerName = DeletedGuest },
+                        Description = deletedGuestChange,
+                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = deletedGuest },
+                        Visit = p.Visit is null ? null : p.Visit with { CustomerName = deletedGuest },
                     };
                 }
             }

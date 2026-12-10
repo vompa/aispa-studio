@@ -24,23 +24,29 @@ internal static class ReportEndpoints
     /// „Anamnese prüfen“ (<see cref="TreatmentCard.CheckAnamnesis"/>) bekommt jede Karte, deren Behandlung es verlangt und deren Gast Angaben gemacht hat,
     /// so wie die Rezeption es beim Buchen sieht. Das Allergie-Kennzeichen sieht nur, wer die Person selbst behandelt (<paramref name="own"/>).
     /// </summary>
-    private static async Task<DayPlanDto> WithAnamnesisHintsAsync(DayPlanDto plan, bool own, bool hints, AnamnesisStore anamnesis, AispaDbContext db,
-        CancellationToken ct)
+    private static async Task<DayPlanDto> WithAnamnesisHintsAsync(DayPlanDto plan, bool own, bool hints, string userId, AnamnesisStore anamnesis,
+        AispaDbContext db, HealthAccessLog log, CancellationToken ct)
     {
         var appointmentIds = plan.Cards.Select(c => c.AppointmentId).ToList();
         var toCheck = (await db.Appointments.AsNoTracking().Where(a => appointmentIds.Contains(a.Id) && a.Treatment.CheckAnamnesis).Select(a => a.Id).ToListAsync(ct)).ToHashSet();
         var allergies = new HashSet<Guid>();
         var findings = new HashSet<Guid>();
-        foreach (var customerId in plan.Cards.Where(c => own || hints || toCheck.Contains(c.AppointmentId)).Select(c => c.CustomerId).Distinct())
+        // Ein Termin ohne Namen läuft auf die buchende Person: ihre Hinweise gehören nicht auf seine Karte.
+        foreach (var customerId in plan.Cards.Where(c => c.PlaceholderGuest is null && (own || hints || toCheck.Contains(c.AppointmentId))).Select(c => c.CustomerId).Distinct())
         {
             if (await anamnesis.LatestAsync(customerId, ct) is not { } record)
             {
                 continue;
             }
 
-            if (own && record.Answers.Any(a => a.Key == "allergies" && a.Yes == true))
+            if (own)
             {
-                allergies.Add(customerId);
+                // Das Kennzeichen liest den Bogen: ein Abruf, einmal je Person, Gast und Tag, auch bei „nein“ (ADR 0013, Nachtrag 09.12.2026).
+                await log.WriteOncePerDayAsync(userId, customerId, HealthAccessPurpose.AllergyFlag, ct);
+                if (record.Answers.Any(a => a.Key == "allergies" && a.Yes == true))
+                {
+                    allergies.Add(customerId);
+                }
             }
 
             if (AnamnesisStaffEndpoints.HasFindings(record))
@@ -53,9 +59,9 @@ internal static class ReportEndpoints
         {
             Cards = [.. plan.Cards.Select(c => c with
             {
-                AllergyFlag = allergies.Contains(c.CustomerId),
-                CheckAnamnesis = toCheck.Contains(c.AppointmentId) && findings.Contains(c.CustomerId),
-                HasHealthHints = hints && findings.Contains(c.CustomerId),
+                AllergyFlag = c.PlaceholderGuest is null && allergies.Contains(c.CustomerId),
+                CheckAnamnesis = c.PlaceholderGuest is null && toCheck.Contains(c.AppointmentId) && findings.Contains(c.CustomerId),
+                HasHealthHints = c.PlaceholderGuest is null && hints && findings.Contains(c.CustomerId),
             })],
         };
     }
@@ -77,7 +83,7 @@ internal static class ReportEndpoints
         group.MapInsightThresholdEndpoints();
 
         group.MapGet("/locations/{locationId:guid}/day-plan", async Task<Results<Ok<DayPlanDto>, NotFound, ProblemHttpResult>> (
-                Guid locationId, DateOnly date, Guid? employeeId, DailyReports reports, AccessService accessService, AnamnesisStore anamnesis, AispaDbContext db, CancellationToken ct) =>
+                Guid locationId, DateOnly date, Guid? employeeId, DailyReports reports, AccessService accessService, AnamnesisStore anamnesis, AispaDbContext db, HealthAccessLog log, CancellationToken ct) =>
             {
                 var access = (await accessService.CurrentAsync(ct))!;
                 var employee = employeeId ?? access.EmployeeId;
@@ -100,7 +106,7 @@ internal static class ReportEndpoints
                 // Nur wer die Person selbst behandelt, sieht das Kennzeichen; die Rezeption sieht weiter nur den Stand des Fragebogens.
                 // Ob es Gesundheitshinweise gibt (nur ja oder nein); lesen kann man sie über die Karte, mit Protokoll.
                 var hints = access.Has(AccessRight.ViewHealthData) && MaySeeHealthHints(access, employee.Value, locationId);
-                return TypedResults.Ok(await WithAnamnesisHintsAsync(plan, employee == access.EmployeeId, hints, anamnesis, db, ct));
+                return TypedResults.Ok(await WithAnamnesisHintsAsync(plan, employee == access.EmployeeId, hints, access.UserId, anamnesis, db, log, ct));
             })
             .WithName("GetDayPlan")
             .WithSummary("Tagesplan mit Behandlungskarten; ohne Person der eigene. Im eigenen Plan sagt AllergyFlag nur ja oder nein, ohne Inhalt.")
@@ -129,7 +135,7 @@ internal static class ReportEndpoints
                 CancellationToken ct) =>
             {
                 var appointment = await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId)
-                    .Select(a => new { a.CustomerId, a.EmployeeId, a.LocationId }).FirstOrDefaultAsync(ct);
+                    .Select(a => new { a.CustomerId, a.EmployeeId, a.LocationId, a.PlaceholderGuest }).FirstOrDefaultAsync(ct);
                 if (appointment is null)
                 {
                     return TypedResults.NotFound();
@@ -142,7 +148,7 @@ internal static class ReportEndpoints
                         "Gesundheitshinweise sieht nur, wer den Gast behandelt, die Rezeption und die Standortleitung.");
                 }
 
-                var record = await anamnesis.LatestAsync(appointment.CustomerId, ct);
+                var record = appointment.PlaceholderGuest is null ? await anamnesis.LatestAsync(appointment.CustomerId, ct) : null;
                 if (record is not null)
                 {
                     await log.WriteAsync(principal, appointment.CustomerId, appointmentId, HealthAccessPurpose.TreatmentCard, ct);
@@ -400,7 +406,8 @@ internal static class ReportEndpoints
                 var access = (await accessService.CurrentAsync(ct))!;
                 // Gästenamen (beste und abwandernde Gäste) mit demselben Recht wie die Kundenliste.
                 return await reports.ManagementAsync(locationId, from, until, access.Has(AccessRight.ViewAmountReports), ct, compare,
-                        guests: access.Has(AccessRight.ViewCalendar)) is { } report
+                        guests: access.Has(AccessRight.ViewCalendar), wages: ManagementReports.MaySeeLaborCosts(access),
+                        vouchers: true, sickLeave: ManagementReports.MaySeeSickLeave(access)) is { } report
                     ? TypedResults.Ok(await summaries.AttachAsync(report, ct, compare) with { AiAnalysisAvailable = analyst.Enabled })
                     : TypedResults.NotFound();
             })
@@ -488,11 +495,14 @@ internal static class ReportEndpoints
 
         group.MapGet("/locations/{locationId:guid}/compliance", async Task<Results<Ok<ComplianceReportDto>, NotFound>> (
                 Guid locationId, DateOnly date, ManagementReports reports, AccessService accessService, CancellationToken ct) =>
-                await reports.ComplianceAsync(locationId, date, (await accessService.CurrentAsync(ct))!.Has(AccessRight.ViewAmountReports), ct) is { } report
+            {
+                var access = (await accessService.CurrentAsync(ct))!;
+                return await reports.ComplianceAsync(locationId, date, access.Has(AccessRight.ViewAmountReports), ManagementReports.MaySeeSickLeave(access), ct) is { } report
                     ? TypedResults.Ok(report)
-                    : TypedResults.NotFound())
+                    : TypedResults.NotFound();
+            })
             .WithName("GetComplianceReport")
-            .WithSummary("Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats.")
+            .WithSummary("Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen).")
             .RequirePermission(AccessRight.ViewFinance);
 
         return routes;

@@ -1,6 +1,9 @@
 import type { Texts } from '../i18n'
 
+const deadlinePassed = 'Le délai d’annulation gratuite de ce rendez-vous est déjà dépassé.'
+
 const fr: Texts = {
+  deadlinePassed,
   appName: 'Réservation en ligne',
   skipToContent: 'Aller au contenu',
   language: 'Langue',
@@ -177,8 +180,8 @@ const fr: Texts = {
   voucherRedeem: (location: string) => `Utilisable chez ${location}, lors du paiement à la réception.`,
   voucherPrint: 'Imprimer',
 
-  feeTerms: (percent: number, amount: string, hours: number) =>
-    `Frais d’annulation : en cas d’absence ou d’annulation ${hours === 0 ? 'après le début' : `moins de ${hours} heures avant`}, nous facturons ${amount} (${percent} % du prix). Après la réservation, vous enregistrez une carte à cet effet ; elle n’est débitée que dans ce cas.`,
+  feeTerms: (percent: number, amount: string, hours: number, passed?: boolean) =>
+    `Frais d’annulation : ${passed ? `${deadlinePassed} Si vous annulez ou ne venez pas` : `en cas d’absence ou d’annulation ${hours === 0 ? 'après le début' : `moins de ${hours} heures avant`}`}, nous facturons ${amount} (${percent} % du prix). Après la réservation, vous enregistrez une carte à cet effet ; elle n’est débitée que dans ce cas.`,
   feeAccept: (amount: string) => `J’accepte les frais d’annulation de ${amount}.`,
   feeRequired: 'Veuillez accepter les frais d’annulation.',
   feeNewGuestsOnly:
@@ -199,8 +202,8 @@ const fr: Texts = {
   cardTestSave: 'Enregistrer la carte (test)',
   cardTestCancel: 'Annuler',
 
-  depositTerms: (percent, amount, hours) =>
-    `${percent >= 100 ? 'Prépaiement' : 'Acompte'} : après la réservation, vous payez ${amount}${percent >= 100 ? '' : ` (${percent} % du prix)`} en ligne et recevez un reçu${percent >= 100 ? '' : ' ; le reste se paie sur place'}. Si vous annulez ${hours === 0 ? 'avant le début' : `jusqu’à ${hours} heures avant`}, nous le remboursons. Si vous ne venez pas ou annulez plus tard, nous le conservons.`,
+  depositTerms: (percent, amount, hours, passed) =>
+    `${percent >= 100 ? 'Prépaiement' : 'Acompte'} : après la réservation, vous payez ${amount}${percent >= 100 ? '' : ` (${percent} % du prix)`} en ligne et recevez un reçu${percent >= 100 ? '' : ' ; le reste se paie sur place'}. ${passed ? `${deadlinePassed} Si vous annulez ou ne venez pas, le spa conserve ${percent >= 100 ? 'le prépaiement' : 'l’acompte'} de ${amount}. Si le spa annule, vous êtes remboursé.` : `Si vous annulez ${hours === 0 ? 'avant le début' : `jusqu’à ${hours} heures avant`}, nous le remboursons. Si vous ne venez pas ou annulez plus tard, nous le conservons.`}`,
   depositAccept: (amount) => `J’accepte les conditions du paiement de ${amount}.`,
   depositRequired: 'Veuillez accepter les conditions de l’acompte.',
   depositNewGuestsOnly: 'L’acompte ne concerne que les clients qui viennent pour la première fois.',
@@ -254,6 +257,7 @@ const fr: Texts = {
   attend: 'Je viendrai',
   attendDone: 'Merci, vous avez confirmé le rendez-vous.',
   attendConfirmed: 'Vous avez confirmé.',
+  forGuest: (n) => `Pour l’invité ${n}`,
   lateTitle: 'Je serai en retard',
   lateHint: 'Le rendez-vous garde son horaire ; nous serons prévenus. Au-delà de 30 minutes, merci de nous appeler.',
   lateChoice: (minutes: number) => `${minutes} minutes`,
@@ -267,6 +271,9 @@ const fr: Texts = {
   moveDone: 'Le rendez-vous a été déplacé. Vous recevrez une confirmation par e-mail.',
   moveTaken:
     'Cet horaire n’est plus disponible ou le rendez-vous ne peut plus être déplacé en ligne. Veuillez choisir un autre horaire ou nous appeler.',
+  termsChanged: 'Les indications sur le délai d’annulation ont changé. Veuillez relire les conditions et les accepter à nouveau.',
+  moveAnyway: 'Déplacer quand même',
+  depositAtSpa: 'Vous avez payé un acompte sur place. En cas d’annulation en ligne, il n’est pas remboursé automatiquement.',
   moveNotOnline: 'Ce soin n’est pas réservable en ligne pour le moment. Veuillez nous appeler pour le déplacer.',
   cancelDone: 'Le rendez-vous est annulé. Vous recevrez une confirmation par e-mail.',
   cancelUntil: (when: string) => `Annulable en ligne jusqu’au ${when}`,

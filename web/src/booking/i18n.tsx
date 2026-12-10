@@ -6,7 +6,10 @@ import { createContext, useContext } from 'react'
 /** Teile einer Schließzeit für den Hinweis bei der Buchung: Tage schon als Text, Uhrzeiten als „13:00“; `sameDay`, wenn sie an einem Tag beginnt und endet. */
 export type ClosedParts = { from: string; until: string; fromTime?: string; untilTime?: string; sameDay: boolean }
 
+const deadlinePassed = 'Die Frist für eine kostenlose Absage ist für diesen Termin schon abgelaufen.'
+
 const de = {
+  deadlinePassed,
   appName: 'Online-Buchung',
   skipToContent: 'Zum Inhalt springen',
   language: 'Sprache',
@@ -175,8 +178,8 @@ const de = {
   voucherRedeem: (location: string) => `Einlösbar in ${location}, beim Bezahlen an der Rezeption.`,
   voucherPrint: 'Drucken',
 
-  feeTerms: (percent: number, amount: string, hours: number) =>
-    `Ausfallgebühr: Wenn Sie nicht kommen oder ${hours === 0 ? 'nach Beginn' : `später als ${hours} Stunden vorher`} absagen, berechnen wir ${amount} (${percent} % des Preises). Dafür hinterlegen Sie nach dem Buchen eine Karte; abgebucht wird nur in diesem Fall.`,
+  feeTerms: (percent: number, amount: string, hours: number, passed?: boolean) =>
+    `Ausfallgebühr: ${passed ? `${deadlinePassed} Wenn Sie absagen oder nicht kommen,` : `Wenn Sie nicht kommen oder ${hours === 0 ? 'nach Beginn' : `später als ${hours} Stunden vorher`} absagen,`} berechnen wir ${amount} (${percent} % des Preises). Dafür hinterlegen Sie nach dem Buchen eine Karte; abgebucht wird nur in diesem Fall.`,
   feeAccept: (amount: string) => `Ich stimme der Ausfallgebühr von ${amount} zu.`,
   feeRequired: 'Bitte stimmen Sie der Ausfallgebühr zu.',
   feeNewGuestsOnly: 'Die Gebühr gilt nur für Gäste, die zum ersten Mal bei uns sind; Stammgäste hinterlegen keine Karte.',
@@ -196,8 +199,8 @@ const de = {
   cardTestSave: 'Karte hinterlegen (Test)',
   cardTestCancel: 'Abbrechen',
 
-  depositTerms: (percent: number, amount: string, hours: number) =>
-    `${percent >= 100 ? 'Vorauszahlung' : 'Anzahlung'}: Nach dem Buchen bezahlen Sie ${amount}${percent >= 100 ? '' : ` (${percent} % des Preises)`} online und erhalten einen Beleg${percent >= 100 ? '' : '; der Rest wird vor Ort bezahlt'}. Bei einer Absage ${hours === 0 ? 'vor Beginn' : `bis ${hours} Stunden vorher`} erstatten wir den Betrag. Wenn Sie nicht kommen oder später absagen, behalten wir ihn ein.`,
+  depositTerms: (percent: number, amount: string, hours: number, passed?: boolean) =>
+    `${percent >= 100 ? 'Vorauszahlung' : 'Anzahlung'}: Nach dem Buchen bezahlen Sie ${amount}${percent >= 100 ? '' : ` (${percent} % des Preises)`} online und erhalten einen Beleg${percent >= 100 ? '' : '; der Rest wird vor Ort bezahlt'}. ${passed ? `${deadlinePassed} Wenn Sie absagen oder nicht kommen, bleibt die ${percent >= 100 ? 'Vorauszahlung' : 'Anzahlung'} von ${amount} beim Spa. Sagt das Spa ab, bekommen Sie sie zurück.` : `Bei einer Absage ${hours === 0 ? 'vor Beginn' : `bis ${hours} Stunden vorher`} erstatten wir den Betrag. Wenn Sie nicht kommen oder später absagen, behalten wir ihn ein.`}`,
   depositAccept: (amount: string) => `Ich stimme den Bedingungen für die Zahlung von ${amount} zu.`,
   depositRequired: 'Bitte stimmen Sie den Bedingungen der Anzahlung zu.',
   depositNewGuestsOnly: 'Die Anzahlung gilt nur für Gäste, die zum ersten Mal bei uns sind.',
@@ -252,6 +255,7 @@ const de = {
   attend: 'Ich komme',
   attendDone: 'Danke, Sie haben den Termin bestätigt.',
   attendConfirmed: 'Sie haben zugesagt.',
+  forGuest: (n: number) => `Für Gast ${n}`,
   lateTitle: 'Ich komme später',
   lateHint: 'Der Termin bleibt an seiner Zeit; wir wissen dann Bescheid. Bei mehr als 30 Minuten rufen Sie uns bitte an.',
   lateChoice: (minutes: number) => `${minutes} Minuten`,
@@ -265,6 +269,9 @@ const de = {
   moveDone: 'Der Termin ist verschoben. Sie bekommen eine Bestätigung per E-Mail.',
   moveTaken:
     'Diese Zeit ist nicht mehr frei oder der Termin lässt sich online nicht mehr verschieben. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.',
+  termsChanged: 'Die Angaben zur Stornofrist haben sich geändert. Bitte lesen Sie die Bedingungen noch einmal und stimmen Sie neu zu.',
+  moveAnyway: 'Trotzdem verschieben',
+  depositAtSpa: 'Sie haben vor Ort eine Anzahlung bezahlt. Bei einer Online-Absage wird sie nicht automatisch erstattet.',
   moveNotOnline: 'Diese Behandlung ist online gerade nicht buchbar. Bitte rufen Sie uns zum Verschieben an.',
   cancelDone: 'Der Termin ist storniert. Sie bekommen eine Bestätigung per E-Mail.',
   cancelUntil: (when: string) => `Online stornierbar bis ${when}`,

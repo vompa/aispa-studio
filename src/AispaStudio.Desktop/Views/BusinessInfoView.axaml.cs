@@ -7,12 +7,12 @@ public partial class BusinessInfoView : FocusRequestView
     public BusinessInfoView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is BusinessInfoViewModel model)
             {
-                model.ContactActions ??= new CalendarView.WindowContactActions(this);
+                CalendarView.WindowContactActions.BindWindow(model.ContactActions, model, window, actions => model.ContactActions = actions);
             }
-        };
+        });
     }
 }

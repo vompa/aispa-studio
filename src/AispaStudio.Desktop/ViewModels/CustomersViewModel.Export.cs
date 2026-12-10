@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,8 +9,16 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Auswahl in der Kundenkarte: Ja, Nein oder nicht gefragt.</summary>
 public sealed record ConsentChoice(MarketingConsentState State, string Label)
 {
-    public static IReadOnlyList<ConsentChoice> All { get; } =
-        [new(MarketingConsentState.Confirmed, "Ja"), new(MarketingConsentState.Refused, "Nein"), new(MarketingConsentState.None, "Nicht gefragt")];
+    public static IReadOnlyList<ConsentChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(MarketingConsentState.Confirmed, text.Translate(TextKeys.Keys.Customers.Consent.Yes)),
+            new(MarketingConsentState.Refused, text.Translate(TextKeys.Keys.Customers.Consent.No)),
+            new(MarketingConsentState.None, text.Translate(TextKeys.Keys.Customers.Consent.NotAsked)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -18,16 +27,17 @@ public sealed record ConsentChoice(MarketingConsentState State, string Label)
 public partial class CustomersViewModel
 {
     private ExportViewModel? _export;
+    private IReadOnlyList<ConsentChoice>? _consentChoices;
 
     /// <summary>Der Knopf „Exportieren“ über der Liste: Excel, CSV, Portal-CSV, vCard, für die Leitung dazu die Newsletter-Liste; jeder Eintrag nimmt die aktuelle Suche mit.</summary>
-    public ExportViewModel Export => _export ??= new ExportViewModel(api, ExportOptions())
+    public ExportViewModel Export => _export ??= new ExportViewModel(api, ExportOptions(), translator: Translator)
     {
         Saved = text => Toast.Show(text),
         Failed = text => Error = text,
     };
 
     /// <summary>„…“ › „Kontakt als vCard“: die ausgewählte Kundin als eine Datei.</summary>
-    public ExportOption VCardOption => ExportOption.For(ExportFormat.Vcf, () => $"api/customers/{Selected?.Id}/vcard", "Kontakt als vCard");
+    public ExportOption VCardOption => ExportOption.For(ExportFormat.Vcf, () => $"api/customers/{Selected?.Id}/vcard", T(TextKeys.Keys.Customers.View.ForLabel));
 
     private List<ExportOption> ExportOptions()
     {
@@ -40,7 +50,7 @@ public partial class CustomersViewModel
         };
         if (IsLeadership)
         {
-            options.Add(ExportOption.For(ExportFormat.Csv, () => $"{ExportPath("csv")}&list=newsletter", "Newsletter-Liste"));
+            options.Add(ExportOption.For(ExportFormat.Csv, () => $"{ExportPath("csv")}&list=newsletter", T(TextKeys.Keys.Customers.Export.NewsletterList)));
         }
 
         return options;
@@ -59,9 +69,9 @@ public partial class CustomersViewModel
     public partial bool IsEditingConsent { get; private set; }
 
     [ObservableProperty]
-    public partial ConsentChoice ConsentChoice { get; set; } = ConsentChoice.All[2];
+    public partial ConsentChoice ConsentChoice { get; set; } = ConsentChoice.For(translator)[2];
 
-    public IReadOnlyList<ConsentChoice> ConsentChoices { get; } = ConsentChoice.All;
+    public IReadOnlyList<ConsentChoice> ConsentChoices => _consentChoices ??= ConsentChoice.For(Translator);
 
     public bool ConsentSectionVisible => Consent is not null || IsEditingConsent;
 
@@ -72,14 +82,14 @@ public partial class CustomersViewModel
     public string ConsentText => Consent switch
     {
         null => "",
-        { State: MarketingConsentState.Confirmed, Source: ReceptionSource } c => $"Ja, am Empfang erfasst am {Day(c.ConfirmedAt)}{By(c)}",
-        { State: MarketingConsentState.Confirmed, Source: ImportSource } c => $"Ja, aus dem Import übernommen am {Day(c.ConfirmedAt)}",
-        { State: MarketingConsentState.Confirmed } c => $"Ja, per Mail bestätigt am {Day(c.ConfirmedAt)} ({c.Email})",
-        { State: MarketingConsentState.Refused, Source: ReceptionSource } c => $"Nein, am Empfang erfasst am {Day(c.WithdrawnAt)}{By(c)}",
-        { State: MarketingConsentState.Refused } c => $"Nein, seit {Day(c.WithdrawnAt)}",
-        { State: MarketingConsentState.Pending } c => $"Angefragt am {Day(c.RequestedAt)}, wartet auf die Bestätigung durch den Gast ({c.Email})",
-        { State: MarketingConsentState.Withdrawn } c => $"Widerrufen am {Day(c.WithdrawnAt)}",
-        _ => "Nicht gefragt",
+        { State: MarketingConsentState.Confirmed, Source: ReceptionSource } c => ByReception(c, c.ConfirmedAt, TextKeys.Keys.Customers.Consent.YesReception, TextKeys.Keys.Customers.Consent.YesReceptionBy),
+        { State: MarketingConsentState.Confirmed, Source: ImportSource } c => T(TextKeys.Keys.Customers.Consent.YesImport, new { date = Day(c.ConfirmedAt) }),
+        { State: MarketingConsentState.Confirmed } c => T(TextKeys.Keys.Customers.Consent.YesMail, new { date = Day(c.ConfirmedAt), email = c.Email ?? "" }),
+        { State: MarketingConsentState.Refused, Source: ReceptionSource } c => ByReception(c, c.WithdrawnAt, TextKeys.Keys.Customers.Consent.NoReception, TextKeys.Keys.Customers.Consent.NoReceptionBy),
+        { State: MarketingConsentState.Refused } c => T(TextKeys.Keys.Customers.Consent.NoSince, new { date = Day(c.WithdrawnAt) }),
+        { State: MarketingConsentState.Pending } c => T(TextKeys.Keys.Customers.Consent.Pending, new { date = Day(c.RequestedAt), email = c.Email ?? "" }),
+        { State: MarketingConsentState.Withdrawn } c => T(TextKeys.Keys.Customers.Consent.Withdrawn, new { date = Day(c.WithdrawnAt) }),
+        _ => T(TextKeys.Keys.Customers.View.ConsentText),
     };
 
     /// <summary>Quellen wie in der API (<c>MarketingConsents.SourceReception</c> und <c>SourceImport</c>).</summary>
@@ -87,7 +97,9 @@ public partial class CustomersViewModel
 
     private const string ImportSource = "Import";
 
-    private static string By(MarketingConsentDto consent) => consent.RecordedBy is { Length: > 0 } name ? $" von {name}" : "";
+    private string ByReception(MarketingConsentDto consent, DateTimeOffset? moment, string key, string keyWithName) => consent.RecordedBy is { Length: > 0 } name
+        ? T(keyWithName, new { date = Day(moment), name })
+        : T(key, new { date = Day(moment) });
 
     private string Day(DateTimeOffset? moment) => moment is { } value ? TimeZoneInfo.ConvertTime(value, time.LocalTimeZone).ToString("d.M.yyyy", CultureInfo.InvariantCulture) : "–";
 
@@ -119,9 +131,9 @@ public partial class CustomersViewModel
         Error = null;
         ConsentChoice = Consent?.State switch
         {
-            MarketingConsentState.Confirmed => ConsentChoice.All[0],
-            MarketingConsentState.Refused or MarketingConsentState.Withdrawn => ConsentChoice.All[1],
-            _ => ConsentChoice.All[2],
+            MarketingConsentState.Confirmed => ConsentChoices[0],
+            MarketingConsentState.Refused or MarketingConsentState.Withdrawn => ConsentChoices[1],
+            _ => ConsentChoices[2],
         };
         IsEditingConsent = true;
     }
@@ -145,22 +157,22 @@ public partial class CustomersViewModel
         var result = await api.PutAsync<MarketingConsentDto>($"api/customers/{customer.Id}/marketing-consent", new MarketingConsentDecision(ConsentChoice.State)).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            Error = result.Error ?? "Die Einwilligung wurde nicht gespeichert. Verbindung prüfen und erneut versuchen.";
+            Error = result.Error ?? T(TextKeys.Keys.Customers.View.Error);
             return;
         }
 
         Consent = consent;
         IsEditingConsent = false;
-        Toast.Show("Werbe-Einwilligung gespeichert");
+        Toast.Show(T(TextKeys.Keys.Customers.View.Show));
     }
 
     /// <summary>„Ja“ am Empfang ersetzt die Bestätigung per Mail; die Rückfrage hält fest, dass der Gast mündlich oder schriftlich zugestimmt hat (meldungen.md, Dialog).</summary>
     private async Task<bool> ConfirmConsentGivenAsync(CustomerDto customer)
     {
         var address = string.IsNullOrWhiteSpace(customer.Email) ? "" : $" an {customer.Email}";
-        var answer = await AskAsync(new ConfirmRequest("Hat der Gast zugestimmt?",
-            $"{customer.FirstName} {customer.LastName} steht danach in der Newsletter-Liste und bekommt Werbung per Mail{address}. Nur erfassen, wenn der Gast mündlich oder schriftlich zugestimmt hat.",
-            "Erfassen", IsDestructive: false)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text5),
+            T(TextKeys.Keys.Customers.View.Text6, new { firstName = customer.FirstName, lastName = customer.LastName, address }),
+            T(TextKeys.Keys.Customers.Consent.Record), IsDestructive: false)).ConfigureAwait(true);
         return answer.IsConfirmed;
     }
 }

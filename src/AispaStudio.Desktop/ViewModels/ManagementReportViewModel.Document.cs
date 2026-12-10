@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -27,7 +28,7 @@ public sealed partial class ManagementReportViewModel
     /// </summary>
     private void UpdateDocument(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison)
     {
-        var document = new DocumentActionsViewModel(DocumentSourceFor(location, from, until, comparison, HasAiSummary, Analysis.AdoptedId), Api, Dialogs)
+        var document = new DocumentActionsViewModel(DocumentSourceFor(location, from, until, comparison, HasAiSummary, Analysis.AdoptedId, Translator, WithBenchmark), Api, Dialogs, translator: Translator)
         {
             ShowToast = ShowToast,
             Files = Files,
@@ -44,14 +45,20 @@ public sealed partial class ManagementReportViewModel
 
     /// <summary>
     /// Pfade von PDF und Versand; dieselben Abfrageparameter wie der Bericht, mit <c>ai=true</c>, wenn der Reiter einen KI-Kommentar zeigt, und mit <c>analysisId</c>,
-    /// wenn eine KI-Auswertung in den Bericht übernommen ist.
+    /// wenn eine KI-Auswertung in den Bericht übernommen ist, und immer mit <c>benchmark</c>: <c>true</c>, wenn „Mit anderen Spas vergleichen“ angehakt ist, sonst <c>false</c>.
     /// </summary>
-    internal static DocumentSource DocumentSourceFor(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison, bool withAi, Guid? analysisId = null)
+    internal static DocumentSource DocumentSourceFor(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison, bool withAi, Guid? analysisId = null, ITranslator? translator = null, bool withBenchmark = false)
     {
-        var query = $"from={Iso(from)}&until={Iso(until)}&compare={comparison.Key}{(withAi ? "&ai=true" : "")}{AnalysisQuery(analysisId)}";
+        var query = $"from={Iso(from)}&until={Iso(until)}&compare={comparison.Key}{(withAi ? "&ai=true" : "")}{AnalysisQuery(analysisId)}{BenchmarkQuery(withBenchmark)}";
         var root = $"api/reports/locations/{location.Id}/management";
-        return new DocumentSource($"Management-Bericht {location.Name} {from:dd.MM.yyyy} bis {until:dd.MM.yyyy}", $"{root}/pdf?{query}", $"{root}/send?{query}");
+        var title = (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Compare.DocumentTitle, new { location = location.Name, from = $"{from:dd.MM.yyyy}", until = $"{until:dd.MM.yyyy}" });
+        return new DocumentSource(title, $"{root}/pdf?{query}", $"{root}/send?{query}");
     }
 
     private static string AnalysisQuery(Guid? analysisId) => analysisId is { } id ? $"&analysisId={id}" : "";
+
+    /// <summary>Der Vergleich mit anderen Spas geht nur mit dem Häkchen in Datei und Mail (T-254, B1).</summary>
+    private bool WithBenchmark => Compare && CanCompare;
+
+    private static string BenchmarkQuery(bool withBenchmark) => withBenchmark ? "&benchmark=true" : "&benchmark=false";
 }

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AispaStudio.Api.Pos;
 
 /// <summary>
-/// Zahlungen als Sätze für den Verlauf (Arbeitsanweisung Verlauf, Aufgabe A): Verkaufsbelege mit Termin oder Ware („Bezahlt bar: 79,00 € von Lena
+/// Zahlungen als Sätze für den Verlauf (Arbeitsanweisung Verlauf, Aufgabe A): Verkaufsbelege mit Termin oder Ware („Bezahlt bar: 79,00 € kassiert von Lena
 /// (Beleg WIEN-1 Nr. 12)“), Anzahlungsbelege („Anzahlung 23,70 € Karte …“) und deren Storno-Belege („Beleg WIEN-1 Nr. 12 storniert von Lena: Grund“). Die Kassa bleibt
 /// die Quelle (RKSV/TSE); hier wird nur gelesen. Ein Beleg bekommt als Seitenzeiger eine negative Pseudo-Nummer aus seiner Id (<see cref="PseudoSeq"/>), damit er
 /// mit den Zeilen aus <c>sync.history</c> in einer Reihenfolge steht.
@@ -91,15 +91,19 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
             // Der Anzahlungsbeleg einer Online-Zahlung trägt einen Pseudo-Benutzer; er steht ohne Person als „online“.
             var actor = receipt.CreatedByUserId is { } userId && userId != ReceiptOnlineDepositHandler.OnlineUser ? people.GetValueOrDefault(userId, Sync.HistoryActor.DeletedPerson) : null;
             var by = actor is null ? "" : $" von {actor}";
+            var collectedBy = actor is null ? "" : $" kassiert von {actor}";
             var code = registers.GetValueOrDefault(original.RegisterId, "–");
             var kind = receipt.Kind == ReceiptKind.Void ? ActivityKind.ReceiptVoided : deposit is not null ? ActivityKind.Deposit : ActivityKind.Paid;
             var text = kind switch
             {
                 ActivityKind.ReceiptVoided => $"Beleg {code} Nr. {original.Number} storniert{by}: {receipt.VoidReason}",
-                ActivityKind.Deposit => $"Anzahlung {Money(depositSumByReceipt[original.Id])} {Way(receipt.Payments)}{by} (Beleg {code} Nr. {receipt.Number})",
-                _ => $"Bezahlt {Way(receipt.Payments)}: {Money(receipt.Total)}{by}{goods} (Beleg {code} Nr. {receipt.Number})",
+                ActivityKind.Deposit => $"Anzahlung {Money(depositSumByReceipt[original.Id])} {Way(receipt.Payments)}{collectedBy} (Beleg {code} Nr. {receipt.Number})",
+                _ => $"Bezahlt {Way(receipt.Payments)}: {Money(receipt.Total)}{collectedBy}{goods} (Beleg {code} Nr. {receipt.Number})",
             };
-            var channel = actor is not null ? ActivityChannel.Reception : kind == ActivityKind.Deposit ? ActivityChannel.Online : ActivityChannel.Background;
+            // Eine Anzahlung ist nur mit dem Pseudo-Benutzer online; eine ohne Person kassierte (Beispieldaten) gehört an die Rezeption.
+            var channel = actor is not null ? ActivityChannel.Reception
+                : kind != ActivityKind.Deposit ? ActivityChannel.Background
+                : receipt.CreatedByUserId == ReceiptOnlineDepositHandler.OnlineUser ? ActivityChannel.Online : ActivityChannel.Reception;
             var appointmentId = deposit?.AppointmentId ?? (appointmentIds.Count == 1 ? appointmentIds[0] : null);
             Guid? fee = feeByReceipt.TryGetValue(original.Id, out var feeAppointmentId) ? feeAppointmentId : null;
             appointmentId ??= fee;

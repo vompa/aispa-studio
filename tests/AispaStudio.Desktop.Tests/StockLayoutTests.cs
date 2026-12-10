@@ -170,12 +170,13 @@ public sealed class StockLayoutTests
     }
 
     [Fact]
-    public async Task Given_die_Rezeption_When_das_Lager_oeffnet_Then_fehlen_Bestellkachel_und_Einrichtung_und_die_Chargen_Kachel_fuehrt_nirgends_hin()
+    public async Task Given_die_Rezeption_When_das_Lager_oeffnet_Then_fehlen_Bestellkachel_und_Einrichtung_und_die_Chargen_Kachel_oeffnet_nicht_den_Reiter_Chargen()
     {
         var stock = await Open(BusyApi(), TestData.Reception());
 
         Assert.DoesNotContain(stock.Todo.Stats, s => s.Label is "Nachbestellen" or "Mehrverbrauch");
-        Assert.Null(stock.Todo.Stats.Single(s => s.Label == "Chargen laufen ab").Command);
+        stock.Todo.Stats.Single(s => s.Label == "Chargen laufen ab").Command!.Execute(null);
+        Assert.Equal(StockTab.Overview, stock.Tab);
         Assert.False(stock.CanSetup);
         Assert.False(stock.ShowSetupButton);
         stock.OpenSetupCommand.Execute(null);

@@ -17,7 +17,7 @@ Die App merkt diese Schritte vor und sendet sie beim nächsten Kontakt. AISPA St
 - In der Leiste steht links **Offline** statt **Online**. Solange die App Vorgemerktes sendet, steht dort **Gleicht ab**.
 - Am PC des Einzelplatzes, auf dem die Datenbank läuft, gibt es diese Pille nicht. Dort zeigt nur die Warnung den Ausfall.
 - Oben erscheint eine Warnung mit der Zahl der vorgemerkten Änderungen. Sie beginnt mit „Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; …“.
-- Die App prüft alle 15 Sekunden von selbst. **Verbindung prüfen** fragt sofort an, statt auf den nächsten Durchgang zu warten.
+- Die App prüft alle 15 Sekunden von selbst. **Verbindung prüfen** fragt sofort an, statt auf den nächsten Durchgang zu warten. Danach steht kurz „Verbunden“ oder „Noch keine Verbindung“.
 - Oben stehen höchstens zwei solche Meldungen. Steht eine dritte an, zum Beispiel die Erinnerung an die Sicherung, zeigt **Alle zeigen** auch sie.
 - Unter dem Datum steht „Ohne Verbindung · Stand 19.10. 08:45“.
 

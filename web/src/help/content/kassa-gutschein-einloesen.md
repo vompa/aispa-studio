@@ -20,6 +20,23 @@ Ein Gutschein ist an der Kassa eine Zahlungsart. Code und Betrag im Feld „Guts
 
 ![Kassa: 50 € mit Gutschein, der Rest bar](images/app/kassa.png)
 
+## Gutschein suchen {#suchen}
+
+Hat der Gast den Code nicht dabei, lässt sich der Gutschein suchen.
+
+1. Neben **Gutschein-Code** auf **Gutschein suchen** klicken. Die Leiste „Gutscheinsuche“ öffnet sich.
+2. Hat die Rechnung einen Gast, stehen seine Gutscheine sofort da.
+3. Sonst mindestens drei Zeichen eingeben. Beim Restwert reichen zwei Ziffern. Möglich sind:
+   - ein Teil des Codes
+   - der Name von Käufer oder Empfänger
+   - der genaue Restwert, zum Beispiel „80“ oder „37,40“
+4. Den richtigen Treffer anklicken. Mit der Tastatur: **Pfeil nach unten** und dann **Enter**.
+5. Die Kassa trägt den Code ein. Darunter stehen Restwert, Gültigkeit, Käufer und Empfänger.
+
+Die Liste zeigt vom Code nur die letzten vier Zeichen. Jeder Treffer nennt das Kaufdatum. Sie zeigt höchstens 25 Gutscheine. Fehlt der richtige, die Suche eingrenzen.
+
+Abgelaufene Gutscheine tragen „abgelaufen“. Gutscheine des Gastes tragen „Gast der Rechnung“. Aufgebrauchte Gutscheine erscheinen nicht.
+
 ## Behandlungsgutschein {#behandlung}
 
 Ein Behandlungsgutschein gilt nur, wenn genau seine Behandlung als Termin auf der Rechnung steht. Das ist ein Einzweckgutschein (Gutschein für eine bestimmte Leistung).
@@ -34,6 +51,7 @@ Ein Behandlungsgutschein gilt nur, wenn genau seine Behandlung als Termin auf de
 - „… · nicht mehr gültig“ unter dem Feld oder „Gutschein … ist nicht mehr gültig (Restwert …)“ beim Bezahlen: Der Gutschein ist aufgebraucht oder storniert.
 - „Gutschein … ist am … abgelaufen.“: Das Datum „Einzulösen bis“ auf Beleg und Gutschein ist vorbei. Woher das Datum kommt, steht unter [Ablaufdatum](hilfe:kassa-gutschein-verkaufen#ablaufdatum).
 - „Gutschein …: höchstens … einlösbar.“: Der eingetragene Betrag ist höher als der Restwert. Den Restwert eintragen und den Rest anders bezahlen.
+- „Auf dem Termin liegt eine Anzahlung von …; zuerst retournieren …“: Anzahlung und Behandlungsgutschein oder Paket ziehen zusammen zu viel ab. Inhaber oder Manager retournieren zuerst die [Anzahlung](hilfe:kassa-anzahlung-retournieren). Danach neu kassieren.
 - „Gutschein … gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.“: Den Termin mit dieser Behandlung auf die Rechnung setzen, siehe [Behandlungsgutschein](hilfe:kassa-gutschein-einloesen#behandlung).
 
 ## Gut zu wissen {#hinweise}

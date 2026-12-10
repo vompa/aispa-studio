@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RoomsSection"
              x:DataType="vm:LocationsViewModel">
   <!--
@@ -13,16 +14,16 @@
       <Grid ColumnDefinitions="*,128,72,64,170,160" ColumnSpacing="8" Margin="0,0,0,8">
         <StackPanel Spacing="2">
           <ui:FormField Error="{Binding NameError}">
-            <TextBox x:Name="RoomNameField" Text="{Binding Name}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="Raumname" MaxLength="100" />
+            <TextBox x:Name="RoomNameField" Text="{Binding Name}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{loc:T rooms.section.roomNameField.automationName}" MaxLength="100" />
           </ui:FormField>
-          <TextBlock Text="Nicht gespeichert" Classes="small warn" Margin="2,0,0,0" IsVisible="{Binding HasPendingChanges}" />
+          <TextBlock Text="{loc:T rooms.section.textBlock.text}" Classes="small warn" Margin="2,0,0,0" IsVisible="{Binding HasPendingChanges}" />
         </StackPanel>
         <ui:NumberField Grid.Column="1" Width="NaN" HorizontalAlignment="Stretch" VerticalAlignment="Top" Value="{Binding CleaningMinutes}" Minimum="0" Maximum="240" Increment="5" LargeIncrement="15"
-                        AutomationProperties.Name="Raumpflege in Minuten" />
-        <ui:NumberField Grid.Column="2" Width="NaN" HorizontalAlignment="Stretch" VerticalAlignment="Top" Value="{Binding Places}" Minimum="1" Maximum="{Binding PlacesMaximum}" AutomationProperties.Name="Plätze" />
-        <CheckBox x:Name="RoomAreaField" Grid.Column="3" VerticalAlignment="Top" IsChecked="{Binding IsArea}" AutomationProperties.Name="Bereich (Sauna, Ruheraum)" MinWidth="0" />
+                        AutomationProperties.Name="{loc:T rooms.section.numberField.automationName}" />
+        <ui:NumberField Grid.Column="2" Width="NaN" HorizontalAlignment="Stretch" VerticalAlignment="Top" Value="{Binding Places}" Minimum="1" Maximum="{Binding PlacesMaximum}" AutomationProperties.Name="{loc:T rooms.section.numberField2.automationName}" />
+        <CheckBox x:Name="RoomAreaField" Grid.Column="3" VerticalAlignment="Top" IsChecked="{Binding IsArea}" AutomationProperties.Name="{loc:T rooms.section.roomAreaField.automationName}" MinWidth="0" />
         <ComboBox Grid.Column="4" VerticalAlignment="Top" ItemsSource="{Binding Articles}" SelectedItem="{Binding Admission}" IsVisible="{Binding IsArea}" HorizontalAlignment="Stretch"
-                  AutomationProperties.Name="Artikel für den Eintritt" />
+                  AutomationProperties.Name="{loc:T rooms.section.comboBox.automationName}" />
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
           <Button Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsVisible="{Binding CanSave}" AutomationProperties.Name="{Binding SaveName}" />
           <ui:MoreMenuButton x:Name="RoomMoreMenu" IsVisible="{Binding CanDeactivate}" Subject="{Binding Name}"
@@ -32,25 +33,25 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <StackPanel Spacing="8" AutomationProperties.Name="Räume">
+  <StackPanel Spacing="8" AutomationProperties.Name="{loc:T rooms.section.stackPanel.automationName}">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="Räume" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T rooms.section.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="standorte" Section="raeume" />
     </Grid>
     <Grid ColumnDefinitions="*,128,72,64,170,160" ColumnSpacing="8" Margin="0,4,0,0">
-      <TextBlock Text="Name" Classes="label" />
-      <TextBlock Grid.Column="1" Text="Raumpflege (min)" Classes="label"
-                 ToolTip.Tip="Minuten nach jedem Termin, in denen der Raum für die Raumpflege gesperrt bleibt" />
-      <TextBlock Grid.Column="2" Text="Plätze" Classes="label"
-                 ToolTip.Tip="Gäste einer gemeinsamen Buchung, die hier gleichzeitig behandelt werden (2 für eine Paarsuite); im Bereich die Kapazität" />
-      <TextBlock Grid.Column="3" Text="Bereich" Classes="label"
-                 ToolTip.Tip="Gemeinschaftsbereich wie Sauna oder Ruheraum: Gäste buchen einen Eintritt und teilen sich die Plätze" />
-      <TextBlock Grid.Column="4" Text="Eintritt" Classes="label"
-                 ToolTip.Tip="Kassa-Artikel, mit dem ein Eintritt in den Bereich je Person abgerechnet wird (Preis, Steuersatz und Erlöskonto kommen vom Artikel)" />
+      <TextBlock Text="{loc:T rooms.section.textBlock3.text}" Classes="label" />
+      <TextBlock Grid.Column="1" Text="{loc:T rooms.section.textBlock4.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock.toolTip}" />
+      <TextBlock Grid.Column="2" Text="{loc:T rooms.section.textBlock5.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock2.toolTip}" />
+      <TextBlock Grid.Column="3" Text="{loc:T rooms.section.textBlock6.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock3.toolTip}" />
+      <TextBlock Grid.Column="4" Text="{loc:T rooms.section.textBlock7.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock4.toolTip}" />
     </Grid>
     <!-- „Neu“ steht fest über der Liste (ADR 0099): die Zeile zum Hinzufügen vor den vorhandenen Räumen -->
     <ContentControl x:Name="NewRoomRow" Content="{Binding NewRoom}" />
-    <TextBlock x:Name="RoomsEmpty" Text="Noch kein Raum angelegt. Ohne Raum lässt sich nichts buchen." Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Rooms.Count}" />
+    <TextBlock x:Name="RoomsEmpty" Text="{loc:T rooms.section.roomsEmpty.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Rooms.Count}" />
     <ItemsControl x:Name="RoomList" ItemsSource="{Binding Rooms}" />
     <!-- Nicht mehr verwendete (ADR 0099): gedämpft unter den aktiven, im Menü „⋯“ nur „Wieder verwenden“ -->
     <ItemsControl x:Name="FormerRoomList" ItemsSource="{Binding FormerRooms}" IsVisible="{Binding ShowFormerRooms}">
@@ -64,14 +65,14 @@
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" AutomationProperties.Name="{Binding RowName}">
             <TextBlock Text="{Binding Name}" Classes="muted" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
             <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
-              <TextBlock Text="Nicht mehr verwendet" />
+              <TextBlock Text="{loc:T rooms.section.textBlock8.text}" />
             </Border>
-            <ui:MoreMenuButton Grid.Column="2" Subject="{Binding Name}" DeactivateText="Wieder verwenden" DeactivateCommand="{Binding ReactivateCommand}" />
+            <ui:MoreMenuButton Grid.Column="2" Subject="{Binding Name}" DeactivateText="{loc:T rooms.section.moreMenuButton.deactivateText}" DeactivateCommand="{Binding ReactivateCommand}" />
           </Grid>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <CheckBox x:Name="ShowFormerRoomsBox" Content="Nicht mehr verwendete zeigen" IsChecked="{Binding ShowFormerRooms}" IsVisible="{Binding CanShowFormer}" />
+    <CheckBox x:Name="ShowFormerRoomsBox" Content="{loc:T rooms.section.showFormerRoomsBox.content}" IsChecked="{Binding ShowFormerRooms}" IsVisible="{Binding CanShowFormer}" />
     <ui:InfoBar Severity="Success" Message="{Binding RoomNotice}" IsVisible="{Binding HasRoomNotice}" CloseCommand="{Binding CloseRoomNoticeCommand}" />
     <ui:InfoBar Severity="Error" Message="{Binding RoomMessage}" IsVisible="{Binding HasRoomMessage}" />
   </StackPanel>

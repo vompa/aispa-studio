@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// und „Rechte und Zuständigkeiten“ (<see cref="RightsTableViewModel"/> und <see cref="DutyOverviewViewModel"/> als Abschnitte), je nach Recht. Wer nur den Kalender sehen darf,
 /// bekommt nur den Wochenplan, ohne Personenliste. Ein Klick auf einen Namen im Wochenplan öffnet die Karte der Person im Reiter „Dienstplan und Abwesenheit“, in den Zeiten im Reiter „Zeiten“.
 /// </summary>
-public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
+public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 {
     public const string PeopleMode = "personen";
     public const string RosterMode = "wochenplan";
@@ -33,8 +34,6 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     public const string DutiesMode = "zustaendigkeiten";
 
     private const string AllLocations = "alle";
-
-    private const string NotInTeam = "Diese Person steht nicht mehr im Team und deshalb nicht in der Liste.";
 
     private static readonly TimeSpan EndsSoon = TimeSpan.FromDays(7);
 
@@ -55,7 +54,8 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// <summary>Sprungziel (Behandlungen, Kalender, Assistent), das vor dem Laden oder vor dem Wechsel der Person kam; gilt, sobald sie offen ist.</summary>
     private (Guid? Id, string? Section, string? Field)? _pending;
 
-    public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null)
+    public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(InviteLabel))
     {
         _api = api;
         _user = user;
@@ -80,27 +80,27 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     {
         if (CanPeople)
         {
-            yield return (PeopleMode, "Personen");
+            yield return (PeopleMode, T(TextKeys.Keys.Team.Mode.People));
         }
 
         if (_user.Rights.Contains(AccessRight.ViewCalendar) || _user.Rights.Contains(AccessRight.ViewStaffRecords))
         {
-            yield return (RosterMode, "Wochenplan");
+            yield return (RosterMode, T(TextKeys.Keys.Team.Mode.Roster));
         }
 
         if (CanTimes)
         {
-            yield return (TimesMode, "Zeiten");
+            yield return (TimesMode, T(TextKeys.Keys.Team.Mode.Times));
         }
 
         if (CanPayroll)
         {
-            yield return (PayrollMode, "Lohn");
+            yield return (PayrollMode, T(TextKeys.Keys.Team.Mode.Payroll));
         }
 
         if (CanPowers || CanDuties)
         {
-            yield return (RightsMode, "Rechte und Zuständigkeiten");
+            yield return (RightsMode, T(TextKeys.Keys.Team.Mode.Rights));
         }
     }
 
@@ -117,7 +117,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     private bool CanDuties => _user.Rights.Contains(AccessRight.ManageHrFile);
 
     /// <summary>Name der Maske in der Rückfrage: die offene Person, im Wochenplan „Dienstplan“.</summary>
-    public string Title => ShowsPeople ? Card?.Title ?? "Team" : ActiveArea?.Title ?? "Team";
+    public string Title => ShowsPeople ? Card?.Title ?? T(TextKeys.Keys.Team.Area.Title) : ActiveArea?.Title ?? T(TextKeys.Keys.Team.Area.Title);
 
     /// <summary>„Ausgeschiedene zeigen“ gibt es nur mit dem Recht auf die Stammdaten (wie <c>GET api/employees/former</c>).</summary>
     public bool CanShowFormer => _user.Rights.Contains(AccessRight.ManageCatalog);
@@ -235,7 +235,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// <summary>„Person einladen“, im Einzelplatz „Zugang anlegen“, steht unter „Person hinzufügen“.</summary>
     public bool CanInvite => CanStaff;
 
-    public string InviteLabel => _context?.Standalone == true ? "Zugang anlegen" : "Person einladen";
+    public string InviteLabel => _context?.Standalone == true ? T(TextKeys.Keys.Team.View.InviteLabel) : T(TextKeys.Keys.Team.View.InviteLabel2);
 
     /// <summary>Die Liste ist leer (nach Suche und Standort): der Leerzustand nennt die erste Aktion.</summary>
     public bool HasNoEntries => IsLoaded && Entries.Count == 0;
@@ -333,11 +333,11 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         var modules = await _api.GetAsync<SystemModules>("api/system/modules").ConfigureAwait(true);
         if (modules.Value is null)
         {
-            LoadError = modules.Error ?? "Das Team wurde nicht geladen.";
+            LoadError = modules.Error ?? T(TextKeys.Keys.Team.View.LoadError);
             return;
         }
 
-        _context = new TeamContext(_api, _user, _time, modules.Value.Standalone, Toast) { Dialogs = Dialogs };
+        _context = new TeamContext(_api, _user, _time, modules.Value.Standalone, Toast, Translator) { Dialogs = Dialogs };
         if (!await (CanPeople ? RefreshAsync() : LoadLocationsAsync()).ConfigureAwait(true))
         {
             return;
@@ -375,7 +375,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is null)
         {
-            LoadError = locations.Error ?? "Das Team wurde nicht geladen.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Team.View.LoadError2);
             return false;
         }
 
@@ -825,7 +825,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
             || invitations.Value is null)
         {
             LoadError = employees.Error ?? qualifications.Error ?? locations.Error ?? former.Error ?? members.Error ?? invitations.Error
-                ?? "Das Team wurde nicht geladen.";
+                ?? T(TextKeys.Keys.Team.View.LoadError3);
             return false;
         }
 
@@ -854,8 +854,8 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         }
 
         var duties = flags.Duties ?? [];
-        var warnings = duties.Where(d => d.Warning is not null).Select(d => $"Warnung: {d.Text} – {d.Warning}");
-        var kinds = new[] { (flags.Notes.Count, "Hinweis"), (flags.Rules.Count, "Sonderregelung"), (flags.Powers.Count, "Vollmacht"), (duties.Count, "Zuständigkeit") };
+        var warnings = duties.Where(d => d.Warning is not null).Select(d => T(TextKeys.Keys.Team.Flag.Warning, new { text = d.Text, warning = d.Warning }));
+        var kinds = new[] { (flags.Notes.Count, T(TextKeys.Keys.Team.Flag.Note)), (flags.Rules.Count, T(TextKeys.Keys.Team.Flag.Rule)), (flags.Powers.Count, T(TextKeys.Keys.Team.Flag.Power)), (duties.Count, T(TextKeys.Keys.Team.Flag.Duty)) };
         return entry with
         {
             FlagText = string.Join(" · ", warnings.Concat(kinds.Where(k => k.Item1 > 0).Select(k => k.Item2))),
@@ -876,7 +876,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
             var member = data.Members.FirstOrDefault(m => m.EmployeeId == employee.Id);
             var invitation = member is null ? data.Invitations.FirstOrDefault(i => i.EmployeeId == employee.Id) : null;
             var (role, badge, kind) = member is not null ? MemberLabels(member, now)
-                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role), "Eingeladen", EntryBadgeKind.Neutral)
+                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role, Translator), T(TextKeys.Keys.Team.Badge.Invited), EntryBadgeKind.Neutral)
                 : ("", null, EntryBadgeKind.Neutral);
             rows.Add((0, new TeamEntry(TeamEntryKind.Person, employee.DisplayName, role, employee.Id, member?.UserId, invitation?.Id,
                 member?.Email ?? invitation?.Email, Badge: badge, BadgeKind: kind, HasNoAccess: CanStaff && member is null && invitation is null)));
@@ -891,13 +891,13 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
 
         foreach (var invitation in data.Invitations.Where(i => i.EmployeeId is not { } id || !team.Contains(id)))
         {
-            rows.Add((1, new TeamEntry(TeamEntryKind.Invitation, invitation.DisplayName, RoleChoice.LabelOf(invitation.Role),
-                InvitationId: invitation.Id, Email: invitation.Email, Badge: "Eingeladen")));
+            rows.Add((1, new TeamEntry(TeamEntryKind.Invitation, invitation.DisplayName, RoleChoice.LabelOf(invitation.Role, Translator),
+                InvitationId: invitation.Id, Email: invitation.Email, Badge: T(TextKeys.Keys.Team.Badge.Invited))));
         }
 
-        rows.AddRange(data.Former.Select(e => (2, new TeamEntry(TeamEntryKind.Former, e.DisplayName, "", e.Id, Badge: "Ausgeschieden"))));
-        _newPerson = CanShowFormer ? new TeamEntry(TeamEntryKind.NewPerson, "Person hinzufügen", "") : null;
-        _newAccess = CanStaff ? new TeamEntry(TeamEntryKind.NewAccess, _context.Standalone ? "Zugang anlegen" : "Person einladen", "") : null;
+        rows.AddRange(data.Former.Select(e => (2, new TeamEntry(TeamEntryKind.Former, e.DisplayName, "", e.Id, Badge: T(TextKeys.Keys.Team.Badge.Former)))));
+        _newPerson = CanShowFormer ? new TeamEntry(TeamEntryKind.NewPerson, T(TextKeys.Keys.Team.View.TeamEntryTitle), "") : null;
+        _newAccess = CanStaff ? new TeamEntry(TeamEntryKind.NewAccess, _context.Standalone ? T(TextKeys.Keys.Team.View.TeamEntryTitle2) : T(TextKeys.Keys.Team.View.TeamEntryTitle3), "") : null;
         return [.. rows.OrderBy(r => r.Group).ThenBy(r => r.Entry.Title, StringComparer.CurrentCulture).ThenBy(r => r.Entry.Kind).Select(r => r.Entry)];
     }
 
@@ -907,17 +907,17 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// </summary>
     private (string Role, string? Badge, EntryBadgeKind Kind) MemberLabels(StaffMemberDto member, DateTimeOffset now)
     {
-        var role = RoleChoice.LabelOf(member.Role);
+        var role = RoleChoice.LabelOf(member.Role, Translator);
         if (!member.IsActive)
         {
-            return (role, "Gesperrt", EntryBadgeKind.Critical);
+            return (role, T(TextKeys.Keys.Team.Access.Blocked), EntryBadgeKind.Critical);
         }
 
         return member.ExpiresAt switch
         {
             null => (role, null, EntryBadgeKind.Neutral),
-            { } end when end <= now => (role, "Abgelaufen", EntryBadgeKind.Critical),
-            { } end => (role, $"{(end - now <= EndsSoon ? "Endet bald, " : "")}bis {_context!.DateText(end.AddTicks(-1))}", EntryBadgeKind.Warning),
+            { } end when end <= now => (role, T(TextKeys.Keys.Team.Access.Expired), EntryBadgeKind.Critical),
+            { } end => (role, T(end - now <= EndsSoon ? TextKeys.Keys.Team.Access.EndsSoonUntil : TextKeys.Keys.Team.Access.Until, new { date = _context!.DateText(end.AddTicks(-1)) }), EntryBadgeKind.Warning),
         };
     }
 
@@ -965,7 +965,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
 
         LocationChips =
         [
-            .. new[] { new CardTab(AllLocations, "Alle", SelectLocation) }
+            .. new[] { new CardTab(AllLocations, T(TextKeys.Keys.Team.LocationFilter.All), SelectLocation) }
                 .Concat(locations.Select(l => new CardTab(l.Id.ToString(), l.Name, SelectLocation))),
         ];
         foreach (var chip in LocationChips)
@@ -1011,7 +1011,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     private void RejectPending()
     {
         _pending = null;
-        Notice = NotInTeam;
+        Notice = T(TextKeys.Keys.Team.View.NotInTeam);
     }
 
     private void Select(TeamEntry? entry)

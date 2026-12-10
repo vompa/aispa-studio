@@ -1,0 +1,106 @@
+{
+  "closures": {
+    "textBlock": {
+      "text": "Raum"
+    },
+    "formField": {
+      "label": "Gesperrter Raum",
+      "help": "Steht im Kalender im Kopf des Raums, z. B. „Wasserschaden, Trocknung bis Freitag“."
+    },
+    "textBlock2": {
+      "text": "Gesperrter Raum"
+    },
+    "roomFixedText": {
+      "automationName": "Gesperrter Raum"
+    },
+    "textBlock3": {
+      "text": "Der Raum einer Sperre lässt sich nicht ändern."
+    },
+    "textBlock4": {
+      "text": "Art und Grund"
+    },
+    "stackPanel": {
+      "automationName": "Art der Raumsperre"
+    },
+    "formField2": {
+      "label": "Grund für das Team"
+    },
+    "newText": "Neue Raumsperre",
+    "saveFailedText": "Die Raumsperre konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.",
+    "savedToast": "Raumsperre gespeichert",
+    "deletedToast": "Raumsperre gelöscht",
+    "fetch": "Die Raumsperre konnte nicht geladen werden.",
+    "roomError": "Bitte den Raum wählen.",
+    "reasonError": "Höchstens {{maxReason}} Zeichen.",
+    "deleteItem": "Die Raumsperre konnte nicht gelöscht werden. Vielleicht gibt es sie nicht mehr.",
+    "kind": {
+      "maintenance": {
+        "label": "Wartung",
+        "short": "Wartung"
+      },
+      "damage": {
+        "label": "Schaden (zum Beispiel Wasserschaden)",
+        "short": "Schaden"
+      },
+      "renovation": {
+        "label": "Umbau oder Renovierung",
+        "short": "Umbau"
+      },
+      "other": {
+        "label": "Sonstiges",
+        "short": "Sonstiges"
+      }
+    },
+    "formTitle": "Raumsperren",
+    "firstDayMissing": "Bitte den ersten gesperrten Tag wählen.",
+    "lastDayMissing": "Bitte den letzten gesperrten Tag wählen.",
+    "deleteTitle": "Raumsperre löschen?",
+    "deleteText": "Die Raumsperre „{{name}}“ ist danach weg. Termine werden nicht angefasst; der Raum ist in der Zeit sofort wieder buchbar.",
+    "deleteConfirm": "Löschen",
+    "open_one": "{{count}} Termin im gesperrten Raum bleibt gebucht. Umbuchen unter Meldungen.",
+    "open_other": "{{count}} Termine im gesperrten Raum bleiben gebucht. Umbuchen unter Meldungen."
+  },
+  "carePanel": {
+    "finishHint": "Erst jede Zeile mit „Aufgefüllt“ oder „Reicht noch“ beantworten.",
+    "quantityError": "Bitte eine Menge von 0 bis 999999 eintragen.",
+    "error": "Nicht gespeichert: {{error}}",
+    "error2": "Raumpflege nicht abgehakt: {{error}}",
+    "onlineOnly": "Nur mit Verbindung"
+  },
+  "checklist": {
+    "error": "Die Checkliste wurde nicht geladen.",
+    "error2": "Die Checkliste wurde nicht gespeichert.",
+    "show": "Checkliste gespeichert"
+  },
+  "info": {
+    "treatmentsTitle": "Keine Behandlung zugeordnet",
+    "toggleTreatmentsText": "Weniger anzeigen",
+    "toggleTreatmentsText2": "Alle anzeigen",
+    "treatmentCount_one": "{{count}} Behandlung",
+    "treatmentCount_other": "{{count}} Behandlungen"
+  },
+  "startRow": {
+    "stateText": "geprüft",
+    "stateText2": "abgenommen von {{approvedBy}}"
+  },
+  "calendar": {
+    "title": "Raumsperre",
+    "rebook": "Umbuchen …",
+    "rebookAll": "Termine in andere Räume umbuchen",
+    "close": "Raum sperren …"
+  },
+  "restock": {
+    "open": "{{item}}: {{quantity}} von {{minimum}} {{unit}}, {{suggested}} {{unit}} nachfüllen",
+    "answered": "{{item}}: {{quantity}} von {{minimum}} {{unit}}"
+  },
+  "startState": {
+    "open": "offen",
+    "partial": "{{done}} von {{total}}",
+    "approved": "abgenommen",
+    "approvedAt": "um {{time}}"
+  },
+  "care": {
+    "panelTitle": "Raumpflege {{room}}",
+    "panelTab": "Raumpflege"
+  }
+}

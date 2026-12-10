@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,8 +24,8 @@ public partial class CalendarViewModel
     public string DayNotesText => DayNotes.Count switch
     {
         0 => "",
-        1 => "1 Notiz heute",
-        var n => $"{n} Notizen heute",
+        1 => T(TextKeys.Keys.Calendar.View.DayNotesText),
+        var n => T(TextKeys.Keys.Calendar.View.DayNotesText2, new { n }),
     };
 
     partial void OnDayNotesChanged(IReadOnlyList<CalendarNoteDto> value) => _messages?.ShowNotesOf(value);
@@ -53,17 +54,17 @@ public partial class CalendarViewModel
     {
         if (Location is null)
         {
-            return "Kein Standort gewählt.";
+            return T(TextKeys.Keys.Calendar.View.AddDayNote);
         }
 
         var result = await _api.PostAsync<CalendarNoteDto>($"api/locations/{Location.Id}/calendar-notes", new CalendarNoteInput(Date, text)).ConfigureAwait(true);
         if (result.Value is not { } note)
         {
-            return result.Error ?? "Die Notiz konnte nicht gespeichert werden.";
+            return result.Error ?? T(TextKeys.Keys.Calendar.View.AddDayNote2);
         }
 
         ReplaceNote(note.Id, note);
-        ShowToast("Notiz gespeichert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast18));
         return null;
     }
 
@@ -72,11 +73,11 @@ public partial class CalendarViewModel
         var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", new CalendarNoteChange(Text: text)).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            return result.Error ?? "Die Notiz konnte nicht geändert werden.";
+            return result.Error ?? T(TextKeys.Keys.Calendar.View.ChangeNoteText);
         }
 
         ReplaceNote(note.Id, changed);
-        ShowToast("Notiz geändert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast19));
         return null;
     }
 
@@ -86,11 +87,11 @@ public partial class CalendarViewModel
         var result = await _api.DeleteAsync<object>($"api/blocks/{block.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Nicht gelöscht", result.Error, action: () => _ = DeleteBlockAsync(block));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle14), result.Error, action: () => _ = DeleteBlockAsync(block));
             return;
         }
 
-        ShowToast(DayLayout.IsBreak(block.Reason) ? "Pause gelöscht." : "Sperrzeit gelöscht.");
+        ShowToast(DayLayout.IsBreak(block.Reason) ? T(TextKeys.Keys.Calendar.View.ShowToast20) : T(TextKeys.Keys.Calendar.View.ShowToast21));
         await LoadAsync().ConfigureAwait(true);
     }
 
@@ -106,7 +107,7 @@ public partial class CalendarViewModel
             .ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            ShowProblem("Notiz nicht geändert", result.Error, action: () => _ = ToggleNoteAsync(note));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle15), result.Error, action: () => _ = ToggleNoteAsync(note));
             return;
         }
 
@@ -118,7 +119,7 @@ public partial class CalendarViewModel
         var result = await _api.DeleteAsync<object>($"api/calendar-notes/{note.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Notiz nicht gelöscht", result.Error, action: () => _ = DeleteNoteAsync(note));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle16), result.Error, action: () => _ = DeleteNoteAsync(note));
             return;
         }
 
@@ -145,7 +146,7 @@ public partial class CalendarViewModel
     /// <summary>Notiz löschen fragt nach (Rückfragedialog, Design-Brief 5.27).</summary>
     private async Task AskDeleteNoteAsync(CalendarNoteDto note)
     {
-        var answer = await AskAsync(new ConfirmRequest("Notiz löschen?", $"Die Notiz „{note.Text}“ ist danach weg.", "Löschen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text5), T(TextKeys.Keys.Calendar.View.Text6, new { text = note.Text }), T(TextKeys.Keys.Calendar.View.Text7))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DeleteNoteAsync(note).ConfigureAwait(true);
@@ -155,9 +156,9 @@ public partial class CalendarViewModel
     /// <summary>Pause oder Sperrzeit löschen fragt nach; danach ist die Zeit wieder frei buchbar.</summary>
     private async Task AskDeleteBlockAsync(BlockDto block)
     {
-        var what = DayLayout.IsBreak(block.Reason) ? "Pause" : "Sperrzeit";
-        var answer = await AskAsync(new ConfirmRequest($"{what} löschen?",
-            $"Die Zeit {DayLayout.TimeText(block.From, block.Until, _zone)} ist danach wieder frei.", "Löschen")).ConfigureAwait(true);
+        var title = DayLayout.IsBreak(block.Reason) ? T(TextKeys.Keys.Calendar.Block.DeleteBreakTitle) : T(TextKeys.Keys.Calendar.Block.DeleteBlockTitle);
+        var answer = await AskAsync(new ConfirmRequest(title,
+            T(TextKeys.Keys.Calendar.Block.FreeAgain, new { time = DayLayout.TimeText(block.From, block.Until, _zone) }), T(TextKeys.Keys.Calendar.View.Text9))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DeleteBlockAsync(block).ConfigureAwait(true);
@@ -178,20 +179,20 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        NewEntry = new NewEntryViewModel([NewEntryKind.Note], NewEntryKind.Note, (_, _) => EntryPanel(CalendarEntryKind.Note, ResourceColumn(column), at, 15, () => NewEntry = null, note));
+        NewEntry = new NewEntryViewModel([NewEntryKind.Note], NewEntryKind.Note, (_, _) => EntryPanel(CalendarEntryKind.Note, ResourceColumn(column), at, 15, () => NewEntry = null, note), Translator);
     }
 
     /// <summary>Rechtsklick auf einen Zettel.</summary>
     public IReadOnlyList<CalendarAction> ActionsFor(CalendarNoteDto note) =>
         CanBook
             ? [
-                new("Details öffnen", "Enter", () => OpenNote(note), Icon: Icons.Info),
-                new(note.Done ? "Wieder offen" : "Erledigt", null, () => _ = ToggleNoteAsync(note)),
-                new("Notiz löschen", null, () => _ = AskDeleteNoteAsync(note), IsDanger: true),
+                new(T(TextKeys.Keys.Calendar.NoteAction.Open), "Enter", () => OpenNote(note), Icon: Icons.Info),
+                new(note.Done ? T(TextKeys.Keys.Calendar.NoteAction.Reopen) : T(TextKeys.Keys.Calendar.NoteAction.Done), null, () => _ = ToggleNoteAsync(note)),
+                new(T(TextKeys.Keys.Calendar.NoteAction.Delete), null, () => _ = AskDeleteNoteAsync(note), IsDanger: true),
             ]
             : [];
 
     /// <summary>Rechtsklick auf eine Sperrzeit oder Pause.</summary>
     private IReadOnlyList<CalendarAction> ActionsForBlock(BlockDto block) =>
-        CanBook ? [new(DayLayout.IsBreak(block.Reason) ? "Pause löschen" : "Sperrzeit löschen", null, () => _ = AskDeleteBlockAsync(block), IsDanger: true)] : [];
+        CanBook ? [new(DayLayout.IsBreak(block.Reason) ? T(TextKeys.Keys.Calendar.Block.DeleteBreak) : T(TextKeys.Keys.Calendar.Block.DeleteBlock), null, () => _ = AskDeleteBlockAsync(block), IsDanger: true)] : [];
 }

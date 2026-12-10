@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PayrollView"
              x:DataType="vm:PayrollViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -10,30 +11,30 @@
     Lohnverrechnung. Die Personalnummern stehen auf der Personenkarte im Reiter „Lohn“. Die Datei kommt unverändert von der API; „Speichern / Verwerfen“ gilt nur für die Einstellungen (Strg+S).
   -->
   <StackPanel Spacing="20" MaxWidth="900" HorizontalAlignment="Left">
-    <ui:InfoBar Severity="Error" Title="Lohn nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T payroll.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T payroll.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
 
     <StackPanel x:Name="PayrollExportSection" Spacing="12">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Export für die Lohnverrechnung" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T payroll.view.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="lohn" Section="export" Grid.Column="1" />
       </Grid>
       <TextBlock Classes="muted" TextWrapping="Wrap"
-                 Text="Aus dem Dienstplan (Soll-Zeiten) mit den gesetzlichen Feiertagen des Landes. Übergeben werden Mengen; die Zuschläge rechnet die Lohnverrechnung über die Lohnart." />
-      <ui:FormField Label="Monat">
+                 Text="{loc:T payroll.view.textBlock2.text}" />
+      <ui:FormField Label="{loc:T payroll.view.formField.label}">
         <ComboBox x:Name="PayrollMonthField" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" MinWidth="200" HorizontalAlignment="Left"
-                  AutomationProperties.Name="Monat" />
+                  AutomationProperties.Name="{loc:T payroll.view.payrollMonthField.automationName}" />
       </ui:FormField>
       <WrapPanel ItemSpacing="8" LineSpacing="8">
-        <Button x:Name="PayrollPreviewButton" Content="Monatswerte anzeigen" Command="{Binding ShowPreviewCommand}" IsEnabled="{Binding !IsBusy}" />
-        <Button x:Name="PayrollExportBmdButton" Content="BMD Lohn" Command="{Binding ExportBmdCommand}" IsEnabled="{Binding !IsBusy}" />
-        <Button x:Name="PayrollExportLodasButton" Content="DATEV Lodas" Command="{Binding ExportLodasCommand}" IsEnabled="{Binding !IsBusy}" />
-        <Button x:Name="PayrollExportLohnButton" Content="DATEV Lohn und Gehalt" Command="{Binding ExportLohnUndGehaltCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button x:Name="PayrollPreviewButton" Content="{loc:T payroll.view.payrollPreviewButton.content}" Command="{Binding ShowPreviewCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button x:Name="PayrollExportBmdButton" Content="{loc:T payroll.view.payrollExportBmdButton.content}" Command="{Binding ExportBmdCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button x:Name="PayrollExportLodasButton" Content="{loc:T payroll.view.payrollExportLodasButton.content}" Command="{Binding ExportLodasCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button x:Name="PayrollExportLohnButton" Content="{loc:T payroll.view.payrollExportLohnButton.content}" Command="{Binding ExportLohnUndGehaltCommand}" IsEnabled="{Binding !IsBusy}" />
       </WrapPanel>
-      <ui:InfoBar Severity="Error" Title="Kein Export" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T payroll.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
       <ui:InfoBar x:Name="PayrollSavedBar" Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}"
                   ActionText="{Binding OpenFolderText}" ActionCommand="{Binding OpenFolderCommand}" />
-      <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}" AutomationProperties.Name="Hinweise zum Monat">
+      <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}" AutomationProperties.Name="{loc:T payroll.view.itemsControl.automationName}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String">
             <ui:InfoBar Severity="Warning" Message="{Binding}" Margin="0,0,0,8" />
@@ -41,14 +42,14 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <StackPanel x:Name="PayrollTable" Spacing="4" IsVisible="{Binding HasPreview}" AutomationProperties.Name="Monatswerte">
-        <TextBlock Text="Keine Dienste oder Abwesenheiten im Monat." Classes="muted" IsVisible="{Binding ShowsEmpty}" />
+      <StackPanel x:Name="PayrollTable" Spacing="4" IsVisible="{Binding HasPreview}" AutomationProperties.Name="{loc:T payroll.view.payrollTable.automationName}">
+        <TextBlock Text="{loc:T payroll.view.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowsEmpty}" />
         <Grid x:Name="PayrollTableHead" ColumnDefinitions="2*,*,1.5*,1.2*,*" ColumnSpacing="12" Margin="0,0,0,4" IsVisible="{Binding !ShowsEmpty}" AutomationProperties.AccessibilityView="Raw">
-          <TextBlock Text="Person" Classes="label" />
-          <TextBlock Grid.Column="1" Text="Personalnummer" Classes="label" />
-          <TextBlock Grid.Column="2" Text="Position" Classes="label" />
-          <TextBlock Grid.Column="3" Text="Menge" Classes="label" HorizontalAlignment="Right" />
-          <TextBlock Grid.Column="4" Text="Lohnart" Classes="label" />
+          <TextBlock Text="{loc:T payroll.view.textBlock4.text}" Classes="label" />
+          <TextBlock Grid.Column="1" Text="{loc:T payroll.view.textBlock5.text}" Classes="label" />
+          <TextBlock Grid.Column="2" Text="{loc:T payroll.view.textBlock6.text}" Classes="label" />
+          <TextBlock Grid.Column="3" Text="{loc:T payroll.view.textBlock7.text}" Classes="label" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="4" Text="{loc:T payroll.view.textBlock8.text}" Classes="label" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding !ShowsEmpty}">
           <ItemsControl.ItemTemplate>
@@ -64,28 +65,28 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding !ShowsEmpty}"
-                   Text="Eine Zeile ohne Personalnummer oder Lohnart wird nicht übergeben." />
+                   Text="{loc:T payroll.view.textBlock9.text}" />
       </StackPanel>
     </StackPanel>
 
     <StackPanel x:Name="PayrollSettingsSection" Spacing="12" IsVisible="{Binding IsLoaded}">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Einstellungen der Lohnverrechnung" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T payroll.view.textBlock10.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="lohn" Section="einstellungen" Grid.Column="1" />
       </Grid>
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Lohnarten bitte mit der Lohnverrechnung oder Steuerberatung abstimmen. Leer heißt: nicht übergeben." />
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Nur lesen: Die Einstellungen ändern Inhaberin und Manager." IsVisible="{Binding !IsEditable}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T payroll.view.textBlock11.text}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T payroll.view.textBlock12.text}" IsVisible="{Binding !IsEditable}" />
       <!-- Feldbreite folgt der Eingabe (design.md 5.2): Auswahl 220, Uhrzeit 100, Nummern und Lohnarten (höchstens 10 Zeichen) 120; Paare nur, wo sie zusammengehören -->
       <StackPanel Spacing="12" IsEnabled="{Binding IsEditable}">
-        <ui:FormField Label="Feiertage" HorizontalAlignment="Left">
-          <ComboBox x:Name="PayrollCountryField" ItemsSource="{Binding Countries}" SelectedItem="{Binding SelectedCountry}" Width="220" AutomationProperties.Name="Feiertage" />
+        <ui:FormField Label="{loc:T payroll.view.formField2.label}" HorizontalAlignment="Left">
+          <ComboBox x:Name="PayrollCountryField" ItemsSource="{Binding Countries}" SelectedItem="{Binding SelectedCountry}" Width="220" AutomationProperties.Name="{loc:T payroll.view.payrollCountryField.automationName}" />
         </ui:FormField>
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <ui:FormField Label="Nacht ab" Error="{Binding NightStartError}" HideMessage="True">
+            <ui:FormField Label="{loc:T payroll.view.formField3.label}" Error="{Binding NightStartError}" HideMessage="True">
               <TextBox x:Name="PayrollNightStartField" Text="{Binding NightStartText}" MaxLength="5" Width="100" HorizontalAlignment="Left" PlaceholderText="22:00" />
             </ui:FormField>
-            <ui:FormField Label="Nacht bis" Error="{Binding NightEndError}" HideMessage="True">
+            <ui:FormField Label="{loc:T payroll.view.formField4.label}" Error="{Binding NightEndError}" HideMessage="True">
               <TextBox x:Name="PayrollNightEndField" Text="{Binding NightEndText}" MaxLength="5" Width="100" HorizontalAlignment="Left" PlaceholderText="06:00" />
             </ui:FormField>
           </StackPanel>
@@ -94,38 +95,38 @@
           <ui:FormField Error="{Binding NightEndError}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12">
-          <ui:FormField Label="DATEV-Beraternummer">
+          <ui:FormField Label="{loc:T payroll.view.formField5.label}">
             <TextBox x:Name="PayrollConsultantField" Text="{Binding ConsultantNumber}" MaxLength="7" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="DATEV-Mandantennummer">
+          <ui:FormField Label="{loc:T payroll.view.formField6.label}">
             <TextBox x:Name="PayrollClientField" Text="{Binding ClientNumber}" MaxLength="5" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
         </StackPanel>
         <WrapPanel ItemSpacing="12" LineSpacing="12">
-          <ui:FormField Label="Lohnart Stunden">
+          <ui:FormField Label="{loc:T payroll.view.formField7.label}">
             <TextBox x:Name="PayrollHoursWageField" Text="{Binding HoursWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Sonntag">
+          <ui:FormField Label="{loc:T payroll.view.formField8.label}">
             <TextBox Text="{Binding SundayWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Feiertag">
+          <ui:FormField Label="{loc:T payroll.view.formField9.label}">
             <TextBox Text="{Binding HolidayWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Nacht">
+          <ui:FormField Label="{loc:T payroll.view.formField10.label}">
             <TextBox Text="{Binding NightWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Urlaub">
+          <ui:FormField Label="{loc:T payroll.view.formField11.label}">
             <TextBox Text="{Binding VacationWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Krankenstand">
+          <ui:FormField Label="{loc:T payroll.view.formField12.label}">
             <TextBox Text="{Binding SickWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
-          <ui:FormField Label="Lohnart Schulung">
+          <ui:FormField Label="{loc:T payroll.view.formField13.label}">
             <TextBox Text="{Binding TrainingWageType}" MaxLength="10" Width="120" HorizontalAlignment="Left" />
           </ui:FormField>
         </WrapPanel>
       </StackPanel>
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding SettingsError}" IsVisible="{Binding HasSettingsError}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T payroll.view.infoBar3.title}" Message="{Binding SettingsError}" IsVisible="{Binding HasSettingsError}" />
       <ui:SaveBar SaveCommand="{Binding SaveSettingsCommand}" DiscardCommand="{Binding DiscardSettingsCommand}" CanDiscard="{Binding HasUnsavedChanges}"
                   IsVisible="{Binding IsEditable}" />
     </StackPanel>

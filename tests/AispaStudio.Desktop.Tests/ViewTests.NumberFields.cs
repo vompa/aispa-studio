@@ -52,7 +52,7 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData("121", "Der Wert liegt zwischen 0 und 120.")]
-    [InlineData("12,5", NumberInputParser.WholeError)]
+    [InlineData("12,5", NumberInputParser.WholeErrorKey)]
     public Task Zahl_ausserhalb_des_Bereichs_ist_ein_Fehler_statt_stillem_Begrenzen(string typed, string error) => Session.Dispatch(async () =>
     {
         var anchor = new Button { Content = "Anker" };
@@ -64,11 +64,11 @@ public sealed partial class ViewTests
         window.KeyTextInput(typed);
         await Blur(anchor);
 
-        Assert.Equal(error, field.Error);
+        Assert.Equal(UiText.KeyOrText(error), field.Error);
         Assert.Equal(typed, field.Text);
         Assert.False(field.IsValid);
         Assert.Null(field.Value);
-        Assert.Equal(error, form.Message);
+        Assert.Equal(UiText.KeyOrText(error), form.Message);
         SaveFieldShot(window, "zahlenfeld-fehler");
 
         // Esc stellt den letzten bestätigten Wert wieder her.

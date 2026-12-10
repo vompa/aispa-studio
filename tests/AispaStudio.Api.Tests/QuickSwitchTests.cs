@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using AispaStudio.Api.Access;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Identity;
 
 namespace AispaStudio.Api.Tests;
 
@@ -108,5 +111,101 @@ public sealed class QuickSwitchTests(ApiFixture fixture)
         // Inhaber brauchen sechs Ziffern.
         var ownerShort = await spa.Client.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin("1234"), TestSpa.Json, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, ownerShort.StatusCode);
+    }
+
+    /// <summary>Gerät anmelden, PIN setzen, per PIN wechseln: liefert die normale Sitzung der Person und deren PIN-Sitzung am Empfangsgerät.</summary>
+    private async Task<(HttpClient Normal, HttpClient PinSession, string PinCookie)> PinSessionAsync(StaffRole role = StaffRole.Reception, string pin = "2580")
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var normal = await TestUsers.ClientAsync(fixture, Ct, role, [spa.Location.Id]);
+        var me = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!;
+        (await normal.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin(pin), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+        var registered = await spa.Client.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Empfang", spa.Location.Id), TestSpa.Json, Ct);
+        registered.EnsureSuccessStatusCode();
+        using var device = fixture.CreateClient(registered.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.device=", StringComparison.Ordinal)));
+        var switched = await device.PostAsJsonAsync("/api/auth/quick-switch", new QuickSwitchRequest(me.Id, pin), TestSpa.Json, Ct);
+        switched.EnsureSuccessStatusCode();
+        var cookie = switched.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.auth=", StringComparison.Ordinal));
+        return (normal, fixture.CreateClient(cookie), cookie);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_erzeugt_keinen_Code_fuer_die_Windows_App_normale_Sitzung_schon()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync();
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+
+        Assert.Equal(HttpStatusCode.OK, (await normal.PostAsync("/api/auth/device-code", null, Ct)).StatusCode);
+        var denied = await pinSession.PostAsync("/api/auth/device-code", null, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.Contains("Am Empfangsgerät nicht möglich", await denied.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_aendert_weder_PIN_noch_Passkey()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync();
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin("1357"), TestSpa.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.DeleteAsync("/api/auth/pin", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PostAsync("/api/auth/passkey/creation-options", null, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await normal.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin("1357"), TestSpa.Json, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Nach_dem_Wechsel_in_die_Mitarbeiter_App_bleibt_die_Sperre()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync();
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+
+        var switched = await pinSession.PostAsync("/api/auth/channel/staff-app", null, Ct);
+        Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+        var cookie = switched.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.auth=", StringComparison.Ordinal));
+        using var app = fixture.CreateClient(cookie);
+        Assert.Equal(HttpStatusCode.Forbidden, (await app.PostAsync("/api/auth/passkey/creation-options", null, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_legt_keine_Zugaenge_an_und_aendert_keine()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync(StaffRole.Manager, "258036");
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+        var me = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!;
+        var invitation = new InvitationInput($"neu-{Guid.NewGuid():N}@aispa.test", "Nora Neu", StaffRole.Reception, false, me.Access!.LocationIds, null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PostAsJsonAsync("/api/staff/invitations", invitation, TestSpa.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PutAsJsonAsync($"/api/staff/{me.Id}", new { }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await pinSession.GetAsync("/api/staff", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await normal.PostAsJsonAsync("/api/staff/invitations", invitation, TestSpa.Json, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_meldet_das_Empfangsgeraet_weder_neu_an_noch_ab()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync(StaffRole.Manager, "258036");
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+
+        var locationId = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Access!.LocationIds[0];
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Zweites Gerät", locationId), TestSpa.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.DeleteAsync("/api/auth/shared-device", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await normal.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Zweites Gerät", locationId), TestSpa.Json, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Cookie_Erneuerung_behaelt_das_Kennzeichen_der_PIN_Sitzung()
+    {
+        var current = new ClaimsPrincipal(new ClaimsIdentity([new Claim(QuickSwitch.SessionClaimType, QuickSwitch.SessionClaimValue)], "test"));
+        var renewed = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "rita")], "test"));
+
+        await Channels.KeepChannelOnRefresh(new SecurityStampRefreshingPrincipalContext { CurrentPrincipal = current, NewPrincipal = renewed });
+
+        Assert.True(QuickSwitch.IsQuickSwitchSession(renewed));
     }
 }

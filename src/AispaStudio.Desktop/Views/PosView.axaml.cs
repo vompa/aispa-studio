@@ -16,6 +16,13 @@ public partial class PosView : UserControl
     public PosView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is PosViewModel model)
+            {
+                StorageFileSaver.BindWindow(model.Files, model, window, saver => model.Files = saver);
+            }
+        });
         // Per Tunnel: Suchfeld und Liste behandeln Pfeiltasten selbst und ließen sie sonst nicht durch.
         PosScanField.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);
         TodayList.AddHandler(KeyDownEvent, OnTodayListKeyDown, RoutingStrategies.Tunnel);
@@ -55,7 +62,6 @@ public partial class PosView : UserControl
         if (_pos is not null)
         {
             _pos.PropertyChanged += OnPosChanged;
-            _pos.Files = new StorageFileSaver(this);
         }
     }
 

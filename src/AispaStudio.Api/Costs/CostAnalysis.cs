@@ -18,7 +18,8 @@ internal sealed class CostAnalysis(AispaDbContext db)
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
-    public async Task<CostAnalysisDto?> AnalyzeAsync(Guid locationId, int year, int month, CancellationToken ct)
+    /// <param name="withStaffRate">Die Herleitung zum Personal nennt den Stundensatz; nur für <see cref="Access.UserAccess.SeesHourlyRates"/>.</param>
+    public async Task<CostAnalysisDto?> AnalyzeAsync(Guid locationId, int year, int month, bool withStaffRate, CancellationToken ct)
     {
         var location = await db.Locations.AsNoTracking().Include(l => l.OpeningHours).FirstOrDefaultAsync(l => l.Id == locationId, ct);
         if (location is null)
@@ -149,7 +150,7 @@ internal sealed class CostAnalysis(AispaDbContext db)
                 net,
                 [
                     new("Material", Round(material), materialLines.Count == 0 ? "nichts erfasst" : string.Join(", ", materialLines.Select(m => $"{m.Quantity.ToString("0.###", German)} {m.Unit} {m.Name}"))),
-                    new("Personal", Round(staff), $"{staffMinutes} min zu {Money(hourly)}/h, {settings.StaffProductivityPercent} % produktiv"),
+                    new("Personal", Round(staff), $"{staffMinutes} min{(withStaffRate ? $" zu {Money(hourly)}/h" : "")}, {settings.StaffProductivityPercent} % produktiv"),
                     new("Raum", Round(room), $"{Format(roomMinutes)} min zu {Money(roomRate)}/min bei {settings.PlannedUtilizationPercent} % Auslastung"),
                     new("Raumpflege", Round(cleaning), $"{Format(cleaningMinutes)} min zu {Money(settings.CleaningHourlyCost)}/h + {Money(cleaningMaterial)} Material"),
                     new("Gemeinkosten", Round(overhead), $"{Format(roomMinutes)} min zu {Money(overheadPerMinute)}/min"),

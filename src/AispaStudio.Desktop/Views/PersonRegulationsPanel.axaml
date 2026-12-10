@@ -1,0 +1,81 @@
+<views:CardFormView xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+                    xmlns:ui="using:AispaStudio.Desktop.Controls"
+                    xmlns:views="using:AispaStudio.Desktop.Views"
+                    xmlns:loc="using:AispaStudio.Desktop.Localization"
+                    x:Class="AispaStudio.Desktop.Views.PersonRegulationsPanel"
+                    x:DataType="vm:PersonRegulationsViewModel">
+  <!--
+    Hinweis, Sonderregelung oder Vollmacht anlegen und ändern.
+    Inhalt der Seitenleiste in TeamView (T-212): Überschrift, Hilfe und Kreuz stehen im Kopf der Leiste; die Felder rollen, Fehler und die Knopfleiste stehen fest im Fuß.
+  -->
+  <Grid x:Name="RegulationForm" RowDefinitions="*,Auto">
+    <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Margin="20,12,20,16">
+        <StackPanel Spacing="12" IsVisible="{Binding IsNoteForm}">
+          <ui:FormField Label="{loc:T person.regulations.formField.label}" IsRequired="True" Error="{Binding NoteTextError}">
+            <TextBox x:Name="NoteTextField" Text="{Binding NoteText}" MaxLength="500" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.regulations.formField2.label}">
+            <ComboBox x:Name="VisibilityField" ItemsSource="{Binding Visibilities}" SelectedItem="{Binding SelectedVisibility}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.regulations.visibilityField.automationName}" />
+          </ui:FormField>
+          <!-- Der Text bricht in der Leiste um; als reiner Inhalt liefe er rechts hinaus -->
+          <CheckBox x:Name="ShowAsSymbolField" IsChecked="{Binding ShowAsSymbol}" AutomationProperties.Name="{loc:T person.regulations.showAsSymbolField.content}">
+            <TextBlock Text="{loc:T person.regulations.showAsSymbolField.content}" TextWrapping="Wrap" />
+          </CheckBox>
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsVisible="{Binding IsRuleForm}">
+          <ui:FormField Label="{loc:T person.regulations.formField3.label}">
+            <ComboBox x:Name="RuleKindField" ItemsSource="{Binding RuleKinds}" SelectedItem="{Binding SelectedRuleKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.regulations.ruleKindField.automationName}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.regulations.formField4.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsLatestEnd}">
+            <ui:TimeField x:Name="LatestEndField" Value="{Binding LatestEnd}" MinWidth="120" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.regulations.formField5.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsMaxHours}">
+            <ui:NumberField x:Name="MaxHoursField" Value="{Binding MaxHours}" Minimum="0" Maximum="24" DecimalPlaces="2" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.regulations.formField6.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsDaysOff}">
+            <ItemsControl x:Name="DaysOffField" ItemsSource="{Binding Days}" AutomationProperties.Name="{loc:T person.regulations.daysOffField.automationName}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="12" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RegulationDayOption">
+                  <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Label}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.regulations.formField7.label}" Help="{loc:T person.regulations.formField.help}">
+            <TextBox x:Name="ReasonField" Text="{Binding Reason}" MaxLength="500" />
+          </ui:FormField>
+        </StackPanel>
+
+        <ui:FormField Label="{loc:T person.regulations.formField8.label}" IsVisible="{Binding IsPowerForm}">
+          <ComboBox x:Name="PowerKindField" ItemsSource="{Binding PowerKinds}" SelectedItem="{Binding SelectedPowerKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.regulations.powerKindField.automationName}" />
+        </ui:FormField>
+
+        <ui:FormField Label="{loc:T person.regulations.formField9.label}" Error="{Binding ValidFromError}">
+          <ui:DateField x:Name="ValidFromField" Value="{Binding ValidFrom}" />
+        </ui:FormField>
+        <ui:FormField Label="{loc:T person.regulations.formField10.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.regulations.formField2.help}">
+          <ui:DateField x:Name="ValidUntilField" Value="{Binding ValidUntil}" />
+        </ui:FormField>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- 60 unten: dort liegt die runde KI-Schaltfläche der Shell -->
+    <StackPanel Grid.Row="1" Spacing="8" Margin="20,12,20,60">
+      <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <Border Classes="divider" />
+      <!-- Knopfleiste wie in den Lager-Leisten (Brief 5.1): primär nennt den Gegenstand, „Verwerfen“ als Ghost daneben; passt beides nicht nebeneinander, bricht sie um -->
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button x:Name="SaveButton" Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{loc:T common.action.saveTip}" />
+        <Button x:Name="DiscardButton" Classes="ghost" Content="{loc:T common.action.discard}" Command="{Binding CancelCommand}" ToolTip.Tip="{loc:T common.action.discardTip}" />
+      </WrapPanel>
+    </StackPanel>
+  </Grid>
+</views:CardFormView>

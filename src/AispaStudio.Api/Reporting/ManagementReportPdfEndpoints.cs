@@ -29,14 +29,14 @@ internal static class ManagementReportPdfEndpoints
         group.MapGet("/pdf", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound>> (
                 Guid locationId, DateOnly? from, DateOnly? until, ManagementReports reports, ManagementSummaries summaries, AccessService access,
                 ManagementDocumentSources sources, ManagementAnalyses analyses, ExportLog log, ClaimsPrincipal user, CancellationToken ct,
-                string compare = ManagementReports.CompareModes.Previous, bool ai = false, Guid? analysisId = null) =>
+                string compare = ManagementReports.CompareModes.Previous, bool ai = false, Guid? analysisId = null, bool? benchmark = null) =>
             {
                 if (Invalid(from, until, compare) is { } problem)
                 {
                     return problem;
                 }
 
-                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct, analyses, analysisId) is not { } loaded)
+                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, WithBenchmark(benchmark), reports, summaries, access, sources, user, ct, analyses, analysisId) is not { } loaded)
                 {
                     return TypedResults.NotFound();
                 }
@@ -53,19 +53,19 @@ internal static class ManagementReportPdfEndpoints
             .WithName("ManagementReportPdf")
             .WithSummary("Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, "
                 + "Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; "
-                + "mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich "
+                + "der Vergleich mit anderen Spas (nur mit eingeschaltetem Modul) ohne Angabe oder mit benchmark=true, mit benchmark=false nicht; mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich "
                 + "und Sicht, sonst ein Fehler) mit Hinweis. Steht im Export-Protokoll.");
 
         group.MapGet("/send", async Task<Results<Ok<DocumentMailDraft>, ValidationProblem, NotFound>> (
                 Guid locationId, DateOnly? from, DateOnly? until, ManagementReports reports, ManagementSummaries summaries, AccessService access,
-                ManagementDocumentSources sources, AispaDbContext db, ClaimsPrincipal user, CancellationToken ct, string compare = ManagementReports.CompareModes.Previous, bool ai = false) =>
+                ManagementDocumentSources sources, AispaDbContext db, ClaimsPrincipal user, CancellationToken ct, string compare = ManagementReports.CompareModes.Previous, bool ai = false, bool? benchmark = null) =>
             {
                 if (Invalid(from, until, compare) is { } problem)
                 {
                     return problem;
                 }
 
-                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct) is not { } loaded)
+                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, WithBenchmark(benchmark), reports, summaries, access, sources, user, ct) is not { } loaded)
                 {
                     return TypedResults.NotFound();
                 }
@@ -78,7 +78,7 @@ internal static class ManagementReportPdfEndpoints
         group.MapPost("/send", async Task<Results<Accepted, ValidationProblem, NotFound>> (
                 Guid locationId, DateOnly? from, DateOnly? until, SendDocumentRequest request, ManagementReports reports, ManagementSummaries summaries, AccessService access,
                 ManagementDocumentSources sources, ManagementAnalyses analyses, SentDocuments sent, ExportLog log, TenantContext tenants, IMessageBus bus, ClaimsPrincipal user,
-                CancellationToken ct, string compare = ManagementReports.CompareModes.Previous, bool ai = false, Guid? analysisId = null) =>
+                CancellationToken ct, string compare = ManagementReports.CompareModes.Previous, bool ai = false, Guid? analysisId = null, bool? benchmark = null) =>
             {
                 if (Invalid(from, until, compare) is { } problem)
                 {
@@ -90,7 +90,7 @@ internal static class ManagementReportPdfEndpoints
                     return TypedResults.ValidationProblem(errors);
                 }
 
-                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct, analyses, analysisId) is not { } loaded)
+                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, WithBenchmark(benchmark), reports, summaries, access, sources, user, ct, analyses, analysisId, typedRecipient: true) is not { } loaded)
                 {
                     return TypedResults.NotFound();
                 }
@@ -110,7 +110,7 @@ internal static class ManagementReportPdfEndpoints
                 return TypedResults.Accepted($"/api/reports/locations/{locationId}/management");
             })
             .WithName("SendManagementReportPdf")
-            .WithSummary("Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. "
+            .WithSummary("Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. "
                 + "Vermerk im Export-Protokoll mit Empfänger.");
 
         return routes;
@@ -124,23 +124,29 @@ internal static class ManagementReportPdfEndpoints
         : !ManagementReports.CompareModes.IsKnown(compare) ? Problem("compare", "Vergleich: previous (Zeitraum davor), month (Vormonat) oder year (Vorjahr).")
         : null;
 
+    /// <summary>Ohne Angabe mit dem Vergleich: Ältere Windows-Apps senden den Parameter nicht und bekommen ihn wie bisher (ADR 0085).</summary>
+    internal static bool WithBenchmark(bool? benchmark) => benchmark ?? true;
+
+    /// <param name="typedRecipient">Das PDF geht per Mail an eine eingetippte Adresse: ohne die Liste der offenen Gutscheine und ohne Krankenstand, auch mit dem Recht darauf.</param>
     /// <summary>
-    /// Bericht nach den Rechten der Person, daraus der Berichtskern mit Kopf, Vergleich mit anderen Spas (wenn eingeschaltet), mit <paramref name="ai"/> dem gespeicherten
+    /// Bericht nach den Rechten der Person, daraus der Berichtskern mit Kopf, mit <paramref name="withBenchmark"/> dem Vergleich mit anderen Spas (wenn das Modul eingeschaltet ist), mit <paramref name="ai"/> dem gespeicherten
     /// KI-Kommentar und mit <paramref name="analysisId"/> der übernommenen KI-Auswertung (T-096 E2), wenn sie zu Standort, Zeitraum, Vergleich und Sicht passt.
     /// </summary>
-    internal static async Task<Loaded?> LoadAsync(Guid locationId, DateOnly from, DateOnly until, string compare, bool ai, ManagementReports reports, ManagementSummaries summaries,
-        AccessService accessService, ManagementDocumentSources sources, ClaimsPrincipal user, CancellationToken ct, ManagementAnalyses? analyses = null, Guid? analysisId = null)
+    internal static async Task<Loaded?> LoadAsync(Guid locationId, DateOnly from, DateOnly until, string compare, bool ai, bool withBenchmark, ManagementReports reports,
+        ManagementSummaries summaries, AccessService accessService, ManagementDocumentSources sources, ClaimsPrincipal user, CancellationToken ct, ManagementAnalyses? analyses = null, Guid? analysisId = null,
+        bool typedRecipient = false)
     {
         var access = (await accessService.CurrentAsync(ct))!;
         var amounts = access.Has(AccessRight.ViewAmountReports);
         var guests = access.Has(AccessRight.ViewCalendar);
-        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests) is not { } report)
+        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests, ManagementReports.MaySeeLaborCosts(access), vouchers: !typedRecipient,
+                sickLeave: !typedRecipient && ManagementReports.MaySeeSickLeave(access)) is not { } report)
         {
             return null;
         }
 
         var header = await sources.Headers.ForAsync(locationId, user, ct);
-        var benchmark = await sources.BenchmarkAsync(report, amounts, ct);
+        var benchmark = withBenchmark ? await sources.BenchmarkAsync(report, amounts, ct) : null;
         var summary = ai ? await summaries.StoredAsync(report, ct, compare) : null;
         var analysis = analysisId is { } id && analyses is not null ? await analyses.DocumentBlockAsync(id, locationId, from, until, compare, amounts, ct) : null;
         return new Loaded(ManagementReportDocument.Build(report, header, compare, guests, benchmark, summary, summary is null ? null : ManagementSummaries.Notice, analysis, dashboard: true), report,

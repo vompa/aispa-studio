@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -10,10 +11,10 @@ public partial class CalendarViewModel
 
     private List<CalendarAction> LateActions(AppointmentDto appointment)
     {
-        var choices = LateChoices.Select(m => new CalendarAction($"{m} Min. später", null, () => _ = ReportLateAsync(appointment, m))).ToList();
+        var choices = LateChoices.Select(m => new CalendarAction(T(TextKeys.Keys.Calendar.Keyboard.MinutesLater, new { minutes = m }), null, () => _ = ReportLateAsync(appointment, m))).ToList();
         if (appointment.LateMinutes is not null)
         {
-            choices.Add(new("Doch pünktlich", null, () => _ = ReportLateAsync(appointment, 0)));
+            choices.Add(new(T(TextKeys.Keys.Calendar.Keyboard.OnTimeAfterAll), null, () => _ = ReportLateAsync(appointment, 0)));
         }
 
         return choices;
@@ -25,18 +26,18 @@ public partial class CalendarViewModel
         var result = await _api.PutAsync<AppointmentDto>($"api/appointments/{appointment.Id}/late", new ReportLateRequest(minutes)).ConfigureAwait(true);
         if (result.Value is not { } late)
         {
-            ShowProblem("Verspätung nicht gespeichert", ConflictNotice.ToastText(result, _zone, Date), action: () => _ = ReportLateAsync(appointment, minutes));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle13), ConflictNotice.ToastText(result, _zone, Date, Translator), action: () => _ = ReportLateAsync(appointment, minutes));
             return;
         }
 
         Apply(late);
         if (minutes == 0)
         {
-            ShowToast($"{late.CustomerName} kommt doch pünktlich.");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast9, new { customerName = GuestText(late) }));
             return;
         }
 
         var arrival = $"{DayLayout.Local(late.Start.AddMinutes(minutes), _zone):HH:mm}";
-        ShowToast($"{late.CustomerName} kommt {minutes} Min. später ({arrival})");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast10, new { customerName = GuestText(late), minutes, arrival }));
     }
 }

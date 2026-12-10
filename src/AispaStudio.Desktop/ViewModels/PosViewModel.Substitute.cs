@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,22 +26,19 @@ public sealed record SubstituteItem(Guid Id, string Number, string Time, string 
 /// </summary>
 public partial class PosViewModel
 {
-    public const string SubstituteHint =
-        "Keine Verbindung: Die Kassa gibt einen Ersatzbeleg aus. Der signierte Beleg entsteht, sobald die Verbindung wieder da ist.";
-
-    public const string SubstitutePaymentsOnly = "Ohne Verbindung nur bar oder mit Karte am eigenständigen Gerät.";
+    private string SubstitutePaymentsOnly => T(TextKeys.Keys.Pos.Offline.PaymentsOnly);
 
     /// <summary>Artikel der Positionen einer Rechnung ohne Verbindung: die Nacherfassung braucht Artikel und Menge, die Zeile kennt nur den Text.</summary>
     private readonly Dictionary<Guid, SubstituteArticle> _substituteArticles = [];
 
-    public const string SubstituteWaiting = "wartet auf Nacherfassung";
+    private string SubstituteWaiting => T(TextKeys.Keys.Pos.Offline.Waiting);
 
     /// <summary>Ersatzbelege dieses Geräts, die die Kasse noch nicht nacherfasst hat: vorgemerkte und abgelehnte, die ältesten zuerst.</summary>
     public ObservableCollection<SubstituteItem> Substitutes { get; } = [];
 
     public bool HasSubstitutes => Substitutes.Count > 0;
 
-    public string SubstitutesTitle => $"Ersatzbelege, noch nicht nacherfasst ({Substitutes.Count})";
+    public string SubstitutesTitle => T(TextKeys.Keys.Pos.Offline.ListTitle, new { number = Substitutes.Count });
 
     /// <summary>Der rechts gezeigte Ersatzbeleg: ansehen und noch einmal drucken.</summary>
     [ObservableProperty]
@@ -65,7 +63,7 @@ public partial class PosViewModel
 
         var shown = SelectedSubstitute?.Id;
         var rows = offline.Pending.Where(p => p.Substitute is not null).Select(p => Row(p.Id, p.Substitute!, SubstituteWaiting, rejected: false))
-            .Concat(offline.Failed.Where(f => f.Substitute is not null).Select(f => Row(f.Id, f.Substitute!, $"nicht übernommen: {f.Reason}", rejected: true)))
+            .Concat(offline.Failed.Where(f => f.Substitute is not null).Select(f => Row(f.Id, f.Substitute!, T(TextKeys.Keys.Pos.Offline.Rejected, new { reason = f.Reason }), rejected: true)))
             .OrderBy(r => r.Receipt.IssuedAt).ToList();
         Substitutes.Clear();
         foreach (var row in rows)
@@ -107,20 +105,20 @@ public partial class PosViewModel
     {
         if (appointment.Status is not (AppointmentStatus.CheckedIn or AppointmentStatus.Completed))
         {
-            Error = "Der Gast ist noch nicht eingecheckt. Zuerst im Kalender einchecken.";
+            Error = T(TextKeys.Keys.Pos.View.Error4);
             return;
         }
 
         if (Bill?.Lines.Any(l => l.AppointmentId == appointment.Id) == true)
         {
-            Error = "Der Termin steht schon auf der Rechnung.";
+            Error = T(TextKeys.Keys.Pos.View.Error5);
             return;
         }
 
         // Die Tagesliste ist ohne Verbindung der letzte Stand: ein schon kassierter Termin stünde weiter darin.
         if (_api.Offline!.Pending.Any(p => p.Substitute?.Lines.Any(l => l.AppointmentId == appointment.Id) == true))
         {
-            Error = "Für diesen Termin gibt es schon einen Ersatzbeleg.";
+            Error = T(TextKeys.Keys.Pos.View.Error6);
             return;
         }
 
@@ -137,25 +135,25 @@ public partial class PosViewModel
     {
         if (visit.IsCancelled)
         {
-            Error = "Der Eintritt ist storniert.";
+            Error = T(TextKeys.Keys.Pos.View.Error7);
             return;
         }
 
         if (!_dayVisits.TryGetValue(visit.Id, out var known))
         {
-            Error = "Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt. Den Betrag notieren und mit Verbindung kassieren.";
+            Error = T(TextKeys.Keys.Pos.View.Error8);
             return;
         }
 
         if (Bill?.Lines.Any(l => l.AreaVisitId == visit.Id) == true)
         {
-            Error = "Der Eintritt steht schon auf der Rechnung.";
+            Error = T(TextKeys.Keys.Pos.View.Error9);
             return;
         }
 
         if (_api.Offline!.Pending.Any(p => p.Substitute is not null && p.Body.Contains(visit.Id.ToString(), StringComparison.OrdinalIgnoreCase)))
         {
-            Error = "Für diesen Eintritt gibt es schon einen Ersatzbeleg.";
+            Error = T(TextKeys.Keys.Pos.View.Error10);
             return;
         }
 
@@ -170,7 +168,7 @@ public partial class PosViewModel
     {
         if (input.Kind != BillLineKind.Article || Articles.FirstOrDefault(a => a.Id == input.ArticleId) is not { } article)
         {
-            Error = "Ohne Verbindung nur Termine, Eintritte und Artikel.";
+            Error = T(TextKeys.Keys.Pos.View.Error11);
             return;
         }
 
@@ -206,17 +204,15 @@ public partial class PosViewModel
     /// <summary>Einchecken ohne Verbindung vormerken und den Termin auf die Rechnung legen; der Abgleich sendet das Einchecken vor dem Ersatzbeleg.</summary>
     private async Task CheckInForSubstituteAsync(AppointmentDto appointment)
     {
-        var answer = await AskAsync(new ConfirmRequest("Einchecken und kassieren?",
-            "Der Termin wird eingecheckt und auf die Rechnung gelegt. Ohne Verbindung wird das Einchecken vorgemerkt.", "Einchecken und kassieren",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text5),
+            T(TextKeys.Keys.Pos.View.Text6), T(TextKeys.Keys.Pos.View.Text7),
             IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
         }
 
-        var preview = appointment with { Status = AppointmentStatus.CheckedIn };
-        var checkedIn = await _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
-            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version), $"Eingecheckt: {appointment.CustomerName}", preview).ConfigureAwait(true);
+        var checkedIn = await CheckInOrQueueAsync(appointment).ConfigureAwait(true);
         if (checkedIn.Value is null)
         {
             Error = checkedIn.Error;
@@ -224,6 +220,50 @@ public partial class PosViewModel
         }
 
         await AddAppointmentAsync(checkedIn.Value).ConfigureAwait(true);
+        ShowCheckInQueued(checkedIn);
+    }
+
+    /// <summary>Einchecken senden; antwortet der Server nicht, wird es vorgemerkt und vor dem Ersatzbeleg gesendet.</summary>
+    private Task<ApiResult<AppointmentDto>> CheckInOrQueueAsync(AppointmentDto appointment) =>
+        _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version),
+            T(TextKeys.Keys.Pos.Substitute.CheckedIn, new { name = appointment.CustomerName }),
+            appointment with { Status = AppointmentStatus.CheckedIn });
+
+    private void ShowCheckInQueued(ApiResult<AppointmentDto> checkedIn)
+    {
+        if (checkedIn is { Queued: true, Value: { } appointment })
+        {
+            QueuedCheckIns = [.. QueuedCheckIns.Union([appointment.CustomerName])];
+            // Lag schon eine Rechnung vom Server offen, gibt es keine Leiste „Ersatzbeleg“: dann steht es bei der Meldung dazu.
+            if (!IsSubstitute)
+            {
+                Error = string.Join(" ", new[] { CheckInNotice, Error }.Where(t => t is not null));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Was ein vorgemerkter Ersatzbeleg bezahlt, steht unter „Erledigt“ (P13): die Tagesliste weiß es erst nach der Nacherfassung.
+    /// Abgelehnte zählen nicht, denn sie werden von Hand aus der offenen Liste nacherfasst.
+    /// </summary>
+    private void MoveSubstitutedToDone()
+    {
+        var pending = _api.Offline?.Pending.Where(p => p.Substitute is not null).ToList() ?? [];
+        bool IsPaid(UnbilledItem row) => pending.Any(p => row.Appointment is { } appointment
+            ? p.Substitute!.Lines.Any(l => l.AppointmentId == appointment.Id)
+            : row.Visit is { } visit && p.Body.Contains(visit.Id.ToString(), StringComparison.OrdinalIgnoreCase));
+
+        var paid = _dayRows.Where(IsPaid).ToList();
+        _dayRows = [.. _dayRows.Except(paid)];
+        foreach (var row in paid)
+        {
+            Done.Add(row with { IsDone = false, FinishedText = null, GroupTitle = null });
+        }
+
+        OnPropertyChanged(nameof(DoneTitle));
+        OnPropertyChanged(nameof(HasDone));
+        ApplySearch();
     }
 
     /// <summary>
@@ -253,14 +293,14 @@ public partial class PosViewModel
         if (register.Country == FiscalCountry.CH && total + tip - card is > 0 and var cashPart
             && (Math.Round(cashPart * 20m, MidpointRounding.AwayFromZero) / 20m) - cashPart is var rounding and not 0)
         {
-            lines.Add(new ReceiptLineDto("Rundungsdifferenz (5 Rappen)", 1, rounding, TaxCategory.Zero, 0, Guid.Empty, "", null));
+            lines.Add(new ReceiptLineDto(T(TextKeys.Keys.Pos.Offline.Rounding), 1, rounding, TaxCategory.Zero, 0, Guid.Empty, "", null));
             total += rounding;
         }
 
         var cashDue = total + tip - card;
         if (cashDue < 0 || cashGiven < cashDue)
         {
-            Error = cashDue < 0 ? "Zu viel bezahlt. Rückgeld gibt es nur bar." : $"Es fehlen {Format(cashDue - cashGiven)}.";
+            Error = cashDue < 0 ? T(TextKeys.Keys.Pos.View.Error12) : T(TextKeys.Keys.Pos.Offline.Missing, new { amount = Format(cashDue - cashGiven) });
             return;
         }
 
@@ -286,12 +326,13 @@ public partial class PosViewModel
             [.. payments.Select(p => new PaymentDto(p.Method, p.Amount, null, null))], total, cashGiven - cashDue, null, null, null, null, false, [],
             Tip: tip, SubstituteNumber: number, SubstituteIssuedAt: now, IsPractice: register.IsPractice);
         offline.Enqueue(new PendingChange(id, $"api/pos/registers/{register.Id}/substitute-receipts", JsonSerializer.Serialize(input, ApiClient.Json),
-            $"Ersatzbeleg {number}: {Format(total)}", now, null, Substitute: receipt));
+            T(TextKeys.Keys.Pos.Substitute.Receipt, new { number, total = Format(total) }), now, null, Substitute: receipt));
         offline.Flush();
 
         Error = null;
         SetBill(null);
-        Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel);
+        MoveSubstitutedToDone();
+        Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel, Translator);
         if (_settings.Load().PrintAutomatically)
         {
             await PrintSubstituteAsync(receipt).ConfigureAwait(true);
@@ -308,19 +349,20 @@ public partial class PosViewModel
             return;
         }
 
-        PrintText = "Druckt …";
+        PrintText = T(TextKeys.Keys.Common.State.Printing);
         var bytes = new List<byte> { 0x1B, 0x40, 0x1B, 0x74, 16 };
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth)));
+        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth, Translator)));
         bytes.AddRange([0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
         PrintText = await _printer(settings.PrinterAddress).PrintAsync([.. bytes], CancellationToken.None).ConfigureAwait(true) is { } error
-            ? $"Nicht gedruckt: {error}"
-            : "Ersatzbeleg gedruckt.";
+            ? T(TextKeys.Keys.Pos.View.PrintText, new { error })
+            : T(TextKeys.Keys.Pos.View.PrintText2);
     }
 
     /// <summary>Text des Ersatzbelegs für den Bondrucker: Kopf, Nummer, Zeit, Positionen, Summe, Zahlung und der Hinweis auf den signierten Beleg.</summary>
-    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width)
+    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         width = Math.Clamp(width, 24, 64);
         var text = new StringBuilder();
         void Line(string value = "") => text.Append(value.Length > width ? value[..width] : value).Append('\n');
@@ -338,8 +380,8 @@ public partial class PosViewModel
             }
             else
             {
-                Line("ÜBUNGSKASSA");
-                Line("kein gültiger Beleg");
+                Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Practice));
+                Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.NotValid));
             }
         }
 
@@ -349,9 +391,9 @@ public partial class PosViewModel
         }
 
         Line();
-        Line("ERSATZBELEG");
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Heading));
         Line(receipt.SubstituteNumber ?? "");
-        Line($"{DayLayout.Local(receipt.IssuedAt, zone):dd.MM.yyyy HH:mm:ss}  Kassa {receipt.RegisterCode}");
+        Line($"{DayLayout.Local(receipt.IssuedAt, zone):dd.MM.yyyy HH:mm:ss}  {texts.Translate(TextKeys.Keys.Pos.Paper.Register, new { code = receipt.RegisterCode })}");
         Line(new string('-', width));
         foreach (var l in receipt.Lines)
         {
@@ -359,10 +401,10 @@ public partial class PosViewModel
         }
 
         Line(new string('-', width));
-        Columns("Summe inkl. USt", Money.Format(receipt.Total, currency));
+        Columns(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Total), Money.Format(receipt.Total, currency));
         if (receipt.Tip != 0)
         {
-            Columns("Trinkgeld (kein Umsatz)", Money.Format(receipt.Tip, currency));
+            Columns(texts.Translate(TextKeys.Keys.Pos.Paper.Tip), Money.Format(receipt.Tip, currency));
         }
 
         foreach (var p in receipt.Payments)
@@ -372,13 +414,13 @@ public partial class PosViewModel
 
         if (receipt.Change > 0)
         {
-            Columns("Rückgeld", Money.Format(receipt.Change, currency));
+            Columns(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Change), Money.Format(receipt.Change, currency));
         }
 
         Line();
-        Line("Die Kassa war nicht erreichbar.");
-        Line("Der signierte Beleg wird nacherfasst");
-        Line("und nennt diese Nummer.");
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Unreachable));
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.RecordedLater));
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.NamesNumber));
         return text.ToString();
     }
 }

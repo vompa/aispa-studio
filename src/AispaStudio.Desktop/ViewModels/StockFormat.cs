@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -8,6 +9,10 @@ public static class StockFormat
 {
     // Feste Trennzeichen statt de-AT, weil Windows und ICU unterschiedliche Tausendertrennzeichen liefern (wie Money).
     private static readonly NumberFormatInfo German = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = ".", NegativeSign = "-" };
+
+    /// <summary>Der Name einer Zeile für Screenreader: mit „Code …“ davor, wenn das Material einen Code hat.</summary>
+    public static string WithCode(string code, string name, ITranslator translator) =>
+        code.Length == 0 ? name : $"{translator.Translate(TextKeys.Keys.Stock.Code.Summary, new { code })}, {name}";
 
     /// <summary>Menge mit bis zu drei Nachkommastellen: „2,5“, „1.250“.</summary>
     public static string Quantity(decimal value) => value.ToString("#,##0.###", German);
@@ -20,42 +25,46 @@ public static class StockFormat
 
     public static string Date(DateOnly date) => date.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    public static string Kind(StockMovementKind kind) => kind switch
+    public static string Kind(StockMovementKind kind, ITranslator? translator = null)
     {
-        StockMovementKind.GoodsReceipt => "Wareneingang",
-        StockMovementKind.Consumption => "Verbrauch",
-        StockMovementKind.Sale => "Verkauf",
-        StockMovementKind.Count => "Inventur",
-        StockMovementKind.Correction => "Korrektur",
-        StockMovementKind.Transfer => "Umbuchung",
-        StockMovementKind.Refill => "Nachfüllen",
-        _ => kind.ToString(),
-    };
+        var key = kind switch
+        {
+            StockMovementKind.GoodsReceipt => TextKeys.Keys.Stock.Kind.GoodsReceipt,
+            StockMovementKind.Consumption => TextKeys.Keys.Stock.Kind.Consumption,
+            StockMovementKind.Sale => TextKeys.Keys.Stock.Kind.Sale,
+            StockMovementKind.Count => TextKeys.Keys.Stock.Kind.Count,
+            StockMovementKind.Correction => TextKeys.Keys.Stock.Kind.Correction,
+            StockMovementKind.Transfer => TextKeys.Keys.Stock.Kind.Transfer,
+            StockMovementKind.Refill => TextKeys.Keys.Stock.Kind.Refill,
+            _ => null,
+        };
+        return key is null ? kind.ToString() : (translator ?? Translations.German).Translate(key);
+    }
 
-    public static string PlaceKind(StoragePlaceKind kind) => kind switch
+    public static string PlaceKind(StoragePlaceKind kind, ITranslator? translator = null) => (translator ?? Translations.German).Translate(kind switch
     {
-        StoragePlaceKind.Main => "Hauptlager",
-        StoragePlaceKind.Room => "Raum",
-        StoragePlaceKind.Sales => "Verkauf",
-        _ => "Sonstiger Ort",
-    };
+        StoragePlaceKind.Main => TextKeys.Keys.Stock.PlaceKind.Main,
+        StoragePlaceKind.Room => TextKeys.Keys.Stock.PlaceKind.Room,
+        StoragePlaceKind.Sales => TextKeys.Keys.Stock.PlaceKind.Sales,
+        _ => TextKeys.Keys.Stock.PlaceKind.Other,
+    });
 
-    public static string OrderChannel(SupplierOrderChannel channel) => channel switch
+    public static string OrderChannel(SupplierOrderChannel channel, ITranslator? translator = null) => (translator ?? Translations.German).Translate(channel switch
     {
-        SupplierOrderChannel.Email => "Mail",
-        SupplierOrderChannel.Phone => "Telefon",
-        SupplierOrderChannel.Portal => "Portal",
-        _ => "Vertreter",
-    };
+        SupplierOrderChannel.Email => TextKeys.Keys.Common.Channel.Mail,
+        SupplierOrderChannel.Phone => TextKeys.Keys.Common.Channel.Phone,
+        SupplierOrderChannel.Portal => TextKeys.Keys.Stock.OrderChannel.Portal,
+        _ => TextKeys.Keys.Stock.OrderChannel.Representative,
+    });
 
-    public static string OrderStatus(PurchaseOrderStatus status) => status switch
+    public static string OrderStatus(PurchaseOrderStatus status, ITranslator? translator = null) => (translator ?? Translations.German).Translate(status switch
     {
-        PurchaseOrderStatus.Draft => "Entwurf",
-        PurchaseOrderStatus.Ordered => "bestellt",
-        PurchaseOrderStatus.PartiallyReceived => "teilweise geliefert",
-        PurchaseOrderStatus.Received => "geliefert",
-        _ => "storniert",
-    };
+        PurchaseOrderStatus.Draft => TextKeys.Keys.Stock.OrderStatus.Draft,
+        PurchaseOrderStatus.Ordered => TextKeys.Keys.Stock.OrderStatus.Ordered,
+        PurchaseOrderStatus.PartiallyReceived => TextKeys.Keys.Stock.OrderStatus.PartiallyReceived,
+        PurchaseOrderStatus.Received => TextKeys.Keys.Stock.OrderStatus.Received,
+        _ => TextKeys.Keys.Stock.OrderStatus.Cancelled,
+    });
 
     /// <summary>Zahl aus einer Eingabe mit Komma oder Punkt; <c>null</c>, wenn es keine ist (leer eingeschlossen).</summary>
     public static decimal? Parse(string? text)

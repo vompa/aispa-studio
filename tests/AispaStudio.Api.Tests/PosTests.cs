@@ -693,6 +693,86 @@ public sealed class PosTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Verwerfen_nach_dem_Storno_schliesst_die_Rechnung_und_behaelt_die_Belege_nur_ohne_bezahlte_Position()
+    {
+        // Given ein Termin über 79,00, in zwei Teilen bezahlt
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct);
+        await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [appointment.Id]), Ct);
+        var line = Assert.Single(bill.Lines).Id;
+        var first = await CheckoutAsync(spa, bill.Id, [new LineAllocation(line, 40m)], Cash(40m));
+        var second = await CheckoutAsync(spa, bill.Id, null, Cash(39m));
+        await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{second.Id}/void", new VoidRequest("Falsch kassiert"), Ct);
+
+        // When verworfen wird, solange noch ein Teil bezahlt ist, Then wird abgelehnt
+        var paid = await spa.Client.DeleteAsync($"/api/pos/bills/{bill.Id}", Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, paid.StatusCode);
+
+        // When nach dem Storno aller Belege verworfen wird
+        await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{first.Id}/void", new VoidRequest("Falsch kassiert"), Ct);
+        var discarded = await spa.Client.DeleteAsync($"/api/pos/bills/{bill.Id}", Ct);
+
+        // Then ist die Rechnung ohne Positionen abgeschlossen, die Belege bleiben, und der Termin lässt sich neu abrechnen
+        Assert.True(discarded.IsSuccessStatusCode, await discarded.Content.ReadAsStringAsync(Ct));
+        var closed = await spa.GetAsync<BillDto>($"/api/pos/bills/{bill.Id}", Ct);
+        Assert.Equal(BillStatus.Settled, closed.Status);
+        Assert.Empty(closed.Lines);
+        var original = await spa.GetAsync<ReceiptDto>($"/api/pos/receipts/{first.Id}", Ct);
+        Assert.Equal(40m, original.Total);
+        Assert.NotNull(original.VoidedByReceiptId);
+        await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [appointment.Id]), Ct);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(2)]
+    public async Task Anzahlung_mit_Einzweckgutschein_oder_Paket_ueber_den_vollen_Preis_wird_mit_Grund_abgelehnt(int? units)
+    {
+        // Given ein Gutschein oder Paket zum vollen Preis und ein Termin mit 30,00 Anzahlung
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var full = await SellTreatmentVoucherAsync(spa, register, 79m * (units ?? 1), units);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct);
+        var deposit = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        await spa.PostAsync<BillDto>($"/api/pos/bills/{deposit.Id}/lines",
+            new BillLineInput(BillLineKind.Deposit, appointment.Id, null, 1, 30m, 0, null, null, null, null, null), Ct);
+        await CheckoutAsync(spa, deposit.Id, null, Cash(30m));
+        await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [appointment.Id]), Ct);
+
+        // When mit dem vollen Abzug kassiert wird
+        var refused = await spa.Client.PostAsJsonAsync($"/api/pos/bills/{bill.Id}/checkout",
+            new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Voucher, 0, full.Code, null)]), TestSpa.Json, Ct);
+
+        // Then nennt die Ablehnung die Anzahlung und wer sie retournieren darf, und am Gutschein ändert sich nichts
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        var body = await refused.Content.ReadAsStringAsync(Ct);
+        Assert.Contains("Auf dem Termin liegt eine Anzahlung von", body, StringComparison.Ordinal);
+        Assert.Contains("30,00", body, StringComparison.Ordinal);
+        Assert.Contains("Inhaber und Manager", body, StringComparison.Ordinal);
+        var untouched = await spa.GetAsync<VoucherDto>($"/api/pos/vouchers/{full.Code}", Ct);
+        Assert.Equal((full.Balance, full.UnitsLeft), (untouched.Balance, untouched.UnitsLeft));
+
+        // And ein Gutschein genau über den Rest nach der Anzahlung geht weiter
+        if (units is null)
+        {
+            var rest = await SellTreatmentVoucherAsync(spa, register, 49m, null);
+            var receipt = await CheckoutAsync(spa, bill.Id, null, new PaymentInput(PaymentMethod.Voucher, 0, rest.Code, null));
+            Assert.Equal(0m, receipt.Total);
+        }
+    }
+
+    private static async Task<VoucherDto> SellTreatmentVoucherAsync(TestSpa spa, CashRegisterDto register, decimal price, int? units)
+    {
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, spa.Customer.Id, []), Ct);
+        await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            VoucherLine(VoucherKind.SinglePurpose, price, spa.MassageTreatment.Id) with { Units = units }, Ct);
+        return Assert.Single((await CheckoutAsync(spa, bill.Id, null, Cash(price))).IssuedVouchers);
+    }
+
+    [Fact]
     public async Task Storno_braucht_einen_Grund_zaehlt_negativ_und_oeffnet_die_Rechnung_wieder()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

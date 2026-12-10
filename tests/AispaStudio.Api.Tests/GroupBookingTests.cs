@@ -1,6 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Online;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -287,5 +292,263 @@ public sealed class GroupBookingTests(ApiFixture fixture)
         var response = await MoveGroupAsync(spa, couple.GroupId, TestSpa.At(14));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private async Task SubmitByTabletAsync(TestSpa spa, Guid customerId)
+    {
+        var link = await spa.PostAsync<AnamnesisTabletLink>($"/api/customers/{customerId}/anamnesis/tablet", new AnamnesisLinkRequest(null, "de"), Ct);
+        using var tablet = fixture.CreateClient();
+        var submitted = await tablet.PostAsJsonAsync($"/api/online/anamnesis/{AnamnesisChannelTests.Token(link.Url)}",
+            new AnamnesisSubmission(AnamnesisChannelTests.Answers(), true, "Eva Muster", "de"), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, submitted.StatusCode);
+    }
+
+    /// <summary>Ein Foto, das schon an einem Termin hängt, an dem man heute keines mehr hochladen kann.</summary>
+    private async Task<Guid> EarlierScanAsync(TestSpa spa, Guid customerId, Guid appointmentId)
+    {
+        var upload = await AnamnesisChannelTests.UploadAsync(spa, customerId, FakeAnamnesisReader.Unreadable());
+        var scan = await AnamnesisChannelTests.WaitReadAsync(spa, customerId, (await TestSpa.ReadAsync<AnamnesisScanDto>(upload, Ct)).Id);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        await scope.ServiceProvider.GetRequiredService<OnlineDbContext>().AnamnesisScans.Where(s => s.Id == scan.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.AppointmentId, appointmentId), Ct);
+        return scan.Id;
+    }
+
+    private static Task<HttpResponseMessage> ConfirmScanAsync(TestSpa spa, Guid customerId, Guid scanId) =>
+        spa.Client.PostAsJsonAsync($"/api/customers/{customerId}/anamnesis/scans/{scanId}/confirm",
+            new AnamnesisScanConfirmation(AnamnesisChannelTests.Answers(), true, true, "Eva Muster", null), TestSpa.Json, Ct);
+
+    [Theory]
+    [InlineData("tablet", HttpStatusCode.OK)]
+    [InlineData("papier", HttpStatusCode.OK)]
+    [InlineData("foto", HttpStatusCode.Accepted)]
+    [InlineData("lesen", HttpStatusCode.OK)]
+    [InlineData("bestaetigen", HttpStatusCode.OK)]
+    public async Task Gast_ohne_Namen_hat_keinen_Anamnesebogen(string way, HttpStatusCode named)
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var paul = await GuestAsync(spa, "Paul");
+        var massage = spa.MassageTreatment.Id;
+        var group = await BookGroupOkAsync(spa, TestSpa.At(10), 30,
+            new GroupBookingItem(massage, spa.Customer.Id, 0, PlaceholderGuest: 1), new GroupBookingItem(massage, paul.Id, 1));
+        await SubmitByTabletAsync(spa, spa.Customer.Id);
+        await SubmitByTabletAsync(spa, paul.Id);
+
+        // Ein Foto zu einem Termin ohne Namen lässt sich nicht mehr hochladen; zum Bestätigen steht hier eines, das von früher stammt.
+        async Task<HttpResponseMessage> ConfirmAsync(Guid customerId, Guid appointmentId)
+        {
+            var scanId = await EarlierScanAsync(spa, customerId, appointmentId);
+            var confirmed = await ConfirmScanAsync(spa, customerId, scanId);
+            if (!confirmed.IsSuccessStatusCode)
+            {
+                Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.DeleteAsync($"/api/customers/{customerId}/anamnesis/scans/{scanId}", Ct)).StatusCode);
+            }
+
+            return confirmed;
+        }
+
+        Task<HttpResponseMessage> CallAsync(Guid customerId, Guid appointmentId)
+        {
+            var path = $"/api/customers/{customerId}/anamnesis";
+            var input = new AnamnesisLinkRequest(appointmentId, "de");
+            return way switch
+            {
+                "tablet" => spa.Client.PostAsJsonAsync($"{path}/tablet", input, TestSpa.Json, Ct),
+                "papier" => spa.Client.PostAsJsonAsync($"{path}/paper", input, TestSpa.Json, Ct),
+                "foto" => AnamnesisChannelTests.UploadAsync(spa, customerId, FakeAnamnesisReader.Unreadable(), appointmentId),
+                "lesen" => spa.Client.GetAsync($"{path}?appointmentId={appointmentId}", Ct),
+                _ => ConfirmAsync(customerId, appointmentId),
+            };
+        }
+
+        var unnamed = await CallAsync(spa.Customer.Id, group.Appointments[0].Id);
+        var other = await CallAsync(paul.Id, group.Appointments[1].Id);
+
+        Assert.Equal(HttpStatusCode.BadRequest, unnamed.StatusCode);
+        Assert.Contains("Erst den Namen nachtragen.", await unnamed.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.Equal(named, other.StatusCode);
+    }
+
+    [Fact]
+    public async Task Anamnese_Link_gilt_nicht_ohne_Namen_und_nicht_nach_dem_Nachtragen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var paul = await GuestAsync(spa, "Paul");
+        var massage = spa.MassageTreatment.Id;
+        var group = await BookGroupOkAsync(spa, TestSpa.At(10), 30,
+            new GroupBookingItem(massage, spa.Customer.Id, 0, PlaceholderGuest: 1), new GroupBookingItem(massage, spa.Customer.Id, 1));
+        var placeholder = group.Appointments[0].Id;
+        // Die App legt dafür keinen Link mehr an; dieser stammt von früher.
+        string token;
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            token = scope.ServiceProvider.GetRequiredService<AccessLinks>()
+                .Create(AccessLinkPurpose.Anamnesis, spa.Customer.Id, placeholder, DateTimeOffset.UtcNow.AddDays(1));
+            await scope.ServiceProvider.GetRequiredService<OnlineDbContext>().SaveChangesAsync(Ct);
+        }
+
+        using var phone = fixture.CreateClient();
+        async Task<HttpStatusCode[]> TryAsync() =>
+        [
+            (await phone.GetAsync($"/api/online/anamnesis/{token}", Ct)).StatusCode,
+            (await phone.PostAsJsonAsync($"/api/online/anamnesis/{token}",
+                new AnamnesisSubmission(AnamnesisChannelTests.Answers(), true, "Eva Muster", "de"), TestSpa.Json, Ct)).StatusCode,
+        ];
+
+        var unnamed = await TryAsync();
+        var scanId = await EarlierScanAsync(spa, spa.Customer.Id, placeholder);
+        await spa.PutAsync<GroupBookingResult>($"/api/appointments/{placeholder}/guest", new AssignGuestRequest(paul.Id), Ct);
+        var renamed = await TryAsync();
+        // Der Termin gehört jetzt Paul: das Foto der buchenden Person wird nicht mehr zu ihrem Bogen, verwerfen lässt es sich.
+        var confirmed = await ConfirmScanAsync(spa, spa.Customer.Id, scanId);
+        var discarded = await spa.Client.DeleteAsync($"/api/customers/{spa.Customer.Id}/anamnesis/scans/{scanId}", Ct);
+
+        Assert.Equal([HttpStatusCode.NotFound, HttpStatusCode.NotFound], unnamed);
+        Assert.Equal([HttpStatusCode.NotFound, HttpStatusCode.NotFound], renamed);
+        Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.NoContent), (confirmed.StatusCode, discarded.StatusCode));
+    }
+
+    [Fact]
+    public async Task Karte_eines_Gastes_ohne_Namen_zeigt_nichts_von_der_buchenden_Person()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booker = await spa.PostAsync<CustomerDto>("/api/customers",
+            new CustomerInput("Eva", "Bucher", null, null, new DateOnly(1980, TestSpa.Monday.Month, TestSpa.Monday.Day), null), Ct);
+        await SubmitByTabletAsync(spa, booker.Id);
+        await spa.PutAsync<CustomerPreferences>($"/api/reports/customers/{booker.Id}/preferences",
+            new CustomerPreferences("fest", "Lavendel", null, null, true, null, null, "Pfefferminztee"), Ct);
+        var massage = spa.MassageTreatment.Id;
+        await spa.PutAsync<List<TreatmentExtraDto>>($"/api/treatments/{massage}/extras", new TreatmentExtraInput[] { new("Wasser", ExtraTiming.OnArrival) }, Ct);
+        var group = await BookGroupOkAsync(spa, TestSpa.At(10), 30,
+            new GroupBookingItem(massage, booker.Id, 0, spa.Anna.Id, PlaceholderGuest: 1), new GroupBookingItem(massage, booker.Id, 1, spa.Anna.Id));
+        var (guestId, ownId) = (group.Appointments[0].Id, group.Appointments[1].Id);
+        (await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{guestId}/follow-up", new FollowUpNote("Notiz zum Gast"), TestSpa.Json, Ct))
+            .EnsureSuccessStatusCode();
+        using var anna = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id], spa.Anna.Id);
+
+        var plan = await anna.GetFromJsonAsync<DayPlanDto>($"/api/reports/locations/{spa.Location.Id}/day-plan?date={TestSpa.Monday:yyyy-MM-dd}", TestSpa.Json, Ct);
+        var health = await anna.GetFromJsonAsync<TreatmentHealthHints>($"/api/reports/appointments/{guestId}/health", TestSpa.Json, Ct);
+        var servings = await spa.GetAsync<ServingDayDto>($"/api/locations/{spa.Location.Id}/servings?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
+        var accesses = await spa.GetAsync<List<HealthAccessEntry>>($"/api/customers/{booker.Id}/anamnesis/accesses", Ct);
+
+        var guest = plan!.Cards.Single(c => c.AppointmentId == guestId);
+        Assert.Equal(((int?)1, "Gast 1 · Name folgt", "Fragebogen erst nach dem Nachtragen des Namens"),
+            (guest.PlaceholderGuest, guest.CustomerName, guest.AnamnesisStatus));
+        Assert.Equal((0, (DateTimeOffset?)null, (string?)null), (guest.VisitNumber, guest.LastVisit, guest.Occasion));
+        Assert.Equal(new CustomerPreferences(null, null, null, null, null, null, null, null), guest.Preferences);
+        Assert.Empty(guest.History);
+        Assert.DoesNotContain(guest.Todo, t => t.Source is "Vorliebe" or "Notiz" or "Anlass");
+        Assert.Equal("Notiz zum Gast", guest.FollowUpNote);
+        Assert.Equal((false, false, false), (guest.AllergyFlag, guest.CheckAnamnesis, guest.HasHealthHints));
+
+        var own = plan.Cards.Single(c => c.AppointmentId == ownId);
+        Assert.Equal((1, true, true), (own.VisitNumber, own.AllergyFlag, own.HasHealthHints));
+        Assert.Empty(own.History);
+        Assert.DoesNotContain(own.Todo, t => t.Text.Contains("Notiz zum Gast", StringComparison.Ordinal));
+
+        Assert.Equal((null, 0), (health!.SubmittedAt, health.Hints.Count));
+        // Nur der eigene Plan mit dem Bogen der buchenden Person schreibt (Kennzeichen); die Karte des Gastes ohne Namen und sein Abruf nichts.
+        Assert.Equal([HealthAccessPurpose.AllergyFlag], accesses.Select(a => a.Purpose));
+        var serving = servings.Items.Single(i => i.AppointmentId == guestId);
+        Assert.Equal(("Gast 1 · Name folgt", (string?)null, false), (serving.CustomerName, serving.Wishes, serving.AnamnesisOnFile));
+    }
+
+    [Fact]
+    public async Task Karte_und_Auskunft_der_buchenden_Person_kennzeichnen_den_Gast_Termin_ohne_dessen_Notizen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booker = spa.Customer.Id;
+        var massage = spa.MassageTreatment.Id;
+        var group = await BookGroupOkAsync(spa, TestSpa.At(10), 30,
+            new GroupBookingItem(massage, booker, 0, spa.Anna.Id, PlaceholderGuest: 1), new GroupBookingItem(massage, booker, 1, spa.Anna.Id));
+        var (guestId, ownId) = (group.Appointments[0].Id, group.Appointments[1].Id);
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var guestAppointment = await db.Appointments.SingleAsync(a => a.Id == guestId, Ct);
+            var ownAppointment = await db.Appointments.SingleAsync(a => a.Id == ownId, Ct);
+            (guestAppointment.Note, guestAppointment.CancelReason) = ("Gastnotiz", "Gaststorno");
+            (ownAppointment.Note, ownAppointment.CancelReason) = ("Eigennotiz", "Eigenstorno");
+            db.AreaVisits.Add(new AispaStudio.Api.Scheduling.AreaVisit
+            {
+                LocationId = group.Appointments[0].LocationId,
+                RoomId = spa.RoomA.Id,
+                CustomerId = booker,
+                PlaceholderGuest = 3,
+                Note = "Gasteintritt",
+                Persons = 1,
+                From = TestSpa.At(14),
+                Until = TestSpa.At(15),
+                CreatedAt = TestSpa.At(8),
+                UpdatedAt = TestSpa.At(8),
+            });
+            db.AreaVisits.Add(new AispaStudio.Api.Scheduling.AreaVisit
+            {
+                LocationId = group.Appointments[0].LocationId,
+                RoomId = spa.RoomA.Id,
+                CustomerId = booker,
+                Note = "Eigeneintritt",
+                Persons = 1,
+                From = TestSpa.At(16),
+                Until = TestSpa.At(17),
+                CreatedAt = TestSpa.At(8),
+                UpdatedAt = TestSpa.At(8),
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        foreach (var (id, note) in new[] { (guestId, "Gastnachsorge"), (ownId, "Eigennachsorge") })
+        {
+            (await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{id}/follow-up", new FollowUpNote(note), TestSpa.Json, Ct))
+                .EnsureSuccessStatusCode();
+        }
+
+        var list = await spa.GetAsync<List<AppointmentDto>>($"/api/customers/{booker}/appointments", Ct);
+        var card = PdfText.Text(await spa.Client.GetByteArrayAsync($"/api/customers/{booker}/card/pdf", Ct));
+        var disclosure = PdfText.Text(await spa.Client.GetByteArrayAsync($"/api/customers/{booker}/history/pdf", Ct));
+        var export = await spa.Client.GetStringAsync($"/api/customers/{booker}/export", Ct);
+
+        Assert.Equal([null, 1], list.Select(a => a.PlaceholderGuest));
+        Assert.Contains("für Gast 1", card, StringComparison.Ordinal);
+        Assert.Contains("für Gast 1", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigennotiz", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigennachsorge", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gastnotiz", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gastnachsorge", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigenstorno", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigeneintritt", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gaststorno", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gasteintritt", disclosure, StringComparison.Ordinal);
+        Assert.Contains("\"placeholderGuest\": 1", export, StringComparison.Ordinal);
+        Assert.Contains("für Gast 3", disclosure, StringComparison.Ordinal);
+        Assert.Contains("\"placeholderGuest\": 3", export, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Assistent_nennt_beim_Termin_ohne_Namen_keinen_Gast_und_schlaegt_keinen_Bogen_vor()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booker = await spa.PostAsync<CustomerDto>("/api/customers", new CustomerInput("Christian", "Steiner", null, null, null, null), Ct);
+        var massage = spa.MassageTreatment.Id;
+        var nextMonday = TestSpa.Monday.AddDays(7);
+        var group = await BookGroupOkAsync(spa, TestSpa.At(10, date: nextMonday), 30,
+            new GroupBookingItem(massage, booker.Id, 0, PlaceholderGuest: 1), new GroupBookingItem(massage, booker.Id, 1, PlaceholderGuest: 2));
+        var kit = new AnswerKit(fixture);
+        var reference = new AssistantReference(group.Appointments[0].Id, null, booker.Id);
+
+        var state = await kit.StaffAsync(spa, new AssistantQuestion("hat sie die anamnese ausgefüllt", null, Reference: reference), role: StaffRole.Reception);
+        var open = await kit.StaffAsync(spa, new AssistantQuestion("schick den bogen", null, Reference: reference), role: StaffRole.Reception);
+        var byName = await kit.StaffAsync(spa, new AssistantQuestion("schick steiner den bogen", null), role: StaffRole.Reception);
+
+        var cancel = await kit.StaffAsync(spa, new AssistantQuestion("sag den termin ab", null, Reference: reference), role: StaffRole.Reception);
+
+        Assert.Contains("Gast 1", cancel.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Steiner", cancel.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Steiner", state.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Steiner", open.Text, StringComparison.Ordinal);
+        Assert.All(new[] { open, byName }, a => Assert.DoesNotContain(a.Suggestions, s => s.Kind == AssistantSuggestionKind.SendQuestionnaire));
     }
 }

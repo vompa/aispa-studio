@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -46,10 +47,7 @@ public sealed partial class OffPeakCell(DayOfWeek day, DayPart part, string name
 public sealed record OffPeakRow(string Label, string Hours, IReadOnlyList<OffPeakCell> Cells);
 
 /// <summary>Eine Behandlung in der Vorschau „So sieht es der Gast“: Preis laut Katalog und Preis mit Rabatt (von der API gerechnet).</summary>
-public sealed record PromotionPreviewLine(string Name, string PriceText, string GuestPriceText)
-{
-    public string SpokenName => $"{Name}: statt {PriceText} nur {GuestPriceText}";
-}
+public sealed record PromotionPreviewLine(string Name, string PriceText, string GuestPriceText, string SpokenName);
 
 /// <summary>Eine Behandlung des Katalogs in der Auswahl.</summary>
 public sealed record PromotionTreatmentChoice(Guid Id, string Name)
@@ -60,8 +58,11 @@ public sealed record PromotionTreatmentChoice(Guid Id, string Name)
 /// <summary>Eine gewählte Behandlung mit ihrem Knopf „Entfernen“.</summary>
 public sealed class ChosenTreatment
 {
-    public ChosenTreatment(Guid id, string name, Action<ChosenTreatment> remove)
+    private readonly ITranslator _translator;
+
+    public ChosenTreatment(Guid id, string name, Action<ChosenTreatment> remove, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         Id = id;
         Name = name;
         RemoveCommand = new RelayCommand(() => remove(this));
@@ -71,7 +72,7 @@ public sealed class ChosenTreatment
 
     public string Name { get; }
 
-    public string RemoveName => $"{Name} entfernen";
+    public string RemoveName => _translator.Translate(TextKeys.Keys.Promotions.View.RemoveTreatmentName, new { name = Name });
 
     public IRelayCommand RemoveCommand { get; }
 }
@@ -83,7 +84,8 @@ public sealed class ChosenTreatment
 /// aus der API (<c>POST api/promotions/preview</c>). Pausieren und Archivieren stehen im Menü „⋯“; beide und das Zurückholen sind umkehrbar und fragen nicht. Gelöscht wird nie (ADR 0071). Die Rabattrechnung macht die Kassa; die Maske prüft nur vorab dieselben Regeln wie der Server
 /// (<c>PromotionService.ValidateAsync</c>), damit der Fehler am Feld steht. Welche Standorte die Person sieht und ob sie „alle Standorte“ anlegen darf, entscheidet die API.
 /// </summary>
-public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget
+public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(PauseText), nameof(ValueLabel), nameof(Title), nameof(HeadingText), nameof(ValueHint), nameof(KindHint), nameof(PeriodHint), nameof(TreatmentHint), nameof(PhaseText)), INativeArea, IFocusTarget
 {
     public const string NameField = "PromotionNameField";
 
@@ -124,14 +126,14 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         nameof(LeadHours),
     ];
 
-    private static readonly (DayOfWeek Day, string Short, string Long)[] Week =
-    [
-        (DayOfWeek.Monday, "Mo", "Montag"), (DayOfWeek.Tuesday, "Di", "Dienstag"), (DayOfWeek.Wednesday, "Mi", "Mittwoch"), (DayOfWeek.Thursday, "Do", "Donnerstag"),
-        (DayOfWeek.Friday, "Fr", "Freitag"), (DayOfWeek.Saturday, "Sa", "Samstag"), (DayOfWeek.Sunday, "So", "Sonntag"),
-    ];
+    private static readonly DayOfWeek[] Week = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
 
-    private static readonly (DayPart Part, string Name, string Hours)[] Parts =
-        [(DayPart.Morning, "Vormittag", "bis 12 Uhr"), (DayPart.Afternoon, "Nachmittag", "12 bis 17 Uhr"), (DayPart.Evening, "Abend", "ab 17 Uhr")];
+    private static readonly (DayPart Part, string NameKey, string HoursKey)[] Parts =
+    [
+        (DayPart.Morning, TextKeys.Keys.Promotions.DayPart.Morning, TextKeys.Keys.Promotions.DayPartHours.Morning),
+        (DayPart.Afternoon, TextKeys.Keys.Promotions.DayPart.Afternoon, TextKeys.Keys.Promotions.DayPartHours.Afternoon),
+        (DayPart.Evening, TextKeys.Keys.Promotions.DayPart.Evening, TextKeys.Keys.Promotions.DayPartHours.Evening),
+    ];
 
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private List<PromotionDto> _all = [];
@@ -147,7 +149,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
     private OffPeakRow[]? _grid;
     private int _previewVersion;
 
-    public string Title => "Aktionen";
+    public string Title => T(TextKeys.Keys.Promotions.Area.Title);
 
     public ObservableCollection<PromotionRow> Rows { get; } = [];
 
@@ -159,7 +161,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
     public ObservableCollection<ChosenTreatment> Chosen { get; } = [];
 
     /// <summary>Kopf des Wochenrasters: Mo bis So.</summary>
-    public IReadOnlyList<string> WeekDays { get; } = [.. Week.Select(d => d.Short)];
+    public IReadOnlyList<string> WeekDays { get; } = [.. Week.Select(d => WeekdayNames.Short(d, translator ?? Translations.German))];
 
     /// <summary>Das Wochenraster schwacher Zeiten: drei Zeilen (Vormittag, Nachmittag, Abend) mit je sieben Feldern.</summary>
     public IReadOnlyList<OffPeakRow> OffPeakGrid => _grid ??= BuildGrid();
@@ -191,7 +193,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
 
     public bool IsCreating => _current is null;
 
-    public string HeadingText => _current?.Name ?? "Neue Aktion";
+    public string HeadingText => _current?.Name ?? T(TextKeys.Keys.Promotions.View.HeadingText);
 
     public string PhaseText => _current is { } current ? PhaseOf(current) : "";
 
@@ -208,11 +210,11 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
 
     public bool CanPause => _current is { IsArchived: false };
 
-    public string PauseText => _current is { IsActive: false } ? "Fortsetzen" : "Pausieren";
+    public string PauseText => _current is { IsActive: false } ? T(TextKeys.Keys.Promotions.Action.Resume) : T(TextKeys.Keys.Promotions.Action.Pause);
 
-    public string ValueLabel => IsPercent ? "Rabatt (%)" : $"Rabatt ({Currency})";
+    public string ValueLabel => IsPercent ? T(TextKeys.Keys.Promotions.Value.Percent) : T(TextKeys.Keys.Promotions.Value.Amount, new { currency = Currency });
 
-    public string ValueHint => IsPercent ? "Prozent vom Preis der Position." : "Fester Betrag je Position.";
+    public string ValueHint => IsPercent ? T(TextKeys.Keys.Promotions.View.ValueHint) : T(TextKeys.Keys.Promotions.View.ValueHint2);
 
     public string ValuePlaceholder => IsPercent ? "z. B. 10" : "z. B. 5,00";
 
@@ -221,19 +223,19 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
     /// <summary>Was die gewählte Art bedeutet, eine Zeile unter der Auswahl.</summary>
     public string KindHint => SelectedKind switch
     {
-        PromotionKind.LastMinute => "Für Termine, die kurz vor Beginn noch frei sind und kurzfristig gebucht werden.",
-        PromotionKind.OffPeak => "Für Termine in ruhigen Zeiten: die Felder im Wochenraster abhaken.",
-        _ => "Gilt an jedem Tag des Zeitraums.",
+        PromotionKind.LastMinute => T(TextKeys.Keys.Promotions.View.KindHint),
+        PromotionKind.OffPeak => T(TextKeys.Keys.Promotions.View.KindHint2),
+        _ => T(TextKeys.Keys.Promotions.View.KindHint3),
     };
 
-    public string PeriodHint => IsLimited ? "Erster und letzter Tag der Aktion." : "In diesem Zeitraum gilt die Regel; danach läuft sie ab.";
+    public string PeriodHint => IsLimited ? T(TextKeys.Keys.Promotions.View.PeriodHint) : T(TextKeys.Keys.Promotions.View.PeriodHint2);
 
     /// <summary>Pakete gibt es nur bei befristeten Aktionen; die beiden anderen Arten hängen am Termin.</summary>
     public bool ShowPackagesOption => IsLimited;
 
     public bool HasPreview => PreviewLines.Count > 0 || PreviewExample is not null;
 
-    public string TreatmentHint => ScopePackages ? "Betroffen sind die Pakete (Mehrfachkarten) dieser Behandlungen." : "Aus der Liste eine Behandlung wählen.";
+    public string TreatmentHint => ScopePackages ? T(TextKeys.Keys.Promotions.View.TreatmentHint) : T(TextKeys.Keys.Promotions.View.TreatmentHint2);
 
     public bool HasChosen => Chosen.Count > 0 && ShowTreatmentPicker;
 
@@ -390,7 +392,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             await Task.WhenAll(list, places, catalog).ConfigureAwait(true);
             if (list.Result.Value is not { } promotions || places.Result.Value is not { } locations || catalog.Result.Value is not { } treatments)
             {
-                LoadError = list.Result.Error ?? places.Result.Error ?? catalog.Result.Error ?? "Die Aktionen konnten nicht geladen werden.";
+                LoadError = list.Result.Error ?? places.Result.Error ?? catalog.Result.Error ?? T(TextKeys.Keys.Promotions.View.LoadError);
                 return;
             }
 
@@ -428,7 +430,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         var result = await api.GetAsync<List<PromotionDto>>("api/promotions?includeArchived=true").ConfigureAwait(true);
         if (result.Value is not { } promotions)
         {
-            Error = result.Error ?? "Die Aktionen wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Promotions.View.Error);
             return false;
         }
 
@@ -491,25 +493,25 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         new(promotion.Id, promotion.Name, KindName(promotion.Kind ?? PromotionKind.Limited), $"{DiscountLabel(promotion)} · {ConditionLabel(promotion)}", PlacesLabel(promotion),
             PhaseOf(promotion));
 
-    private static string KindName(PromotionKind kind) => kind switch
+    private string KindName(PromotionKind kind) => kind switch
     {
-        PromotionKind.LastMinute => "Kurzfristig frei",
-        PromotionKind.OffPeak => "Schwache Zeiten",
-        _ => "Befristet",
+        PromotionKind.LastMinute => T(TextKeys.Keys.Promotions.Kind.LastMinute),
+        PromotionKind.OffPeak => T(TextKeys.Keys.Promotions.Kind.OffPeak),
+        _ => T(TextKeys.Keys.Promotions.Kind.Limited),
     };
 
     /// <summary>Wann der Rabatt gilt: Zeitraum, Vorlauf oder die ersten Felder des Rasters.</summary>
-    private static string ConditionLabel(PromotionDto promotion)
+    private string ConditionLabel(PromotionDto promotion)
     {
         switch (promotion.Kind)
         {
             case PromotionKind.LastMinute:
-                return $"bis {promotion.LeadHours} Std. vor Beginn gebucht";
+                return T(TextKeys.Keys.Promotions.View.LeadHours, new { hours = promotion.LeadHours });
             case PromotionKind.OffPeak:
-                var slots = (promotion.Slots ?? []).Select(s => $"{Week.First(d => d.Day == s.Day).Short} {Parts.First(p => p.Part == s.Part).Name}").ToList();
-                return slots.Count <= 2 ? string.Join(", ", slots) : $"{slots.Count} Felder im Wochenraster";
+                var slots = (promotion.Slots ?? []).Select(s => $"{WeekdayNames.Short(s.Day, Translator)} {T(Parts.First(p => p.Part == s.Part).NameKey)}").ToList();
+                return slots.Count <= 2 ? string.Join(", ", slots) : T(TextKeys.Keys.Promotions.View.GridFields, new { count = slots.Count });
             default:
-                return $"{StockFormat.Date(promotion.ValidFrom)} bis {StockFormat.Date(promotion.ValidUntil)}";
+                return T(TextKeys.Keys.Promotions.View.DateRange, new { from = StockFormat.Date(promotion.ValidFrom), until = StockFormat.Date(promotion.ValidUntil) });
         }
     }
 
@@ -521,19 +523,19 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
     {
         if (promotion.AllLocations)
         {
-            return "alle Standorte";
+            return T(TextKeys.Keys.Promotions.View.PlacesLabel);
         }
 
         var names = promotion.LocationIds.Select(id => _places.FirstOrDefault(l => l.Id == id)?.Name ?? "?").ToList();
-        return names.Count <= 2 ? string.Join(", ", names) : $"{names.Count} Standorte";
+        return names.Count <= 2 ? string.Join(", ", names) : T(TextKeys.Keys.Common.Count.Locations, new { count = names.Count });
     }
 
-    private static string PhaseOf(PromotionDto promotion) => promotion.IsArchived ? "Archiviert" : promotion.Phase switch
+    private string PhaseOf(PromotionDto promotion) => promotion.IsArchived ? T(TextKeys.Keys.Promotions.Phase.Archived) : promotion.Phase switch
     {
-        PromotionPhase.Running => "Läuft",
-        PromotionPhase.Planned => "Geplant",
-        PromotionPhase.Paused => "Pausiert",
-        _ => "Abgelaufen",
+        PromotionPhase.Running => T(TextKeys.Keys.Promotions.Phase.Running),
+        PromotionPhase.Planned => T(TextKeys.Keys.Promotions.Phase.Planned),
+        PromotionPhase.Paused => T(TextKeys.Keys.Promotions.Phase.Paused),
+        _ => T(TextKeys.Keys.Promotions.Phase.Expired),
     };
 
     partial void OnShowArchivedChanged(bool value)
@@ -663,7 +665,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         Chosen.Clear();
         foreach (var id in promotion?.TreatmentIds ?? [])
         {
-            Chosen.Add(NewChosen(id, _catalog.FirstOrDefault(t => t.Id == id)?.Name ?? "Behandlung (nicht mehr im Angebot)"));
+            Chosen.Add(NewChosen(id, _catalog.FirstOrDefault(t => t.Id == id)?.Name ?? T(TextKeys.Keys.Promotions.View.TreatmentGone)));
         }
 
         _applying = false;
@@ -689,9 +691,9 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
 
     private OffPeakRow[] BuildGrid() =>
     [
-        .. Parts.Select(part => new OffPeakRow(part.Name, part.Hours, [.. Week.Select(day =>
+        .. Parts.Select(part => new OffPeakRow(T(part.NameKey), T(part.HoursKey), [.. Week.Select(day =>
         {
-            var cell = new OffPeakCell(day.Day, part.Part, $"{day.Long} {part.Name}");
+            var cell = new OffPeakCell(day, part.Part, $"{WeekdayNames.Long(day, Translator)} {T(part.NameKey)}");
             cell.PropertyChanged += OnCellChanged;
             return cell;
         })])),
@@ -703,7 +705,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         Touch();
     }
 
-    private ChosenTreatment NewChosen(Guid id, string name) => new(id, name, RemoveTreatment);
+    private ChosenTreatment NewChosen(Guid id, string name) => new(id, name, RemoveTreatment, Translator);
 
     private void RemoveTreatment(ChosenTreatment treatment)
     {
@@ -916,19 +918,19 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
     /// <summary>Dieselben Regeln wie am Server; der erste Fehler bekommt den Fokus. true, wenn nichts zu beanstanden ist.</summary>
     private bool Validate()
     {
-        NameError = PromotionName.Trim().Length is 0 or > MaxName ? $"Name mit höchstens {MaxName} Zeichen angeben." : null;
-        GuestTextError = GuestText.Trim().Length is 0 or > MaxGuestText ? $"Gästetext mit höchstens {MaxGuestText} Zeichen angeben." : null;
+        NameError = PromotionName.Trim().Length is 0 or > MaxName ? T(TextKeys.Keys.Promotions.View.NameError, new { maxName = MaxName }) : null;
+        GuestTextError = GuestText.Trim().Length is 0 or > MaxGuestText ? T(TextKeys.Keys.Promotions.View.GuestTextError, new { maxGuestText = MaxGuestText }) : null;
         var value = StockFormat.Parse(DiscountValue);
         var twoDecimals = value is { } v && Math.Round(v, 2) == v;
         ValueError = IsPercent
-            ? value is > 0 and < 100 && twoDecimals ? null : "Rabatt in Prozent zwischen 0,01 und 99,99."
-            : value is > 0 and < 100000 && twoDecimals ? null : "Rabatt als Betrag größer als 0 mit höchstens zwei Nachkommastellen.";
-        FromError = ValidFrom is null ? "Trage den Beginn ein." : null;
-        UntilError = ValidUntil is null ? "Trage das Ende ein." : ValidFrom is { } from && ValidUntil < from ? "Das Ende darf nicht vor dem Beginn liegen." : null;
-        LocationsError = !AllLocations && Locations.All(l => !l.IsSelected) ? "Mindestens einen Standort wählen." : null;
-        TreatmentsError = !ScopeAll && Chosen.Count == 0 ? "Mindestens eine Behandlung wählen." : null;
-        LeadHoursError = IsLastMinute && LeadHoursValue is not (>= 1 and <= MaxLeadHours) ? $"Vorlauf in Stunden zwischen 1 und {MaxLeadHours} angeben." : null;
-        SlotsError = IsOffPeak && SelectedSlots.Count == 0 ? "Mindestens ein Feld im Wochenraster wählen." : null;
+            ? value is > 0 and < 100 && twoDecimals ? null : T(TextKeys.Keys.Promotions.View.ValueError)
+            : value is > 0 and < 100000 && twoDecimals ? null : T(TextKeys.Keys.Promotions.View.ValueError2);
+        FromError = ValidFrom is null ? T(TextKeys.Keys.Promotions.View.FromError) : null;
+        UntilError = ValidUntil is null ? T(TextKeys.Keys.Promotions.View.UntilError) : ValidFrom is { } from && ValidUntil < from ? T(TextKeys.Keys.Promotions.View.UntilError2) : null;
+        LocationsError = !AllLocations && Locations.All(l => !l.IsSelected) ? T(TextKeys.Keys.Promotions.View.LocationsError) : null;
+        TreatmentsError = !ScopeAll && Chosen.Count == 0 ? T(TextKeys.Keys.Promotions.View.TreatmentsError) : null;
+        LeadHoursError = IsLastMinute && LeadHoursValue is not (>= 1 and <= MaxLeadHours) ? T(TextKeys.Keys.Promotions.View.LeadHoursError, new { maxLeadHours = MaxLeadHours }) : null;
+        SlotsError = IsOffPeak && SelectedSlots.Count == 0 ? T(TextKeys.Keys.Promotions.View.SlotsError) : null;
         var firstInvalid = NameError is not null ? NameField
             : GuestTextError is not null ? GuestTextField
             : LeadHoursError is not null ? LeadHoursField
@@ -983,7 +985,8 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         PreviewLines.Clear();
         foreach (var line in result.Value?.Lines ?? [])
         {
-            PreviewLines.Add(new PromotionPreviewLine(line.Name, Money(line.Price), Money(line.GuestPrice)));
+            PreviewLines.Add(new PromotionPreviewLine(line.Name, Money(line.Price), Money(line.GuestPrice),
+                T(TextKeys.Keys.Promotions.View.PreviewLine, new { name = line.Name, price = Money(line.Price), guestPrice = Money(line.GuestPrice) })));
         }
 
         PreviewExample = result.Value?.Example;
@@ -1014,7 +1017,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Aktion wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Promotions.View.Error2);
             return false;
         }
 
@@ -1038,7 +1041,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             Error = reloadError;
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -1081,7 +1084,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             LeadHours = promotion.LeadHours,
             Slots = promotion.Slots,
         };
-        await ChangeAsync(api.PutAsync<PromotionDto>($"api/promotions/{promotion.Id}", body), resume ? "Fortgesetzt." : "Pausiert.", false).ConfigureAwait(true);
+        await ChangeAsync(api.PutAsync<PromotionDto>($"api/promotions/{promotion.Id}", body), resume ? T(TextKeys.Keys.Promotions.State.Resumed) : T(TextKeys.Keys.Promotions.State.Paused), false).ConfigureAwait(true);
     }
 
     /// <summary>Archivieren löscht nichts und lässt sich zurücknehmen; deshalb ohne Rückfrage.</summary>
@@ -1093,7 +1096,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             return;
         }
 
-        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/archive", null), "Archiviert.", true).ConfigureAwait(true);
+        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/archive", null), T(TextKeys.Keys.Common.State.Archived), true).ConfigureAwait(true);
     }
 
     [RelayCommand(CanExecute = nameof(CanUnarchive))]
@@ -1104,7 +1107,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             return;
         }
 
-        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/unarchive", null), "Zurückgeholt.", false).ConfigureAwait(true);
+        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/unarchive", null), T(TextKeys.Keys.Promotions.View.Restored), false).ConfigureAwait(true);
     }
 
     private async Task ChangeAsync(Task<ApiResult<PromotionDto>> call, string done, bool leave)
@@ -1112,7 +1115,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         var result = await call.ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            Error = result.Error ?? "Die Aktion wurde nicht geändert.";
+            Error = result.Error ?? T(TextKeys.Keys.Promotions.View.Error3);
             return;
         }
 

@@ -1,12 +1,19 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ReceiptPaper"
              x:DataType="vm:ReceiptViewModel">
   <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur; darunter, nicht auf dem Papier, der Hinweis zur UID-Prüfung -->
-  <StackPanel Spacing="6" HorizontalAlignment="Left">
-    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Left">
-      <StackPanel Spacing="6" Width="380">
+  <!-- Das Papier füllt die Spalte bis 420 und bleibt links; eine feste Breite schnitte die Beträge in schmaler Spalte ab (masken.md R16) -->
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="420" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+  <StackPanel Spacing="6">
+    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="6">
         <TextBlock x:Name="PracticeReceiptHeading" Text="{x:Static vm:ReceiptViewModel.PracticeLabel}" IsVisible="{Binding IsPractice}"
                    HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" />
         <ItemsControl ItemsSource="{Binding Header}">
@@ -24,7 +31,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <StackPanel IsVisible="{Binding HasRecipient}" Margin="0,6,0,0">
-          <TextBlock Text="Rechnung an:" Classes="muted small" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock.text}" Classes="muted small" />
           <ItemsControl ItemsSource="{Binding RecipientLines}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
@@ -53,7 +60,7 @@
         </ItemsControl>
         <Border Classes="divider" Margin="0,4" />
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Summe" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock2.text}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
           <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" Classes="num" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Payments}">
@@ -67,11 +74,11 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasChange}">
-          <TextBlock Text="Rückgeld" FontWeight="SemiBold" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock3.text}" FontWeight="SemiBold" />
           <TextBlock Grid.Column="1" Text="{Binding Change}" FontWeight="SemiBold" Classes="num" />
         </Grid>
         <StackPanel IsVisible="{Binding HasVouchers}" Margin="0,6,0,0" Spacing="2">
-          <TextBlock Text="Ausgestellte Gutscheine" Classes="label" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock4.text}" Classes="label" />
           <ItemsControl ItemsSource="{Binding Vouchers}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ReceiptRow">
@@ -101,7 +108,8 @@
         </Border>
       </StackPanel>
     </Border>
-    <TextBlock x:Name="VatIdUnverifiedNote" Text="UID nicht geprüft" Classes="small" Foreground="{DynamicResource Fg2Brush}"
-               IsVisible="{Binding VatIdUnverified}" />
+    <TextBlock x:Name="VatIdUnverifiedNote" Text="{loc:T receipt.paper.vatIdUnverifiedNote.text}" Classes="small" Foreground="{DynamicResource Fg2Brush}"
+               IsVisible="{Binding VatIdUnverified}" TextWrapping="Wrap" />
   </StackPanel>
+  </Grid>
 </UserControl>

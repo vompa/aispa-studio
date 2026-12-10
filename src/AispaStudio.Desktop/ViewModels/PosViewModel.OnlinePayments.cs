@@ -18,7 +18,7 @@ public partial class PosViewModel
             return;
         }
 
-        var card = new OnlinePaymentsViewModel(register.LocationId, _api, Zone, () => OnlinePayments = null);
+        var card = new OnlinePaymentsViewModel(register.LocationId, _api, Zone, () => OnlinePayments = null, Translator);
         OnlinePayments = card;
         await card.LoadAsync().ConfigureAwait(true);
     }

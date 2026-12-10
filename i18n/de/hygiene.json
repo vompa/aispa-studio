@@ -1,0 +1,73 @@
+{
+  "report": {
+    "textBlock": {
+      "text": "Tagesstart-Kontrolle und Raumpflege"
+    },
+    "infoBar": {
+      "title": "Hygiene nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "formField": {
+      "label": "Abnahme durch"
+    },
+    "hygieneApproverField": {
+      "placeholderText": "Standortleitung wählen"
+    },
+    "formField2": {
+      "label": "PIN der Leitung"
+    },
+    "textBlock2": {
+      "text": "Tagesstart je Raum"
+    },
+    "textBlock3": {
+      "text": "Für diesen Standort gibt es keine Checklisten."
+    },
+    "button": {
+      "content": "Tagesstart abnehmen"
+    },
+    "textBlock4": {
+      "text": "Raumpflege"
+    },
+    "textBlock5": {
+      "text": "Keine Raumpflege an diesem Tag."
+    },
+    "hygieneLogButton": {
+      "content": "Hygieneprotokoll (CSV)",
+      "toolTip": "Hygieneprotokoll der letzten 30 Tage"
+    },
+    "loadError": "Die Hygiene-Übersicht konnte nicht geladen werden.",
+    "detail": "überfällig",
+    "roomCareApprovalRowLabel": "Raumpflege in {{roomName}} abnehmen",
+    "approvalReason": "Wählen Sie die Leitung und geben Sie ihre PIN ein.",
+    "allDone": "Alles erledigt",
+    "openPoints_one": "{{count}} Punkt offen",
+    "openPoints_other": "{{count}} Punkte offen",
+    "openPointsOverdue_one": "{{count}} Punkt offen, {{overdue}} überfällig",
+    "openPointsOverdue_other": "{{count}} Punkte offen, {{overdue}} überfällig",
+    "tile": {
+      "rooms": "Räume",
+      "open": "Offen",
+      "overdue": "Überfällig",
+      "approved": "Abgenommen"
+    },
+    "taskDone": "erledigt",
+    "taskDoneByAt": "erledigt ({{name}}, {{time}})",
+    "taskDoneAt": "erledigt ({{time}})",
+    "taskOpen": "offen",
+    "approved": "Abgenommen."
+  },
+  "roomRow": {
+    "equipment": "Ausstattung vollständig",
+    "equipmentBelow_one": "Ausstattung unvollständig: {{count}} Material unter Minimum",
+    "equipmentBelow_other": "Ausstattung unvollständig: {{count}} Materialien unter Minimum",
+    "equipmentLine": "{{item}}: {{quantity}} von {{minimum}} {{unit}}, {{suggested}} {{unit}} nachfüllen",
+    "state": {
+      "noChecklist": "ohne Checkliste",
+      "open": "offen",
+      "partial": "teilweise abgehakt",
+      "checked": "freigegeben",
+      "approved": "abgenommen"
+    },
+    "headingApprovedBy": "{{room}}: {{state}} von {{by}}"
+  }
+}

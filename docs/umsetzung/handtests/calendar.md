@@ -108,7 +108,7 @@ Quelle: #031.1 (Rezeptions-Lücken B) · Stand: gesehen 30.11.2026 (Termin morge
 
 25. Im Terminfenster **Mehr** aufklappen.
 Expected: **Erledigt** und **Nicht erschienen** sind gesperrt; beim Zeigen darauf steht „Verfügbar ab dem Tag des Termins.“
-Quelle: #031.2 (Rezeptions-Lücken B) · Stand: offen (Im Terminfenster stehen unter „Mehr“ „Erledigt“ und „Nicht erschienen“ ausgegraut; der Tooltip „Verfügbar ab dem Tag des Termins.“ nicht gesehen, weil der Tooltip von „Mehr“ stehen bleibt und die Zeile verdeckt)
+Quelle: #031.2 (Rezeptions-Lücken B) · Stand: nicht bestanden: beim Zeigen auf die gesperrten Knöpfe erschien kein Hinweis, drei Versuche, Zeigerlage geprüft (08.12.2026)
 
 26. Zurück auf heute, einen gebuchten Termin von heute anklicken.
 Expected: **Einchecken** ist da, **E** in der Tastenleiste bedienbar.
@@ -124,7 +124,7 @@ Quelle: #031.5 (Rezeptions-Lücken B) · Stand: offen („Abbrechen“ lässt al
 
 29. Als Inhaberin einen gebuchten Termin von heute in der **Kassa** kassieren und bar bezahlen.
 Expected: Statt der leeren Zahlungsmaske steht „Bezahlt · Beleg Nr. …“ mit Zahlungsart und bei Überzahlung „Rückgeld: …“; der Fokus liegt im Suchfeld, ein Satz nennt, womit die nächste Rechnung beginnt.
-Quelle: #116.3 (Masken-Durchsicht) · Stand: offen (Kassa zeigt nach einer früheren Barzahlung „Bezahlt“ mit „Beleg Nr. 1268“, Trinkgeld und Bar; eine eigene Zahlung mit Rückgeld und Fokus im Suchfeld nicht ausgeführt, weil sie einen Beleg erzeugt)
+Quelle: #116.3 (Masken-Durchsicht) · Stand: gesehen 08.12.2026
 
 ## Termin stornieren
 
@@ -220,11 +220,11 @@ Quelle: #137.3 (T-107) · Stand: gesehen 30.11.2026 (Einzeltermin Paul Yılmaz: 
 
 50. Am Standort ist in den Online-Regeln eine Anzahlung (z. B. 30 %) eingestellt, Zahlungskonto (Testbetrieb genügt) und Kassa sind eingerichtet. Für einen Gast mit Mailadresse einen Termin in den nächsten Tagen buchen und ihn öffnen.
 Expected: Im Abschnitt „Anzahlung“ steht „Der Standort verlangt 30 % (…)“ und der Knopf **Anzahlung per Link**.
-Quelle: #114.1 (Anzahlung per Link) · Stand: offen
+Quelle: #114.1 (Anzahlung per Link) · Stand: gesehen 08.12.2026
 
 51. Auf **Anzahlung per Link** klicken.
 Expected: Meldung „Link an den Gast verschickt“; im Abschnitt steht „Noch nicht bezahlt · … (30 %)“, der Knopf heißt jetzt **Link erneut senden**. Im Postfach des Gastes liegt die Mail „Anzahlung für …“ mit Betrag und Link.
-Quelle: #114.2 (Anzahlung per Link) · Stand: offen
+Quelle: #114.2 (Anzahlung per Link) · Stand: gesehen 08.12.2026
 
 52. Den Link aus der Mail öffnen und die Anzahlung bezahlen (im Testbetrieb „Zahlung simulieren“).
 Expected: Auf der Terminseite steht keine Frist zum Bezahlen. Nach dem Bezahlen zeigt das Termin-Panel „Bezahlt, Anzahlungsbeleg erstellt“, der Knopf ist verschwunden; an der Kassa ist der Betrag beim Kassieren des Termins abgezogen.
@@ -264,7 +264,7 @@ Quelle: #112.3 (Sauna für einen Gast ohne Namen) · Stand: offen
 
 60. In der Sauna (Eintritt mit zwei Gästen, als Inhaberin) auf **⋯** an der Zeile eines Gastes klicken.
 Expected: Das Menü bietet **Stornieren**; der Name in der Zeile bricht um, statt gekürzt zu werden.
-Quelle: #116.2 (Masken-Durchsicht) · Stand: offen (Sauna-Eintritt „Elisabeth Demir, 2 Personen“ gebucht: Menü „⋯“ bietet „Stornieren …“; ein Klick darauf bewirkte in vier Versuchen nichts, kein Dialog; Umbruch langer Namen nicht prüfbar, weil der Eintritt eine Zeile für zwei Personen ist)
+Quelle: #116.2 (Masken-Durchsicht) · Stand: gesehen 08.12.2026 (Rückfrage und Storno)
 
 61. Mit Ausfallgebühr am Standort, Zahlungsanbieter im Testbetrieb und einer buchenden Person mit Mailadresse: **Paar oder Spa-Tag** mit Gast 1 aus der Kartei und Gast 2 mit **Name folgt** buchen, den Termin von Gast 2 öffnen und **Karte per Link anfordern** klicken.
 Expected: Die Mail geht an die buchende Person und nennt „… – für Gast 2 Ihrer Buchung“.
@@ -294,7 +294,7 @@ Quelle: #047.3 (Einwirkzeit-Band) · Stand: offen
 
 67. Tag „Heute“ mit einem Termin im Status „Gebucht“: den Zeiger auf eine Termin-Karte setzen und warten, bis die Hover-Karte erscheint; dann den Zeiger langsam nach rechts zum Seitenpanel führen und dabei über einer anderen Karte eine Sekunde stehen bleiben, bis deren Hover-Karte aufgeht.
 Expected: Die Hover-Karte ist sichtbar und lesbar, auch dort, wo sie das Panel überdeckt.
-Quelle: #048.1 (B8) · Stand: offen (Hover-Karte erschien über die Computersteuerung auch nach 3 Sekunden Warten nicht verlässlich; ein früher gesehener Tooltip „Ádám Aigner“ zeigte sie lesbar)
+Quelle: #048.1 (B8) · Stand: gesehen 08.12.2026
 
 68. Den Termin anklicken (Panel öffnet), den Zeiger in einem Zug auf **Einchecken** führen und klicken. Zehnmal wiederholen (jedes Mal **Einchecken zurücknehmen**).
 Expected: Jedes Mal wird der Termin eingecheckt; kein Klick verpufft.
@@ -322,7 +322,7 @@ Quelle: #121.3 (T-087) · Stand: gesehen 30.11.2026
 
 74. Das Fenster breiter ziehen bzw. in der Ansicht **Team** eines Standorts mit wenigen Personen (z. B. Graz Zentrum) öffnen.
 Expected: Wo alle Spalten Platz haben, stehen keine „+n“-Knöpfe; die Chips der Zeile 2 stehen wie bisher. (Erwartung angepasst: In **Räume** von Wien (13 Räume) haben auch bei 1440 Pixeln nicht alle Spalten Platz, dort bleibt „+6 ›“ stehen; das Verschwinden beim Verbreitern wurde nicht gesehen.)
-Quelle: #121.4 (T-087) · Stand: offen
+Quelle: #121.4 (T-087) · Stand: gesehen 08.12.2026
 
 ## Technische Prüfungen
 
@@ -342,4 +342,4 @@ Quelle: #035.5 (Rezeptions-Lücken F) · Stand: offen (kein UI-Automation-Werkze
 
 - #044 alle Schritte (Kalender A6): abgeschlossen ☑
 
-Result: ☐
+Result: ☒ (08.12.2026: Schritt 25 nicht bestanden)

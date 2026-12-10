@@ -1,0 +1,76 @@
+{
+  "requests": {
+    "infoBar": {
+      "title": "Anträge nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Anträge …"
+    },
+    "requestsEmpty": {
+      "text": "Es gibt keine offenen Anträge."
+    },
+    "requestList": {
+      "automationName": "Offene Anträge"
+    },
+    "button": {
+      "content": "Ablehnen"
+    },
+    "button2": {
+      "content": "Genehmigen"
+    },
+    "loadError": "Die Anträge wurden nicht geladen.",
+    "text": "Abwesenheit genehmigen?",
+    "text2": "Antrag ablehnen?",
+    "text3": "{{kindText}} {{periodText}} von {{name}} wird nicht genehmigt. Im Dienstplan ändert sich nichts.",
+    "period": "{{from}} bis {{until}}",
+    "requestedAt": "Beantragt am {{date}}",
+    "affected_one": "In dieser Zeit liegt {{count}} Termin.",
+    "affected_other": "In dieser Zeit liegen {{count}} Termine.",
+    "summary": "{{kind}} von {{name}}, {{period}}",
+    "approveName": "{{summary}} genehmigen",
+    "rejectName": "{{summary}} ablehnen",
+    "openCount_one": "{{count}} offener Antrag",
+    "openCount_other": "{{count}} offene Anträge",
+    "approveMessage_one": "{{count}} Termin von {{name}} liegt in dieser Zeit und muss danach umgebucht werden. {{kind}} {{period}} wird im Dienstplan eingetragen.",
+    "approveMessage_other": "{{count}} Termine von {{name}} liegen in dieser Zeit und müssen danach umgebucht werden. {{kind}} {{period}} wird im Dienstplan eingetragen.",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "approved": "{{summary}} ist genehmigt.",
+    "rejected": "{{summary}} ist abgelehnt."
+  },
+  "assistant": {
+    "title": "Umbuchung aus {{name}}",
+    "title2": "Ersatz für {{name}}",
+    "emptyText": "Keine offenen Termine im gesperrten Raum.",
+    "emptyText2": "Keine offenen Termine an diesem Tag.",
+    "error": "Bitte mindestens einen Vorschlag wählen.",
+    "outcome": "Nicht verschoben: {{message}}",
+    "text2": "Die Gäste erfahren per Mail oder SMS, dass ihr Termin nicht wie geplant stattfinden kann und dass sich das Team meldet. Der Termin bleibt im Kalender stehen.",
+    "error2": "Die Gäste ließen sich nicht benachrichtigen.",
+    "outcome2": "Nicht benachrichtigt: {{message}}",
+    "outcome3": "Gast benachrichtigt",
+    "notifyTitle_one": "1 Gast benachrichtigen?",
+    "notifyTitle_other": "{{count}} Gäste benachrichtigen?",
+    "notifyConfirm": "Benachrichtigen",
+    "moved": "Verschoben"
+  },
+  "row": {
+    "after": "gleiche Zeit bei {{employeeName}}, {{roomName}}",
+    "after2": "in {{locationName}} zur gleichen Zeit bei {{employeeName}}, {{roomName}}",
+    "after3": "kein anderer Raum an diesem Tag",
+    "after4": "kein Ersatz an diesem Tag",
+    "atTime": "{{time}} bei {{employee}}, {{room}}",
+    "otherLocationAt": "in {{location}} um {{time}} bei {{employee}}, {{room}}"
+  },
+  "summary": {
+    "rebooked_one": "{{count}} Termin umgebucht",
+    "rebooked_other": "{{count}} Termine umgebucht",
+    "informed_one": "{{count}} Gast per Mail informiert",
+    "informed_other": "{{count}} Gäste per Mail informiert",
+    "notified_one": "{{count}} Gast benachrichtigt",
+    "notified_other": "{{count}} Gäste benachrichtigt",
+    "notRebooked": "{{failed}} nicht",
+    "pleaseCall": "{{failed}} nicht: bitte anrufen"
+  }
+}

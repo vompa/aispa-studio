@@ -74,7 +74,7 @@ Beim Kassieren: ohne Kassa zeigt `PosViewModel` „An diesem Standort ist noch k
 | Registrierung von Kassa und Signatureinrichtung in FinanzOnline | kein Code. Nur Hinweise: der Text der Kassa-Warnung (nur solange Test-Signatur) und die Pflichtenliste im Bericht | Person, außerhalb; die App zeigt keinen Nachweis und merkt sich nichts |
 | Prüfung des Startbelegs mit der BMF-Belegcheck-App | kein Code; nur Hinweis. Der QR-Code steht auf dem Beleg, ein Nullbeleg lässt sich auf Wunsch erzeugen (`POST /api/pos/registers/{id}/null-receipt`) | Person, außerhalb |
 | Monatsbeleg, Jahresbeleg | automatisch: der erste Beleg eines neuen Monats bzw. Jahres löst ihn aus (`IssueCoreAsync`). Der Bericht erinnert bis 15. Februar an die Prüfung des Jahresbelegs | App bucht, Person druckt, bewahrt auf (7 Jahre) und prüft |
-| Ausfall der Signatur | Belege mit Hinweis, Nullbeleg nach Wiederkehr; Warnung ab 48 Stunden „bitte unverzüglich über FinanzOnline melden“ | App warnt, Person meldet |
+| Ausfall der Signatur | Belege mit Hinweis, Nullbeleg nach Wiederkehr; Warnung ab 48 Stunden, für Österreich „ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche“ | App warnt, Person meldet |
 | Datenerfassungsprotokoll (DEP) | `GET /api/pos/registers/{id}/dep` | App liefert, Person sichert (Hinweis: mindestens vierteljährlich extern) |
 | Außerbetriebnahme | `POST /api/pos/registers/{id}/decommission` (Schlussbeleg); Hinweis „Danach in FinanzOnline abmelden.“ | App und Person |
 

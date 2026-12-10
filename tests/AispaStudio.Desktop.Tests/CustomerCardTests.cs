@@ -46,7 +46,7 @@ public sealed class CustomerCardTests
         // Ein Geburtstag braucht das Jahr (Design-Brief 5.17); ein zweistelliges Jahr liegt nie in der Zukunft.
         form.BirthDate = "14.3.";
         await form.SaveCommand.ExecuteAsync(null);
-        Assert.Equal(DateInputParser.YearMissingError, form.BirthDateError);
+        Assert.Equal(UiText.T(DateInputParser.YearMissingErrorKey), form.BirthDateError);
 
         form.BirthDate = "14.3.85";
         await form.SaveCommand.ExecuteAsync(null);
@@ -134,7 +134,7 @@ public sealed class CustomerCardTests
         var hundredError = customers.DiscountPercentError;
         Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
         customers.DiscountPercent = "12,5 %";
-        customers.DiscountScope = CustomersViewModel.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
+        customers.DiscountScope = customers.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
         await customers.SaveDiscountCommand.ExecuteAsync(null);
         var saved = JsonSerializer.Deserialize<CustomerDiscount>(stub.Calls.Last(c => c.Route.StartsWith("PUT ", StringComparison.Ordinal)).Body!, ApiClient.Json);
 
@@ -380,6 +380,32 @@ public sealed class CustomerCardTests
         Assert.Equal("45 Jahre · Nächster Geburtstag in 12 Tagen", customers.BirthdayInfo);
     }
 
+    [Theory]
+    [InlineData(250, 250, true)]
+    [InlineData(null, 3, false)] // ältere gespeicherte Antwort ohne das Feld
+    [InlineData(0, 3, false)] // offline: der Server kennt die vorgemerkten Termine noch nicht
+    public async Task Alle_Termine_nennt_die_wahre_Zahl_und_sagt_wenn_die_Liste_gekuerzt_ist(int? onServer, int total, bool cut)
+    {
+        var customer = SpaSample.Customers[0];
+        var start = new DateTimeOffset(2026, 3, 2, 10, 0, 0, TimeSpan.Zero);
+        var appointments = Enumerable.Range(0, 3).Select(i => new AppointmentDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Massage", customer.Id,
+            customer.InHouseName, Guid.NewGuid(), Guid.NewGuid(), null, start.AddDays(-i), start.AddDays(-i).AddHours(1), start.AddDays(-i), start.AddDays(-i).AddHours(1),
+            AppointmentStatus.Completed, 79m, null, start)).ToList();
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", appointments)
+            .On($"GET /api/customers/{customer.Id}/insights", new CustomerInsights(3, 3, null, null, 0, "", [], [], [], null, [], false, null, AppointmentCount: onServer));
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.LoadVisitsAsync(customers.Selected);
+
+        Assert.Equal(total, customers.AppointmentTotal);
+        Assert.Null(customers.VisitsCutHint);
+        customers.ToggleAllVisitsCommand.Execute(null);
+        Assert.Equal(cut ? "Gezeigt werden die letzten 3." : null, customers.VisitsCutHint);
+    }
+
     [Fact]
     public void Kennzeichen_stehen_im_Kalender_und_in_der_Hover_Karte()
     {
@@ -390,6 +416,26 @@ public sealed class CustomerCardTests
         Assert.Equal(["+10", "L", "STOP", "★"], flags.Select(f => f.Symbol));
         Assert.True(flags.Single(f => f.Symbol == "STOP").IsNote);
         Assert.False(flags.Single(f => f.Symbol == "+10").IsNote);
+    }
+
+    [Fact]
+    public async Task Daten_als_Datei_laedt_den_Export_der_API_speichert_ihn_und_meldet_den_Dateinamen()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .OnFile($"GET /api/customers/{customer.Id}/export", [0x7B, 0x7D], "Daten-Eva-Muster.json", "application/json");
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        var saver = new RecordingFileSaver();
+        customers.Export.Files = saver;
+
+        await customers.SaveDataExportCommand.ExecuteAsync(null);
+
+        Assert.Equal("Daten-Eva-Muster.json", saver.SavedName);
+        Assert.Equal("Gespeichert: Daten-Eva-Muster.json", customers.DataAccessMessage);
     }
 
     private sealed class RecordingFileSaver : IFileSaver
@@ -430,5 +476,49 @@ public sealed class CustomerCardTests
         customers.Selected = customers.Results[1];
         Assert.False(customers.IsDataAccessOpen);
         Assert.Null(customers.DataAccessMessage);
+    }
+
+    [Fact]
+    public async Task Ein_Termin_fuer_einen_Gast_ohne_Namen_ist_in_Kundenkarte_und_Uebersicht_gekennzeichnet()
+    {
+        var customer = SpaSample.Customers[0];
+        // Fest in Zukunft und Vergangenheit, damit der Test nicht von der Uhr abhängt.
+        AppointmentDto At(int year, int hour, int? guest) =>
+            TestData.Appointment(hour, TestData.Anna) with { Start = new(year, 3, 1, hour, 0, 0, TimeSpan.Zero), PlaceholderGuest = guest };
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}", customer)
+            .On($"GET /api/customers/{customer.Id}/appointments",
+                new List<AppointmentDto> { At(2099, 12, null), At(2099, 11, 2), At(2099, 10, 1), At(2020, 10, 3) });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.LoadVisitsAsync(customers.Selected);
+        var overview = new CustomerOverviewViewModel(stub.Client(), customer.Id, TimeProvider.System, null, null);
+        await overview.LoadAsync();
+
+        Assert.Equal(["Massage", "Massage · für Gast 2", "Massage · für Gast 1", "Massage · für Gast 3"], customers.Visits.Select(v => v.Treatment));
+        Assert.Equal("Massage · für Gast 1", customers.NextVisit!.Text);
+        Assert.Equal(["Massage · für Gast 2", "Massage"], customers.LaterEntries.Select(e => e.Text));
+        Assert.Equal("Massage · für Gast 3", Assert.Single(customers.RecentEntries).Text);
+        Assert.Equal(["Massage · für Gast 1", "Massage · für Gast 2", "Massage"], overview.Next.Select(line => line[(line.IndexOf(" · ", StringComparison.Ordinal) + 3)..]));
+    }
+
+    [Fact]
+    public async Task Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/tenant", new TenantDto(Guid.NewGuid(), "Day-Spa Zürich", "CH", CompanyProfile.Empty, "Art. 25 DSG"));
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+
+        await customers.ToggleDataAccessCommand.ExecuteAsync(null);
+
+        Assert.Contains("(Art. 25 DSG)", customers.DataAccessNotice, StringComparison.Ordinal);
+        Assert.DoesNotContain("DSGVO", customers.DataAccessNotice, StringComparison.Ordinal);
     }
 }

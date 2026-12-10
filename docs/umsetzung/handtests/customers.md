@@ -12,7 +12,7 @@ Quelle: #046.1, #046.2 (Befunde Kunden A3) · Stand: gesehen 30.11.2026 (zusätz
 
 2. Die Adresse in „probe@beispiel.at“ ändern und auf **Anlegen** klicken. Die Kundin in der Liste links ansehen.
 Expected: Der Fehler verschwindet beim Tippen, die Kundin wird angelegt. Die Zeile heißt „Probe“ ohne Komma am Ende (die Kundin hat nur einen Nachnamen).
-Quelle: #046.3, #046.4 (Befunde Kunden A3) · Stand: offen (Kundin „Probe“ besteht bereits, ein Doppel wurde nicht angelegt; die Zeile „Probe“ ohne Komma ist deshalb nicht neu geprüft)
+Quelle: #046.3, #046.4 (Befunde Kunden A3) · Stand: gesehen 08.12.2026 (Zeile „Ohnekontakt“ ohne Komma)
 
 ## Kundenkarte ansehen
 
@@ -20,7 +20,7 @@ Start: **Kunden**, „Brigitte Müller“ wählen.
 
 3. Die Kundenkarte bei mindestens 1440 px Breite ansehen.
 Expected: „Gut zu wissen“ steht links und ist breiter als „Termine“ rechts (3 : 2). Unter „Termine“ steht der nächste Termin als Kachel mit „Nächster Termin · in … Tagen“, unter „Zuletzt“ stehen drei Termine und rechts „meist bei Lena Huber“. Keine Zeile bricht um.
-Quelle: #070.1 (Kundenkarte 3 : 2) · Stand: offen („Brigitte Müller“ gibt es nicht; bei Viktoria Müller bei 1440 Breite gesehen: „Gut zu wissen“ links breiter als „Termine“ rechts, Kachel „Nächster Termin · in 2 Tagen“, drei Termine unter „Zuletzt“, keine Zeile bricht um; „meist bei Lena Huber“ nicht gesehen, rechts heißt der Bereich „Termine“, nicht „Verlauf“)
+Quelle: #070.1 (Kundenkarte 3 : 2) · Stand: gesehen 08.12.2026
 
 4. Einen Gast mit „Nicht behandeln“ oder mit Ausfällen öffnen.
 Expected: Unter dem Kopf steht ein Hinweisstreifen mit „Nicht behandeln: …“ und darunter der Überschrift „Zuverlässigkeit“ mit den Ausfällen („1 späte Absage“, „N× nicht erschienen“); bei den Wünschen steht kein Warn-Chip mehr.

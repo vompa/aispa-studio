@@ -2,13 +2,14 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
-/// <summary>Was die Verweise in einer Zeile auslösen: „+ n weitere“ Behandlungen öffnet das Panel, „zu Beleg Nr. …“ den Originalbeleg; <c>CanOpenReceipt</c> ist das Kassenrecht.</summary>
+/// <summary>Was die Verweise in einer Zeile auslösen: „+ n weitere“ Behandlungen öffnet das Panel, „zu Beleg …“ den Originalbeleg; <c>CanOpenReceipt</c> ist das Kassenrecht.</summary>
 public sealed record ActivityRowActions(Action<ActivityRow> ShowDetails, Func<ActivityRow, Task> OpenOriginalReceipt, Func<bool> CanOpenReceipt);
 
 /// <summary>Eine Zeile der Verlaufsliste: ein Tageskopf oder ein Eintrag. Nur Einträge lassen sich wählen.</summary>
@@ -40,7 +41,8 @@ public sealed class ActivityDayHeader(DateOnly day, string title, string? sum = 
 /// die handelnde Person in der zweiten Zeile mit Kanal und dem Übrigen gedämpft dahinter, Betrag und Pillen. Reine Anzeige: alles stammt aus dem Eintrag des Servers;
 /// der Satz des Servers bleibt der Name für den Screenreader.
 /// </summary>
-public sealed partial class ActivityRow(ActivityEntry entry, string time, string? start = null, string? currency = null, ActivityRowActions? actions = null, string? location = null) : ActivityListItem
+public sealed partial class ActivityRow(ActivityEntry entry, string time, string? start = null, string? currency = null, ActivityRowActions? actions = null, string? location = null,
+    ITranslator? translator = null) : ActivityListItem
 {
     private const int MaxPairs = 2;
 
@@ -50,12 +52,9 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     private const string Separator = " · ";
 
-    /// <summary>Die Art „Status“ heißt in der Zeile und in der Liste „Alle Arten“ gleich.</summary>
-    public const string StatusTitle = "Terminstatus";
+    private readonly ITranslator _translator = translator ?? Translations.German;
 
-    private static readonly string[] Weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-
-    private readonly RowText _text = RowText.Of(entry, start, currency);
+    private readonly RowText _text = RowText.Of(entry, start, currency, translator ?? Translations.German);
 
     public ActivityEntry Entry { get; } = entry;
 
@@ -64,12 +63,12 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
     public string Text => Entry.Text;
 
     /// <summary>Die Art als Wort, vorn in Halbfett („Zahlung“, „Verschoben“, „Ausfallgebühr“ beim Beleg der Gebühr).</summary>
-    public string KindText { get; } = TitleOf(entry);
+    public string KindText { get; } = TitleOf(entry, translator);
 
     /// <summary>Die Kernangabe nach dem Wort; fehlen die Teile der Art, steht der Satz des Servers da (mit dem Gast davor).</summary>
     public string Core => _text.Core;
 
-    /// <summary>Erste Zeile vor den Verweisen: Trennzeichen, Gast, Behandlung bzw. Beleg; vor „+ n weitere“ und „zu Beleg Nr. …“ steht ein Trenner oder Leerzeichen.</summary>
+    /// <summary>Erste Zeile vor den Verweisen: Trennzeichen, Gast, Behandlung bzw. Beleg; vor „+ n weitere“ und „zu Beleg …“ steht ein Trenner oder Leerzeichen.</summary>
     public string CoreHead => Separator + string.Join(Separator, _text.CoreBefore) + (_text.MoreTreatments > 0 ? " " : _text.OriginalText.Length > 0 && _text.CoreBefore.Count > 0 ? Separator : "");
 
     /// <summary>Erste Zeile nach den Verweisen (Terminbeginn), mit Trenner davor; leer, wenn nichts folgt.</summary>
@@ -80,16 +79,16 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     public bool HasMoreTreatments => MoreTreatments > 0;
 
-    public string MoreTreatmentsLabel => $"+ {MoreTreatments} weitere";
+    public string MoreTreatmentsLabel => _translator.Translate(TextKeys.Keys.Activity.Row.MoreTreatments, new { total = MoreTreatments });
 
-    public string MoreTreatmentsName => $"Alle {MoreTreatments + 1} Behandlungen zeigen";
+    public string MoreTreatmentsName => _translator.Translate(TextKeys.Keys.Activity.Row.ShowTreatments, new { total = MoreTreatments + 1 });
 
-    /// <summary>„zu Beleg Nr. 410“ an einem Storno-Beleg; ein Verweis, wenn die Person die Kassa öffnen darf, sonst Text.</summary>
+    /// <summary>„zu Beleg 410“ an einem Storno-Beleg; ein Verweis, wenn die Person die Kassa öffnen darf, sonst Text.</summary>
     public string OriginalText => _text.OriginalText;
 
     public bool IsOriginalLink => OriginalText.Length > 0 && Entry.OriginalReceiptId is not null && actions?.CanOpenReceipt() == true;
 
-    public string OriginalLinkName => $"Original {OriginalText["zu ".Length..]} in der Kassa öffnen";
+    public string OriginalLinkName => _translator.Translate(TextKeys.Keys.Activity.Row.OriginalLink, new { number = _text.OriginalNumber });
 
     /// <summary>Der Text hinter dem Storno-Beleg, solange er kein Verweis ist.</summary>
     public string OriginalPlain => IsOriginalLink ? "" : OriginalText;
@@ -153,9 +152,13 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
     /// <summary>Zweite Zeile nach dem Knopf: Grund, nicht erstattete Anzahlung, Zahlart und Beleg.</summary>
     public string MetaAfter => HasHiddenChanges && _text.Rest.Count > 0 ? Separator + string.Join(Separator, _text.Rest) : "";
 
-    public string ChangesLabel => IsExpanded ? "Weniger zeigen" : $"+ {_text.HiddenChanges} weitere";
+    public string ChangesLabel => IsExpanded
+        ? _translator.Translate(TextKeys.Keys.Activity.Row.ShowLess)
+        : _translator.Translate(TextKeys.Keys.Activity.Row.MoreChanges, new { total = _text.HiddenChanges });
 
-    public string ChangesName => IsExpanded ? "Weniger zeigen" : $"Alle {ChangeCount} Änderungen zeigen";
+    public string ChangesName => IsExpanded
+        ? _translator.Translate(TextKeys.Keys.Activity.Row.ShowLess)
+        : _translator.Translate(TextKeys.Keys.Activity.Row.ShowChanges, new { total = ChangeCount });
 
     [RelayCommand]
     private void ToggleChanges() => IsExpanded = !IsExpanded;
@@ -177,40 +180,42 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     public bool IsNegativeAmount => Entry.Amount < 0;
 
-    public static string TitleOf(ActivityKind kind) => kind switch
+    public static string TitleOf(ActivityKind kind, ITranslator? translator = null) => (translator ?? Translations.German).Translate(kind switch
     {
-        ActivityKind.Booked => "Buchung",
-        ActivityKind.Moved => "Verschoben",
-        ActivityKind.Cancelled => "Storno",
-        ActivityKind.Restored => "Storno zurückgenommen",
-        ActivityKind.StatusChanged => StatusTitle,
-        ActivityKind.AppointmentChanged => "Termin geändert",
-        ActivityKind.Paid => "Zahlung",
-        ActivityKind.Deposit => "Anzahlung",
-        ActivityKind.ReceiptVoided => "Beleg storniert",
-        ActivityKind.CustomerCreated => "Neuer Kunde",
-        ActivityKind.CustomerChanged => "Kundendaten",
-        ActivityKind.TreatmentChanged => "Behandlung",
-        ActivityKind.RosterChanged => "Dienstplan",
-        ActivityKind.AccessChanged => "Zugang",
-        ActivityKind.Request => "Anfrage",
-        _ => "Firmendaten",
-    };
+        ActivityKind.Booked => TextKeys.Keys.Activity.Kind.Booked,
+        ActivityKind.Moved => TextKeys.Keys.Activity.Kind.Moved,
+        ActivityKind.Cancelled => TextKeys.Keys.Activity.Kind.Cancelled,
+        ActivityKind.Restored => TextKeys.Keys.Activity.Kind.Restored,
+        ActivityKind.StatusChanged => TextKeys.Keys.Activity.Kind.Status,
+        ActivityKind.AppointmentChanged => TextKeys.Keys.Activity.Kind.AppointmentChanged,
+        ActivityKind.Paid => TextKeys.Keys.Activity.Kind.Paid,
+        ActivityKind.Deposit => TextKeys.Keys.Activity.Kind.Deposit,
+        ActivityKind.ReceiptVoided => TextKeys.Keys.Activity.Kind.ReceiptVoided,
+        ActivityKind.CustomerCreated => TextKeys.Keys.Activity.Kind.CustomerCreated,
+        ActivityKind.CustomerChanged => TextKeys.Keys.Activity.Kind.CustomerChanged,
+        ActivityKind.TreatmentChanged => TextKeys.Keys.Activity.Kind.TreatmentChanged,
+        ActivityKind.RosterChanged => TextKeys.Keys.Activity.Kind.RosterChanged,
+        ActivityKind.AccessChanged => TextKeys.Keys.Activity.Kind.AccessChanged,
+        ActivityKind.Request => TextKeys.Keys.Activity.Kind.Request,
+        _ => TextKeys.Keys.Activity.Kind.CompanyChanged,
+    });
 
     /// <summary>Die Art des Eintrags als Wort: der Beleg einer Ausfallgebühr heißt „Ausfallgebühr“ statt „Zahlung“.</summary>
-    public static string TitleOf(ActivityEntry entry) => entry is { Kind: ActivityKind.Paid, IsNoShowFee: true } ? "Ausfallgebühr" : TitleOf(entry.Kind);
+    public static string TitleOf(ActivityEntry entry, ITranslator? translator = null) => entry is { Kind: ActivityKind.Paid, IsNoShowFee: true }
+        ? (translator ?? Translations.German).Translate(TextKeys.Keys.Activity.Kind.NoShowFee)
+        : TitleOf(entry.Kind, translator);
 
     /// <summary>Tag und Uhrzeit des Terminbeginns in Ortszeit, „Mo 30.11., 15:00“.</summary>
-    public static string StartText(DateTime local) => $"{Weekdays[(int)local.DayOfWeek]} {local:dd.MM.}, {local:HH:mm}";
+    public static string StartText(DateTime local, ITranslator? translator = null) => $"{WeekdayNames.Short(local.DayOfWeek, translator ?? Translations.German)} {local:dd.MM.}, {local:HH:mm}";
 
     /// <summary>Der Name des Kanals, wie ihn der Filter „Kanal“ und die zweite Zeile zeigen.</summary>
-    public static string ChannelName(ActivityChannel channel) => channel switch
+    public static string ChannelName(ActivityChannel channel, ITranslator? translator = null) => (translator ?? Translations.German).Translate(channel switch
     {
-        ActivityChannel.Online => "Online",
-        ActivityChannel.Assistant => "Terminannahme",
-        ActivityChannel.Background => "Automatisch",
-        _ => "Rezeption",
-    };
+        ActivityChannel.Online => TextKeys.Keys.Activity.Channel.Online,
+        ActivityChannel.Assistant => TextKeys.Keys.Activity.Channel.Assistant,
+        ActivityChannel.Background => TextKeys.Keys.Activity.Channel.Background,
+        _ => TextKeys.Keys.Activity.Channel.Reception,
+    });
 
     internal static string Eur(decimal amount, string? currency) => Money.Format(amount, currency).Replace(' ', ' ');
 
@@ -227,11 +232,11 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
     private static string? Filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 
     /// <summary>
-    /// Was die Zeile an Text trägt: erste Zeile als Teile vor, zwischen und nach den zwei Verweisen („+ n weitere“ Behandlungen, „zu Beleg Nr. …“), zweite Zeile als Person,
+    /// Was die Zeile an Text trägt: erste Zeile als Teile vor, zwischen und nach den zwei Verweisen („+ n weitere“ Behandlungen, „zu Beleg …“), zweite Zeile als Person,
     /// Kopf (Kanal), alle Änderungen „alt → neu“ und den Rest (Grund, Anzahlung, Zahlart, Beleg).
     /// </summary>
-    private sealed record RowText(IReadOnlyList<string> CoreBefore, int MoreTreatments, string OriginalText, IReadOnlyList<string> CoreAfter, string Actor,
-        IReadOnlyList<string> Head, IReadOnlyList<string> Changes, IReadOnlyList<string> Rest)
+    private sealed record RowText(IReadOnlyList<string> CoreBefore, int MoreTreatments, string OriginalText, string? OriginalNumber, IReadOnlyList<string> CoreAfter, string Actor,
+        IReadOnlyList<string> Head, IReadOnlyList<string> Changes, IReadOnlyList<string> Rest, ITranslator Translator)
     {
         /// <summary>Die erste Zeile als ein Text, wie sie ohne Verweise stünde.</summary>
         public string Core
@@ -241,7 +246,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
                 var parts = CoreBefore.ToList();
                 if (MoreTreatments > 0)
                 {
-                    parts[^1] = $"{parts[^1]} + {MoreTreatments} weitere";
+                    parts[^1] = $"{parts[^1]} {Translator.Translate(TextKeys.Keys.Activity.Row.MoreTreatments, new { total = MoreTreatments })}";
                 }
 
                 if (OriginalText.Length > 0)
@@ -257,29 +262,31 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         public int HiddenChanges => Math.Max(0, Changes.Count - MaxPairs);
 
         /// <summary>Die zweite Zeile ohne die Person, zugeklappt: Kopf, die ersten Änderungen, „+ n weitere“, Rest.</summary>
-        public string Tail => string.Join(Separator, Head.Concat(Changes.Take(MaxPairs)).Concat(HiddenChanges > 0 ? [$"+ {HiddenChanges} weitere"] : []).Concat(Rest));
+        public string Tail => string.Join(Separator, Head.Concat(Changes.Take(MaxPairs))
+            .Concat(HiddenChanges > 0 ? [Translator.Translate(TextKeys.Keys.Activity.Row.MoreChanges, new { total = HiddenChanges })] : []).Concat(Rest));
 
-        public static RowText Of(ActivityEntry entry, string? start, string? currency)
+        public static RowText Of(ActivityEntry entry, string? start, string? currency, ITranslator translator)
         {
-            var moved = entry.Kind == ActivityKind.Moved ? MovedStart(entry) : null;
-            var (before, more, original, after, fromText) = CoreOf(entry, moved ?? start);
+            var moved = entry.Kind == ActivityKind.Moved ? MovedStart(entry, translator) : null;
+            var (before, more, originalNumber, after, fromText) = CoreOf(entry, moved ?? start, translator);
+            var original = originalNumber is null ? "" : translator.Translate(TextKeys.Keys.Activity.Row.OriginalReceipt, new { number = originalNumber });
             var core = string.Join(Separator, before.Concat(original.Length > 0 ? [original] : []).Concat(after));
             var actor = Filled(entry.Actor) is { } name && !(fromText && Mentions(core, name)) ? name : "";
-            var (head, changes, rest) = TailOf(entry, moved is not null, currency);
-            return new(before, more, original, after, actor, head, changes, rest);
+            var (head, changes, rest) = TailOf(entry, moved is not null, currency, translator);
+            return new(before, more, original, originalNumber, after, actor, head, changes, rest, translator);
         }
 
-        private static (List<string> Before, int More, string Original, List<string> After, bool FromText) CoreOf(ActivityEntry entry, string? start)
+        private static (List<string> Before, int More, string? OriginalNumber, List<string> After, bool FromText) CoreOf(ActivityEntry entry, string? start, ITranslator translator)
         {
             var customer = entry.CustomerName;
             List<string> before;
             var more = 0;
-            var original = "";
+            string? originalNumber = null;
             List<string> after = [];
             switch (entry.Kind)
             {
                 case ActivityKind.Booked or ActivityKind.Moved or ActivityKind.Cancelled or ActivityKind.Restored or ActivityKind.StatusChanged or ActivityKind.AppointmentChanged:
-                    before = Known(customer, entry.TreatmentName, start, Filled(entry.EmployeeName) is { } employee ? $"bei {employee}" : null);
+                    before = Known(customer, entry.TreatmentName, start, Filled(entry.EmployeeName) is { } employee ? translator.Translate(TextKeys.Keys.Activity.Row.WithEmployee, new { employee }) : null);
                     break;
                 case ActivityKind.Paid or ActivityKind.Deposit:
                     before = Known(customer, entry.TreatmentName);
@@ -287,27 +294,27 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
                     after = Known(start);
                     break;
                 case ActivityKind.ReceiptVoided:
-                    before = Known(customer, Receipt(entry.ReceiptNumber));
-                    original = Filled(entry.OriginalReceiptNumber) is { } number ? $"zu {Receipt(number)}" : "";
+                    before = Known(customer, Receipt(entry.ReceiptNumber, translator));
+                    originalNumber = Filled(entry.OriginalReceiptNumber);
                     break;
                 default:
                     before = [];
                     break;
             }
 
-            if (before.Count > 0 || original.Length > 0)
+            if (before.Count > 0 || originalNumber is not null)
             {
-                return (before, more, original, after, false);
+                return (before, more, originalNumber, after, false);
             }
 
-            return ([!string.IsNullOrWhiteSpace(customer) && !Mentions(entry.Text, customer) ? $"{customer}{Separator}{entry.Text}" : entry.Text], 0, "", [], true);
+            return ([!string.IsNullOrWhiteSpace(customer) && !Mentions(entry.Text, customer) ? $"{customer}{Separator}{entry.Text}" : entry.Text], 0, null, [], true);
         }
 
         private static List<string> Known(params string?[] parts) => [.. parts.OfType<string>().Where(p => !string.IsNullOrWhiteSpace(p))];
 
-        private static string Receipt(string? number) => Filled(number) is { } n ? $"Beleg Nr. {n}" : "";
+        private static string Receipt(string? number, ITranslator translator) => Filled(number) is { } n ? translator.Translate(TextKeys.Keys.Activity.Row.Receipt, new { number = n }) : "";
 
-        private static (List<string> Head, List<string> Changes, List<string> Trailing) TailOf(ActivityEntry entry, bool startInCore, string? currency)
+        private static (List<string> Head, List<string> Changes, List<string> Trailing) TailOf(ActivityEntry entry, bool startInCore, string? currency, ITranslator translator)
         {
             List<string> head = [];
             List<string> rest = [];
@@ -315,7 +322,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
             // Die Pillen rechts nennen Online, Terminannahme und Automatisch schon; nur die Rezeption hat keine Pille.
             if (entry.Channel == ActivityChannel.Reception)
             {
-                head.Add(ChannelName(entry.Channel));
+                head.Add(ChannelName(entry.Channel, translator));
             }
 
             var changes = entry.Values.Where(v => v.Label != ReasonLabel && !(entry.Kind == ActivityKind.Cancelled && v.Label == "Status") && !(startInCore && v.Label == StartLabel)
@@ -324,31 +331,31 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
             var reason = entry.Values.FirstOrDefault(v => v.Label == ReasonLabel) is { } r ? r.New ?? r.Old : null;
             if (entry.Kind == ActivityKind.Cancelled && !string.IsNullOrWhiteSpace(reason))
             {
-                rest.Add($"Grund: {reason}");
+                rest.Add(translator.Translate(TextKeys.Keys.Activity.Row.Reason, new { reason }));
             }
 
             // Die Ausfallgebühr ist belastet (Kartengarantie, mit eigenem Beleg), nicht bloß fällig; sie steht als Text da, nie in der Betragsspalte, die nur gebuchtes Geld zeigt.
             if (entry.Amount is null && entry.FeeAmount is > 0)
             {
-                rest.Add($"Ausfallgebühr {Eur(entry.FeeAmount.Value, currency)} von der Karte belastet");
+                rest.Add(translator.Translate(TextKeys.Keys.Activity.Row.FeeCharged, new { amount = Eur(entry.FeeAmount.Value, currency) }));
             }
 
             if (entry.UnrefundedDeposit is > 0)
             {
-                rest.Add($"Anzahlung {Eur(entry.UnrefundedDeposit.Value, currency)} nicht erstattet");
+                rest.Add(translator.Translate(TextKeys.Keys.Activity.Row.DepositNotRefunded, new { amount = Eur(entry.UnrefundedDeposit.Value, currency) }));
             }
 
             if (entry.Kind is ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided)
             {
                 rest.Add(Filled(entry.PaymentMethod) ?? "");
-                rest.Add(entry.Kind == ActivityKind.ReceiptVoided ? "" : Receipt(entry.ReceiptNumber));
+                rest.Add(entry.Kind == ActivityKind.ReceiptVoided ? "" : Receipt(entry.ReceiptNumber, translator));
             }
 
             return (head, changes, [.. rest.Where(p => p.Length > 0)]);
         }
 
         /// <summary>Alt → neu des Termins aus dem Wert „Beginn“, „Di 14:00 → Mi 10:30“; am selben Tag steht der Tag nur vorn. <c>null</c>, wenn der Wert fehlt.</summary>
-        private static string? MovedStart(ActivityEntry entry)
+        private static string? MovedStart(ActivityEntry entry, ITranslator translator)
         {
             if (entry.Values.FirstOrDefault(v => v.Label == StartLabel) is not { } value || (string.IsNullOrWhiteSpace(value.Old) && string.IsNullOrWhiteSpace(value.New)))
             {
@@ -362,14 +369,14 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
             if (from.Date == to.Date)
             {
-                return $"{DayTime(from)} → {to:HH:mm}";
+                return $"{DayTime(from, translator)} → {to:HH:mm}";
             }
 
             // Liegen die Tage eine Woche und mehr auseinander, sagt „Di → Di“ nichts; dann stehen die Daten da.
-            return Math.Abs((to.Date - from.Date).Days) >= 7 ? $"{StartText(from)} → {StartText(to)}" : $"{DayTime(from)} → {DayTime(to)}";
+            return Math.Abs((to.Date - from.Date).Days) >= 7 ? $"{StartText(from, translator)} → {StartText(to, translator)}" : $"{DayTime(from, translator)} → {DayTime(to, translator)}";
         }
 
-        private static string DayTime(DateTime value) => $"{Weekdays[(int)value.DayOfWeek]} {value:HH:mm}";
+        private static string DayTime(DateTime value, ITranslator translator) => $"{WeekdayNames.Short(value.DayOfWeek, translator)} {value:HH:mm}";
 
         /// <summary>Der Server schreibt den Beginn in Ortszeit als „19.10.2026 14:00“.</summary>
         private static bool TryParse(string? text, out DateTime value) =>
@@ -396,7 +403,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     public override bool CanSelect => true;
 
-    public override string AccessibleName => IsRelated ? $"{Entry.Text}, gehört zum gewählten Termin" : Entry.Text;
+    public override string AccessibleName => IsRelated ? _translator.Translate(TextKeys.Keys.Activity.Row.Related, new { text = Entry.Text }) : Entry.Text;
 
     public bool IsLate => Entry.LateCancellation == true;
 
@@ -440,7 +447,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 }
 
 /// <summary>Art der Seite: eine Gruppe von Arten, die zusammen an- und abgewählt werden. Schnell-Arten stehen als Chip in der Leiste, alle in der Liste „Alle Arten“.</summary>
-public sealed partial class ActivityKindChip(string label, string tip, IReadOnlyList<ActivityKind> kinds, Action changed, bool quick = false) : ObservableObject
+public sealed partial class ActivityKindChip(string label, string tip, IReadOnlyList<ActivityKind> kinds, Action changed, bool quick = false, ITranslator? translator = null) : ObservableObject
 {
     public string Label { get; } = label;
 
@@ -469,7 +476,7 @@ public sealed partial class ActivityKindChip(string label, string tip, IReadOnly
     /// <summary>Keine Treffer: die Zahl steht gedämpft da, der Chip bleibt sichtbar.</summary>
     public bool IsEmpty => Count == 0;
 
-    public string AccessibleLabel => Count is { } count ? $"{Label}, {count} Treffer" : Label;
+    public string AccessibleLabel => Count is { } count ? (translator ?? Translations.German).Translate(TextKeys.Keys.Activity.KindChip.Hits, new { label = Label, count }) : Label;
 
     partial void OnIsOnChanged(bool value) => changed();
 
@@ -481,13 +488,10 @@ public sealed partial class ActivityKindChip(string label, string tip, IReadOnly
 public sealed record ActivityKindGroup(string Title, IReadOnlyList<ActivityKindChip> Kinds);
 
 /// <summary>Der Filter „Termin“: nur Einträge zu diesem Termin; <c>Label</c> steht im Chip, das Datum vorn, damit ein gekürzter Name es nicht verdeckt („Termin: Mo 19.10., 09:00 · Brigitte Müller“).</summary>
-public sealed record ActivityAppointmentFilter(Guid Id, string Label)
-{
-    private const string Prefix = "Termin: ";
-
-    /// <summary>Was der Chip zeigt: ohne das Wort „Termin“ (das Kalendersymbol steht davor), damit das Datum bei 1100 Breite sichtbar bleibt; Name und Tooltip nennen <see cref="Label"/> ganz.</summary>
-    public string Text => Label.StartsWith(Prefix, StringComparison.Ordinal) ? Label[Prefix.Length..] : Label;
-}
+/// <param name="Id">Der Termin.</param>
+/// <param name="Label">Name und Tooltip des Chips.</param>
+/// <param name="Text">Was der Chip zeigt: ohne das Wort „Termin“ (das Kalendersymbol steht davor), damit das Datum bei 1100 Breite sichtbar bleibt.</param>
+public sealed record ActivityAppointmentFilter(Guid Id, string Label, string Text);
 
 /// <summary>Zeitraum-Chip „Heute“ bis „Zeitraum“.</summary>
 public enum ActivityPeriod
@@ -518,7 +522,7 @@ public sealed record ActivityChannelOption(ActivityChannel? Channel, string Name
 /// Seite „Verlauf“: was im Betrieb passiert ist, neueste zuerst, nach Tagen gruppiert. Filtern, Suchen und Seitenweise rechnet der Server
 /// (<c>GET api/locations/{id}/history</c>); die Seite zeigt nur an. Welche Arten es gibt, folgt den Rechten der Sitzung wie auf dem Server.
 /// </summary>
-public sealed partial class ActivityViewModel : ViewModelBase
+public sealed partial class ActivityViewModel : LocalizedViewModel
 {
     /// <summary>Wartezeit nach dem letzten Tastendruck, bevor die Suche den Server fragt.</summary>
     public static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(300);
@@ -537,7 +541,9 @@ public sealed partial class ActivityViewModel : ViewModelBase
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach „Termin wiederherstellen“.</summary>
     public ToastState Toast { get; }
 
-    public ActivityViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null)
+    public ActivityViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(ReceiptButtonText), nameof(AppointmentTip), nameof(TreatmentHint), nameof(TeamHint),
+            nameof(RestoreHint), nameof(AllKindsLabel), nameof(EmptyText), nameof(AppointmentFilterName), nameof(AppointmentFilterText))
     {
         _api = api;
         _user = user;
@@ -546,10 +552,11 @@ public sealed partial class ActivityViewModel : ViewModelBase
         KindGroups = BuildGroups();
         KindChips = [.. KindGroups.SelectMany(g => g.Kinds)];
         QuickChips = [.. KindChips.Where(c => c.IsQuick)];
-        Channels = [new(null, "Alle Kanäle"), .. new[] { ActivityChannel.Reception, ActivityChannel.Online, ActivityChannel.Assistant, ActivityChannel.Background }
-            .Select(c => new ActivityChannelOption(c, ActivityRow.ChannelName(c)))];
+        Channels = [new(null, T(TextKeys.Keys.Activity.Filter.AllChannels)), .. new[] { ActivityChannel.Reception, ActivityChannel.Online, ActivityChannel.Assistant, ActivityChannel.Background }
+            .Select(c => new ActivityChannelOption(c, ActivityRow.ChannelName(c, Translator)))];
         Channel = Channels[0];
-        People.Add(new ActivityPersonOption(user.Id, $"Ich ({user.DisplayName})"));
+        People.Add(new ActivityPersonOption(null, T(TextKeys.Keys.Activity.Filter.AllPeople)));
+        People.Add(new ActivityPersonOption(user.Id, T(TextKeys.Keys.Activity.Filter.Me, new { name = user.DisplayName })));
         Person = People[0];
     }
 
@@ -573,14 +580,14 @@ public sealed partial class ActivityViewModel : ViewModelBase
     /// <summary>Gewählte Arten, die nicht als Chip sichtbar sind.</summary>
     public int HiddenKindCount => KindChips.Count(c => c.IsOn && !c.IsQuick);
 
-    public string AllKindsLabel => HiddenKindCount > 0 ? $"Alle Arten · {HiddenKindCount} gewählt" : "Alle Arten";
+    public string AllKindsLabel => HiddenKindCount > 0 ? T(TextKeys.Keys.Activity.View.AllKindsLabel, new { hiddenKindCount = HiddenKindCount }) : T(TextKeys.Keys.Activity.View.AllKindsLabel2);
 
     public bool HasHiddenKinds => HiddenKindCount > 0;
 
     public IReadOnlyList<ActivityChannelOption> Channels { get; }
 
     /// <summary>„Alle Personen“ und die Personen, die im Zeitraum etwas getan haben (aus der Antwort des Servers, für jede Rolle).</summary>
-    public ObservableCollection<ActivityPersonOption> People { get; } = [new(null, "Alle Personen")];
+    public ObservableCollection<ActivityPersonOption> People { get; } = [];
 
     /// <summary>Platz der ersten Person aus der Antwort: vor ihr stehen „Alle Personen“ und „Ich (Name)“.</summary>
     private const int FirstOtherPerson = 2;
@@ -644,9 +651,10 @@ public sealed partial class ActivityViewModel : ViewModelBase
     /// <summary>Text des Chips; leer ohne Filter, damit die Bindung nie auf einen leeren Pfad zeigt.</summary>
     public string AppointmentFilterText => AppointmentFilter?.Text ?? (AppointmentDay is { } day ? DayFilterText(day) : "");
 
-    public string AppointmentFilterName => AppointmentFilter is { } filter ? $"{filter.Label} entfernen" : AppointmentDay is { } day ? $"{DayFilterText(day)} entfernen" : "";
+    public string AppointmentFilterName => AppointmentFilter is { } filter ? T(TextKeys.Keys.Activity.Filter.Remove, new { filter = filter.Label })
+        : AppointmentDay is { } day ? T(TextKeys.Keys.Activity.Filter.Remove, new { filter = DayFilterText(day) }) : "";
 
-    private static string DayFilterText(DateOnly day) => $"Termine am {day.ToString("ddd dd.MM.", German)}";
+    private string DayFilterText(DateOnly day) => T(TextKeys.Keys.Activity.Filter.AppointmentDay, new { day = day.ToString("ddd dd.MM.", German) });
 
     public bool HasError => Error is not null;
 
@@ -659,7 +667,7 @@ public sealed partial class ActivityViewModel : ViewModelBase
 
     public bool ShowEmpty => !IsLoading && Error is null && _loaded && Rows.Count == 0;
 
-    public string EmptyText => HasFilter ? "Nichts gefunden." : Period == ActivityPeriod.Today ? "Heute ist noch nichts passiert." : "Im gewählten Zeitraum ist nichts passiert.";
+    public string EmptyText => HasFilter ? T(TextKeys.Keys.Activity.View.EmptyText) : Period == ActivityPeriod.Today ? T(TextKeys.Keys.Activity.View.EmptyText2) : T(TextKeys.Keys.Activity.View.EmptyText3);
 
     /// <summary>Heute ist nichts passiert und kein Filter ist gesetzt: die Maske bietet „Letzte 7 Tage anzeigen“ an.</summary>
     public bool ShowWeekOffer => !HasFilter && Period == ActivityPeriod.Today;
@@ -778,36 +786,40 @@ public sealed partial class ActivityViewModel : ViewModelBase
 
     private IReadOnlyList<ActivityKindGroup> BuildGroups()
     {
-        ActivityKindChip Kind(string label, string tip, bool quick, params ActivityKind[] kinds) => new(label, tip, kinds, OnKindChipChanged, quick);
+        ActivityKindChip Kind(string label, string tip, bool quick, params ActivityKind[] kinds) => new(label, tip, kinds, OnKindChipChanged, quick, Translator);
         var book = _user.Rights.Contains(AccessRight.Book);
         var lead = _user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager;
         List<ActivityKindChip> appointments =
         [
-            Kind("Buchungen", "Neue Termine, gebucht von der Rezeption oder online.", true, ActivityKind.Booked),
-            Kind("Verschoben", "Termine, die auf eine andere Zeit, Person oder einen anderen Raum gelegt wurden.", true, ActivityKind.Moved),
-            Kind("Stornos", "Abgesagte Termine und Stornierungen, die zurückgenommen wurden.", true, ActivityKind.Cancelled, ActivityKind.Restored),
-            Kind(ActivityRow.StatusTitle, "Einchecken, Erledigt, Nicht erschienen und andere Änderungen am Termin.", false, ActivityKind.StatusChanged, ActivityKind.AppointmentChanged),
+            Kind(T(TextKeys.Keys.Activity.Chip.Bookings), T(TextKeys.Keys.Activity.View.KindTip), true, ActivityKind.Booked),
+            Kind(T(TextKeys.Keys.Activity.Chip.Moved), T(TextKeys.Keys.Activity.View.KindTip2), true, ActivityKind.Moved),
+            Kind(T(TextKeys.Keys.Activity.Chip.Cancellations), T(TextKeys.Keys.Activity.View.KindTip3), true, ActivityKind.Cancelled, ActivityKind.Restored),
+            Kind(T(TextKeys.Keys.Activity.Kind.Status), T(TextKeys.Keys.Activity.View.KindTip4), false, ActivityKind.StatusChanged, ActivityKind.AppointmentChanged),
         ];
         List<ActivityKindChip> money = [];
         if (book)
         {
-            appointments.Add(Kind("Anfragen", "Eingegangene Anfragen und was daraus wurde: gebucht, Zeiten vorgeschlagen, erledigt, Antwort freigegeben.", false, ActivityKind.Request));
-            money.Add(Kind("Zahlungen", "Bezahlte Termine, Anzahlungen und stornierte Belege.", true, ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided));
+            appointments.Add(Kind(T(TextKeys.Keys.Activity.Chip.Requests), T(TextKeys.Keys.Activity.View.KindTip5), false, ActivityKind.Request));
+            money.Add(Kind(T(TextKeys.Keys.Activity.Chip.Payments), T(TextKeys.Keys.Activity.View.KindTip6), true, ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided));
         }
 
         List<ActivityKindChip> customers =
         [
-            Kind("Neue Kunden", "Gäste, die neu angelegt wurden.", false, ActivityKind.CustomerCreated),
-            Kind("Kundendaten", "Änderungen an Kontakt, Notiz und Einstellungen eines Gastes.", false, ActivityKind.CustomerChanged),
+            Kind(T(TextKeys.Keys.Activity.View.KindLabel), T(TextKeys.Keys.Activity.View.KindTip7), false, ActivityKind.CustomerCreated),
+            Kind(T(TextKeys.Keys.Activity.Chip.CustomerData), T(TextKeys.Keys.Activity.View.KindTip8), false, ActivityKind.CustomerChanged),
         ];
-        List<ActivityKindChip> operation = [Kind("Behandlungen", "Änderungen an Behandlungen und ihren Preisen.", false, ActivityKind.TreatmentChanged)];
+        List<ActivityKindChip> operation = [Kind(T(TextKeys.Keys.Activity.Chip.Treatments), T(TextKeys.Keys.Activity.View.KindTip9), false, ActivityKind.TreatmentChanged)];
         if (lead)
         {
-            operation.Add(Kind("Dienstplan", "Dienste, die eingetragen, geändert oder gelöscht wurden.", false, ActivityKind.RosterChanged));
-            operation.Add(Kind("Benutzer-Zugänge", "Änderungen an Zugängen, Rollen und Firmendaten.", false, ActivityKind.AccessChanged, ActivityKind.CompanyChanged));
+            operation.Add(Kind(T(TextKeys.Keys.Activity.Chip.Roster), T(TextKeys.Keys.Activity.View.KindTip10), false, ActivityKind.RosterChanged));
+            operation.Add(Kind(T(TextKeys.Keys.Activity.View.KindLabel2), T(TextKeys.Keys.Activity.View.KindTip11), false, ActivityKind.AccessChanged, ActivityKind.CompanyChanged));
         }
 
-        ActivityKindGroup[] groups = [new("Termine", appointments), new("Geld", money), new("Kunden", customers), new("Betrieb", operation)];
+        ActivityKindGroup[] groups =
+        [
+            new(T(TextKeys.Keys.Activity.Group.Appointments), appointments), new(T(TextKeys.Keys.Activity.Group.Money), money),
+            new(T(TextKeys.Keys.Activity.Group.Customers), customers), new(T(TextKeys.Keys.Activity.Group.Operation), operation),
+        ];
         return [.. groups.Where(g => g.Kinds.Count > 0)];
     }
 

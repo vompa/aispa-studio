@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -9,8 +10,6 @@ namespace AispaStudio.Desktop.ViewModels;
 /// </summary>
 public partial class ShellViewModel
 {
-    public const string DemoBarText = "Sie sehen Beispieldaten.";
-
     private readonly IConfirmDialogs? _demoDialogs;
     private readonly Action? _closeApp;
     private readonly bool _runsLocally;
@@ -22,16 +21,13 @@ public partial class ShellViewModel
     public bool ShowDemoBar => IsDemo && User.Rights.Contains(AccessRight.ManageLocation);
 
     /// <summary>Vor dem Löschen: Folge zuerst; im Einzelplatz schließt sich die App danach, am Server beendet sich der Server.</summary>
-    internal ConfirmRequest DeleteDemoRequest => new("Beispieldaten löschen?",
-        "Das Beispiel-Spa mit allen Terminen, Gästen und Belegen ist danach gelöscht und lässt sich nicht wiederherstellen. "
-        + (_runsLocally ? "Ihre eigenen Daten bleiben unberührt. Die App schließt sich danach."
-            : "Die eigenen Daten des Servers bleiben unberührt. Der Server beendet sich danach."),
-        "Löschen");
+    internal ConfirmRequest DeleteDemoRequest => new(T(TextKeys.Keys.Shell.Demo.Confirm.Title),
+        T(_runsLocally ? TextKeys.Keys.Shell.Demo.Confirm.MessageLocal : TextKeys.Keys.Shell.Demo.Confirm.MessageServer),
+        T(TextKeys.Keys.Shell.Demo.Confirm.Delete));
 
     /// <summary>Nach dem Löschen am Server: ohne Entfernen der Einstellung legt der nächste Start neue Beispieldaten an.</summary>
-    internal static ConfirmRequest DemoDeletedOnServer { get; } = new("Beispieldaten gelöscht",
-        "Der Server beendet sich jetzt. Vor dem Neustart AISPA_DEMO entfernen (bei Docker Compose auf false setzen), sonst legt er neue Beispieldaten an.",
-        "", IsDestructive: false, CancelText: "Schließen");
+    internal ConfirmRequest DemoDeletedOnServer => new(T(TextKeys.Keys.Shell.Demo.Deleted.Title), T(TextKeys.Keys.Shell.Demo.Deleted.Message),
+        "", IsDestructive: false, CancelText: T(TextKeys.Keys.Shell.Demo.Deleted.Close));
 
     [RelayCommand]
     private async Task DeleteDemoAsync()
@@ -49,7 +45,7 @@ public partial class ShellViewModel
         var deleted = await _api.DeleteAsync<object>("api/system/demo").ConfigureAwait(true);
         if (!deleted.Ok)
         {
-            Toast = $"Die Beispieldaten ließen sich nicht löschen. {deleted.Error}";
+            Toast = T(TextKeys.Keys.Shell.Demo.DeleteFailed, new { reason = deleted.Error });
             return;
         }
 

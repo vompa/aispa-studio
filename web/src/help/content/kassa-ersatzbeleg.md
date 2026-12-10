@@ -29,7 +29,8 @@ Die Kassa zeigt den Ersatzbeleg mit eigener Nummer, zum Beispiel „Ersatzbeleg 
 
 ![Ersatzbeleg nach dem Bezahlen ohne Verbindung](images/app/kassa-ersatzbeleg.png)
 
-- Nach der Rückfrage „Einchecken und kassieren?“ checkt AISPA Studio einen noch nicht eingecheckten Termin ein. AISPA Studio merkt das Einchecken vor.
+- Nach der Rückfrage „Einchecken und kassieren?“ checkt AISPA Studio einen noch nicht eingecheckten Termin ein. AISPA Studio merkt das Einchecken vor. Beim Hinweis „Ersatzbeleg“ steht dann „Einchecken vorgemerkt“.
+- Nach dem Ersatzbeleg steht der bezahlte Termin oder Eintritt sofort unter „Erledigt“.
 - Trinkgeld wie sonst bei **Trinkgeld** eintragen.
 - Ein Eintritt (Sauna, Ruheraum) kommt mit Personenzahl auf den Ersatzbeleg. Der Preis kommt aus der zuletzt geladenen Liste „Heute abzurechnen“.
 - Kennt die Kassa den Preis nicht, steht „Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt.“ Das passiert zum Beispiel bei einem erst ohne Verbindung gebuchten Eintritt. Dann den Betrag notieren und mit Verbindung kassieren.
@@ -40,7 +41,7 @@ Die Kassa zeigt den Ersatzbeleg mit eigener Nummer, zum Beispiel „Ersatzbeleg 
 - Gutscheine verkaufen oder einlösen, Pakete, Rabatte und Anzahlungen.
 - Das angebundene Kartenterminal und die Sofortüberweisung.
 - Rechnung parken, Beleg stornieren, Rechnung mit Empfänger, Tagesabschluss.
-- Der Barzahlungsrabatt gilt ohne Verbindung nicht.
+- Der Barzahlungsrabatt und der Rabatt aus der Kundenkartei gelten ohne Verbindung nicht. Auch die Nacherfassung zieht sie nicht ab.
 
 ## Offene Ersatzbelege ansehen und noch einmal drucken {#liste}
 
@@ -79,7 +80,7 @@ Stimmt etwas nicht überein, bucht die Kassa nichts. Die App zeigt dann oben „
 
 ## Länger ohne Verbindung {#laenger}
 
-- Fällt die Registrierkasse mehr als 48 Stunden aus, ist in Österreich eine Meldung Pflicht. Die Meldung geht über FinanzOnline.
+- Fällt die Registrierkasse mehr als 48 Stunden aus, ist in Österreich eine Meldung Pflicht. Die Meldung geht ohne unnötigen Aufschub über FinanzOnline, im Allgemeinen längstens binnen einer Woche. Auch das Ende des Ausfalls melden.
 - Die App weist auf die Meldung hin. Ist der älteste Ersatzbeleg über 48 Stunden nicht nacherfasst, zeigt der Hinweis „Keine Verbindung“ zusätzlich „Der älteste Ersatzbeleg ist vom … und seit mehr als 48 Stunden nicht nacherfasst“.
 - Mit Verbindung steht derselbe Satz unter „Beim Abgleich nicht übernommen“. Das gilt, solange ein abgelehnter Ersatzbeleg so lange wartet.
 - Nach der Nacherfassung zeigt die Kassa eine Woche lang „Die Kassa war länger als 48 Stunden nicht erreichbar“. Dabei stehen Beginn und Ende des Ausfalls. Diese beiden Zeitpunkte sind für die Meldung nötig.

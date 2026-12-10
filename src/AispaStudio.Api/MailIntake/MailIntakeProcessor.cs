@@ -1225,7 +1225,7 @@ internal sealed partial class MailIntakeProcessor(
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: UniqueViolation })
         {
             db.ChangeTracker.Clear();
-            await booking.CancelAsync(appointmentId, $"Doppelt übernommene Treatwell-Buchung {reference}", ct);
+            await booking.CancelAsync(appointmentId, $"{SystemCancelReasons.TreatwellDuplicate} {reference}", ct);
             mail.Status = InboundMailStatus.Ignored;
             mail.Note = $"Treatwell-Buchung {reference} ist schon übernommen.";
         }

@@ -111,13 +111,13 @@ public sealed partial class ViewTests
             var items = window.GetVisualDescendants().OfType<MenuItem>().Where(i => i.IsEffectivelyVisible && i.Bounds.Height > 0).Select(i => i.Header as string).ToList();
             Assert.Equal(
             [
-                "Aushang · veröffentlichter Stand", "Drucken …", "Als PDF speichern", "Liste · mit Entwürfen",
-                "Dienstplan der Woche als Excel", "Dienstplan der Woche als CSV", "Abwesenheiten als Excel", "Abwesenheiten als CSV",
+                UiText.T("roster.plan.menuItem.header"), "Drucken …", "Als PDF speichern", "Mit Notizen", UiText.T("roster.plan.menuItem2.header"),
+                UiText.T("roster.plan.rosterExcelItem.header"), UiText.T("roster.plan.rosterCsvItem.header"), "Abwesenheiten als Excel", "Abwesenheiten als CSV",
             ], items);
 
             // Die Gruppenüberschrift ist ein abgeschalteter Eintrag, bleibt aber lesbar (fg-2 auf der Menüfläche, kein halbes Grau).
-            var heading = window.GetVisualDescendants().OfType<MenuItem>().First(i => i.IsEffectivelyVisible && i.Header as string == "Liste · mit Entwürfen");
-            var headingText = heading.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == "Liste · mit Entwürfen");
+            var heading = window.GetVisualDescendants().OfType<MenuItem>().First(i => i.IsEffectivelyVisible && i.Header as string == UiText.T("roster.plan.menuItem2.header"));
+            var headingText = heading.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == UiText.T("roster.plan.menuItem2.header"));
             var headingContrast = Contrast(SolidColor(headingText.Foreground), ColorOf(output, "SurfaceBrush"));
             Assert.True(headingContrast >= 4.5 && heading.Opacity >= 1, $"Gruppenüberschrift {headingContrast:0.00}:1, Deckkraft {heading.Opacity}");
             return team;
@@ -148,14 +148,14 @@ public sealed partial class ViewTests
                 await Pump();
             }
 
-            for (var step = 0; step < 6; step++)
+            for (var step = 0; step < 7; step++)
             {
                 reached.Add((Focused(window) as Control)?.Name);
                 Press(window, PhysicalKey.ArrowDown);
                 await Pump();
             }
 
-            Assert.Equal(["PrintItem", "SavePdfItem", "RosterExcelItem", "RosterCsvItem", "AbsencesExcelItem", "AbsencesCsvItem"], reached);
+            Assert.Equal(["PrintItem", "SavePdfItem", "RosterNotesItem", "RosterExcelItem", "RosterCsvItem", "AbsencesExcelItem", "AbsencesCsvItem"], reached);
 
             Press(window, PhysicalKey.Escape);
             await Pump(Settling);

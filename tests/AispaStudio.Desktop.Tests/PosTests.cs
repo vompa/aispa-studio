@@ -23,6 +23,20 @@ public sealed class PosTests
         .On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", SpaSample.Receipt());
 
     [Fact]
+    public async Task Ohne_Rechnung_steht_kein_Alles_gedeckt_und_Bezahlen_ist_gesperrt()
+    {
+        var pos = new PosViewModel(Api().Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+
+        pos.TipText = "0";
+
+        Assert.Null(pos.Bill);
+        Assert.Equal("", pos.CoverText);
+        Assert.Equal("", pos.ChangeText);
+        Assert.False(pos.CanPay);
+    }
+
+    [Fact]
     public async Task Decommission_retains_open_bill_at_another_register_and_blocks_stale_checkout()
     {
         var first = SpaSample.Register;
@@ -1048,6 +1062,7 @@ public sealed class PosTests
         dialogs.AssertRules();
         var asked = dialogs.Asked[0];
         Assert.Equal(("Empfänger übernehmen?", "Trotzdem übernehmen", "Zurück und prüfen", false), (asked.Title, asked.ConfirmText, asked.CancelText, asked.IsDestructive));
+        Assert.True(asked.FocusCancel);
         Assert.Contains($"{SpaSample.Recipient.Name}\n", asked.Message, StringComparison.Ordinal);
         Assert.EndsWith("UID ATU87654321\n\nDie UID ist nicht geprüft.", asked.Message, StringComparison.Ordinal);
         Assert.Contains("nicht mehr ändern", asked.Message, StringComparison.Ordinal);

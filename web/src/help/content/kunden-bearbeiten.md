@@ -48,8 +48,11 @@ Beim Buchen oder Einchecken fehlen oft noch Angaben zum Gast. Die Kundenkarte mu
 2. Im Terminfenster auf den **Stift** neben dem Namen klicken.
 3. Anrede, Rufname, Pronomen, Titel, Anschrift, Telefon, E-Mail, Geburtstag, Sprache oder Notiz ergänzen.
   Das Formular ist dasselbe wie in der Kundenkarte, mit derselben Prüfung.
+  Das Formular steht im Reiter **Kunde** neben dem Reiter **Termin**.
+  Der Reiter **Termin** zeigt den Termin wieder. Das Formular bleibt mit den Eingaben offen.
+  Der Stift oder der Reiter **Kunde** führt zurück zum Formular.
   Das Terminfenster ist dafür breiter. **Speichern** und **Abbrechen** stehen fest am unteren Rand. Der Kopf mit dem Gast bleibt oben.
-4. **Speichern** klicken. Der Kalender lädt neu und zeigt den Termin mit den neuen Daten (zum Beispiel ♀/♂ und Rufname). **Abbrechen** verwirft die Eingabe.
+4. **Speichern** klicken. Der Kalender lädt neu und zeigt den Termin mit den neuen Daten (zum Beispiel ♀/♂ und Rufname). **Abbrechen** verwirft die Eingabe. Beides führt zurück auf den Reiter **Termin**, das Terminfenster bleibt offen.
 
 ![Kundendaten im Seitenfenster des Kalenders ergänzen](images/app/kalender-kundendaten.png)
 

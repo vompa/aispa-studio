@@ -13,7 +13,7 @@ public sealed partial class ViewTests
         ("Nur Aushang", "Der Eintrag zeigt nur, wer zuständig ist. Die App prüft nichts."),
     ];
 
-    private static readonly string[] TimeActionLabels = ["Schließen", "Ändern", "Verlauf"];
+    private static readonly string[] TimeActionLabels = ["Ändern", "Verlauf"];
 
     [Fact]
     public Task Team_neue_Person_ohne_Namen_meldet_beim_Speichern_den_Fehler_am_Feld_und_setzt_den_Fokus()
@@ -160,7 +160,7 @@ public sealed partial class ViewTests
         Assert.DoesNotContain("AZG", legend.Text);
         Assert.DoesNotContain("small", legend.Classes);
 
-        // 93b: Schließen, Ändern und Verlauf haben die Form eines Knopfes.
+        // 93b: Ändern und Verlauf haben die Form eines Knopfes; geschlossen wird mit dem Kreuz der Seitenleiste (T-212).
         Assert.All(TimeActionLabels, label =>
         {
             var button = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == label);

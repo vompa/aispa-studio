@@ -118,7 +118,7 @@ public sealed partial class ViewTests
 
         var message = Assert.Single(calendar.Messages, m => m.Kind == MessageKind.Closure);
         Assert.Equal("4 Termine in der Schließzeit (Betriebsurlaub, Mo. 19.10. bis Mi. 21.10.).", message.Text);
-        var action = window.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && b.Content as string == "Termine absagen …");
+        var action = window.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && b.Content as string == UiText.T("closures.view.cancelAppointmentsButton.content"));
         Assert.True(action.IsEnabled);
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Schließzeit" && t.IsEffectivelyVisible);
         return calendar;
@@ -132,7 +132,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
 
         Assert.Single(calendar.Messages, m => m.Kind == MessageKind.Closure);
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && b.Content as string == "Termine absagen …");
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && b.Content as string == UiText.T("closures.view.cancelAppointmentsButton.content"));
         return calendar;
     }, ClosureApi(SampleClosure()).On("GET /api/auth/me", Reception()));
 
@@ -145,6 +145,7 @@ public sealed partial class ViewTests
 
         var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();
         Assert.Contains("Ersatztermin suchen", buttons);
+        Assert.Contains("Kein Ersatz gewünscht", buttons);
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Ersatztermin fehlt" && t.IsEffectivelyVisible);
         // Die übrigen Meldungen lassen sich ausblenden, diese nicht: ein „Ausblenden“ weniger als Karten.
         Assert.Equal(calendar.Messages.Count - 1, buttons.Count(b => b == "Ausblenden"));
@@ -387,7 +388,7 @@ public sealed partial class ViewTests
         Assert.Contains("Fehler", headings);
         Assert.Contains("Warnungen", headings);
         Assert.True(calendar.MessagesHaveError);
-        Assert.Equal(2, window.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && b.Content as string == "Termine absagen …"));
+        Assert.Equal(2, window.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && b.Content as string == UiText.T("closures.view.cancelAppointmentsButton.content")));
         return calendar;
     }, Api().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", SpaSample.CalendarDay() with
     {

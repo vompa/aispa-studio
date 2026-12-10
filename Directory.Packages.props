@@ -4,7 +4,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <AspireVersion>17.0.0</AspireVersion>
     <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
-    <AvaloniaVersion>12.1.6</AvaloniaVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
     <WolverineVersion>6.64.1</WolverineVersion>
   </PropertyGroup>
@@ -57,6 +57,10 @@
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Mehrsprachigkeit der Windows-App (ADR 0112), Apache-2.0; die Generatoren nur als Analyzer zur Bauzeit -->
+    <PackageVersion Include="I18Next.Net" Version="2.0.0" />
+    <PackageVersion Include="I18Next.Net.Abstractions" Version="2.0.0" />
+    <PackageVersion Include="I18Next.Net.Generators" Version="2.0.0" />
     <PackageVersion Include="QRCoder" Version="1.8.1" />
     <!-- Setup und Updates der Windows-App (ADR 0104), MIT; dieselbe Fassung wie das Werkzeug vpk in dotnet-tools.json -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
@@ -74,5 +78,10 @@
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.16.0" />
     <PackageVersion Include="Testcontainers.Redis" Version="4.16.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+  <ItemGroup Label="Werkzeuge, nicht ausgeliefert">
+    <!-- Roslyn für tools/I18nMigrateCs (ADR 0112), MIT. Bewusst 5.0.0: Das transitive Pinning setzt die Fassung auch für die
+         ausgelieferte API, die Roslyn 5.0.0 über Wolverine mitbringt (THIRD-PARTY-NOTICES.md); eine neuere Fassung änderte das Produkt. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
   </ItemGroup>
 </Project>

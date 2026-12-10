@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,24 +12,26 @@ namespace AispaStudio.Desktop.ViewModels;
 /// </summary>
 public sealed partial class SendDocumentDialogViewModel : ConfirmDialogViewModel
 {
-    public const string InvalidAddress = "Das ist keine gültige Mailadresse.";
-
-    public const string MissingAddress = "Bitte eine Mailadresse eintragen.";
-
-    public const string MissingSubject = "Bitte einen Betreff eintragen.";
-
     /// <summary>Namen der Felder (<c>x:Name</c>): das erste ungültige Feld bekommt nach „Senden“ den Fokus.</summary>
     public const string ToField = "SendTo";
 
     public const string SubjectField = "SendSubject";
 
-    public SendDocumentDialogViewModel(string documentTitle, DocumentMailDraft draft, Action<ConfirmResult> answer)
-        : base(new ConfirmRequest($"{documentTitle} per Mail senden?", "Der Empfänger bekommt das PDF als Anhang. Betreff und Text lassen sich vorher anpassen.", "Senden", IsDestructive: false), answer)
+    private readonly ITranslator _translator;
+
+    public SendDocumentDialogViewModel(string documentTitle, DocumentMailDraft draft, Action<ConfirmResult> answer, ITranslator? translator = null)
+        : base(Question(documentTitle, translator ?? Translations.German), answer)
     {
+        _translator = translator ?? Translations.German;
         To = draft.To ?? "";
         Subject = draft.Subject;
         Text = draft.Text;
     }
+
+    private static ConfirmRequest Question(string documentTitle, ITranslator translator) => new(
+        translator.Translate(TextKeys.Keys.Document.Send.Title, new { title = documentTitle }),
+        translator.Translate(TextKeys.Keys.Document.Send.Message),
+        translator.Translate(TextKeys.Keys.Document.Send.Confirm), IsDestructive: false);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAddress))]
@@ -50,7 +53,7 @@ public sealed partial class SendDocumentDialogViewModel : ConfirmDialogViewModel
     [ObservableProperty]
     public partial string? SubjectError { get; private set; }
 
-    partial void OnToChanged(string value) => ToError = value.Trim().Length == 0 || IsAddress(value) ? null : InvalidAddress;
+    partial void OnToChanged(string value) => ToError = value.Trim().Length == 0 || IsAddress(value) ? null : _translator.Translate(TextKeys.Keys.Document.Send.InvalidAddress);
 
     partial void OnSubjectChanged(string value) => SubjectError = null;
 
@@ -58,8 +61,8 @@ public sealed partial class SendDocumentDialogViewModel : ConfirmDialogViewModel
     [RelayCommand]
     private void Send()
     {
-        ToError = IsAddress(To) ? null : To.Trim().Length == 0 ? MissingAddress : InvalidAddress;
-        SubjectError = Subject.Trim().Length == 0 ? MissingSubject : null;
+        ToError = IsAddress(To) ? null : To.Trim().Length == 0 ? _translator.Translate(TextKeys.Keys.Document.Send.MissingAddress) : _translator.Translate(TextKeys.Keys.Document.Send.InvalidAddress);
+        SubjectError = Subject.Trim().Length == 0 ? _translator.Translate(TextKeys.Keys.Document.Send.MissingSubject) : null;
         if (ToError is not null || SubjectError is not null)
         {
             RequestFocus(ToError is not null ? ToField : SubjectField);

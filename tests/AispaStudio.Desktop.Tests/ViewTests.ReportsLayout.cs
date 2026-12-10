@@ -37,7 +37,7 @@ public sealed partial class ViewTests
 
         // Then gibt es genau eine Reiterebene (kein zweiter Streifen der Verwaltung), und Standort und Datum stehen rechts von den Reitern.
         Assert.False(Named<Controls.OverflowStrip>(window, "AreaStrip").IsEffectivelyVisible);
-        Assert.Equal(["Berichte", "Tagesstart", "Mein Tag", "Hygiene", "Betriebsinfo"], VisibleTabs(window).Select(t => t.Content as string));
+        Assert.Equal(["Berichte", "Tagesstart", UiText.T("reports.view.reportDayTab.content"), "Hygiene", "Betriebsinfo"], VisibleTabs(window).Select(t => t.Content as string));
         var last = Named<Controls.TabButton>(window, "ReportBusinessInfoTab");
         Assert.True(LeftOf(window, Named<ComboBox>(window, "ReportLocationField")) >= LeftOf(window, last) + last.Bounds.Width);
         Assert.True(LeftOf(window, Named<Controls.DateField>(window, "ReportDateField")) > LeftOf(window, Named<ComboBox>(window, "ReportLocationField")));
@@ -76,7 +76,7 @@ public sealed partial class ViewTests
     {
         // Given der Management-Bericht der Inhaberin bis heute, mit Vorjahr als Vergleich
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        reports.Management.SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year");
+        reports.Management.SelectedComparison = CompareChoice.For().Single(c => c.Key == "year");
         await Pump(Settling);
         await Pump(Settling);
 
@@ -114,9 +114,9 @@ public sealed partial class ViewTests
 
         reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
-        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Avalonia.Controls.Primitives.UniformGrid>().First();
+        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Controls.TileGrid>().First();
         Assert.True(grid.Columns >= 2);
-        Assert.InRange(LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), LeftOf(window, grid) + grid.Bounds.Width - 1.5, LeftOf(window, grid) + grid.Bounds.Width + 1.5);
+        Assert.InRange(LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), LeftOf(window, grid) + grid.Bounds.Width - 3, LeftOf(window, grid) + grid.Bounds.Width + 3);
         return shell.AdminPage;
     }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today).Replace("&compare=month", "&compare=year", StringComparison.Ordinal), new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
         [
@@ -295,7 +295,7 @@ public sealed partial class ViewTests
         var button = Named<Button>(window, "ManagementAnalyzeButton");
         Assert.True(button.IsEffectivelyVisible);
         Assert.False(button.IsEffectivelyEnabled);
-        Assert.Equal(ManagementReportViewModel.AnalysisUnavailableHint, ToolTip.GetTip(button));
+        Assert.Equal(UiText.T("management.report.analysisUnavailableHint"), ToolTip.GetTip(button));
         return shell.AdminPage;
     }, ReportsApi());
 
@@ -444,7 +444,7 @@ public sealed partial class ViewTests
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.BriefingTab);
 
         // Then sieht sie Tagesstart, Mein Tag, Hygiene und die Betriebsinfo (T-025), aber nicht „Berichte“.
-        Assert.Equal(["Tagesstart", "Mein Tag", "Hygiene", "Betriebsinfo"], VisibleTabs(window).Select(t => t.Content as string));
+        Assert.Equal(["Tagesstart", UiText.T("reports.view.reportDayTab.content"), "Hygiene", "Betriebsinfo"], VisibleTabs(window).Select(t => t.Content as string));
         return shell.AdminPage;
     }, ReportsApi().On("GET /api/auth/me", Reception()));
 

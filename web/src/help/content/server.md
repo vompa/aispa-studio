@@ -354,6 +354,17 @@ Diese Werte setzt die Windows-App beim Start der API selbst. Von Hand sind sie n
 
 `Passkeys:ServerDomain`: die Domain, an die Passkeys gebunden sind, zum Beispiel `app.mein-spa.at`. In der Entwicklung ist das `localhost`. Ohne Angabe nimmt der Server die Adresse der Anfrage. Im Echtbetrieb fest eintragen: Passkeys gelten nur für genau diese Domain. Nach einem Wechsel muss jede Person ihren Passkey neu anlegen. Die Einstellung gilt nur im Server-Betrieb. Im Einzelplatz gibt es keine Passkeys.
 
+### Weitere Spas registrieren {#weitere-spas}
+
+Das erste Spa legt die Inhaberin auf der Seite „Anmelden“ mit **Neues Spa registrieren** an. Das geht auf einer leeren Datenbank immer. Weitere Spas auf demselben Server lässt erst der Betreiber zu.
+
+- `Tenancy:AllowSignup`: `true` oder `false`, Standard `false`. Leer gilt als `false`. Jeder andere Wert bricht den Start ab.
+- Mit `false` lehnt der Server jede Registrierung ab, sobald ein Spa angelegt ist.
+- Mit `true` kann jede Person, die den Server erreicht, ohne Anmeldung ein Spa registrieren. Den Wert nach dem Anlegen wieder entfernen.
+- Als Umgebungsvariable heißt der Schlüssel `Tenancy__AllowSignup`. Mit `compose.https.yaml` reicht `AISPA_ALLOW_SIGNUP=true` in der Datei `.env`.
+- `compose.yaml` allein läuft in der Entwicklung und setzt den Wert auf `true`.
+- Die Einstellung gilt nur im Server-Betrieb. Im Einzelplatz gibt es die Registrierung nicht.
+
 ## Mailversand {#mail}
 
 Über diesen Zugang gehen alle Mails des Servers: Anmeldecodes, Buchungsbestätigungen, Erinnerungen und Antworten der Terminannahme. Erinnerungen und Antworten der Terminannahme gehen so, solange das Spa kein eigenes Postfach verbunden hat.

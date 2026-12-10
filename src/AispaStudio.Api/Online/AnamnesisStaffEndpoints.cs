@@ -30,11 +30,21 @@ internal static class AnamnesisStaffEndpoints
         var write = group.MapGroup("").RequirePermission(AccessRight.Book);
         var health = group.MapGroup("").RequirePermission(AccessRight.ViewHealthData);
 
-        health.MapGet("", async Task<Results<Ok<AnamnesisRecordDto>, NotFound>> (
+        health.MapGet("", async Task<Results<Ok<AnamnesisRecordDto>, NotFound, ValidationProblem>> (
                 Guid customerId, Guid? appointmentId, ClaimsPrincipal principal, AispaDbContext db, AnamnesisStore anamnesis, HealthAccessLog log,
                 CancellationToken ct) =>
             {
-                if (!await CustomerExistsAsync(db, customerId, ct) || await anamnesis.LatestAsync(customerId, ct) is not { } record)
+                if (!await CustomerExistsAsync(db, customerId, ct))
+                {
+                    return TypedResults.NotFound();
+                }
+
+                if (await PlaceholderProblemAsync(db, appointmentId, ct) is { } problem)
+                {
+                    return problem;
+                }
+
+                if (await anamnesis.LatestAsync(customerId, ct) is not { } record)
                 {
                     return TypedResults.NotFound();
                 }
@@ -211,23 +221,24 @@ internal static class AnamnesisStaffEndpoints
             .WithSummary("Fotografierter Bogen mit dem Vorschlag der KI; unsichere Felder sind markiert.");
 
         health.MapGet("/scans/{scanId:guid}/image", async Task<Results<FileContentHttpResult, NotFound>> (
-                Guid customerId, Guid scanId, AispaDbContext db, OnlineDbContext store, HealthDataProtector protector, HttpContext http,
-                CancellationToken ct) =>
+                Guid customerId, Guid scanId, ClaimsPrincipal principal, AispaDbContext db, OnlineDbContext store, HealthDataProtector protector,
+                HttpContext http, HealthAccessLog log, CancellationToken ct) =>
             {
                 if (await FindScanAsync(db, store, customerId, scanId, ct) is not { } scan)
                 {
                     return TypedResults.NotFound();
                 }
 
+                await log.WriteAsync(principal, customerId, scan.AppointmentId, HealthAccessPurpose.Scan, ct);
                 http.Response.Headers.CacheControl = "no-store";
                 return TypedResults.File(protector.UnprotectBytes(scan.Image, scan.Id, AnamnesisScanData.ImageContext), scan.ContentType);
             })
             .WithName("GetAnamnesisScanImage")
-            .WithSummary("Das Foto des Papierbogens (zum Vergleichen beim Prüfen).");
+            .WithSummary("Das Foto des Papierbogens (zum Vergleichen beim Prüfen); der Abruf wird protokolliert.");
 
         health.MapPost("/scans/{scanId:guid}/confirm", async Task<Results<Ok<AnamnesisRecordDto>, NotFound, ProblemHttpResult, ValidationProblem>> (
                 Guid customerId, Guid scanId, AnamnesisScanConfirmation input, ClaimsPrincipal principal, AispaDbContext db,
-                OnlineDbContext store, AnamnesisStore anamnesis, CancellationToken ct) =>
+                OnlineDbContext store, AnamnesisStore anamnesis, HealthAccessLog log, CancellationToken ct) =>
             {
                 if (await FindScanAsync(db, store, customerId, scanId, ct, tracking: true) is not { } scan)
                 {
@@ -239,6 +250,12 @@ internal static class AnamnesisStaffEndpoints
                     return Conflict(scan.Status == AnamnesisScanStatus.Confirmed
                         ? "Dieser Bogen ist schon übernommen."
                         : "Die KI liest den Bogen noch. Bitte gleich noch einmal versuchen.");
+                }
+
+                // Nach „Namen nachtragen“ gehört der Termin des Fotos einer anderen Person.
+                if ((await CheckAsync(db, customerId, scan.AppointmentId, ct)).Problem is { } problem)
+                {
+                    return problem;
                 }
 
                 var answers = input.Answers ?? [];
@@ -257,10 +274,13 @@ internal static class AnamnesisStaffEndpoints
                 scan.RecordId = recordId;
                 scan.ConfirmedBy = principal.FindFirstValue(ClaimTypes.NameIdentifier);
                 await store.SaveChangesAsync(ct);
-                return TypedResults.Ok((await anamnesis.LatestAsync(customerId, ct))!);
+                var record = (await anamnesis.LatestAsync(customerId, ct))!;
+                await log.WriteAsync(principal, customerId, scan.AppointmentId, HealthAccessPurpose.Anamnesis, ct);
+                return TypedResults.Ok(record);
             })
             .WithName("ConfirmAnamnesisScan")
-            .WithSummary("Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten.");
+            .WithSummary("Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. "
+                + "Die Antwort enthält den Bogen; der Abruf wird protokolliert.");
 
         health.MapDelete("/scans/{scanId:guid}", async Task<Results<NoContent, NotFound, ProblemHttpResult>> (
                 Guid customerId, Guid scanId, AispaDbContext db, OnlineDbContext store, CancellationToken ct) =>
@@ -292,7 +312,7 @@ internal static class AnamnesisStaffEndpoints
     private static Task<bool> CustomerExistsAsync(AispaDbContext db, Guid customerId, CancellationToken ct) =>
         db.Customers.AnyAsync(c => c.Id == customerId, ct);
 
-    /// <summary>Kunde gehört zum Unternehmen, und ein angegebener Termin gehört zum Kunden.</summary>
+    /// <summary>Kunde gehört zum Unternehmen, und ein angegebener Termin gehört zum Kunden und hat schon eine Person.</summary>
     private static async Task<(bool NotFound, ValidationProblem? Problem)> CheckAsync(
         AispaDbContext db, Guid customerId, Guid? appointmentId, CancellationToken ct)
     {
@@ -303,12 +323,23 @@ internal static class AnamnesisStaffEndpoints
 
         if (appointmentId is { } id && !await db.Appointments.AnyAsync(a => a.Id == id && a.CustomerId == customerId, ct))
         {
-            var errors = new Errors();
-            errors.Add("AppointmentId", "Dieser Termin gehört nicht zu diesem Kunden.");
-            return (false, errors.Problem());
+            return (false, AppointmentProblem("Dieser Termin gehört nicht zu diesem Kunden."));
         }
 
-        return (false, null);
+        return (false, await PlaceholderProblemAsync(db, appointmentId, ct));
+    }
+
+    /// <summary>Ein Gast ohne Namen ist noch keine Person: zu seinem Termin gibt es keinen Bogen, auch nicht den der buchenden Person.</summary>
+    private static async Task<ValidationProblem?> PlaceholderProblemAsync(AispaDbContext db, Guid? appointmentId, CancellationToken ct) =>
+        appointmentId is { } id && await db.Appointments.AnyAsync(a => a.Id == id && a.PlaceholderGuest != null, ct)
+            ? AppointmentProblem("Erst den Namen nachtragen.")
+            : null;
+
+    private static ValidationProblem AppointmentProblem(string message)
+    {
+        var errors = new Errors();
+        errors.Add("AppointmentId", message);
+        return errors.Problem();
     }
 
     private static ProblemHttpResult Conflict(string detail) =>

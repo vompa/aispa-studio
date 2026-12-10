@@ -183,7 +183,7 @@ public sealed class DocumentActionsTests
         var route = $"GET /api/reports/locations/{location.Id}/management";
         var range = "?from=2026-10-01&until=2026-10-31";
         var api = new StubApi().On(route + range, new ManagementReportDto(location.Id, from, until, [], [], [], [], [], [], false))
-            .OnFile(route + "/pdf" + range, Pdf, "Bericht.pdf");
+            .OnFile(route + "/pdf" + range + "&benchmark=false", Pdf, "Bericht.pdf");
         var reports = new ReportsViewModel(api.Client(), TestData.Owner(), TimeProvider.System);
         reports.Management.SetRange(from, until);
         return reports;
@@ -220,6 +220,17 @@ public sealed class DocumentActionsTests
         Assert.Equal(Pdf, files.Saved?.Content);
         Assert.Equal(["Gespeichert: Rechnung-K1-142.pdf"], toasts);
         Assert.Null(model.Error);
+    }
+
+    [Fact]
+    public async Task Gespeichert_nennt_den_gewaehlten_statt_des_vorgeschlagenen_Dateinamens()
+    {
+        var toasts = new List<string>();
+        var model = Model(Api(), toasts: toasts, files: new RecordingFileSaver { LastSavedPath = Path.Combine("Export", "Mai.pdf") });
+
+        await model.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Gespeichert: Mai.pdf"], toasts);
     }
 
     [Fact]
@@ -373,7 +384,7 @@ public sealed class DocumentActionsTests
     {
         var toasts = new List<string>();
 
-        await Model(Api(), printer: new FakePrinter(WindowsPrintDialogPrinter.NoPrinter), toasts: toasts).PrintCommand.ExecuteAsync(null);
+        await Model(Api(), printer: new FakePrinter(UiText.T("document.print.noPrinter")), toasts: toasts).PrintCommand.ExecuteAsync(null);
 
         Assert.Equal(["Kein Drucker eingerichtet"], toasts);
     }
@@ -395,8 +406,10 @@ public sealed class DocumentActionsTests
         Assert.False(model.HasError);
     }
 
-    private sealed class RecordingFileSaver : IFileSaver
+    private sealed class RecordingFileSaver : IFileSaver, IReportsSavedPath
     {
+        public string? LastSavedPath { get; init; }
+
         public bool Answer { get; init; } = true;
 
         public (string Name, string Type, IReadOnlyList<string> Patterns, byte[] Content)? Saved { get; private set; }

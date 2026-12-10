@@ -7,8 +7,8 @@ namespace AispaStudio.Api.Reporting;
 
 /// <summary>
 /// Management-Bericht als PDF (T-095, Paket D2), A4 hoch nach docs/gestaltung/dokumente.md. Liest nur das <see cref="ManagementReportDocument"/> und rechnet nichts:
-/// Seite 1 Titel, Zeitraum, KI-Kurzfassung mit Hinweis (wenn gewählt), Warnungen und die Kennzahlen je Gruppe mit Vergleich und Veränderung; danach der Verlauf als
-/// waagrechte Balken und die übrigen Abschnitte als Tabellen in der Reihenfolge des Berichtskerns. Ab fünf Spalten stehen die Zeilen in der kleinen Schrift; damit passt
+/// Seite 1 Titel, Zeitraum, „Das fällt auf“, KI-Kurzfassung mit Hinweis (wenn gewählt), Warnungen und die Kennzahlen je Gruppe mit Vergleich und Veränderung; danach der Verlauf als
+/// waagrechte Balken und die übrigen Abschnitte als Tabellen in der Reihenfolge des Berichtskerns, die langen Listen am Ende. Ab fünf Spalten stehen die Zeilen in der kleinen Schrift; damit passt
 /// jede Tabelle des Berichts (höchstens sieben Spalten) auf A4 hoch.
 /// </summary>
 internal static class ManagementReportPdf
@@ -24,6 +24,12 @@ internal static class ManagementReportPdf
         var pdf = new DocumentBuilder(PaperFormat.A4Portrait, document.Header)
             .Title(Title(document))
             .Paragraph($"{document.Period}, verglichen mit {document.Comparison}", muted: true);
+        foreach (var insights in document.Texts.Where(t => t.Heading == ManagementReportDocument.InsightsName))
+        {
+            pdf.Heading(insights.Heading);
+            insights.Lines.ToList().ForEach(line => pdf.Paragraph(line));
+        }
+
         foreach (var ai in document.Texts.Where(t => t.AiNotice is not null))
         {
             pdf.Heading(ai.Heading);
@@ -43,7 +49,7 @@ internal static class ManagementReportPdf
             KpiGroups(pdf, overview);
         }
 
-        foreach (var section in document.Sections.Where(s => s != overview))
+        foreach (var section in document.PrintSections().Where(s => s != overview))
         {
             if (section.Name == TrendName)
             {
@@ -55,7 +61,7 @@ internal static class ManagementReportPdf
             }
         }
 
-        foreach (var notes in document.Texts.Where(t => t.AiNotice is null && t.Heading != ManagementReportDocument.AlertsName))
+        foreach (var notes in document.Texts.Where(t => t.AiNotice is null && t.Heading is not (ManagementReportDocument.AlertsName or ManagementReportDocument.InsightsName)))
         {
             pdf.Heading(notes.Heading);
             notes.Lines.ToList().ForEach(line => pdf.Paragraph(line, muted: true));
@@ -183,7 +189,7 @@ internal static class ManagementReportPdf
         _ => Convert.ToString(value, German) ?? "",
     };
 
-    /// <summary>Veränderung mit Vorzeichen: „+1.234,50“, „-3,0“ (Bindestrich, weil die Schrift in WinAnsi kein Minuszeichen hat); ohne Vergleich leer.</summary>
+    /// <summary>Veränderung mit Vorzeichen: „+1.234,50“, „-3,0“ (mit Bindestrich als Minus); ohne Vergleich leer.</summary>
     internal static string Signed(object? value)
     {
         if (value is null)

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -27,8 +28,8 @@ public partial class CalendarViewModel
         ApplySeries(result);
         var others = result.Changed.Count - 1;
         ShowToast(created
-            ? others == 1 ? "Serie angelegt, 1 weiterer Termin gebucht" : $"Serie angelegt, {others} weitere Termine gebucht"
-            : result.Changed.Count == 1 ? "1 Termin storniert, Serie beendet" : $"{result.Changed.Count} Termine storniert, Serie beendet");
+            ? others == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast22) : T(TextKeys.Keys.Calendar.View.ShowToast23, new { others })
+            : result.Changed.Count == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast24) : T(TextKeys.Keys.Calendar.Series.Cancelled, new { count = result.Changed.Count }));
         WarnAboutFailed(result);
         await Task.CompletedTask.ConfigureAwait(true);
     }
@@ -42,6 +43,6 @@ public partial class CalendarViewModel
         }
 
         var days = string.Join(", ", result.Failed.Select(f => $"{DayLayout.ShortDay(DateOnly.FromDateTime(DayLayout.Local(f.Start, _zone)))} ({f.Reason})"));
-        ShowProblem("Nicht alle Termine frei", $"Nicht frei: {days}", isError: false);
+        ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle18), T(TextKeys.Keys.Calendar.View.ShowProblemMessage3, new { days }), isError: false);
     }
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -12,7 +13,7 @@ public partial class CustomersViewModel
 
     /// <summary>Hinweis im Kopf der Karte, z. B. „Anonymisiert am 10.11.2026“.</summary>
     public string? AnonymizedNotice => Selected?.DeletedAt is { } at
-        ? $"Anonymisiert am {DayLayout.Local(at, time.LocalTimeZone).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}"
+        ? T(TextKeys.Keys.Customers.Anonymize.Notice, new { date = DayLayout.Local(at, time.LocalTimeZone).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) })
         : null;
 
     /// <summary>Der Menüeintrag „Gast anonymisieren …“; der Server prüft dieselbe Ebene (403).</summary>
@@ -27,10 +28,9 @@ public partial class CustomersViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Gast anonymisieren?",
-            $"Name, Kontaktdaten, Notizen, Anamnese und Online-Zugang von {customer.InHouseName} werden endgültig gelöscht. "
-            + "Termine und Belege bleiben als „Gelöschter Gast“ erhalten. Das lässt sich nicht rückgängig machen.",
-            "Endgültig anonymisieren")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text),
+            T(TextKeys.Keys.Customers.Anonymize.Message, new { name = customer.InHouseName }),
+            T(TextKeys.Keys.Customers.View.Text2))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

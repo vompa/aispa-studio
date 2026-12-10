@@ -193,6 +193,20 @@ public sealed class BusinessAnswerTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Antworten_mit_Krankenstand_gehen_nicht_an_das_Modell()
+    {
+        var model = new ScriptedModel((_, _) => JsonSerializer.Serialize(new { text = "Erfunden." }));
+        var phraser = new ModelAnswerPhraser(model, NullLogger<ModelAnswerPhraser>.Instance);
+        var inText = Blocks.Answer(BusinessTopic.PersonAvailable, "Lena ist nicht im Dienst: Krankenstand.", "Dienstplan");
+        var inTable = Blocks.Answer(BusinessTopic.PersonAvailable, "Die Woche von Lena:", "Dienstplan",
+            Blocks.Table(["Tag", "Dienst"], [["Montag", "Krankenstand"]]));
+
+        Assert.Null(await phraser.PhraseAsync(inText, "Ist Lena da?", Ct));
+        Assert.Null(await phraser.PhraseAsync(inTable, "Ist Lena da?", Ct));
+        Assert.Empty(model.Calls);
+    }
+
+    [Fact]
     public async Task Antwortet_das_Modell_nicht_bleibt_es_bei_den_Regeln_und_beim_Satz_aus_den_Daten()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

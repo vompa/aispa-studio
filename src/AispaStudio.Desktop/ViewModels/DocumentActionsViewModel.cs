@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,19 +13,19 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <paramref name="PrintedPath"/>: Pfad, an den die App ein POST schickt, sobald der Druckdialog offen ist, damit der Druck als Vermerk dokumentiert ist (Gutschein, Gutscheinliste; ADR 0101).
 /// </summary>
 public sealed record DocumentSource(string Title, string PdfPath, string? SendPath = null, bool IsAllowed = true, string? DisabledHint = null,
-    string? AlternativePdfPath = null, string AlternativeLabel = "PDF im Bon-Format speichern", string PrintLabel = "Drucken", string? PrintedPath = null);
+    string? AlternativePdfPath = null, string? AlternativeLabel = null, string? PrintLabel = null, string? PrintedPath = null);
 
 /// <summary>
 /// Der Knopfblock „Drucken · PDF speichern · Per Mail senden“ (ADR 0092): lädt das PDF von der API, speichert es über den Dialog des Fensters mit dem Dateinamen
 /// der API, öffnet dafür den Druckdialog von Windows (ADR 0101) oder sendet es nach einer Rückfrage mit Adresse, Betreff und Text (<see cref="SendDocumentDialogViewModel"/>).
 /// Erfolge sagt die Maske als Toast, Fehler stehen unter den Knöpfen. Der Server rechnet, die App zeigt: Inhalt, Dateiname und Mailtext kommen von der API.
 /// </summary>
-public sealed partial class DocumentActionsViewModel(DocumentSource source, IAispaApi api, IConfirmDialogs? dialogs, IDocumentPrinter? printer = null)
-    : ObservableObject, ISavesFiles
+public sealed partial class DocumentActionsViewModel(DocumentSource source, IAispaApi api, IConfirmDialogs? dialogs, IDocumentPrinter? printer = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(AlternativeLabel), nameof(PrintLabel), nameof(DisabledHint)), ISavesFiles
 {
-    public const string FileTypeName = "PDF-Datei";
+    private string FileTypeName => T(TextKeys.Keys.Document.Actions.FileType);
 
-    private readonly IDocumentPrinter _printer = printer ?? new WindowsPrintDialogPrinter();
+    private readonly IDocumentPrinter _printer = printer ?? new WindowsPrintDialogPrinter(translator);
 
     public DocumentSource Source => source;
 
@@ -42,11 +43,11 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
 
     public bool HasAlternative => source.AlternativePdfPath is not null;
 
-    public string AlternativeLabel => source.AlternativeLabel;
+    public string AlternativeLabel => source.AlternativeLabel ?? T(TextKeys.Keys.Document.Actions.SaveReceiptFormat);
 
-    public string PrintLabel => source.PrintLabel;
+    public string PrintLabel => source.PrintLabel ?? T(TextKeys.Keys.Document.Actions.Print);
 
-    public string? DisabledHint => source.IsAllowed ? null : source.DisabledHint ?? "Dafür fehlt das Recht.";
+    public string? DisabledHint => source.IsAllowed ? null : source.DisabledHint ?? T(TextKeys.Keys.Document.Actions.MissingRight);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PrintCommand), nameof(SaveCommand), nameof(SaveAlternativeCommand), nameof(SendCommand))]
@@ -79,11 +80,11 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
         }
 
         // Windows meldet nicht, ob danach gedruckt oder abgebrochen wird; der Vermerk gilt dem geöffneten Dialog (ADR 0101).
-        ShowToast?.Invoke(problem ?? "Druckdialog geöffnet");
+        ShowToast?.Invoke(problem ?? T(TextKeys.Keys.Document.Actions.PrintDialogOpen));
         if (problem is null && source.PrintedPath is { } printedPath)
         {
             var noted = await api.PostAsync<object>(printedPath, null).ConfigureAwait(true);
-            Error = noted.Ok ? null : $"Der Druck wurde nicht vermerkt: {noted.Error}";
+            Error = noted.Ok ? null : T(TextKeys.Keys.Document.Actions.PrintNotNoted, new { error = noted.Error });
         }
     }
 
@@ -105,12 +106,12 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
         {
             if (await Files.SaveAsync(NameOf(file), FileTypeName, ["*.pdf"], file.Content).ConfigureAwait(true))
             {
-                ShowToast?.Invoke($"Gespeichert: {NameOf(file)}");
+                ShowToast?.Invoke(T(TextKeys.Keys.Document.Actions.Saved, new { file = Files.SavedName(NameOf(file)) }));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = $"Nicht gespeichert: {e.Message}";
+            Error = T(TextKeys.Keys.Document.Actions.NotSaved, new { error = e.Message });
         }
     }
 
@@ -129,12 +130,12 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
             var draft = await api.GetAsync<DocumentMailDraft>(path).ConfigureAwait(true);
             if (draft.Value is null)
             {
-                Error = draft.Error ?? "Die Vorbelegung der Mail kam nicht an.";
+                Error = draft.Error ?? T(TextKeys.Keys.Document.Actions.DraftMissing);
                 return;
             }
 
             SendDocumentDialogViewModel? dialog = null;
-            var answer = await dialogs.ShowAsync(reply => dialog = new SendDocumentDialogViewModel(source.Title, draft.Value, reply)).ConfigureAwait(true);
+            var answer = await dialogs.ShowAsync(reply => dialog = new SendDocumentDialogViewModel(source.Title, draft.Value, reply, Translator)).ConfigureAwait(true);
             if (!answer.IsConfirmed || dialog is null)
             {
                 return;
@@ -144,7 +145,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
             var sent = await api.PostAsync<object>(path, new SendDocumentRequest(to, dialog.Subject.Trim(), dialog.Text)).ConfigureAwait(true);
             if (sent.Ok)
             {
-                ShowToast?.Invoke($"Gesendet an {to}");
+                ShowToast?.Invoke(T(TextKeys.Keys.Document.Actions.SentTo, new { to }));
                 Sent?.Invoke();
             }
             else
@@ -179,7 +180,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
             var result = await api.GetFileAsync(path).ConfigureAwait(true);
             if (result.Value is null)
             {
-                Error = result.Error ?? "Das Dokument kam nicht an.";
+                Error = result.Error ?? T(TextKeys.Keys.Document.Actions.DocumentMissing);
             }
 
             return result.Value;

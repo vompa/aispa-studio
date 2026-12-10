@@ -8,6 +8,11 @@ namespace AispaStudio.Api.Assistant.Answers;
 /// </summary>
 internal sealed class BusinessAnswers(IEnumerable<IAnswerGiver> givers, FieldGaps gaps)
 {
+    /// <summary>Freie Suche für Fragen ohne erkannte Absicht: erst Betriebsinformationen, dann Material; null, wenn es nichts Lesbares gibt.</summary>
+    public async Task<AssistantBlock?> TryFreeSearchAsync(string text, AnswerContext context, CancellationToken ct) =>
+        await givers.OfType<BusinessContactAnswers>().Single().TryFreeSearchAsync(text, context, ct)
+        ?? await givers.OfType<StockAnswers>().Single().TryFreeSearchAsync(text, context, ct);
+
     private readonly Dictionary<BusinessTopic, IAnswerGiver> _byTopic = givers.SelectMany(g => g.Topics.Select(t => (Topic: t, Giver: g)))
         .ToDictionary(x => x.Topic, x => x.Giver);
 

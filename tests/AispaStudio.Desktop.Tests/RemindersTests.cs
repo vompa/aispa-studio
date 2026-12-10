@@ -20,6 +20,14 @@ public sealed class RemindersTests
 
     internal static readonly DispatchSummaryDto Summary = new(30, new DispatchKindSummaryDto(34, 0, 2), new DispatchKindSummaryDto(12, 1, 0));
 
+    [Fact]
+    public void Given_die_WhatsApp_Vorlage_When_die_Platzhalter_erklaert_werden_Then_stehen_die_doppelten_Klammern_woertlich_da()
+    {
+        var reminders = new RemindersViewModel(Api().Client(), TimeZoneInfo.Utc);
+
+        Assert.Equal("Platzhalter der Vorlage: {{1}} Vorname, {{2}} Behandlung, {{3}} Datum und Uhrzeit, {{4}} Standort, {{5}} Link zum Termin.", reminders.TemplatePlaceholders);
+    }
+
     internal static StubApi Api() => new StubApi()
         .On("GET /api/reminders/settings", Day)
         .OnJson("PUT /api/reminders/settings", body => JsonSerializer.Deserialize<ReminderSettingsDto>(body!, ApiClient.Json)!)
@@ -160,7 +168,7 @@ public sealed class RemindersTests
         var reminders = await Loaded(Api());
         Assert.False(reminders.IsWhatsApp);
 
-        reminders.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+        reminders.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
 
         Assert.True(reminders.IsWhatsApp);
         Assert.Equal("de", reminders.WhatsAppLanguage);
@@ -244,7 +252,7 @@ public sealed class RemindersTests
         var api = Api();
         var reminders = await Loaded(api);
 
-        reminders.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+        reminders.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
         Assert.False(await reminders.SaveChangesAsync());
 
         Assert.Equal("Für WhatsApp braucht es eine freigegebene Vorlage.", reminders.TemplateError);

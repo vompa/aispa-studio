@@ -67,7 +67,7 @@ public sealed partial class SetupWizardTests
         var api = Api(progress).On(ReadinessRoute, null, HttpStatusCode.InternalServerError);
         var wizard = await OpenAsync(api);
 
-        Assert.Equal(SetupWizardViewModel.ReadinessNotLoaded, wizard.ReadinessError);
+        Assert.Equal("Die Bereitschaft wurde nicht geladen.", wizard.ReadinessError);
         Assert.False(wizard.IsReady);
         Assert.False(wizard.IsBusy);
 

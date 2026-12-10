@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RemindersView"
              x:DataType="vm:RemindersViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -13,49 +14,49 @@
   <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
     <ScrollViewer x:Name="MainScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="20" Margin="0,0,16,16" MaxWidth="720" HorizontalAlignment="Left">
-        <ui:InfoBar Severity="Error" Title="Erinnerungen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Lade Einstellungen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T reminders.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T reminders.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T reminders.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
 
         <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
           <!-- Terminerinnerungen -->
           <Border x:Name="ReminderCard" Classes="card" Padding="20" IsVisible="{Binding RemindersOn}">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Terminerinnerungen" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T reminders.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="erinnerungen" Section="terminerinnerungen" />
               </Grid>
               <TextBlock Classes="muted" TextWrapping="Wrap"
-                         Text="Gäste bekommen vor dem Termin eine Erinnerung mit Link zum Ansehen oder Absagen. Das ist keine Werbung und braucht keine Einwilligung." />
-              <CheckBox x:Name="EnabledField" Content="Erinnerungen verschicken" IsChecked="{Binding Enabled}" />
+                         Text="{loc:T reminders.view.textBlock3.text}" />
+              <CheckBox x:Name="EnabledField" Content="{loc:T reminders.view.enabledField.content}" IsChecked="{Binding Enabled}" />
               <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                <ui:FormField Label="Erste Erinnerung (Stunden)" Help="So viele Stunden vor dem Termin, 0 = keine.">
+                <ui:FormField Label="{loc:T reminders.view.formField.label}" Help="{loc:T reminders.view.formField.help}">
                   <ui:NumberField x:Name="FirstHoursField" Value="{Binding FirstHours}" Minimum="0" Maximum="168" Width="200" HorizontalAlignment="Left" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Zweite Erinnerung (Stunden)" Help="So viele Stunden vor dem Termin, 0 = keine." Error="{Binding SecondHoursError}">
+                <ui:FormField Grid.Column="1" Label="{loc:T reminders.view.formField2.label}" Help="{loc:T reminders.view.formField2.help}" Error="{Binding SecondHoursError}">
                   <ui:NumberField x:Name="SecondHoursField" Value="{Binding SecondHours}" Minimum="0" Maximum="168" Width="200" HorizontalAlignment="Left" />
                 </ui:FormField>
-                <ui:FormField Grid.Row="1" Label="Kanal">
-                  <ComboBox x:Name="ChannelField" ItemsSource="{x:Static vm:RemindersViewModel.Channels}" SelectedItem="{Binding Channel}" HorizontalAlignment="Stretch" />
+                <ui:FormField Grid.Row="1" Label="{loc:T reminders.view.formField3.label}">
+                  <ComboBox x:Name="ChannelField" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </Grid>
 
               <!-- WhatsApp-Vorlage, nur für WhatsApp -->
               <StackPanel Spacing="8" IsVisible="{Binding IsWhatsApp}">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Vorlage für WhatsApp" Classes="h3" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:T reminders.view.textBlock4.text}" Classes="h3" VerticalAlignment="Center" />
                   <ui:HelpButton Grid.Column="1" Topic="erinnerungen" Section="whatsapp-vorlage" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                  <ui:FormField Label="WhatsApp-Vorlage" Help="Bei Meta der Name, bei Twilio die Content-SID." IsRequired="True" Error="{Binding TemplateError}">
+                  <ui:FormField Label="{loc:T reminders.view.formField4.label}" Help="{loc:T reminders.view.formField3.help}" IsRequired="True" Error="{Binding TemplateError}">
                     <TextBox x:Name="TemplateField" Text="{Binding WhatsAppTemplate}" />
                   </ui:FormField>
-                  <ui:FormField Grid.Column="1" Label="Sprache der Vorlage" IsRequired="True" Error="{Binding LanguageError}">
+                  <ui:FormField Grid.Column="1" Label="{loc:T reminders.view.formField5.label}" IsRequired="True" Error="{Binding LanguageError}">
                     <TextBox x:Name="LanguageField" Text="{Binding WhatsAppLanguage}" />
                   </ui:FormField>
                 </Grid>
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Platzhalter der Vorlage: {{1}} Vorname, {{2}} Behandlung, {{3}} Datum und Uhrzeit, {{4}} Standort, {{5}} Link zum Termin." />
+                           Text="{Binding TemplatePlaceholders}" />
               </StackPanel>
 
               <Border Classes="divider" />
@@ -66,8 +67,8 @@
                     <TextBlock Text="{Binding ReminderFailed}" />
                   </Border>
                 </StackPanel>
-                <Button x:Name="ReminderLogButton" Grid.Column="1" Content="Versandprotokoll" Command="{Binding OpenReminderLogCommand}"
-                        AutomationProperties.Name="Versandprotokoll der Terminerinnerungen öffnen" />
+                <Button x:Name="ReminderLogButton" Grid.Column="1" Content="{loc:T reminders.view.reminderLogButton.content}" Command="{Binding OpenReminderLogCommand}"
+                        AutomationProperties.Name="{loc:T reminders.view.reminderLogButton.automationName}" />
               </Grid>
             </StackPanel>
           </Border>
@@ -76,34 +77,34 @@
           <Border x:Name="RebookCard" Classes="card" Padding="20" IsVisible="{Binding RebookingOn}">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
-                <TextBlock Text="Wiederbuchungs-Hinweise" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T reminders.view.textBlock5.text}" Classes="h2" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Classes="pill warn" VerticalAlignment="Center">
-                  <TextBlock Text="Werbung, nur mit Einwilligung" />
+                  <TextBlock Text="{loc:T reminders.view.textBlock6.text}" />
                 </Border>
                 <ui:HelpButton Grid.Column="3" Topic="erinnerungen" Section="naechste-behandlung" />
               </Grid>
               <TextBlock Classes="muted" TextWrapping="Wrap"
-                         Text="Gäste bekommen nach dem Abstand ohne neuen Termin eine Mail mit Buchungslink." />
-              <CheckBox x:Name="RebookEnabledField" Content="Wiederbuchungs-Hinweise verschicken" IsChecked="{Binding RebookEnabled}" />
+                         Text="{loc:T reminders.view.textBlock7.text}" />
+              <CheckBox x:Name="RebookEnabledField" Content="{loc:T reminders.view.rebookEnabledField.content}" IsChecked="{Binding RebookEnabled}" />
 
               <StackPanel Spacing="4">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Hinweis nach" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:T reminders.view.textBlock8.text}" VerticalAlignment="Center" />
                   <ui:NumberField x:Name="DefaultDaysField" Value="{Binding RebookDefaultDays}" Minimum="7" Maximum="730" Width="100"
-                                  AutomationProperties.Name="Standardabstand in Tagen" />
-                  <TextBlock Text="Tagen ohne neuen Termin" VerticalAlignment="Center" />
+                                  AutomationProperties.Name="{loc:T reminders.view.defaultDaysField.automationName}" />
+                  <TextBlock Text="{loc:T reminders.view.textBlock9.text}" VerticalAlignment="Center" />
                 </StackPanel>
-                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Zwischen 7 und 730 Tage. Leer: nur die Ausnahmen unten bekommen einen Hinweis." />
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T reminders.view.textBlock10.text}" />
               </StackPanel>
 
               <!-- Ausnahmen vom Standard: eine Kategorie oder eine Behandlung; Tage leer heißen kein Hinweis -->
               <StackPanel Spacing="8">
-                <TextBlock Text="Ausnahmen" Classes="label" />
+                <TextBlock Text="{loc:T reminders.view.textBlock11.text}" Classes="label" />
                 <Border x:Name="ExceptionTable" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" IsVisible="{Binding HasExceptions}">
                   <StackPanel>
                     <Grid ColumnDefinitions="*,200,32" Margin="12,8">
-                      <TextBlock Text="Ausnahme" Classes="label" />
-                      <TextBlock Grid.Column="1" Text="Abstand" Classes="label" />
+                      <TextBlock Text="{loc:T reminders.view.textBlock12.text}" Classes="label" />
+                      <TextBlock Grid.Column="1" Text="{loc:T reminders.view.textBlock13.text}" Classes="label" />
                     </Grid>
                     <ItemsControl x:Name="ExceptionList" ItemsSource="{Binding Exceptions}">
                       <ItemsControl.ItemTemplate>
@@ -114,11 +115,11 @@
                               <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                                 <ui:NumberField Value="{Binding Days}" Minimum="7" Maximum="730" Width="90" AutomationProperties.Name="{Binding DaysName}" />
-                                <TextBlock Text="Tage" VerticalAlignment="Center" IsVisible="{Binding !HasNoHint}" />
-                                <TextBlock Text="kein Hinweis" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding HasNoHint}" />
+                                <TextBlock Text="{loc:T reminders.view.textBlock14.text}" VerticalAlignment="Center" IsVisible="{Binding !HasNoHint}" />
+                                <TextBlock Text="{loc:T reminders.view.textBlock15.text}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding HasNoHint}" />
                               </StackPanel>
                               <Button Grid.Column="2" Classes="ghost icon" Command="{Binding RemoveCommand}" AutomationProperties.Name="{Binding RemoveName}"
-                                      ToolTip.Tip="Ausnahme entfernen">
+                                      ToolTip.Tip="{loc:T reminders.view.button.toolTip}">
                                 <ui:Icon Data="{x:Static ui:Icons.Close}" Width="14" Height="14" />
                               </Button>
                             </Grid>
@@ -129,10 +130,10 @@
                   </StackPanel>
                 </Border>
                 <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasExceptions}"
-                           Text="Keine Ausnahmen: alle Behandlungen folgen dem Standard." />
-                <ComboBox x:Name="AddExceptionField" ItemsSource="{Binding ExceptionChoices}" SelectedItem="{Binding NewException}" PlaceholderText="+ Ausnahme"
+                           Text="{loc:T reminders.view.textBlock16.text}" />
+                <ComboBox x:Name="AddExceptionField" ItemsSource="{Binding ExceptionChoices}" SelectedItem="{Binding NewException}" PlaceholderText="{loc:T reminders.view.addExceptionField.placeholderText}"
                           IsVisible="{Binding HasExceptionChoices}" HorizontalAlignment="Left" MinWidth="240" MaxDropDownHeight="320"
-                          AutomationProperties.Name="Ausnahme hinzufügen" />
+                          AutomationProperties.Name="{loc:T reminders.view.addExceptionField.automationName}" />
               </StackPanel>
 
               <Border Classes="divider" />
@@ -143,8 +144,8 @@
                     <TextBlock Text="{Binding RebookFailed}" />
                   </Border>
                 </StackPanel>
-                <Button x:Name="RebookLogButton" Grid.Column="1" Content="Versandprotokoll" Command="{Binding OpenRebookLogCommand}"
-                        AutomationProperties.Name="Versandprotokoll der Wiederbuchungs-Hinweise öffnen" />
+                <Button x:Name="RebookLogButton" Grid.Column="1" Content="{loc:T reminders.view.rebookLogButton.content}" Command="{Binding OpenRebookLogCommand}"
+                        AutomationProperties.Name="{loc:T reminders.view.rebookLogButton.automationName}" />
               </Grid>
             </StackPanel>
           </Border>
@@ -153,21 +154,21 @@
     </ScrollViewer>
 
     <StackPanel Grid.Row="1" Spacing="12" MaxWidth="720" HorizontalAlignment="Left" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T reminders.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T reminders.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
     </StackPanel>
 
     <!-- Versandprotokoll als Seitenleiste (Brief 5.12): Terminerinnerungen und Wiederbuchungs-Hinweise in einer Liste -->
-    <ui:SidePanel Grid.Column="1" Grid.RowSpan="2" x:Name="LogPanel" Title="Versandprotokoll" IsOpen="{Binding Log.IsOpen, Mode=TwoWay}">
+    <ui:SidePanel Grid.Column="1" Grid.RowSpan="2" x:Name="LogPanel" Title="{loc:T reminders.view.logPanel.title}" IsOpen="{Binding Log.IsOpen, Mode=TwoWay}">
       <ui:SidePanel.HeaderAction>
         <ui:HelpButton Topic="erinnerungen" Section="versandprotokoll" Margin="0,0,4,0" VerticalAlignment="Center" />
       </ui:SidePanel.HeaderAction>
       <ui:SidePanel.Body>
         <Grid RowDefinitions="Auto,*">
           <StackPanel Margin="20,12,20,8" Spacing="12">
-            <ListBox x:Name="LogFilters" Classes="chips" ItemsSource="{x:Static vm:DispatchLogViewModel.Filters}" SelectedItem="{Binding Log.SelectedFilter}"
-                     AutomationProperties.Name="Art der Nachrichten">
+            <ListBox x:Name="LogFilters" Classes="chips" ItemsSource="{Binding Log.Filters}" SelectedItem="{Binding Log.SelectedFilter}"
+                     AutomationProperties.Name="{loc:T reminders.view.logFilters.automationName}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:DispatchFilterOption">
                   <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
@@ -185,18 +186,18 @@
               </ListBox.ItemTemplate>
             </ListBox>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <ui:FormField Label="Zeitraum">
-                <ComboBox x:Name="LogPeriod" ItemsSource="{x:Static vm:DispatchLogViewModel.Periods}" SelectedItem="{Binding Log.Period}" HorizontalAlignment="Stretch" />
+              <ui:FormField Label="{loc:T reminders.view.formField6.label}">
+                <ComboBox x:Name="LogPeriod" ItemsSource="{Binding Log.Periods}" SelectedItem="{Binding Log.Period}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:ExportButton x:Name="LogExportButton" Grid.Column="1" DataContext="{Binding Log.Export}" VerticalAlignment="Bottom" />
             </Grid>
-            <ui:InfoBar Severity="Error" Title="Nicht geladen" Message="{Binding Log.Error}" IsVisible="{Binding Log.HasError}"
-                        ActionText="Erneut laden" ActionCommand="{Binding Log.LoadCommand}" />
+            <ui:InfoBar Severity="Error" Title="{loc:T reminders.view.infoBar3.title}" Message="{Binding Log.Error}" IsVisible="{Binding Log.HasError}"
+                        ActionText="{loc:T reminders.view.infoBar3.actionText}" ActionCommand="{Binding Log.LoadCommand}" />
             <TextBlock Text="{Binding Log.ExportStatus}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding Log.ExportStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <ScrollViewer Grid.Row="1" x:Name="LogScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="20,0,20,16">
-              <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding !Log.IsLoaded}" />
+              <TextBlock Text="{loc:T reminders.view.textBlock17.text}" Classes="muted" IsVisible="{Binding !Log.IsLoaded}" />
               <TextBlock x:Name="LogEmpty" Text="{Binding Log.EmptyText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Log.ShowEmpty}" />
               <ItemsControl x:Name="LogList" ItemsSource="{Binding Log.Rows}">
                 <ItemsControl.ItemTemplate>
@@ -227,6 +228,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <TextBlock x:Name="LogTruncatedHint" Text="{Binding Log.TruncatedHint}" Classes="muted small" TextWrapping="Wrap" Margin="0,8,0,0"
+                         IsVisible="{Binding Log.TruncatedHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </ScrollViewer>
         </Grid>

@@ -29,6 +29,8 @@ Lagerorte pflegen dürfen Inhaber, Manager und Standortleitung an ihren Standort
 3. **Name**, **Art** und bei Bedarf **Raum**, **Beschreibung** und **Mindestmengen** eintragen.
 4. Auf **Speichern** klicken. Unten erscheint kurz „Gespeichert“.
 
+Liste und Formular rollen getrennt. Der Knopf **Speichern** bleibt dabei sichtbar.
+
 **Verwerfen** nimmt ungespeicherte Änderungen zurück. Der nächste Abschnitt zeigt das Entfernen eines Lagerorts.
 
 ## Lagerort entfernen {#entfernen}

@@ -69,6 +69,8 @@ Die Antworten auf diese Fragen stehen fest. Die Antworten kommen aus den Einstel
 
 Die KI erkennt nur, was gemeint ist. Höchstens formuliert sie den Satz um. Die KI rechnet nichts und erfindet nichts. Jede Antwort nennt ihre **Quelle**, zum Beispiel „Quelle: Öffnungszeiten des Standorts Wien Innere Stadt“. Die Fragen gelten dem Standort, der zuletzt im Kalender gewählt war.
 
+Nennt eine Antwort einen Krankenstand, formuliert die KI die Antwort nie um. Die Antwort geht dafür nicht an ein Sprachmodell.
+
 **Standort**: „Wie lange haben wir heute offen?“, „Haben wir am Samstag offen?“, „Wann sperren wir morgen zu?“, „Was sind unsere Öffnungszeiten?“
 
 - „Ist am 1. November offen?“, „Sind wir im Jänner geschlossen?“: Die Antwort kommt aus den [Schließzeiten](hilfe:schliesszeiten). An einem Tag mit Betriebsurlaub steht „geschlossen: Betriebsurlaub bis 2.1.“.
@@ -91,7 +93,7 @@ Die KI erkennt nur, was gemeint ist. Höchstens formuliert sie den Satz um. Die 
 - „Historie Christian Steiner“ zeigt den nächsten Termin und die letzten zehn Besuche. Dazu kommt, wie oft der Gast im letzten Jahr nicht erschienen ist oder abgesagt hat.
 - In der Antwort zur Historie öffnet die erste Zeile die Kundenkarte. Darunter stehen passende Hilfethemen.
 - „Hat sie noch einen Gutschein?“, „Offene Rechnung Frau Moser“ und „Welchen Rabatt hat Herr Steiner?“ nennen Wertgutscheine mit Restwert und Pakete mit offenen Einheiten. Diese Antworten nennen auch offene Rechnungen, Anzahlungen und den Kundenrabatt. Diese Angaben sieht nur, wer an der Kassa arbeiten darf.
-- „Hat Herr Steiner den Fragebogen ausgefüllt?“ nennt den Stand der Anamnese (der Gesundheitsfragebogen des Gastes): ausgefüllt, abgelaufen oder kein Fragebogen. Wer Gesundheitsdaten sehen darf, sieht dazu die Hinweise als Stichwort, etwa „Allergie angegeben“.
+- „Hat Herr Steiner den Fragebogen ausgefüllt?“ nennt den Stand der Anamnese (der Gesundheitsfragebogen des Gastes): ausgefüllt, abgelaufen oder kein Fragebogen. Wer Gesundheitsdaten sehen darf, sieht dazu die Hinweise als Stichwort, etwa „Allergie angegeben“. Liest der Assistent dafür den Bogen, protokolliert AISPA Studio den Abruf. Die Leitung sieht den Abruf in der [Abrufliste](hilfe:kalender-termin-anamnese#abrufe). Diese Antworten des Assistenten formuliert die KI nie um. Die Antworten gehen dafür nicht an ein Sprachmodell.
 - Der Assistent ordnet dem Gast einen Wertgutschein zu, den ein Beleg des Gastes verkauft hat. Das gilt auch, wenn der Gutschein auf einem Beleg des Gastes eingelöst ist.
 
 **Termine und Absagen**:
@@ -153,6 +155,8 @@ Der Assistent beantwortet auch Fragen nach Kontakten des Betriebs. Die Antworten
 - Passt ein Eintrag, steht er mit allen Angaben da. Passen mehrere Einträge, bis zu zehn, zeigt eine Tabelle Bezeichnung, Firma, Ansprechperson und Telefon.
 - **Kopieren** legt die Angaben in die Zwischenablage. **Betriebsinformationen öffnen** führt zur Seite mit allen Einträgen.
 - Der Assistent nennt Einträge der Stufe **Leitung** nur diesen Rollen: Inhaber, Manager, Standortleitung und Backoffice. Wer diese Einträge nicht lesen darf und sonst nichts findet, bekommt „Dafür fehlt die Berechtigung“.
+- Auch ein einzelnes Wort wie „Einbruch“ genügt, wenn es in den Betriebsinformationen steht: in Bezeichnung, Firma, Ansprechperson, Zuständigkeit, Deckung, Versicherer oder Notizen. Steht dort nichts Lesbares, sucht er wie bisher im Handbuch.
+- Ein einzelnes Wort findet auch Material des Standorts, nach Bezeichnung, Lieferantennummer oder Code. Die Antwort nennt den Bestand. Das sehen alle mit dem Recht „Kalender ansehen“.
 - Ist nichts Passendes eingetragen, steht „Dazu ist nichts hinterlegt“. Wer die Einträge verwalten darf, kommt mit dem Knopf direkt zur Seite.
 - Diese Antworten formuliert die KI nie um. Nummern und Namen stehen genau so da, wie sie eingetragen sind. Nummern und Namen gehen nicht an ein Sprachmodell.
 
@@ -213,7 +217,7 @@ Manche Antworten zeigt der Assistent als **kurzen Satz mit der Zahl** und darunt
 
 ### Unvollständig: Angaben ergänzen {#unvollstaendig}
 
-Fehlen dem Spa Angaben zum Thema, hängt der Assistent an die Antwort den Abschnitt **Unvollständig**. Ein Beispiel ist „Unvollständig: Anreise fehlt beim Standort Wien Innere Stadt.“ Darunter steht, wo die Angabe steht, zum Beispiel „Zu ergänzen unter Stammdaten › Standorte › Anreise und Parkplätze“. „Stammdaten“ sind die festen Angaben des Betriebs.
+Fehlen dem Spa Angaben zum Thema, hängt der Assistent an die Antwort den Abschnitt **Unvollständig**. Ein Beispiel ist „Unvollständig: Anreise fehlt beim Standort Wien Innere Stadt.“ Darunter steht, wo die Angabe steht, zum Beispiel „Zu ergänzen unter Verwaltung › Betrieb › Standorte & Räume › Anreise und Parkplätze“. Der Pfad nennt Gruppe und Abschnitt der Verwaltung, bei mehreren Bereichen auch den Bereich.
 
 Das gilt für diese Themen aus den Einstellungen:
 
@@ -326,7 +330,7 @@ Wo eine KI etwas ausgibt, steht davor die Pille **KI**. Das gilt an diesen Stell
 - im Posteingang bei „Erkannt von der KI“, „Wer ist das?“, den freien Zeiten und dem Antwortentwurf
 - bei „Was tun?“ in einer Meldung
 
-Auf dem runden Knopf „KI und Hilfe“ steht ebenfalls „KI“.
+Der runde Knopf „KI und Hilfe“ zeigt nur das AISPA-Zeichen. Der Tooltip nennt „KI und Hilfe“.
 
 Unter jeder KI-Ausgabe stehen drei Dinge:
 

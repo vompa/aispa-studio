@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -47,14 +48,14 @@ public sealed partial class CompanionViewModel
     public Func<AssistantSuggestion, Task>? OrderRequested { get; set; }
 
     /// <summary>Was ein Klick auf den Auftrag öffnet (Tooltip des Knopfs); <c>null</c> für Vorschläge, die keine Aufträge sind.</summary>
-    private static string? OrderAction(AssistantSuggestionKind kind) => kind switch
+    private string? OrderAction(AssistantSuggestionKind kind) => kind switch
     {
-        AssistantSuggestionKind.NewAppointment => "Öffnet „Neuer Termin“ vorausgefüllt; gebucht wird erst mit „Termin buchen“",
-        AssistantSuggestionKind.MoveAppointment => "Öffnet „Verschieben“ im Termin; verschoben wird erst mit „Verschieben“",
-        AssistantSuggestionKind.CancelAppointment => "Öffnet die Rückfrage zum Stornieren; storniert wird erst mit „Stornieren“",
-        AssistantSuggestionKind.SendQuestionnaire => "Öffnet den Termin mit dem Abschnitt „Anamnese“",
-        AssistantSuggestionKind.OfferWaitlist => "Zeigt die freien Zeiten zum Wunsch auf der Warteliste",
-        AssistantSuggestionKind.OpenBill => "Öffnet die Rechnung in der Kassa",
+        AssistantSuggestionKind.NewAppointment => T(TextKeys.Keys.Companion.Order.NewAppointment),
+        AssistantSuggestionKind.MoveAppointment => T(TextKeys.Keys.Companion.Order.MoveAppointment),
+        AssistantSuggestionKind.CancelAppointment => T(TextKeys.Keys.Companion.Order.CancelAppointment),
+        AssistantSuggestionKind.SendQuestionnaire => T(TextKeys.Keys.Companion.Order.SendQuestionnaire),
+        AssistantSuggestionKind.OfferWaitlist => T(TextKeys.Keys.Companion.Order.OfferWaitlist),
+        AssistantSuggestionKind.OpenBill => T(TextKeys.Keys.Companion.Order.OpenBill),
         _ => null,
     };
 
@@ -67,15 +68,15 @@ public sealed partial class CompanionViewModel
         .Select(s => s.Kind switch
         {
             AssistantSuggestionKind.BookSlot when CanBook && s is { LocationId: not null, TreatmentId: not null, Start: not null } =>
-                new CompanionSuggestion(s, "Buchen …"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.Book)),
             AssistantSuggestionKind.OpenCustomer when s.CustomerId is not null && CustomerRequested is not null =>
-                new CompanionSuggestion(s, "Kunde öffnen"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.OpenCustomer)),
             AssistantSuggestionKind.OpenAppointment when s.AppointmentId is not null && AppointmentRequested is not null =>
-                new CompanionSuggestion(s, "Im Kalender zeigen"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.ShowInCalendar)),
             AssistantSuggestionKind.ShowCustomerAppointments when s.CustomerId is not null && CustomerAppointmentsRequested is not null =>
-                new CompanionSuggestion(s, "Alle Termine zeigen"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.ShowAllAppointments)),
             AssistantSuggestionKind.SearchFreeTime when CanBook && FreeTimeRequested is not null =>
-                new CompanionSuggestion(s, "Suche öffnen"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.OpenSearch)),
             _ when CanBook && OrderRequested is not null && OrderAction(s.Kind) is { } action => new CompanionSuggestion(s, action),
             _ => null,
         })
@@ -117,7 +118,7 @@ public sealed partial class CompanionViewModel
         {
             search.Customer = customer;
             NewGuest = null;
-        }, () => NewGuest = null);
+        }, () => NewGuest = null, Translator);
     }
 
     /// <summary>„Gebucht: …“ nach erfolgreicher Buchung.</summary>
@@ -161,15 +162,15 @@ public sealed partial class CompanionViewModel
     public CompanionAction? HelpAction => FirstHelp?.Topic switch
     {
         "kalender-freie-zeit-suchen" when CanBook && FreeTimeRequested is { } search =>
-            new CompanionAction("Jetzt suchen", "Öffnet „Freie Zeit suchen“ im Kalender", () => search(new FreeTimePrefill(), null)),
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel), T(TextKeys.Keys.Companion.View.CompanionActionTip), () => search(new FreeTimePrefill(), null)),
         "kalender-ki-anfrage" when CanBook && RequestRequested is { } request =>
-            new CompanionAction("Wunsch eintippen", "Öffnet „Wunsch eintippen“ im Kalender", () =>
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel2), T(TextKeys.Keys.Companion.View.CompanionActionTip2), () =>
             {
                 request();
                 return Task.CompletedTask;
             }),
         "kalender-warteliste" when WaitlistRequested is { } waitlist =>
-            new CompanionAction("Warteliste öffnen", "Öffnet die Warteliste im Kalender", () =>
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel3), T(TextKeys.Keys.Companion.View.CompanionActionTip3), () =>
             {
                 waitlist();
                 return Task.CompletedTask;
@@ -208,7 +209,7 @@ public sealed partial class CompanionViewModel
         {
             if (Guest is { } search)
             {
-                search.Error = "Bitte einen Gast wählen.";
+                search.Error = T(TextKeys.Keys.Companion.View.Error);
                 FocusRequested?.Invoke(GuestField);
             }
 
@@ -232,7 +233,7 @@ public sealed partial class CompanionViewModel
                     return;
                 }
 
-                BookedText = $"Gebucht: {slot.Label} für {$"{customer.FirstName} {customer.LastName}".Trim()}.";
+                BookedText = T(TextKeys.Keys.Companion.Suggestion.Booked, new { slot = slot.Label, name = $"{customer.FirstName} {customer.LastName}".Trim() });
                 Pick = null;
                 Guest = null;
                 Booked?.Invoke(booked);
@@ -240,10 +241,10 @@ public sealed partial class CompanionViewModel
             else if (generation == _generation)
             {
                 Error = result.Status == 0
-                    ? "Ohne Verbindung wird nicht gebucht. Bitte im Kalender buchen oder später noch einmal fragen."
+                    ? T(TextKeys.Keys.Companion.View.Error2)
                     : result.Rejection is { StaffRule: true } rule
-                        ? $"{rule.Message} Trotzdem buchen geht im Kalender."
-                        : "Diese Zeit ist inzwischen vergeben. Bitte die Frage noch einmal stellen.";
+                        ? T(TextKeys.Keys.Companion.View.Error3, new { message = rule.Message })
+                        : T(TextKeys.Keys.Companion.View.Error4);
             }
         }
         finally

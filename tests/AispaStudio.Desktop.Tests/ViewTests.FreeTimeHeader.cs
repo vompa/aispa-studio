@@ -43,7 +43,7 @@ public sealed partial class ViewTests
         Assert.True(calendar.HandleKey(Avalonia.Input.Key.N, Avalonia.Input.KeyModifiers.Control));
         await Pump();
         Assert.True(calendar.FreeTime!.HasLanguages);
-        Assert.False(ShowsText(window, "Sprache des Gastes"));
+        Assert.False(ShowsText(window, UiText.T("free.time.freeTimeLanguageLabel.text")));
         return calendar;
     });
 }

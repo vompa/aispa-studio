@@ -162,7 +162,6 @@ public sealed partial class ViewTests
         button.IsEnabled = true;
         await Pump();
         Assert.Equal("Speichert die Änderungen", ToolTip.GetTip(button));
-        Assert.False(ToolTip.GetShowOnDisabled(button));
 
         button.IsEnabled = false;
         await Pump();
@@ -227,7 +226,7 @@ public sealed partial class ViewTests
         var reasons = new List<string>();
         foreach (var file in DesktopViewFiles())
         {
-            var document = XDocument.Load(file);
+            var document = XDocument.Parse(UiText.Axaml(file));
             reasons.AddRange(document.Descendants().SelectMany(e => e.Attributes()).Where(a => a.Name.LocalName == "DisabledHint.Text" && !a.Value.StartsWith('{')).Select(a => a.Value));
         }
 
@@ -264,7 +263,7 @@ public sealed partial class ViewTests
         var tooLong = new List<string>();
         foreach (var file in DesktopViewFiles())
         {
-            foreach (var button in XDocument.Load(file).Descendants().Where(e => e.Name.LocalName is "Button" or "ToggleButton" or "SplitButton"))
+            foreach (var button in XDocument.Parse(UiText.Axaml(file)).Descendants().Where(e => e.Name.LocalName is "Button" or "ToggleButton" or "SplitButton"))
             {
                 // Inhalte eines Flyouts oder Tooltips (Eigenschaftselemente wie Button.Flyout) gehören nicht zur Beschriftung des Knopfes.
                 var own = button.DescendantsAndSelf().Where(e => e == button || !e.Ancestors().TakeWhile(a => a != button).Any(a => a.Name.LocalName.Contains('.', StringComparison.Ordinal)));

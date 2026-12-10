@@ -14,7 +14,305 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
-Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
+### T-286 – Listen schneiden nichts mehr still ab
+Start: Windows-App mit Beispieldaten, als Inhaberin; Verwaltung, Lager, Standort Wien, Bewegungen, Zeitraum 30 Tage.
+1. Den Zeitraum unverändert lassen.
+Expected: Unter der Liste steht „1.000 von … Bewegungen. Zeitraum enger wählen.“
+2. Als Lagerort „Schrank Raum Lavendel“ wählen.
+Expected: Die Bewegungen dieses Lagerorts erscheinen; die Liste ist nicht leer.
+Closes: Aufgabe T-286
+Result: ☑
+
+### T-284 – Gutschein suchen an der Kassa
+Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa, eine offene Rechnung eines Gastes mit Gutscheinen, Zahlungszeile „Gutschein“.
+1. In der Zahlungszeile **Gutschein suchen** wählen.
+Expected: Die Leiste öffnet rechts, der Fokus steht im Suchfeld; die Gutscheine des Gastes der Rechnung stehen oben.
+2. Drei Zeichen eines Codes, danach den Namen der Käuferin eingeben.
+Expected: Treffer mit nur vier sichtbaren Zeichen des Codes, Zähler „n von m“; abgelaufene tragen ein Kennzeichen.
+3. Einen Treffer mit **Übernehmen** wählen.
+Expected: Die Leiste schließt, der vollständige Code steht ungekürzt im Feld, Restwert und Betrag erscheinen.
+4. Die Leiste erneut öffnen und Esc drücken.
+Expected: Die Leiste schließt, der Fokus kehrt zurück.
+Closes: Aufgabe T-284
+Result: ☑ 09.12.2026 per Computersteuerung, Schrift „Groß“ und „Sehr groß“. Nicht gesehen: Treffer des Rechnungsgastes, abgelaufener Treffer, mehr als 25 Treffer, Fehlerfall.
+
+Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe), T-188 (Anonymisieren behält die Vermerke „Kein Ersatz gewünscht“; durch Test gedeckt), T-190 (keine Auskunft als PDF für anonymisierte Gäste; durch Test gedeckt), T-191 (Absagen zur Warteliste stehen in der Auskunft; durch Test gedeckt), T-195 (zwei gleichzeitige erste Registrierungen auf leerer Datenbank ergeben nur ein Spa; von Hand nicht treffsicher auszulösen, durch Test gedeckt), T-200 (Avalonia 12.2.1; keine gewollte sichtbare Änderung; Build und Desktop-Suite, Ergebnis im PR-Protokoll), T-199 (Sperre gegen neue feste Oberflächentexte; nur Tests und Doku), T-202 (Schriftwerte nur auf dem Oberflächen-Thread; unter Windows unverändert, durch Test gedeckt), T-220 (Doku nachgezogen, ADR 0116; nur Doku), T-225 (Berechtigungsprüfung am Standort; durch Test gedeckt), T-226 (Sperren in der PIN-Sitzung am Empfangsgerät; durch Test gedeckt), T-246 (Personalverwaltung und Empfangsgerät in der PIN-Sitzung gesperrt; durch Test gedeckt), T-229 (Prüfung der PostgreSQL-Hauptversion im Paketbau und beim Start; eine abweichende Version lässt sich ohne zweites Paket nicht von Hand herstellen, durch Test gedeckt), T-230 (Wiederherstellen legt eine nicht startende Datenbank beiseite; ein beschädigter Datenordner lässt sich nicht gezielt von Hand herstellen, durch Test gedeckt), T-231 (Stand vor dem Update im Einzelplatz; ein echtes Update mit neuer Fassung lässt sich von Hand nicht auslösen, durch Test gedeckt), T-232 (ältere App an neuerer Datenbank startet nicht; eine neuere Datenbank lässt sich nur mit einem zweiten App-Stand von Hand herstellen, durch Test gedeckt), T-234 (Sicherungen: 14 Tage plus erste Sicherung jedes Monats; eine Aufbewahrung über Monate lässt sich von Hand nicht herstellen, durch Test gedeckt), T-233 (Hilfe nennt die Zugänge, die nach dem Wiederherstellen neu einzutragen sind; nur Texte). Assistent findet freie Wörter in den Betriebsinformationen (T-238, 06.12.2026), von den API-Tests abgedeckt; freie Suche findet auch Material (T-243, 06.12.2026), von den API-Tests abgedeckt (nur der Abbruch bei „Kosmetik“ im laufenden Programm bleibt zu beobachten). T-247 (Antworten des Assistenten zur Anamnese gehen nicht mehr zum Umformulieren an die KI, 08.12.2026; nur mit Claude-Schlüssel sichtbar, durch Test gedeckt). T-248 (drei veraltete Ansichtstests an T-242 und T-245 angepasst, 08.12.2026; nur Tests und Doku). T-250 (Krankenstand geht nicht mehr an die KI, 08.12.2026; nur mit Claude-Schlüssel sichtbar, durch Test gedeckt).
+
+### T-252 – Export und Import nach einem Seitenwechsel
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin.
+1. **Kunden** öffnen, zu **Kalender** wechseln, zurück zu **Kunden**, **Exportieren** wählen.
+Expected: Der Speicherdialog erscheint; nach dem Speichern nennt eine Meldung die Datei.
+2. Ebenso **Kunden importieren …**, im Kalender **Terminliste exportieren …** und auf der Kundenkarte **Daten als Datei (JSON)**.
+Expected: Jedes Mal erscheint der Dateidialog.
+3. Nach einem Seitenwechsel in einem Termin-Panel die Telefonnummer des Gasts kopieren.
+Expected: Die Nummer liegt in der Zwischenablage.
+4. Beim Import bis Schritt 3 gehen und **Esc** drücken.
+Expected: Der Dialog schließt.
+Closes: Aufgabe T-252 (E1, C3, E2)
+Result: ☑ teils — Schritte 1, 2, 4 gesehen (Speicherdialog, Dateidialog, Esc im Import); Schritt 3 nicht geprüft
+
+### T-254 – PDFs und Management-Bericht
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein Gast heißt „Marić“.
+1. Einen Beleg mit diesem Gast als Rechnung mit Empfänger über einen Gutschein als PDF speichern.
+Expected: Der Name steht mit ć da, die Befristung „Einzulösen bis …“ steht beim Gutschein, Beträge ab 1.000 tragen den Punkt.
+2. **Berichte**, Management-Bericht ohne das Häkchen **Mit anderen Spas vergleichen** als PDF speichern, dann mit Häkchen.
+Expected: Ohne Häkchen kein Vergleich, mit Häkchen schon. „Das fällt auf“ steht nach Titel und Zeitraum, „Letzter Besuch“ ist gefüllt, kein Wort ist mitten umbrochen.
+3. Beim Speichern einen eigenen Dateinamen vergeben.
+Expected: Die Meldung „Gespeichert: …“ nennt genau diesen Namen.
+4. Einen Tagesabschluss als PDF speichern und mit einem Beleg derselben Kassa vergleichen.
+Expected: Beide nennen dieselbe Firmenanschrift.
+Closes: Aufgabe T-254 (T1, P3, B1, B2, B3, B4 zum Teil, C4, P14)
+Result: ☑ teils — Schritte 2, 3, 4 gesehen; Schritt 1 (Beleg Gast mit Empfänger) mit Rechnung GRAZ-1-683 an „Marić Test GmbH“ gespeichert; Meldung schneidet sehr langen Dateinamen rechts ab
+
+### T-255 – Kassa ohne Verbindung und Abzug neben Anzahlung
+Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa. Für Schritt 2 und 3 den Server anhalten.
+1. Einen Beleg stornieren.
+Expected: Tagesliste und geparkte Rechnungen zeigen den neuen Stand ohne „Aktualisieren“.
+2. Ohne Verbindung bei einem Termin **Einchecken und kassieren** wählen, dann einen zweiten Termin dazulegen.
+Expected: Die Leiste nennt, welches Einchecken vorgemerkt ist, und behält den Hinweis.
+3. Den Ersatzbeleg ausgeben.
+Expected: Die Termine stehen sofort unter „Erledigt“.
+4. Termin mit Anzahlung und eine weitere Position kassieren, mit einem Behandlungsgutschein über den vollen Preis.
+Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
+Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
+Result: ☑ teils — Schritte 1 bis 3 gesehen; Schritt 4 nicht geprüft; rechte Kassa-Seite zeigt nach Storno noch „Bezahlt · Beleg Nr. 680“
+
+### T-279 – Rückfrage, Bereiche, Marge, Verbindung, offene Gutscheine
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Kassa → Rechnung übernehmen mit einer nicht geprüften Kennung.
+Expected: Die Rückfrage hebt „Zurück und prüfen“ hervor.
+2. Bereiche → einen anderen Tag wählen.
+Expected: Die Belegung steht als „höchstens x / y“.
+3. Verwaltung → Kosten ansehen.
+Expected: Die Spalte heißt „Marge zum Listenpreis“ und ist nicht abgeschnitten.
+4. Offline gehen, im Hinweis „Verbindung prüfen“ klicken.
+Expected: Ein kurzer Hinweis „Noch keine Verbindung“ erscheint; nach dem Wiederverbinden „Verbunden“.
+5. Berichte → Offene Gutscheine mit mehr als zehn Einträgen.
+Expected: Zehn Zeilen und der Knopf „Alle zeigen“; danach alle geladenen Zeilen, „Weniger zeigen“ stellt zehn wieder her und der Knopf bleibt sichtbar.
+Closes: Aufgabe T-279
+Result: ☑ teils — Schritte 1 bis 5 gesehen; Schritt 4 „Verbunden“ nicht direkt gesehen
+
+### V9 – Allergie-Kennzeichen wird protokolliert
+Start: Windows-App mit Beispieldaten, als Therapeutin mit eigenem Tagesplan; ein Gast hat einen Bogen mit Allergie-Angabe.
+1. Eigenen Tagesplan öffnen und das Allergie-Kennzeichen am Termin ansehen, den Plan danach noch einmal öffnen.
+Expected: Das Kennzeichen erscheint wie bisher.
+2. Als Leitung bei diesem Gast die Abrufliste der Anamnese öffnen.
+Expected: Ein Eintrag „Allergie-Kennzeichen im Tagesplan“ mit Datum und Name der Therapeutin; nach dem zweiten Öffnen am selben Tag kein zweiter.
+Closes: Vorschlag V9
+Result: ☑ — Schritt 2: genau ein Eintrag „Allergie-Kennzeichen im Tagesplan“ trotz zweimaligem Laden
+
+### T-278 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Kassa öffnen, ohne eine Rechnung zu wählen.
+Expected: Es steht kein „Alles gedeckt“, „Bezahlen“ ist gesperrt.
+2. In der Warteliste einen noch nicht eingecheckten Termin ansehen.
+Expected: Die Zeile zeigt „nicht eingecheckt“, aber kein „fertig seit …“.
+3. Im Kalender einen Paar-Termin mit einem Gast ohne Namen ansehen.
+Expected: Die Beschriftung lautet „Paar …“, nicht „Spa-Tag“.
+4. Einen Termin verschieben, sodass die Person nicht im Dienst ist.
+Expected: Die Meldung lautet „Name ist …“ ohne Doppelpunkt nach dem Namen.
+5. Hilfe öffnen und die Gliederung ansehen.
+Expected: „Erste Schritte“ erscheint nur einmal.
+Closes: Aufgabe T-278
+Result: ☑ teils — Schritte 1, 2, 5 gesehen; 3 und 4 nicht geprüft
+
+### T-257 – Paar-Panel-Datum, Verlauf, Zahlenformat, Mail
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Im Kalender eine Paar-Buchung beginnen und ein anderes Datum wählen.
+Expected: Kopf, Knopf und Kalender zeigen den neuen Tag.
+2. Eine Rechnung bar bezahlen und den Verlauf der Rechnung öffnen.
+Expected: Der Eintrag lautet „… kassiert von …“ und „Beleg K1 Nr. …“ steht nur einmal mit „Nr.“.
+3. Berichte → Pflichtberichte öffnen, eine Arbeitszeit über der Grenze ansehen.
+Expected: Die Stundenangabe steht mit Komma, nicht mit Punkt.
+4. Kunden importieren, Schritt zum Datumsformat.
+Expected: Am Feld steht ein Satz, dass andere eindeutige Schreibweisen trotzdem gelesen werden.
+Closes: Aufgaben T-257, T-268
+Result: ☑ teils — Schritte 2 (ohne „kassiert von“), 3, 4 gesehen; 1 nicht geprüft
+
+### T-256 – Beleg, Lager, Berichte-Kacheln, KI-Knopf
+Start: Windows-App mit Beispieldaten, als Inhaberin; Fenster 1280 × 720.
+1. In der Kassa eine Rechnung bezahlen.
+Expected: Der Beleg zeigt alle Beträge und den Gutscheincode ganz, nichts ist abgeschnitten.
+2. Das Lager öffnen, einen Artikel wählen.
+Expected: Der Materialname steht ausgeschrieben; die Detailleiste steht erst bei breitem Fenster neben der Liste.
+3. Einstellungen → Schrift **Groß**, dann Berichte öffnen.
+Expected: Kachelüberschriften brechen an Wortgrenzen um, keine Kachel ist angeschnitten.
+4. Den Knopf unten rechts ansehen und anklicken.
+Expected: Er zeigt nur das Zeichen, kein Wort; ein Klick öffnet die Leiste, die sich erklärt.
+Closes: Aufgabe T-256
+Result: ☑ teils — Schritte 1 bis 4 gesehen; Lager-Kachel „Nachbestellen“ brach bei Schrift „Groß“ mitten im Wort um, behoben (TileMinWidth), Nachprüfung steht aus
+
+### T-259 – Gast ohne Namen: Besuche, Kalender, Tagesstart
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein Termin „Gast ohne Namen“ (Gruppe mit einer Person ohne Namen) in der Zukunft.
+1. Im Kalender den Termin des Gastes anklicken und Strg+Enter drücken.
+Expected: Es öffnet keine Kundenkarte; ein Hinweis nennt „Gast n · Name folgt“.
+2. Mit der rechten Maustaste auf den Termin klicken, **Folgetermin** wählen.
+Expected: Der Hinweis nennt „Kein Folgetermin ohne Namen“; es entsteht kein Termin.
+3. Die Kundenkarte der buchenden Person öffnen.
+Expected: Die Besuche zählen den Termin des Gastes nicht mit; der Umsatz bleibt.
+4. Den Tagesstart öffnen.
+Expected: Beim Gast steht „Name fehlt, Bogen erst danach“, nicht der Name der buchenden Person.
+Closes: Aufgaben T-259, T-260, T-261, T-262, T-264
+Result: ☐ nicht geprüft
+
+### T-265 – Anzahlung kassieren, Absage fragt
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein gebuchter Termin in der Zukunft mit Behandlung zu einem Preis über 50 €.
+1. Termin öffnen, **Anzahlung kassieren …** wählen, den Vorschlag bestätigen, bar bezahlen.
+Expected: Die Kassa öffnet mit einer Zeile „Anzahlung …“; nach dem Bezahlen steht im Terminfenster „Anzahlung bezahlt“ mit Betrag.
+2. Den Termin erneut öffnen.
+Expected: Der Knopf **Anzahlung kassieren …** fehlt; die Rezeption sieht den Betrag.
+3. Den Termin stornieren.
+Expected: Die Rückfrage nennt die an der Kassa bezahlte Anzahlung und fragt danach „Wer sagt ab?“ mit **Gast sagt ab** und **Spa sagt ab**.
+4. Einen online bezahlten Termin (Beispieldaten) mit **Spa sagt ab** stornieren.
+Expected: Die Anzahlung geht mit einem Storno-Beleg zurück; der Verlauf nennt „Vom Betrieb abgesagt“.
+Closes: Aufgaben T-265, T-266, T-267, T-269, T-270, T-272
+Result: ☑ teils — Schritte 1 bis 3 gesehen (Anzahlung 32,70 € bar, Beleg Nr. 683; Absage fragt Gast/Spa); Schritt 4 nicht geprüft
+
+### T-251 – Nach Anzahlung an der Kassa keine zweite Anzahlung
+Start: Windows-App mit Beispieldaten, als Inhaberin; Standort Graz, der kommende Termin mit dem Abschnitt **Anzahlung** (in den Beispieldaten bar an der Rezeption angezahlt).
+1. Den Termin öffnen.
+Expected: Weder **Anzahlung per Link** noch **Link erneut senden** erscheint.
+2. Als Rezeption denselben Termin öffnen.
+Expected: Kein Abschnitt **Anzahlung** und kein Knopf zum Anfordern.
+Closes: P1 (Arbeitsanweisung 08.12.2026)
+Result: ☑ teils — Schritt 1 gesehen (Termin mit Anzahlung ohne Link-Knöpfe); Schritt 2 nicht geprüft
+
+### T-253 – Kurzfristige Buchung nennt die abgelaufene Frist
+Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten; am Standort Anzahlung (Zahlungskonto im Testbetrieb), 48 Stunden Stornofrist und eine Telefonnummer hinterlegt; Kundenbereich unter `/buchen/`.
+1. Eine Zeit morgen wählen und bis zum letzten Schritt gehen.
+Expected: Statt einer Erstattungsfrist steht „Die Frist für eine kostenlose Absage ist für diesen Termin schon abgelaufen.“ mit dem Betrag, der beim Spa bleibt.
+2. Buchen und die Bestätigung in Mailpit öffnen.
+Expected: Derselbe Satz; kein Datum in der Vergangenheit und kein „online bis“.
+3. Den Termin über den Link öffnen und auf die Telefonnummer tippen oder zeigen.
+Expected: Die Nummer steht beim Hinweis zum Anrufen und ist ein Link zum Anrufen.
+4. In der Windows-App die Terminbestätigung dieses Termins als PDF speichern.
+Expected: „Die Frist für eine kostenlose Absage oder Verschiebung ist abgelaufen.“
+5. Schritt 1 mit einer Zeit in zwei Wochen wiederholen.
+Expected: Die bisherigen Texte mit der Erstattung bis 48 Stunden vorher.
+Closes: W1, W2 (Arbeitsanweisung 08.12.2026)
+Result: ☐
+
+### T-249 – Gast ohne Namen zeigt nichts von der buchenden Person
+Start: Windows-App mit Beispieldaten, als Inhaberin; Kalender, **P**: Gast 1 ein Gast mit Anamnesebogen und Werbe-Einwilligung, Gast 2 **Name folgt**, buchen.
+1. Den Termin von Gast 2 öffnen.
+Expected: Statt der Karten **Anamnese** und Einwilligung steht „Anamnese und Einwilligung erst nach dem Nachtragen des Namens.“; oben steht kein Anamnese-Kennzeichen.
+2. **Mein Tag** der behandelnden Person öffnen (Windows-App und Handy).
+Expected: Die Karte heißt „Gast 2 · Name folgt“, ohne Besuchsangabe, Vorlieben, Verlauf und Gesundheitshinweise; Stand „Fragebogen erst nach dem Nachtragen des Namens“.
+3. Kundenkarte der buchenden Person öffnen, dann die Auskunft als PDF.
+Expected: Der Gast-Termin steht mit „für Gast 2“ dort; seine Termin- und Behandlungsnotiz fehlen in der Auskunft.
+4. Im Termin von Gast 2 den Assistenten fragen: „schick den Bogen“.
+Expected: „Erst den Namen nachtragen.“, kein Vorschlag mit dem Namen der buchenden Person.
+5. Den Namen nachtragen.
+Expected: Die Karten für Einwilligung und Anamnese erscheinen für den nachgetragenen Gast.
+Closes: K1 (Arbeitsanweisung 08.12.2026)
+Result: ☐
+
+### T-258 – Aushang ohne Gründe, Auskunft ohne Angaben zu Gästen
+Start: Windows-App mit Beispieldaten, als Inhaberin; **Dienstplan**, Wochenansicht, Woche mit Urlaub oder Krankenstand und einer Tagesnotiz, veröffentlicht.
+1. **Ausgabe** → Aushang **Als PDF speichern**.
+Expected: Bei jeder Abwesenheit steht nur „abwesend“; die Tagesnotiz fehlt.
+2. **Ausgabe** → **Mit Notizen** ankreuzen, das Menü erneut öffnen, **Als PDF speichern**.
+Expected: Die Notiz steht im PDF, die Abwesenheit heißt weiter „abwesend“.
+3. Einen Termin von „Gast 2 · Name folgt“ mit Grund absagen, dann die Auskunft der buchenden Person als PDF öffnen.
+Expected: Der Termin steht mit „für Gast 2“ dort, ohne den Stornogrund.
+Closes: A6, T2 (Arbeitsanweisung 08.12.2026)
+Result: ☐
+
+### T-227 – Abrufe von Gesundheitsdaten vollständig protokollieren
+Start: Windows-App mit Beispieldaten, als Inhaberin; Kalender, Termin eines Gastes mit ausgefülltem Anamnesebogen.
+1. Den KI-Assistenten fragen: „Hat Frau … die Anamnese ausgefüllt?“ (Name des Gastes).
+Expected: Die Antwort ist wie bisher: Stand des Fragebogens und Hinweise als Stichwort.
+2. Im Terminfenster in der Karte **Anamnese** auf **Abrufe ansehen** klicken.
+Expected: Zuoberst steht der eigene Name mit **KI-Assistent**, ohne Termin.
+3. **Foto hochladen** (Foto eines Papierbogens), im Dialog **Papierbogen prüfen** warten, die Angaben ausfüllen und **Übernehmen**.
+Expected: Der Dialog zeigt Foto und Vorschlag wie bisher, die Übernahme gelingt.
+4. Die Abrufe schließen und erneut **Abrufe ansehen**.
+Expected: Oben steht **Bogen im Termin** (Übernehmen), darunter mehrere Einträge **Fotografierter Bogen**, je mit Behandlung und Datum des Termins.
+Closes: Aufgabe T-227
+Result: ☐
+
+### T-242 – Lager: Code vor der Bezeichnung
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Verwaltung › Lager. Einem Material (z. B. „Massageöl“) über **Ändern** einen Barcode geben (z. B. 9001234567890), einem anderen nicht.
+1. Reiter **Bestand**, Ansicht „Material“ öffnen.
+Expected: Links steht die Spalte **Code** vor **Material**, in derselben Schriftgröße wie die übrigen Spalten (nichts unter 13 px). Das Material mit Code zeigt ihn, das ohne Code lässt das Feld leer; ein langer Code wird mit Auslassungspunkten gekürzt.
+2. Reiter **Bestellen** öffnen: die Bedarfsprüfung und den Bestellvorschlag ansehen.
+Expected: In der Bedarfsprüfung steht **Code** als erste Spalte, im Bestellvorschlag steht der Code links vor der Bezeichnung; ohne Code bleibt das Feld leer, die Zeilen sind sonst unverändert ausgerichtet.
+3. Ansicht **Chargen** öffnen (Material mit bald ablaufender und mit abgelaufener Charge).
+Expected: Bei **Bald ablaufend** und **Abgelaufen** steht **Code** als erste Spalte, **Ausbuchen** bleibt in der letzten Spalte.
+4. Mit dem Screenreader (Erzähler) eine Zeile mit Code und eine ohne wählen; Mindestfenster (1100 × 680).
+Expected: Der Name der Zeile beginnt bei vorhandenem Code mit „Code …“, sonst ohne; im Mindestfenster wird nichts abgeschnitten (die Bedarfsprüfung rollt seitwärts).
+Closes: Aufgabe T-242
+Result: ☐
+
+### T-241 – Lagerdetail wie das Seitenpanel eines Termins
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Verwaltung › Lager › Bestand, Ansicht „Material“, „Alle Lagerorte“.
+1. „Aromaöl, Mischung nach Wahl“ (oder ein Material mit Bestand an mehreren Lagerorten) doppelklicken.
+Expected: Rechts steht der Name im Kopf. Die erste Karte zeigt „Gesamtbestand“, den Bestand groß mit Einheit und die Zeilen Einheit, Mindestbestand, Verbrauch geplant, Läuft ab, Wert mit Beschriftung links und Wert rechts. Die zweite Karte „Lagerorte“ zeigt je Lagerort eine Zeile mit dem Namen links und der Menge rechtsbündig, mit Trennlinien wie in der Liste. Keine Schrift ist kleiner als in der Terminleiste.
+2. Ein Material unter dem Mindestbestand wählen, dann eines darüber.
+Expected: Beim ersten steht rechts neben „Gesamtbestand“ eine Pille („nachbestellen“, bei Ablauf „abgelaufen“), beim zweiten keine.
+3. Oben einen einzelnen Lagerort wählen und dasselbe Material öffnen.
+Expected: Die Beschriftung heißt „Bestand am Lagerort“, die Karte „Lagerorte“ fehlt.
+4. **Buchen**, **Nachfüllen** (nur bei Lagerort außer Hauptlager) und **Ändern** im Fuß; Mindestfenster (1100 × 680) und Schrift „Sehr groß“.
+Expected: Die Knöpfe tun wie bisher; die Karten rollen, der Fuß bleibt stehen, nichts wird abgeschnitten.
+Closes: Aufgabe T-241
+Result: ☐
+
+### T-179 – Weitere Spas registrieren nur mit Schalter (Server-Betrieb)
+Start: Server aus dem Repository mit `docker compose up -d --build`, in `.env` die Zeile `AISPA_ALLOW_SIGNUP=false` (das Beispiel-Spa ist eingespielt); Browser, nicht angemeldet, Seite http://localhost:5173/anmelden/.
+1. **Neues Spa registrieren** klicken, Name des Spas, Land, eigenen Namen und eine neue E-Mail eintragen, **Spa registrieren und Passkey anlegen**.
+Expected: Unter dem Formular steht „Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.“; es kommt keine Passkey-Abfrage, niemand ist angemeldet.
+2. Die Zeile aus `.env` entfernen, `docker compose up -d` wiederholen, Schritt 1 noch einmal.
+Expected: Das Spa wird angelegt, die Passkey-Abfrage erscheint, danach ist die Person angemeldet.
+3. Nur wenn die lokalen Daten weg dürfen: `docker compose down -v`, in `.env` `AISPA_ALLOW_SIGNUP=false` und `AISPA_DEMO=false`, `docker compose up -d`, zweimal hintereinander (dazwischen abmelden) ein Spa registrieren.
+Expected: Das erste Spa wird angelegt, beim zweiten steht die Absage aus Schritt 1.
+Closes: Auftrag T-179 (Befund aus T-174)
+Result: ☐
+
+### T-149 – Offene Gutscheine, Stornos unter 24 Stunden und Krankenstand in den Berichten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**, Zeitraum **Letzter Monat**.
+1. Den Reiter **Umsatz** öffnen und zur Tabelle **Offene Gutscheine** rollen.
+Expected: Je Gutschein stehen vom Code nur „••••“ und vier Zeichen, die Art, Verkaufstag, Ablaufdatum oder „unbefristet“ und der Restwert; frühestes Ablaufdatum zuerst. Keine Namen. Die Summe darunter entspricht der Kennzahl **Offene Gutscheine (heute)**.
+2. Im **Kalender** einen heutigen Termin stornieren (nicht „durch Betrieb“), dann im Bericht **Dieser Monat** den Reiter **No-Shows und Stornos** öffnen.
+Expected: In **Stornos unter 24 Stunden** zählt der Termin unter „Unter 24 Stunden vor Beginn“, nach Beginn storniert unter „Erst nach Beginn eingetragen“. Automatisch freigegebene Termine (Anzahlung oder Karte fehlte) stehen als eigene Zeile „Nicht in der Summe“.
+3. Im **Dienstplan** für eine Person gestern **Krankenstand** eintragen, dann den Reiter **Personal** öffnen.
+Expected: Die Tabelle **Krankenstand** nennt die Tage im Zeitraum und im Vergleichszeitraum, ohne Namen.
+4. **Ausgabe** › **Als PDF speichern**, danach **Per Mail senden** an die eigene Adresse.
+Expected: Das gespeicherte PDF enthält die drei Tabellen. Das PDF aus der Mail enthält **Offene Gutscheine** und **Stornos unter 24 Stunden**, aber keinen **Krankenstand**.
+5. Der Rezeption „Berichte mit Beträgen“ geben und als Rezeption den Bericht öffnen.
+Expected: Kein **Krankenstand**. **Offene Gutscheine** mit gekürzten Codes.
+6. Als Standortleitung ohne „Berichte mit Beträgen“ den Bericht öffnen.
+Expected: Keine **Offene Gutscheine**; **Krankenstand** und **Stornos unter 24 Stunden** stehen da.
+Closes: – (T-149; ADR 0107 „Offen“)
+
+### T-182 – Stundensätze je Person nur für Leitung und Backoffice
+Start: Windows-App mit Demo-Daten. Als Inhaberin unter **Verwaltung** › **Team** der Rezeption und der Standortleitung den Schalter „Berichte mit Beträgen“ geben; Navigation **Verwaltung** › **Kassa & Geld** › **Kosten**.
+1. Als Rezeption mit „Berichte mit Beträgen“ anmelden, **Kosten** öffnen und zum Abschnitt **Personal** rollen.
+Expected: Die Seite lädt ohne roten Fehler; Vollkosten, Kostensätze und Räume stehen da. Unter **Personal** steht nur grau „Stundensätze je Person sind für dich nicht freigegeben.“, ohne Namen und Felder.
+2. Oben den **Standort** wechseln (falls der Zugang mehrere hat) oder den **Monat**.
+Expected: Weiter kein roter Fehler, der Hinweis bleibt.
+3. Als Standortleitung mit „Berichte mit Beträgen“ **Kosten** öffnen, bei einer Person einen Stundensatz ändern und speichern.
+Expected: Die Liste unter **Personal** steht da, der Satz ist gespeichert („Gespeichert“).
+4. Als Backoffice **Kosten** öffnen.
+Expected: Die Liste steht da, nur lesbar.
+Closes: – (T-182; Befund aus T-148 „Beim Schreiben festgestellt“)
+Result: ☐
+
+### T-148 – Kassendifferenz je Tag, Umsatzsteuer je Satz und Lohnkosten in den Berichten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**, Zeitraum **Letzter Monat**.
+1. Den Reiter **Umsatz** öffnen und zur Tabelle **Umsatzsteuer je Satz** rollen.
+Expected: Je Steuersatz stehen Netto, Umsatzsteuer und Brutto, darunter **Summe**. Verkaufte Wertgutscheine stehen nicht als 0 % in der Tabelle, sondern im Satz darüber („nicht steuerbar“); Summe Brutto plus dieser Betrag ergibt **Umsatz brutto** oben.
+2. Darunter **Kassendifferenz je Tag** ansehen. Wenn dort „Kein Tagesabschluss im Zeitraum.“ steht, an der **Kassa** einen Tagesabschluss mit einem um 3 € zu niedrigen Bestand machen und den Zeitraum **Dieser Monat** wählen.
+Expected: Eine Zeile je Tag mit Zahl der Abschlüsse, Überschuss, Fehlbetrag (-3,00 €), Saldo und Summe.
+3. Unter **Verwaltung** › **Team** › **Zeiten** für eine Person gestern vier Stunden nachtragen, dann im Bericht **Dieser Monat** den Reiter **Personal** öffnen.
+Expected: Die Tabelle **Lohnkosten** zeigt die Person mit den Stunden, dem Satz aus „Kosten“ (ohne eigenen Satz mit „(Standard)“) und dem Produkt; darunter die Summe.
+4. **Ausgabe** › **Als PDF speichern**.
+Expected: Das PDF enthält die drei Tabellen mit denselben Zahlen.
+5. Als Standortleitung ohne „Berichte mit Beträgen“ den Bericht öffnen.
+Expected: Keine der drei Tabellen steht da.
+6. Als Backoffice den Bericht öffnen.
+Expected: Alle drei Tabellen stehen da.
+Closes: – (T-148; ADR 0107 „Offen“)
+Result: ☐
 
 ### T-147 – Grenzwerte von „Das fällt auf“ je Standort
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
@@ -115,7 +413,7 @@ Expected: Die Einträge sind kleiner als der Artikeltext, der gewählte ist halb
 4. Schrift auf „Groß“ und „Sehr groß“ stellen, dazu dunkles Design.
 Expected: Die Hilfe wächst mit, nichts wird abgeschnitten, alles bleibt lesbar.
 Closes: –
-Result: ☐
+Result: ☑ (08.12.2026)
 
 ### Kalender: Spaltenbreiten im echten Fenster (30.11.2026)
 Start: laufende Windows-App (Release-Build, Demo-Daten), als Inhaberin angemeldet; Kalender, Standort Wien Innere Stadt, Dienstag 01.12.2026 (6 Personen im Dienst, 1 weitere ohne Dienst, 10 Räume), Schrift „Normal“, wenn nichts anderes dasteht. Reine Prüfung ohne Änderung am Code; gemessen über UI Automation in Pixeln der App (Anzeige 150 %), dazu Bildschirmfotos. Fenstergrößen: maximiert 1707 × 996, „1440 × 900“ (Inhalt 1425 × 863), Mindestgröße 1100 × 680.
@@ -246,4 +544,319 @@ Expected: Der Termin ist zur neuen Zeit wieder gebucht; erst jetzt kommt die Kor
 6. Schritte 1 und 2 mit einem anderen Gast wiederholen, dann für diesen Gast einen neuen Termin mit derselben Behandlung buchen und ihn danach stornieren.
 Expected: Die Warnung zu diesem Gast verschwindet mit der Buchung und kommt nach dem Stornieren nicht zurück.
 Closes: Auftrag T-156 (Handtest T-155, 30.11.2026)
+Result: ☐
+
+### T-180 – „Kein Ersatz gewünscht“ bei „Ersatztermin fehlt“
+Start: wie Block T-156 (Windows-App mit Demo-Daten, als Inhaberin angemeldet, Wartezeit vor der Nachricht an den Gast 0 Minuten); die Schritte 1 bis 3 von T-156 ausführen, bis in **Meldungen** „Ersatztermin fehlt“ steht.
+1. Die Karte ansehen.
+Expected: Unter dem Text stehen **Ersatztermin suchen** und **Kein Ersatz gewünscht**; **Ausblenden** fehlt. Nichts ist abgeschnitten.
+2. **Kein Ersatz gewünscht** klicken, in der Rückfrage **Abbrechen**.
+Expected: Die Rückfrage „Kein Ersatz gewünscht?“ nennt den Gast und sagt, dass es sich nicht zurücknehmen lässt; die Warnung bleibt.
+3. Noch einmal klicken und **Warnung schließen**.
+Expected: Unten steht „Warnung ohne Ersatztermin geschlossen“; die Warnung ist weg; an den Gast geht keine Mail.
+4. Auf einem zweiten Rechner (oder nach Neustart der App) den Kalender heute öffnen und **Meldungen** öffnen.
+Expected: Die Warnung fehlt auch dort.
+5. Den stornierten Termin an seinem Tag öffnen und **Verlauf** aufklappen.
+Expected: „Kein Ersatz gewünscht, vermerkt von …“ mit dem Namen der angemeldeten Person und der Uhrzeit.
+6. Im selben Termin **Stornierung zurücknehmen** klicken und die Rückfrage „Zu neuer Zeit zurücknehmen?“ mit **Abbrechen** schließen; auf **Heute** die Meldungen öffnen.
+Expected: „Ersatztermin fehlt“ steht wieder da; der Vermerk im Verlauf bleibt.
+Closes: Auftrag T-180 (offener Punkt 2 aus T-156)
+Result: ☐
+
+### T-183 – Stundensatz in der Rechnung der Vollkosten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben; Navigation **Verwaltung** › **Kassa & Geld** › **Kosten**.
+1. Als Inhaberin auf den Namen einer Behandlung klicken.
+Expected: Die Zeile „Personal“ nennt „… min zu … €/h, … % produktiv“.
+2. Als diese Person an der Rezeption anmelden, dieselbe Behandlung aufklappen.
+Expected: Die Zeile „Personal“ nennt „… min, … % produktiv“ ohne Stundensatz. Betrag, Vollkosten und Marge sind dieselben wie bei der Inhaberin.
+Closes: Auftrag T-183 (offener Weg aus T-182)
+Result: ☐
+
+### T-184 – Offene Gutscheine nicht im PDF per Mail
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Mailversand eingerichtet (Mailpit unter http://localhost:8025); Navigation **Verwaltung** › **Berichte**, Reiter **Management**.
+1. Im Reiter **Umsatz** die Tabelle **Offene Gutscheine** ansehen, dann **Ausgabe** › PDF speichern.
+Expected: Das gespeicherte PDF enthält die Tabelle „Offene Gutscheine“ mit gekürzten Codes.
+2. **Ausgabe** › Mail, an die eigene Adresse senden und den Anhang in Mailpit öffnen.
+Expected: Der Anhang enthält die Tabelle „Offene Gutscheine“ und die Tabelle „Krankenstand“ nicht. Die Kennzahl „Offene Gutscheine (heute)“ steht weiter darin.
+3. **Ausgabe** › Excel und Word speichern.
+Expected: Beide Dateien enthalten die Gutscheinliste wie bisher.
+Closes: Auftrag T-184 (offener Punkt aus dem Review zu T-149)
+Result: ☐
+
+### T-185 – Krankenstand in den Pflichtberichten nicht für die Rezeption
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im **Dienstplan** einer Person im laufenden Monat einen Tag **Krank** eintragen; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben.
+1. Als Inhaberin **Verwaltung** › **Berichte** öffnen, im Reiter **Management** die Karte **Arbeitszeit laut Dienstplan** und den Abschnitt **Pflichtberichte** ansehen.
+Expected: Beide Tabellen haben die Spalte „Krank (Tage)“ mit dem eingetragenen Tag.
+2. Als diese Person an der Rezeption anmelden und beide Stellen ansehen.
+Expected: Die Spalte „Krank (Tage)“ fehlt; Stunden, Arbeitstage, Urlaub und Hinweise stehen da; nichts ist verschoben.
+3. Als diese Person **Dienstplan** und den Reiter **Tagesstart** am Krankheitstag ansehen.
+Expected: Der Krankenstand steht wie bisher da.
+Closes: Auftrag T-185 (offener Punkt aus T-149)
+Result: ☐
+
+### T-189 – Auskunft vollständig, Nachweis und Daten als Datei
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Bereich **Kunden**, einen Gast mit Terminen an zwei Standorten öffnen.
+1. Im Kopf der Karte **…** öffnen.
+Expected: Unter „Auskunft als PDF“ steht „Daten als Datei (JSON)“; nichts ist abgeschnitten.
+2. **Auskunft als PDF** wählen, **PDF speichern** klicken und die Datei öffnen.
+Expected: Die Termine beider Standorte stehen darin; es gibt die Abschnitte „Nachsorge“, „Terminserien“, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“. Der Einleitungssatz nennt Art. 15 DSGVO, die Speicherdauer § 132 BAO, die Beschwerde die österreichische Datenschutzbehörde.
+3. Die Karte der Auskunft schließen, noch einmal **Auskunft als PDF** wählen, speichern und öffnen.
+Expected: Unter „Frühere Auskünfte“ steht mindestens eine Zeile mit Zeit und dem Namen der angemeldeten Person.
+4. In der Kundenkarte den **Verlauf** öffnen.
+Expected: „Datenschutz-Auskunft erstellt von …“ steht mit Zeit oben im Verlauf.
+5. **…** › **Daten als Datei (JSON)** wählen, speichern und die Datei in einem Texteditor öffnen.
+Expected: Unten steht „Gespeichert: Daten-….json“. Die Datei nennt Name, Kontakt, Wünsche und Termine mit Umlauten lesbar; ein Vermerk des Teams oder eine Zahlung steht nicht darin. Im Verlauf steht danach „Datenexport erstellt von …“.
+6. Mit einer Person anmelden, die nur einen Standort sieht, und Schritt 2 wiederholen.
+Expected: Die Auskunft nennt weiter die Termine beider Standorte.
+Closes: Auftrag T-189 (ADR 0113)
+Result: ☒ (08.12.2026: Schritte 4 und 5 nicht bestanden)
+
+### T-186 – Freigegebene Vormerkungen sind kein Storno durch Gäste
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im Posteingang eine Anfrage mit vorgemerkter Zeit (Anfrage annehmen, **Vormerken und vorschlagen**).
+1. In der Anfrage **Freigeben** klicken. Danach **Verwaltung** › **Berichte**, Reiter **No-Shows und Stornos**, mit einem Zeitraum, der den Tag der Vormerkung enthält.
+Expected: In „Stornos unter 24 Stunden“ steht die Zeile „Nicht in der Summe: automatisch oder durch das Team freigegeben“ mit dem Termin; „Summe durch Gäste“ zählt ihn nicht. Die Beschriftung ist ganz lesbar.
+2. **Ausgabe** › PDF speichern.
+Expected: Die Zeile heißt „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“.
+Closes: Auftrag T-186 (Grenze aus T-149)
+Result: ☐
+
+### T-187 – Personenkarte: Abschnitte bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Standortleitung Wien angemeldet; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen und den Bereich **Arbeitszeit** öffnen.
+Expected: Beim Urlaubskonto steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Lade Urlaubskonto …“, keine Pfeile zum Jahreswechsel.
+2. Eine Person aus Wien wählen.
+Expected: Das Urlaubskonto erscheint wie bisher mit Jahr, Pfeilen und Zahlen, ohne Hinweis.
+3. Als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, mit ihr anmelden, eine Person aus Graz wählen und die Bereiche **Profil** und **Lohn und Akte** öffnen.
+Expected: Bei „Zuständigkeiten und Zertifikate“, „Personalakte“ und „Regelungen und Vollmachten“ steht derselbe graue Hinweis; keine Knöpfe zum Anlegen, kein „Als PDF speichern“, keine Zeile „Keine …“, kein roter Balken.
+Closes: Auftrag T-187
+Result: ☐
+
+### T-192 – Karte der Auskunft nennt die Rechtsgrundlage nach dem Sitz
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet.
+1. Bereich **Kunden**, einen Gast öffnen, **…** › **Auskunft als PDF** wählen.
+Expected: Die Karte „Auskunft über gespeicherte Daten“ nennt „(Art. 15 DSGVO)“.
+2. In der Verwaltung bei den Firmendaten das Land auf Schweiz stellen und speichern. Schritt 1 wiederholen.
+Expected: Die Karte nennt „(Art. 25 DSG)“; der Satz ist ganz lesbar.
+3. Das Land wieder auf Österreich stellen und speichern.
+Expected: Die Karte nennt beim nächsten Öffnen wieder „(Art. 15 DSGVO)“.
+Closes: Auftrag T-192
+Result: ☐
+
+### T-196 – Personenkarte: Verlauf und Kalenderdatei bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, und mit ihr anmelden; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen, oben **Verlauf** öffnen und „Dienstplan und Abwesenheiten“, „Personalakte“, „Regelungen und Vollmachten“ und „Zuständigkeiten und Zertifikate“ aufklappen.
+Expected: In jedem der vier steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Erneut laden“, keine Zeile „Noch keine Einträge.“.
+2. Als Standortleitung Wien anmelden, eine Person aus Graz wählen, Bereich **Arbeitszeit**, **Kalenderdatei …** klicken.
+Expected: Der Knopf verschwindet, an seiner Stelle steht grau „Die Kalenderdatei ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken.
+3. Eine Person aus Wien wählen und **Kalenderdatei …** klicken.
+Expected: Der Speicherdialog erscheint wie bisher.
+Closes: Auftrag T-196
+Result: ☐
+
+### T-197 – Tooltips beim Öffnen per Tastatur und an gesperrten Knöpfen
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Navigation **Verlauf**.
+1. Mit den Pfeiltasten eine Zeile **Buchung** wählen und **Enter** drücken, die Maus nicht bewegen.
+Expected: Das Panel öffnet, der erste Knopf hat den Fokusrahmen; auch nach 2 Sekunden steht kein Hinweis über dem zweiten Knopf.
+2. **Tab** drücken, dann **Umschalt+Tab**.
+Expected: Beim jeweils fokussierten Knopf erscheint sein Hinweis.
+3. In der **Kassa** ohne eingerichteten Bondrucker einen Beleg öffnen und den Zeiger auf den gesperrten Knopf **Drucken** unter dem Bon legen.
+Expected: Der Hinweis „Bondrucker unter „Geräte“ einrichten“ erscheint.
+4. Im Kalender **Neuer Termin** öffnen, einen Gast ohne Telefon und E-Mail wählen und den Zeiger auf die Pille **Keine Kontaktmöglichkeit** legen.
+Expected: Der Hinweis „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, …“ erscheint.
+Closes: Auftrag T-197
+Result: ☐
+
+### T-198 – Anmeldemaske aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit leerer Datenbank (erster Start), echtes Fenster.
+1. Die Anmeldemaske ansehen.
+Expected: Links „Rezeption, Kalender und Kassa für Ihr Day-Spa.“ und die drei Zeilen mit Symbol, rechts „Willkommen“, „Rezeption“, „Spa einrichten“ und „Schritt 1 von 3“; kein Text fehlt, nirgends „⚠“ oder ein Schlüssel wie `login.welcome`.
+2. Name des Spas eintragen, **Weiter**, Standort eintragen, **Weiter**.
+Expected: „Schritt 2 von 3“, dann „Schritt 3 von 3“ mit den Feldern „Ihr Name“, „Benutzername“, „Passwort“, „Passwort wiederholen“; das Land zeigt „Österreich“.
+3. Zwei verschiedene Passwörter eingeben und **Spa einrichten** drücken.
+Expected: „Die beiden Passwörter stimmen nicht überein.“
+4. Mit Windows-Sprachausgabe (Strg+Win+Eingabe) durch die Felder tabben.
+Expected: Die Felder werden mit ihrer deutschen Beschriftung angesagt.
+Closes: Auftrag T-198
+Result: ☐
+
+### T-203 – Start und Einrichtung aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster, als Inhaberin; für Schritt 1 ein PC ohne Einrichtung ohne erreichbaren Server.
+1. Die App ohne „--standalone“ auf dem PC ohne Einrichtung starten.
+Expected: „Willkommen bei AISPA Studio“ mit den vier Wegen; nirgends „⚠“ oder ein Schlüssel wie `startup.choice.title`.
+2. Im Einzelplatz anmelden und auf der Karte **Betrieb einrichten** den Assistenten öffnen, mit **Weiter** oder **Überspringen** durch alle Schritte gehen.
+Expected: „Schritt 1 von …“ zählt mit; alle Beschriftungen, Hinweise und Knöpfe sind deutsch wie bisher; im Schritt Behandlungen steht nach **Behandlungen anlegen** „… angelegt, … übersprungen.“ in richtiger Ein- oder Mehrzahl.
+3. **Sicherung** öffnen, einen Ordner eintragen, **Speichern und sichern**.
+Expected: „Sicherung täglich nach …“, „Letzte Sicherung: …“, „Gesichert: …“ mit Ordner, Zeitpunkt und Dateiname; unter Windows der Satz zur Abendsicherung mit Uhrzeit.
+4. **Im Netz** öffnen.
+Expected: „Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.“ und die übrigen Texte vollständig.
+5. Auf dem PC ohne Einrichtung (Schritt 1) **Mit einem vorhandenen Spa verbinden** wählen, in der Karte **Mit Server verbinden** als Serveradresse „http://spa.example.at“ eintragen und **Server verbinden** drücken.
+Expected: Die Karten „Mit Haupt-PC im Netz verbinden“ und „Mit Server verbinden“ stehen vollständig deutsch da; es erscheint „http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.“
+Closes: Auftrag T-203
+Result: ☐
+
+### T-204 – Rest des Startbildschirms aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster; für die Schritte 1 und 2 ein PC mit leerer Datenbank.
+1. Die App starten und den Startbildschirm bis zur Anmeldemaske beobachten.
+Expected: Die Statuszeile ist durchgehend deutsch; nirgends „⚠“ oder ein Schlüssel wie `startup.status.connecting`.
+2. **Aus einer Sicherung wiederherstellen …** öffnen und **Datei wählen** drücken, danach **Mit einem bestehenden Spa verbinden …** öffnen.
+Expected: Beide Karten stehen vollständig deutsch da; der Datei-Dialog heißt „Sicherung wählen“ mit dem Dateityp „Sicherung von AISPA Studio“.
+3. Als Inhaberin **Standorte & Räume** öffnen und die Öffnungszeiten ansehen, mit der Windows-Sprachausgabe durch die Zeitfelder tabben.
+Expected: „Montag“ bis „Sonntag“; angesagt wird z. B. „Montag öffnet“ und „Montag schließt“.
+4. An einem Empfangsgerät bis kurz vor die Leerlaufzeit warten.
+Expected: „Ohne Eingabe wird in … Sekunden abgemeldet.“ mit **Weiter arbeiten**.
+Closes: Auftrag T-204
+Result: ☐
+
+### T-205 – Programmhülle aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Anmelden und die Navigation links ansehen, jede Seite einmal öffnen.
+Expected: „Kalender“, „Kunden“, „Verlauf“, „Anfragen“ (falls eingeschaltet), „Kassa“, „Geräte“, „Abgleich“, „Sicherung“, „Verwaltung“, „Hilfe“, „Im Netz“, darunter Farbschema, „Schrift“ und Konto; nirgends „⚠“ oder ein Schlüssel wie `shell.nav.pos`.
+2. **Kassa** öffnen und mit Strg+Leertaste „KI und Hilfe“ öffnen, danach dasselbe auf **Geräte**.
+Expected: Kopf „KI und Hilfe“; die Erklärung passt jeweils zur offenen Seite.
+3. Das Konto-Menü und das Menü **Schrift** öffnen.
+Expected: „PIN“ oder „Neue PIN“ mit „… bis 8 Ziffern.“, „Speichern“, die Erklärung zur PIN, „Abmelden“; im Menü „Wie Windows (derzeit …)“, „Normal“, „Groß“, „Sehr groß“.
+4. Die Seite **Hilfe** öffnen; danach abmelden und auf der Anmeldemaske ein Fragezeichen anklicken.
+Expected: Die Seite lädt; über ihr „Offene Fragen an die Hilfe (…)“; das eigene Fenster heißt „AISPA Studio · Hilfe“.
+5. Im Kalender „Freie Zeit suchen“, „Warteliste“ und die Meldungen öffnen.
+Expected: Köpfe und Reiter sind deutsch wie bisher.
+Closes: Auftrag T-205
+Result: ☐
+
+### T-206 – Lagermasken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Seite **Verwaltung**, Lager.
+1. Die Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur** öffnen, im Bestand die Ansichten Material, Chargen und Bewegungen.
+Expected: Alle Texte stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `stock.view.textBlock.text` oder „ReflectionBinding“.
+2. **Einrichtung** (Lagerorte, Lieferanten) und **Bewegung buchen** öffnen, über Symbole und Knöpfe die Tooltips ansehen.
+Expected: Beschriftungen, Platzhalter in Feldern und Tooltips sind deutsch und vollständig.
+Closes: Auftrag T-206
+Result: ☐
+
+### T-207 – Alle Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Kalender mit Termin-Panel, Kassa mit einem Warenkorb und den Bereich Kunden mit einer Kundenkarte öffnen.
+Expected: Alle Texte, Tooltips und Platzhalter stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `calendar.view.textBlock.text` oder „ReflectionBinding“.
+2. Verwaltung, Team (Personenkarte), Kosten, Berichte (Überblick), Posteingang, Handbuch und Geräte öffnen; bei Feldern die Hilfe-Fragezeichen und bei ausgegrauten Knöpfen den Hinweis „Verfügbar …“ ansehen.
+Expected: Hilfetexte unter Feldern, Hinweise an ausgegrauten Knöpfen, Menüs („Weitere Aktionen“) und die Meldungsleisten sind deutsch und vollständig.
+Closes: Auftrag T-207
+Result: ☐
+
+### T-208 Block 1 – C#-Texte der gemeinsamen Dialoge und kleinerer Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Firmendaten: einen Namen leeren und speichern, dann den Namen wieder eintragen und ein Feld ändern, die Maske wechseln und in der Rückfrage „Änderungen speichern?“ **Speichern**, **Verwerfen** und **Abbrechen** ansehen. Danach Handbuch: einen Eintrag anlegen und löschen („Eintrag löschen?“).
+Expected: Fehler am Feld, Rückfrage, Knöpfe und Meldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `company.error.nameMissing`.
+2. Einstellungen, Abgleich (Netz): Stand und Zeilen zu wartenden Änderungen ansehen; bei einem Lagerort oder Lieferanten **Löschen** wählen und den Dialog „… löschen?“ prüfen; in der Kundenkarte den Kopierknopf neben einer Mailadresse anklicken.
+Expected: Stand-Sätze, Löschdialog und „Kopiert.“ sind deutsch und vollständig.
+Closes: Auftrag T-208 Block 1
+Result: ☐
+
+### T-209 – Lager-ViewModels mit Texten aus dem Textkatalog (Probelauf des Werkzeugs)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Lager: in „Bestand“ ein Material öffnen, die Bezeichnung leeren und speichern; „Material anlegen“ öffnen; in „Einrichtung“ einen neuen Lieferanten ohne Namen speichern.
+Expected: Überschriften, Knöpfe und Fehlermeldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `stock.itemForm.nameError`.
+2. Lager: eine Buchung ohne Material speichern, in „Bestellungen“ eine Bestellung öffnen, in „Inventur“ die Knöpfe zum Drucken ansehen.
+Expected: Die Meldung zur fehlenden Angabe, Hinweise und Knopftexte sind deutsch und vollständig, Platzhalter (Nummer, Name) mit Werten gefüllt.
+Closes: Auftrag T-209
+Result: ☐
+### T-210 – Bondrucker über Epson ePOS (verschlüsselt)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Epson-Bondrucker mit „Secure Printing“ im Netz, vorher aus- und eingeschaltet, Startzettel gedruckt.
+1. Geräte › Bondrucker: Adresse des Druckers eintragen, bei „Anschluss“ „Epson ePOS (verschlüsselt)“ wählen, **Probedruck**.
+Expected: Der Zettel „AISPA Studio · Probedruck“ kommt aus dem Drucker, daneben steht „Probedruck geschickt.“
+2. Im Abschnitt „Bondrucker“ **Speichern**; im Abschnitt „Kartenterminal“ steht ein eigenes **Speichern**. Dann in der Kassa einen Beleg kassieren und drucken.
+Expected: Der Beleg kommt vollständig mit Umlauten, €-Zeichen, QR-Code und Schnitt.
+3. Den Deckel des Druckers öffnen und **Probedruck** klicken.
+Expected: Daneben steht „Der Bondrucker unter … antwortet nicht. …“ oder ein Code, die App hängt nicht.
+Closes: Auftrag T-210
+Result: ☐
+
+### T-213 – Kundenkarte „Termine am liebsten“ behält die feste Therapeut:in
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Kunden“.
+1. Bei einer Kundin unter „Termine am liebsten“ eine Person wählen, **fest (nur diese Person)** ankreuzen, **Speichern**. Diese Person unter „Verwaltung“ › „Team“ auf nicht mehr aktiv setzen. In der Kundenkarte den Stift klicken, nur die Wunschzeit ändern, **Speichern**.
+Expected: Unter **Person** steht „Bisherige Person (nicht in der Auswahl)“; nach dem Speichern ist die Vorliebe samt „fest“ noch da.
+2. Die App mit Server betreiben, den Server stoppen, bevor eine Kundenkarte zum ersten Mal den Stift bekommt, dann den Stift klicken.
+Expected: Das Formular bleibt zu, die Karte zeigt eine Fehlermeldung. Nach dem Start des Servers öffnet der nächste Klick das Formular.
+Closes: Aufgabe T-213
+Result: ☐
+
+### T-212 – Details und Formulare der Verwaltung als Seitenleiste
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Verwaltung › Lager › Bestand, Ansicht „Material“.
+1. Eine Materialzeile einmal anklicken, dann doppelklicken. Mit den Pfeiltasten eine andere Zeile wählen, die Liste ganz nach unten rollen, Esc drücken.
+Expected: Der einfache Klick wählt nur. Der Doppelklick öffnet rechts die Seitenleiste mit Bestand und Status; sie folgt der Auswahl, bleibt beim Rollen vollständig stehen und schließt mit Esc.
+2. **Bewegung buchen**, Material wählen, Menge eintragen, auf das Kreuz klicken, in der Rückfrage Enter drücken. Danach erneut das Kreuz und **Verwerfen**.
+Expected: Es fragt „Bewegung noch buchen?“ mit **Buchen**, **Verwerfen** und **Abbrechen**. Enter bucht nicht, die Leiste bleibt mit den Eingaben, der Fokus liegt an der früheren Stelle in der Leiste. **Verwerfen** schließt die Leiste; notieren, wo danach der Fokus steht.
+3. **Bewegung buchen**, eine Bewegung vollständig eintragen und **Buchen**; einmal im breiten Fenster, einmal im Mindestfenster (1100 × 680).
+Expected: Unten steht „Gebucht: …“ mit Menge, Material und Lagerort, die Leiste bleibt offen und leer. Im Mindestfenster darf die Meldung **Buchen** nicht so verdecken, dass der Knopf unbedienbar ist.
+4. Unter der Materialliste nach einem Formular suchen, dann **Material anlegen**, eine Bezeichnung tippen, Esc, **Abbrechen**, danach Strg+S.
+Expected: Unter der Liste steht kein Formular. Die Leiste „Material anlegen“ öffnet sich; Esc fragt „Änderungen speichern?“; nach **Abbrechen** bleibt die Eingabe; Strg+S legt das Material an und schließt die Leiste.
+5. Mindestfenster, **Einrichtung** › **Lagerorte**: „KI und Hilfe“ öffnen, einen Lagerort wählen, **Mindestmenge hinzufügen**, Liste und Formular rollen. Danach **Lieferanten** genauso rollen.
+Expected: Liste und Formular rollen getrennt, **Speichern** bleibt sichtbar, die Zeile der Mindestmenge ist vollständig zu sehen und zu bedienen.
+6. Verwaltung › Team › **Zeiten**: eine Zelle anklicken, **Ändern** oder **Zeit nachtragen**, **Verwerfen**, Esc.
+Expected: Die Zeiten des Tages stehen in der Seitenleiste, die gewählte Zelle bleibt daneben im Bild, Grund, **Speichern** und **Verwerfen** sind sichtbar. **Verwerfen** schließt nur die Eingabe, Esc die Leiste.
+7. Team › **Personen**, eine Person wählen: unter „Profil“ **Zertifikat hinzufügen** und **Verwerfen**. Unter „Lohn und Akte“ **Anmerkung anlegen**, Text tippen, dann bei den Regelungen **Hinweis anlegen**.
+Expected: Jedes Formular öffnet als Seitenleiste; der Hauptknopf nennt den Gegenstand. Vor dem Wechsel von der Anmerkung zum Hinweis fragt die App „Änderungen speichern?“; es steht nie mehr als eine Leiste offen.
+Closes: Auftrag T-212
+Result: ☐
+
+### T-219 – Kassa: Verwerfen nach Storno, Anzahlung mit Gutschein
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; „Kassa“.
+1. Einen Termin kassieren, den Beleg unter **Belege** stornieren, die Rechnung unter „Geparkte Rechnungen“ öffnen, **Verwerfen** und bestätigen.
+Expected: Die Rechnung verschwindet aus „Geparkte Rechnungen“, der Termin steht wieder unter „Heute abzurechnen“, Beleg und Stornobeleg bleiben unter **Belege**.
+2. Am Standort Graz den kommenden Termin öffnen, dessen Terminfenster den Abschnitt **Anzahlung** zeigt (Beispieldaten: bar an der Rezeption angezahlt). Für seine Behandlung an der Kassa Graz einen Behandlungsgutschein zum vollen Preis verkaufen. Dann den Gast einchecken, den Termin kassieren, den Gutschein-Code eintragen, den vorbelegten offenen Betrag lassen, **Bezahlen und Beleg erstellen**.
+Expected: Die Kassa lehnt mit „Auf dem Termin liegt eine Anzahlung von …; zuerst retournieren …“ ab, kein Beleg entsteht, der Restwert des Gutscheins bleibt.
+Closes: Aufgabe T-219
+Result: ☐
+
+### T-208 – Kundenkarte: Personenliste und Vorschlag
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Kunden“.
+1. Bei einem Gast unter „Termine am liebsten“ das Formular öffnen und **Abbrechen**. Unter „Verwaltung“ › „Team“ eine neue Person anlegen. Zurück zum selben Gast und das Formular wieder öffnen, ohne sich neu anzumelden.
+Expected: Die neue Person steht unter **Person** zur Wahl.
+2. Einen Gast mit Vorschlag „… Besuchen bei …“ wählen. Die genannte Person unter „Verwaltung“ › „Team“ auf nicht mehr aktiv setzen (vorher ihre künftigen Termine verschieben) und die Kundenkarte neu öffnen.
+Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit bleiben, wenn es dafür ein Muster gibt.
+Closes: Aufgabe T-208
+Result: ☐
+
+### T-245 – KI und Hilfe: Kopf aufklappbar, Antwort auswählbar
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Seite „Kalender“, „KI und Hilfe“ öffnen.
+1. Oben im Panel die Überschrift der Seite ansehen, dann mit Tab auf sie gehen und Enter und danach Leertaste drücken.
+Expected: Anfangs steht nur die Überschrift mit Pfeil nach unten, kein Text und kein Knopf „Ganze Beschreibung öffnen“. Enter öffnet (Pfeil nach oben, Text und Knopf erscheinen), Leertaste schließt wieder; der Fokusrahmen ist sichtbar.
+2. Den Kopf aufklappen, zur Seite „Kassa“ wechseln.
+Expected: Der Kopf bleibt aufgeklappt und zeigt die Erklärung der Kassa; nach dem Zuklappen bleibt er auch auf den weiteren Seiten zu. Nach einem Neustart der App steht er wieder zu.
+3. Fragen „Unsere Kontaktdaten“ und in der Antwort einen Satz mit der Maus markieren, Strg+C, in ein anderes Programm einfügen.
+Expected: Der markierte Text lässt sich kopieren; „Kopieren“ der Tabelle kopiert weiter die ganze Tabelle.
+4. In der Antwort mit Tabelle die Kopfzeile und die Werte ansehen; Frage mit Kennzahlen („Wie viele Termine heute?“).
+Expected: Über den Zeilen steht eine ruhige Kopfzeile mit den Spaltennamen; Zahlen stehen rechts untereinander, Ziffern gleich breit; nichts unter 13 px. Mit Screenreader nennt die Tabelle Zeilen und Spalten.
+Closes: Aufgabe T-245
+Result: ☐
+
+### T-240 – Bedarfsprüfung: Hinweis als Spalte
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Lager“ › Reiter **Bestellen**.
+1. Bei **Zeitraum** „Nächste 14 Tage“ wählen und die Tabelle der Bedarfsprüfung ansehen.
+Expected: Über der Tabelle steht nur die Zeile mit der Zahl der Hinweise, kein Aufklappbereich. Die Spalte **Hinweis** steht rechts in Schrift und Zeilenhöhe der übrigen Spalten (nicht kleiner), in der Farbe wie „Fehlt“. Zeilen ohne Hinweis lassen sie leer.
+2. Eine Zeile mit fehlendem Material, eine unter der Mindestmenge und eine mit knappem Rest vergleichen; das Fenster auf die Mindestgröße (1100 × 680) verkleinern.
+Expected: Die Texte lauten „Fehlt ab TT.MM. hh:mm“, „Unter Mindestmenge (… )“ und „Reicht nur für wenige Behandlungen“. Im Mindestfenster rollt die Tabelle seitwärts, nichts wird abgeschnitten.
+Closes: Aufgabe T-240
+Result: ☐
+
+### T-239 – Lager „Zu tun“: ablaufende Chargen einzeln, Kachel klickbar
+Start: Windows-App mit Beispieldaten, echtes Fenster; „Lager“, Reiter „Zu tun“; Material mit mehreren Chargen, die in den nächsten Tagen ablaufen (Wareneingang mit Ablaufdatum).
+1. Als Inhaberin zwei bald ablaufende Chargen anlegen und „Was ist zu tun“ ansehen.
+Expected: Der Punkt „2 Chargen laufen bald ab“ zeigt jede Charge in einer eigenen Zeile mit Material, Charge, Ablaufdatum und Lagerort. Bei mehr als fünf Chargen stehen fünf Zeilen und „und n weitere“.
+2. Die Kachel **Chargen laufen ab** anklicken.
+Expected: Mit Verwaltungsrecht öffnet sich im Bestand die Ansicht **Chargen**.
+3. Als Rezeption anmelden, Lager öffnen, die Kachel **Chargen laufen ab** anklicken.
+Expected: Die Kachel ist klickbar, der Reiter **Zu tun** zeigt „Was ist zu tun“ im Bild, der Reiter **Chargen** bleibt gesperrt, der Link „Chargen öffnen“ fehlt.
+Closes: Aufgabe T-239
+Result: ☒ (08.12.2026: Schritt 1 nicht bestanden, nur eine der beiden Chargen erscheint)
+
+### T-237 – Kunde im Terminpanel als Reiter
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Kalender.
+1. Einen Termin mit Gast anklicken und den **Stift** neben dem Namen wählen.
+Expected: Das Panel wird breiter, oben stehen die Reiter **Termin** und **Kunde**, **Kunde** ist gewählt und zeigt das Formular mit fester Aktionsleiste; der Kopf mit dem Gast bleibt, die Chips sind nicht da.
+2. Ein Feld ändern (z. B. Pronomen), auf **Termin** klicken, dann wieder auf **Kunde** (oder den Stift).
+Expected: Auf **Termin** steht die normale Terminansicht in der schmalen Breite mit den Chips; zurück auf **Kunde** steht die Eingabe unverändert da.
+3. **Abbrechen** klicken. Dann den Stift erneut wählen, etwas ändern und **Speichern**.
+Expected: Beides führt auf den Reiter **Termin**, das Panel bleibt offen, die Reiterleiste ist weg; nach Speichern zeigt der Termin die neuen Daten (♀/♂, Rufname).
+4. Mit der Tastatur: Tab zu den Reitern, Enter oder Leertaste auf **Kunde**; Strg+S im Formular.
+Expected: Die Reiter sind fokussierbar mit sichtbarem Fokus; Strg+S speichert wie bisher und führt auf **Termin**.
+Hinweis: Das Handbuchbild `kalender-kundendaten.png` ist veraltet (zeigt noch kein Reiterband), nicht neu erzeugt.
+Closes: Aufgabe T-237
 Result: ☐

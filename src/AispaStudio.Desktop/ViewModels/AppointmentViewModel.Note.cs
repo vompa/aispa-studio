@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -78,7 +79,7 @@ public partial class AppointmentViewModel
         var text = NoteText.Trim();
         if (text.Length > MaxNoteLength)
         {
-            NoteError = $"Höchstens {MaxNoteLength} Zeichen.";
+            NoteError = T(TextKeys.Keys.Appointment.View.NoteError, new { maxNoteLength = MaxNoteLength });
             return;
         }
 
@@ -94,7 +95,7 @@ public partial class AppointmentViewModel
                     return;
                 }
 
-                NoteError = result.Error ?? "Die Notiz konnte nicht gespeichert werden.";
+                NoteError = result.Error ?? T(TextKeys.Keys.Appointment.View.NoteError2);
                 return;
             }
 

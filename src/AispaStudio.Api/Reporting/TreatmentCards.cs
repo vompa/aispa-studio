@@ -44,11 +44,12 @@ internal sealed partial class TreatmentCards(AispaDbContext db, OnlineDbContext 
         var equipmentChecks = (await db.AppointmentEquipmentChecks.AsNoTracking().Where(c => ids.Contains(c.AppointmentId)).Select(c => c.AppointmentId).ToListAsync(ct)).ToHashSet();
         var preferences = await db.CustomerPreferences.AsNoTracking().Where(p => customerIds.Contains(p.CustomerId)).ToDictionaryAsync(p => p.CustomerId, ct);
         var visits = (await db.Appointments.AsNoTracking()
-                .Where(a => customerIds.Contains(a.CustomerId) && a.Start <= latest && a.Status != AppointmentStatus.Cancelled)
+                .Where(a => customerIds.Contains(a.CustomerId) && a.PlaceholderGuest == null && a.Start <= latest && a.Status != AppointmentStatus.Cancelled)
                 .Select(a => new { a.Id, a.CustomerId, a.Start, a.Status, Treatment = a.Treatment.Name, a.EmployeeId })
                 .ToListAsync(ct))
             .ToLookup(a => a.CustomerId);
-        var visitIds = visits.SelectMany(v => v).Select(v => v.Id).ToList();
+        // Termine ohne Namen zählen nicht als Besuche; die Nachbereitung auf ihrer eigenen Karte bleibt.
+        var visitIds = visits.SelectMany(v => v).Select(v => v.Id).Concat(appointments.Where(a => a.PlaceholderGuest != null).Select(a => a.Id)).ToList();
         var followUps = await db.AppointmentFollowUps.AsNoTracking().Where(f => visitIds.Contains(f.AppointmentId))
             .ToDictionaryAsync(f => f.AppointmentId, f => f.Note, ct);
         var anamnesis = (await online.AnamnesisRecords.AsNoTracking().Where(r => customerIds.Contains(r.CustomerId))
@@ -60,8 +61,10 @@ internal sealed partial class TreatmentCards(AispaDbContext db, OnlineDbContext 
         var cards = new List<TreatmentCard>();
         foreach (var a in appointments.OrderBy(a => a.Start))
         {
-            var earlier = visits[a.CustomerId].Where(v => v.Start < a.Start && v.Status != AppointmentStatus.NoShow).OrderByDescending(v => v.Start).ToList();
-            var preference = preferences.GetValueOrDefault(a.CustomerId);
+            // Ein Gast ohne Namen ist noch keine Person: nichts von der buchenden Person auf seine Karte.
+            var unnamed = a.PlaceholderGuest;
+            var earlier = unnamed is not null ? [] : visits[a.CustomerId].Where(v => v.Start < a.Start && v.Status != AppointmentStatus.NoShow).OrderByDescending(v => v.Start).ToList();
+            var preference = unnamed is null ? preferences.GetValueOrDefault(a.CustomerId) : null;
             var prefs = preference is null
                 ? new CustomerPreferences(null, null, null, null, null, null, null, null)
                 : new CustomerPreferences(preference.Pressure, preference.Scent, preference.RoomTemperature, preference.Music,
@@ -70,8 +73,9 @@ internal sealed partial class TreatmentCards(AispaDbContext db, OnlineDbContext 
                 .Select(v => new PastTreatment(v.Start, v.Treatment, employees.GetValueOrDefault(v.EmployeeId, ""), followUps.GetValueOrDefault(v.Id)))
                 .ToList();
             var date = LocalTime.LocalDate(a.Start, zone);
-            var occasion = Occasion(a.Customer, date);
-            var anamnesisStatus = anamnesis.TryGetValue(a.CustomerId, out var submitted)
+            var occasion = unnamed is null ? Occasion(a.Customer, date) : null;
+            var anamnesisStatus = unnamed is not null ? "Fragebogen erst nach dem Nachtragen des Namens"
+                : anamnesis.TryGetValue(a.CustomerId, out var submitted)
                 ? a.Start - submitted > TimeSpan.FromDays(365)
                     ? $"Fragebogen vom {submitted.ToString("dd.MM.yyyy", German)}, älter als ein Jahr: bitte erneuern lassen"
                     : $"Fragebogen vom {submitted.ToString("dd.MM.yyyy", German)}"
@@ -110,7 +114,7 @@ internal sealed partial class TreatmentCards(AispaDbContext db, OnlineDbContext 
                 todo.Add(new(null, $"Letzte Notiz ({last.Start.ToString("dd.MM.", German)}, {last.EmployeeName}): {last.Note}", null, "Notiz", false));
             }
 
-            if (earlier.Count == 0)
+            if (unnamed is null && earlier.Count == 0)
             {
                 todo.Add(new(null, "Erstbesuch: Ablauf erklären und Gesundheitsfragebogen vor Beginn prüfen", null, "Anlass", false));
             }
@@ -124,13 +128,14 @@ internal sealed partial class TreatmentCards(AispaDbContext db, OnlineDbContext 
                 a.Id, a.Start, a.End, a.Status, a.Treatment.Name, a.Treatment.DurationMinutes,
                 rooms.GetValueOrDefault(a.RoomId, ""), a.EquipmentId is { } eq ? equipment.GetValueOrDefault(eq) : null,
                 employees.GetValueOrDefault(a.EmployeeId, ""),
-                a.CustomerId, a.Customer.InHouseName,
-                earlier.Count + 1, earlier.FirstOrDefault()?.Start, occasion, a.Note, anamnesisStatus, prefs, history, todo,
+                a.CustomerId, a.Customer.GuestName(unnamed),
+                unnamed is null ? earlier.Count + 1 : 0, earlier.FirstOrDefault()?.Start, occasion, a.Note, anamnesisStatus, prefs, history, todo,
                 followUps.GetValueOrDefault(a.Id),
                 restock.GetValueOrDefault(a.Id),
                 a.StartedAt,
                 HandsOnMinutes: a.ProcessingMinutes > 0 ? a.HandsOnMinutes : 0,
-                ProcessingMinutes: a.ProcessingMinutes)
+                ProcessingMinutes: a.ProcessingMinutes,
+                PlaceholderGuest: unnamed)
             {
                 DisplayName = DisplayNameOf(a.Treatment.Name),
             });

@@ -218,6 +218,29 @@ public sealed class MessagesPanelTests
         Assert.DoesNotContain(vm.Messages, m => m.Kind == MessageKind.FailedRestore);
     }
 
+    [Fact]
+    public async Task Kein_Ersatz_gewuenscht_fragt_nach_und_schliesst_die_Warnung_erst_nach_der_Bestaetigung()
+    {
+        var failure = new FailedRestoreDto(Guid.NewGuid(), "Ida Mail", "Massage", TestData.At(9, 30), TestData.At(8));
+        var list = $"GET /api/locations/{TestData.LocationId}/failed-restores";
+        var dismissal = $"POST /api/appointments/{failure.AppointmentId}/restoration/dismissal";
+        var api = Api(TestData.Day(), operations: false).On(list, new List<FailedRestoreDto> { failure }).On(dismissal, null, HttpStatusCode.NoContent);
+        var vm = await OpenAsync(api);
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        vm.Dialogs = dialogs;
+        var message = Assert.Single(vm.Messages, m => m.Kind == MessageKind.FailedRestore);
+        Assert.Equal("Kein Ersatz gewünscht", message.SecondaryActionLabel);
+
+        message.SecondaryActionCommand!.Execute(null);
+        Assert.DoesNotContain(api.Calls, c => c.Route == dismissal);
+
+        api.On(list, new List<FailedRestoreDto>());
+        message.SecondaryActionCommand.Execute(null);
+        await Until(() => vm.Messages.All(m => m.Kind != MessageKind.FailedRestore));
+        Assert.Single(api.Calls, c => c.Route == dismissal);
+        dialogs.AssertRules();
+    }
+
     // ---------- (d) Aktion ----------
 
     [Fact]

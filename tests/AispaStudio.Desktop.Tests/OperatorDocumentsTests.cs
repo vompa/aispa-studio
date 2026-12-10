@@ -76,6 +76,10 @@ public sealed class OperatorDocumentsTests
         await plan.MoveToAsync(RosterSample.Monday.AddDays(7));
 
         Assert.EndsWith("week=2027-03-08", plan.Document!.Source.PdfPath, StringComparison.Ordinal);
+
+        plan.ToggleWithNotesCommand.Execute(null);
+
+        Assert.EndsWith("week=2027-03-08&notes=true", plan.Document!.Source.PdfPath, StringComparison.Ordinal);
     }
 
     [Fact]

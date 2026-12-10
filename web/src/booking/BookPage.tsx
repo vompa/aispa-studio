@@ -9,7 +9,7 @@ import {
   type OnlineTreatment,
   type WaitlistConfirmation,
 } from './api'
-import { Alert, AppointmentFacts, RetryAlert, Field, Heading, Status } from './components'
+import { Alert, AppointmentFacts, CallUs, RetryAlert, Field, Heading, Status } from './components'
 import { addDays, formatDay, formatPrice, formatTime, localDate, useT } from './i18n'
 import { href, type BookPrefill } from './router'
 import { address, byCategory } from './offer'
@@ -51,6 +51,10 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
   const [treatmentId, setTreatmentId] = useState<string | null>(prefill?.treatmentId ?? null)
   const [confirmation, setConfirmation] = useState<OnlineBookingConfirmation | null>(null)
   const [start, setStart] = useState<string | null>(null)
+  // Vom Server: Beginnt der Termin davor, ist die Frist für eine kostenlose Absage schon vorbei.
+  const [shortNoticeBefore, setShortNoticeBefore] = useState<string | null>(null)
+  // Standorte mit Nummer, falls keiner online buchbar ist.
+  const [callable, setCallable] = useState<OnlineLocation[]>([])
   const [wish, setWish] = useState<TherapistWish>(null)
   // Preis der gewählten Zeit, wenn die Behandlung Preise nach Uhrzeit hat.
   const [slotPrice, setSlotPrice] = useState<number | null>(null)
@@ -73,6 +77,7 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
         // Standorte ohne Online-Buchung erscheinen hier nicht (Gutscheine gibt es dort trotzdem).
         const bookable = data.filter((l) => l.bookingEnabled)
         setLocations(bookable)
+        setCallable(data.filter((l) => l.contact?.phone))
         // Link aus der Warteliste mit einem Standort, den es nicht (mehr) gibt: normal von vorn.
         if (prefill && !bookable.some((l) => l.id === prefill.locationId)) {
           setLocationId(null)
@@ -156,6 +161,12 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
       <>
         <Heading focus={navigatedHere}>{t.bookTitle}</Heading>
         <p>{t.noOnlineBooking}</p>
+        {callable.map((l) => (
+          <p key={l.id}>
+            {callable.length > 1 && `${l.name}.`}
+            <CallUs phone={l.contact.phone} />
+          </p>
+        ))}
       </>
     )
 
@@ -237,10 +248,11 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
               {location && (
                 <WishStep
                   location={location}
-                  onPick={(id, value) => {
+                  onPick={(id, value, before) => {
                     setNotice(null)
                     setTreatmentId(id)
                     setStart(value)
+                    setShortNoticeBefore(before)
                     setSlotPrice(null)
                     go('details')
                   }}
@@ -266,9 +278,10 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
               setWaitlist(w)
               go('waitlist')
             }}
-            onNext={(value, price) => {
+            onNext={(value, price, before) => {
               setNotice(null)
               setStart(value)
+              setShortNoticeBefore(before)
               setSlotPrice(price)
               go('details')
             }}
@@ -293,6 +306,7 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
             location={location}
             treatment={slotPrice === null ? treatment : { ...treatment, price: slotPrice }}
             start={start}
+            deadlinePassed={shortNoticeBefore !== null && Date.parse(start) < Date.parse(shortNoticeBefore)}
             focus={moved}
             onBack={() => go('time')}
             onBooked={(c, email) => {
@@ -331,7 +345,13 @@ type Choice = { id: string; label: string; detail?: string }
 
 /** Auswahl als Gruppe echter Optionsfelder: mit Pfeiltasten bedienbar und von Screenreadern als Gruppe angesagt. */
 /** Terminwunsch in eigenen Worten: der Assistent schlägt bis zu drei freie Zeiten vor, ausgewählt wird wie gewohnt. */
-function WishStep({ location, onPick }: { location: OnlineLocation; onPick: (treatmentId: string, start: string) => void }) {
+function WishStep({
+  location,
+  onPick,
+}: {
+  location: OnlineLocation
+  onPick: (treatmentId: string, start: string, shortNoticeBefore: string | null) => void
+}) {
   const { t, lang } = useT()
   const [wish, setWish] = useState('')
   const [busy, setBusy] = useState(false)
@@ -385,7 +405,7 @@ function WishStep({ location, onPick }: { location: OnlineLocation; onPick: (tre
                     key={`${s.treatmentId}-${s.start}`}
                     type="button"
                     className="secondary"
-                    onClick={() => onPick(s.treatmentId, s.start)}
+                    onClick={() => onPick(s.treatmentId, s.start, answer.shortNoticeBefore ?? null)}
                   >
                     {s.treatmentName} · {formatDay(localDate(s.start, location.timeZone), lang, 'short')},{' '}
                     {formatTime(s.start, location.timeZone, lang)}
@@ -513,7 +533,7 @@ export function TimeStep({
   treatment: OnlineTreatment
   value: string | null
   initialDay: string | null
-  onNext: (start: string, price: number | null) => void
+  onNext: (start: string, price: number | null, shortNoticeBefore: string | null) => void
   onBack: () => void
   /** Wunsch „Therapeutin“ oder „Therapeut“ für diese Buchung; ohne `onWish` wird er nicht angeboten (z. B. beim Verschieben). */
   wish?: TherapistWish
@@ -581,7 +601,7 @@ export function TimeStep({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (time) onNext(time, priceOf(days, time))
+        if (time) onNext(time, priceOf(days, time), availability?.shortNoticeBefore ?? null)
       }}
     >
       <Heading level={2} focus={focus}>
@@ -726,12 +746,14 @@ function DetailsStep({
   onTaken,
   focus,
   wish,
+  deadlinePassed,
 }: {
   focus: boolean
   location: OnlineLocation
   treatment: OnlineTreatment
   start: string
   wish: TherapistWish
+  deadlinePassed: boolean
   onBack: () => void
   onBooked: (c: OnlineBookingConfirmation, email: string) => void
   onTaken: () => void
@@ -749,6 +771,9 @@ function DetailsStep({
   const [refused, setRefused] = useState(false)
   const [privacy, setPrivacy] = useState(false)
   const [feeAccepted, setFeeAccepted] = useState(false)
+  // Meldet der Server, dass die Angabe zur Frist nicht mehr stimmt, zeigt die Seite die Bedingungen neu und verlangt die Zustimmung noch einmal.
+  const [passed, setPassed] = useState(deadlinePassed)
+  const [termsChanged, setTermsChanged] = useState(false)
   const [marketing, setMarketing] = useState(false)
   // Eine Anzahlung ersetzt die Karte für die Ausfallgebühr; beidem stimmt der Gast mit demselben Häkchen zu.
   const depositPercent = treatment.depositPercent ?? location.depositPercent ?? 0
@@ -797,11 +822,17 @@ function DetailsStep({
           voucherCode: voucher.trim() || null,
           acceptMarketing: Boolean(location.rebookReminders) && marketing,
           therapistWish: location.therapistWish ? wish : null,
+          shownDeadlinePassed: fee ? passed : null,
         },
       })
       if (data) {
         if (session) await refresh()
         onBooked(data, needsEmail ? email.trim() : (session?.email ?? ''))
+      } else if (response.status === 409 && (error as { type?: string } | undefined)?.type === 'urn:aispa:booking:deadline-changed') {
+        setPassed((p) => !p)
+        setFeeAccepted(false)
+        setTermsChanged(true)
+        summaryRef.current?.focus()
       } else if (response.status === 409) {
         onTaken()
       } else if (response.status === 403) {
@@ -869,7 +900,13 @@ function DetailsStep({
           </div>
         )}
         {failed && <Alert>{t.errorGeneric}</Alert>}
-        {refused && <Alert>{t.bookingRefused}</Alert>}
+        {termsChanged && <Alert>{t.termsChanged}</Alert>}
+        {refused && (
+          <Alert>
+            {t.bookingRefused}
+            <CallUs phone={location.contact?.phone} />
+          </Alert>
+        )}
       </div>
       {session ? (
         <p>{t.signedInAs(session.email)}</p>
@@ -971,8 +1008,8 @@ function DetailsStep({
         <div className="field">
           <p id="fee-terms" className="hint">
             {depositPercent > 0
-              ? t.depositTerms(depositPercent, fee, location.cancellationDeadlineHours)
-              : t.feeTerms(feePercent, fee, location.cancellationDeadlineHours)}
+              ? t.depositTerms(depositPercent, fee, location.cancellationDeadlineHours, passed)
+              : t.feeTerms(feePercent, fee, location.cancellationDeadlineHours, passed)}
             {location.noShowFeeNewCustomersOnly && ` ${depositPercent > 0 ? t.depositNewGuestsOnly : t.feeNewGuestsOnly}`}
           </p>
           <label className="check">
@@ -1002,7 +1039,7 @@ function DetailsStep({
           {treatment.name}, {formatDay(localDate(start, location.timeZone), lang)}, {formatTime(start, location.timeZone, lang)} ·{' '}
           {location.name} · {formatPrice(treatment.price, treatment.currency, lang)}
         </p>
-        <p className="hint">{t.cancelPolicy(location.cancellationDeadlineHours)}</p>
+        <p className="hint">{passed ? t.deadlinePassed : t.cancelPolicy(location.cancellationDeadlineHours)}</p>
         {location.guestNote && (
           <p className="guest-note">
             <strong>{t.guestNote}</strong> {location.guestNote}

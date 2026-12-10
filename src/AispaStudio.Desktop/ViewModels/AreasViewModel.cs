@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,20 +18,20 @@ public sealed record AreaGlance(string Name, string Text, double Share, bool IsH
     /// <summary>Breite des Füllbalkens bei 220 Pixeln Gesamtbreite.</summary>
     public double BarWidth => Math.Max(Share > 0 ? 3 : 0, 220 * Share);
 
-    public static AreaGlance Of(AreaDay day, DateTimeOffset now, bool isToday)
+    public static AreaGlance Of(AreaDay day, DateTimeOffset now, bool isToday, ITranslator? translator = null)
     {
         var occupied = isToday
             ? day.Load.LastOrDefault(l => l.Start <= now)?.Occupied ?? 0
             : day.Load.Select(l => l.Occupied).DefaultIfEmpty().Max();
         var share = Math.Min(1, occupied / (double)Math.Max(1, day.Places));
-        var text = isToday ? $"{occupied} / {day.Places}" : $"bis {occupied} / {day.Places}";
+        var text = isToday ? $"{occupied} / {day.Places}" : (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Glance.UpTo, new { occupied, places = day.Places });
         return new AreaGlance(day.Name, text, share, share >= 0.8, occupied >= day.Places);
     }
 }
 
 /// <summary>Ein Eintritt in der Liste eines Bereichs.</summary>
 public sealed partial class AreaVisitRow(AreaVisitDto visit, TimeZoneInfo zone, bool canCancel, Func<AreaVisitDto, Task> cancel,
-    Func<AreaVisitDto, Task>? checkout = null, bool isPending = false, Action<AreaVisitRow>? name = null)
+    Func<AreaVisitDto, Task>? checkout = null, bool isPending = false, Action<AreaVisitRow>? name = null, ITranslator? translator = null)
 {
     /// <summary>„Namen nachtragen“: ein Gast ohne Namen aus einer Gruppe (Auftraggeber, 18.11.2026), mit dem Recht zu buchen.</summary>
     public bool CanName { get; } = canCancel && name is not null && visit.PlaceholderGuest is not null && !visit.IsCancelled && !isPending;
@@ -49,9 +50,9 @@ public sealed partial class AreaVisitRow(AreaVisitDto visit, TimeZoneInfo zone, 
 
     public string Detail => string.Join(" · ", new[]
     {
-        IsPending ? "vorgemerkt" : null,
-        Visit.Persons > 1 ? $"{Visit.Persons} Personen" : null,
-        Visit.IsCancelled ? "storniert" : null,
+        IsPending ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Pending) : null,
+        Visit.Persons > 1 ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Persons, new { count = Visit.Persons }) : null,
+        Visit.IsCancelled ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Cancelled) : null,
         Visit.Note,
     }.Where(s => !string.IsNullOrEmpty(s)));
 
@@ -104,7 +105,7 @@ public sealed class AreaCard(AreaDay day, string summary, IReadOnlyList<AreaLoad
 /// Sauna und Ruheraum an der Rezeption: Belegung des Tages, Eintritte und neuer Eintritt. Ob noch Platz ist, entscheidet der Server;
 /// eine Absage kommt mit Begründung zurück. Bereiche sind keine Kalenderspalten.
 /// </summary>
-public partial class AreasViewModel : ViewModelBase
+public partial class AreasViewModel : LocalizedViewModel
 {
     /// <summary>Breite des Belegungsverlaufs in der Seitenleiste.</summary>
     public const double TimelineWidth = 288;
@@ -123,7 +124,8 @@ public partial class AreasViewModel : ViewModelBase
     private readonly Func<AreaVisitDto, Task>? _checkout;
 
     public AreasViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, IReadOnlyList<TimeRange> opening, bool canBook,
-        TimeProvider time, Action close, Action<IReadOnlyList<AreaDay>>? loaded = null, Func<AreaVisitDto, Task>? checkout = null)
+        TimeProvider time, Action close, Action<IReadOnlyList<AreaDay>>? loaded = null, Func<AreaVisitDto, Task>? checkout = null, ITranslator? translator = null)
+        : base(translator, nameof(NamingTitle), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _loaded = loaded;
         _checkout = checkout;
@@ -317,7 +319,7 @@ public partial class AreasViewModel : ViewModelBase
                 height,
                 load.Occupied >= day.Places,
                 share >= 0.8,
-                $"{DayLayout.TimeText(from, until, _zone)}: {load.Occupied} von {day.Places} belegt"));
+                T(TextKeys.Keys.Areas.Card.LoadTip, new { time = DayLayout.TimeText(from, until, _zone), occupied = load.Occupied, places = day.Places })));
         }
 
         var now = _time.GetUtcNow();
@@ -326,20 +328,20 @@ public partial class AreasViewModel : ViewModelBase
         string summary;
         if (peak == 0)
         {
-            summary = $"{day.Places} Plätze, noch frei";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryFree, new { count = day.Places });
         }
         else if (isToday && now >= open && now < close)
         {
             var current = day.Load.LastOrDefault(l => l.Start <= now)?.Occupied ?? 0;
-            summary = $"jetzt {current} von {day.Places} Plätzen belegt · höchstens {peak}";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryNow, new { current, count = day.Places, peak });
         }
         else
         {
-            summary = $"höchstens {peak} von {day.Places} Plätzen belegt";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryPeak, new { peak, count = day.Places });
         }
 
         var visits = day.Visits.OrderBy(v => v.IsCancelled).ThenBy(v => v.From)
-            .Select(v => new AreaVisitRow(v, _zone, CanBook, AskCancelAsync, _checkout, pending.Contains(v.Id), StartNaming)).ToList();
+            .Select(v => new AreaVisitRow(v, _zone, CanBook, AskCancelAsync, _checkout, pending.Contains(v.Id), StartNaming, Translator)).ToList();
         return new AreaCard(day, summary, bars, visits, $"{DayLayout.Local(open, _zone):HH:mm}", $"{DayLayout.Local(close, _zone):HH:mm}");
     }
 
@@ -353,14 +355,14 @@ public partial class AreasViewModel : ViewModelBase
     /// <summary>Prüft Gast, Von, Bis und Personen; setzt die Fehler am Feld und gibt dem ersten ungültigen Feld den Fokus. Liefert die Personenzahl, sonst <see langword="null"/>.</summary>
     private int? Validate()
     {
-        Search.Error = Search.HasCustomer ? null : "Bitte einen Gast wählen.";
-        var from = TimeInputParser.Parse(FromText);
-        FromError = from.Error ?? (from.Value is null ? TimeInputParser.MissingError : null);
-        var until = TimeInputParser.Parse(UntilText);
-        UntilError = until.Error ?? (until.Value is null ? TimeInputParser.MissingError
-            : from.Value is { } start && until.Value <= start ? TimeInputParser.EndBeforeStartError : null);
+        Search.Error = Search.HasCustomer ? null : T(TextKeys.Keys.Areas.View.Error);
+        var from = TimeInputParser.Parse(FromText, Translator);
+        FromError = from.Error ?? (from.Value is null ? T(TimeInputParser.MissingErrorKey) : null);
+        var until = TimeInputParser.Parse(UntilText, Translator);
+        UntilError = until.Error ?? (until.Value is null ? T(TimeInputParser.MissingErrorKey)
+            : from.Value is { } start && until.Value <= start ? T(TimeInputParser.EndBeforeStartErrorKey) : null);
         var persons = int.TryParse(PersonsText, NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is >= 1 and <= 20 ? count : (int?)null;
-        PersonsError = persons is null ? "Bitte 1 bis 20 Personen eintragen." : null;
+        PersonsError = persons is null ? T(TextKeys.Keys.Areas.View.PersonsError) : null;
         if (Search.Error is not null || FromError is not null || UntilError is not null || PersonsError is not null)
         {
             FocusRequested?.Invoke(Search.Error is not null ? CustomerSearchViewModel.SearchBox : FromError is not null ? FromField : UntilError is not null ? UntilField : PersonsField);
@@ -387,7 +389,7 @@ public partial class AreasViewModel : ViewModelBase
         var note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim();
         var when = $"{Area!.Name} {DayLayout.TimeText(from, until, _zone)}";
         var result = await _api.BookAreaVisitAsync(new AreaVisitRequest(_locationId, Area.RoomId, Search.Customer!.Id, from, until, persons, note),
-            name, $"{name}, {DayLayout.DateText(_date)}: Eintritt {when}").ConfigureAwait(true);
+            name, T(TextKeys.Keys.Areas.View.UndoAdmission, new { name, date = DayLayout.DateText(_date), when })).ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)
         {
@@ -396,8 +398,8 @@ public partial class AreasViewModel : ViewModelBase
         }
 
         Info = result.Queued
-            ? $"Ohne Verbindung vorgemerkt: {name}, {when}. Ob Platz ist, prüft AISPA Studio beim Abgleich."
-            : $"{name}: {when} gebucht.{(result.Value.Warnings is { Count: > 0 } warnings ? " " + string.Join(" ", warnings) : "")}";
+            ? T(TextKeys.Keys.Areas.View.Info, new { name, when })
+            : string.Join(" ", new[] { T(TextKeys.Keys.Areas.View.Booked, new { name, when }) }.Concat(result.Value.Warnings ?? []));
         Search.Customer = null;
         Search.Query = "";
         PersonsText = "1";
@@ -414,7 +416,7 @@ public partial class AreasViewModel : ViewModelBase
 
     public bool IsNaming => Naming is not null;
 
-    public string NamingTitle => Naming is { } row ? $"Namen nachtragen: {row.Name}" : "";
+    public string NamingTitle => Naming is { } row ? T(TextKeys.Keys.Areas.View.NamingTitle, new { name = row.Name }) : "";
 
     /// <summary>Suche für den Gast, der eingetragen wird; eigene Suche, damit ein angefangener neuer Eintritt stehen bleibt.</summary>
     public CustomerSearchViewModel GuestSearch => _guestSearch ??= new CustomerSearchViewModel(_api);
@@ -446,7 +448,7 @@ public partial class AreasViewModel : ViewModelBase
 
         if (GuestSearch.Customer is not { } customer)
         {
-            GuestSearch.Error = "Bitte einen Gast wählen.";
+            GuestSearch.Error = T(TextKeys.Keys.Areas.View.Error2);
             FocusRequested?.Invoke(CustomerSearchViewModel.SearchBox);
             return;
         }
@@ -462,7 +464,7 @@ public partial class AreasViewModel : ViewModelBase
             return;
         }
 
-        Info = $"{row.Name}: jetzt {GuestSearch.Name}.";
+        Info = T(TextKeys.Keys.Areas.View.GuestAssigned, new { name = row.Name, guest = GuestSearch.Name });
         Naming = null;
         await LoadAsync().ConfigureAwait(true);
     }
@@ -470,8 +472,8 @@ public partial class AreasViewModel : ViewModelBase
     /// <summary>Eintritt stornieren fragt nach (Rückfragedialog, Design-Brief 5.27).</summary>
     private async Task AskCancelAsync(AreaVisitDto visit)
     {
-        var answer = await AskAsync(new ConfirmRequest("Eintritt stornieren?",
-            $"Der Eintritt von {visit.CustomerName} ({DayLayout.TimeText(visit.From, visit.Until, _zone)}) ist danach storniert.", "Stornieren")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Areas.View.Text),
+            T(TextKeys.Keys.Areas.View.CancelMessage, new { name = visit.CustomerName, time = DayLayout.TimeText(visit.From, visit.Until, _zone) }), T(TextKeys.Keys.Areas.View.CancelConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await CancelAsync(visit).ConfigureAwait(true);
@@ -489,7 +491,7 @@ public partial class AreasViewModel : ViewModelBase
             return;
         }
 
-        Info = $"Eintritt von {visit.CustomerName} storniert.";
+        Info = T(TextKeys.Keys.Areas.View.Info2, new { customerName = visit.CustomerName });
         await LoadAsync().ConfigureAwait(true);
     }
 

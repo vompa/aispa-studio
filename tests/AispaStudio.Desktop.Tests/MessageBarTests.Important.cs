@@ -24,7 +24,7 @@ public sealed partial class MessageBarTests
     [Fact]
     public void Der_Satz_Ueberblick_nicht_geladen_steht_in_einer_InfoBar()
     {
-        var xaml = View("CalendarView.axaml");
+        var xaml = UiText.Axaml(Path.Combine(ViewsDir, "CalendarView.axaml"));
         Assert.Matches(@"<ui:InfoBar[^>]*Message=""Der Überblick wurde nicht geladen\.""", xaml);
         Assert.DoesNotContain("<TextBlock Text=\"Der Überblick wurde nicht geladen.\"", xaml, StringComparison.Ordinal);
     }

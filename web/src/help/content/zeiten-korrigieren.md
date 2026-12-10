@@ -12,10 +12,10 @@ Falsche oder fehlende Zeiten korrigiert die Leitung in den Zeiten. Jede Änderun
 
 ## Abschnitt ändern {#aendern}
 
-![Team, Zeiten: Woche einer Person, darunter Abschnitte mit Knopf Ändern](images/app/verwaltung-team-zeiten.png)
+![Team, Zeiten: Woche mit der Seitenleiste eines Tages und dem Knopf Ändern](images/app/verwaltung-team-zeiten.png)
 
 1. In der Windows-App **Verwaltung** › **Team** öffnen und **Zeiten** wählen. Standort und Woche wählen.
-2. Auf die Zelle der Person und des Tages klicken.
+2. Auf die Zelle der Person und des Tages klicken. Die Seitenleiste des Tages öffnet sich.
 3. Beim Abschnitt auf **Ändern** klicken. Es öffnet sich **Abschnitt ändern**.
 4. **Beginn** und **Ende** anpassen. Bei „Gehen vergessen“ das richtige Ende eintragen.
 5. Bei **Grund (wird protokolliert)** den Grund eintragen. Das Feld ist Pflicht. Ohne Grund erscheint „Grund angeben.“ und AISPA Studio speichert nichts.
@@ -50,6 +50,7 @@ Drucken darf die Stundenliste, wer die Zeiten lesen darf, auch das Backoffice. S
 
 ## Gut zu wissen {#hinweise}
 
+- **Esc** oder das Kreuz schließt die Seitenleiste. Bei eigenen Eingaben fragt AISPA Studio „Änderungen speichern?“.
 - Ändern ist nur bei Abschnitten am gewählten Standort möglich. Abschnitte an einem anderen Standort tragen dessen Namen und sind nur lesbar. Dafür dort den Standort wählen.
 - Alle Uhrzeiten gelten in der Zeitzone des gewählten Standorts.
 - Liegt das Ende vor dem Beginn, steht unter dem Feld **Ende** „Endet am Folgetag.“ Der Abschnitt läuft dann über Mitternacht.

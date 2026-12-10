@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Text;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,9 +22,10 @@ public partial class DevicesViewModel(
     IWorkstationApi api,
     ISettingsStore settings,
     Func<string, IReceiptPrinter>? printer = null,
-    Func<PaymentTerminalDto, ICardTerminalDriver>? driver = null) : ViewModelBase, IAsyncDisposable
+    Func<PaymentTerminalDto, ICardTerminalDriver>? driver = null,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(SharedDeviceText)), IAsyncDisposable
 {
-    private readonly Func<string, IReceiptPrinter> _printer = printer ?? (address => new NetworkReceiptPrinter(address));
+    private readonly Func<string, IReceiptPrinter>? _printer = printer;
     private readonly Func<PaymentTerminalDto, ICardTerminalDriver>? _driver = driver;
     private Task? _initialization;
 
@@ -46,7 +48,7 @@ public partial class DevicesViewModel(
     public bool IsSharedDevice => SharedDevice is not null;
 
     public string SharedDeviceText => SharedDevice is { } d
-        ? $"Dieser PC ist Empfangsgerät „{d.Name}“ in {d.LocationName}. Nach {d.IdleMinutes} Minuten ohne Eingabe meldet die App ab."
+        ? T(TextKeys.Keys.Devices.View.SharedDeviceText, new { name = d.Name, locationName = d.LocationName, idleMinutes = d.IdleMinutes })
         : "";
 
     /// <summary>Namen der Felder (<c>x:Name</c>) für <see cref="FocusRequested"/>: das erste ungültige Feld bekommt nach dem Klick den Fokus (masken.md, R8).</summary>
@@ -99,8 +101,8 @@ public partial class DevicesViewModel(
     [RelayCommand(CanExecute = nameof(CanRegisterDevice))]
     private async Task RegisterDeviceAsync()
     {
-        DeviceNameError = DeviceName.Trim().Length == 0 ? "Bitte einen Namen für das Gerät eintragen." : null;
-        DeviceLocationError = DeviceLocation is null ? "Bitte einen Standort wählen." : null;
+        DeviceNameError = DeviceName.Trim().Length == 0 ? T(TextKeys.Keys.Devices.View.DeviceNameError) : null;
+        DeviceLocationError = DeviceLocation is null ? T(TextKeys.Keys.Devices.View.DeviceLocationError) : null;
         if (DeviceNameError is not null || DeviceLocationError is not null)
         {
             FocusRequested?.Invoke(DeviceNameError is not null ? DeviceNameField : DeviceLocationField);
@@ -114,7 +116,7 @@ public partial class DevicesViewModel(
     [RelayCommand]
     private Task RevokeDeviceAsync() => ChangeDeviceAsync(() => api.RevokeDeviceAsync());
 
-    private async Task ChangeDeviceAsync<T>(Func<Task<ApiResult<T>>> change)
+    private async Task ChangeDeviceAsync<TResult>(Func<Task<ApiResult<TResult>>> change)
     {
         DeviceError = null;
         try
@@ -129,7 +131,7 @@ public partial class DevicesViewModel(
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
         {
-            DeviceError = "Die Geräteänderung konnte auf diesem PC nicht gespeichert werden. Prüfen Sie den lokalen Speicher.";
+            DeviceError = T(TextKeys.Keys.Devices.View.DeviceError);
         }
     }
 
@@ -142,11 +144,24 @@ public partial class DevicesViewModel(
 
     public bool CanManageDisplays => CanManageTerminals && DashboardOn;
 
-    public IReadOnlyList<ProtocolChoice> Protocols { get; } =
+    private IReadOnlyList<ProtocolChoice>? _protocols;
+
+    public IReadOnlyList<ProtocolChoice> Protocols => CachedChoices(ref _protocols, _ =>
     [
-        new("ZVT (Deutschland, Österreich; meist Port 20007)", TerminalProtocol.Zvt),
-        new("OPI (z. B. Worldline, Schweiz; meist Port 20002)", TerminalProtocol.Opi),
-    ];
+        new(T(TextKeys.Keys.Devices.Terminal.ProtocolZvt), TerminalProtocol.Zvt),
+        new(T(TextKeys.Keys.Devices.Terminal.ProtocolOpi), TerminalProtocol.Opi),
+    ]);
+
+    protected override void RenewChoiceLists()
+    {
+        var protocol = NewTerminalProtocol is { } chosen ? PositionOf(_protocols, chosen, -1) : -1;
+        _protocols = null;
+        OnPropertyChanged(nameof(Protocols));
+        if (protocol >= 0)
+        {
+            NewTerminalProtocol = Protocols[protocol];
+        }
+    }
 
     [ObservableProperty]
     public partial string NewTerminalName { get; set; } = "Empfang";
@@ -154,8 +169,18 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial LocationDto? NewTerminalLocation { get; set; }
 
-    [ObservableProperty]
-    public partial ProtocolChoice? NewTerminalProtocol { get; set; }
+    /// <summary>Wie <c>SetChoice</c>: das <c>null</c> der ComboBox beim Tausch der Liste bleibt ohne Wirkung; leer ist die Wahl nur vor dem ersten Laden.</summary>
+    public ProtocolChoice? NewTerminalProtocol
+    {
+        get;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    }
 
     [ObservableProperty]
     public partial string NewTerminalAddress { get; set; } = "";
@@ -185,9 +210,9 @@ public partial class DevicesViewModel(
     [RelayCommand(CanExecute = nameof(CanAddTerminal))]
     private async Task AddTerminalAsync()
     {
-        NewTerminalNameError = NewTerminalName.Trim().Length == 0 ? "Bitte einen Namen eintragen." : null;
-        NewTerminalLocationError = NewTerminalLocation is null ? "Bitte einen Standort wählen." : null;
-        NewTerminalAddressError = NewTerminalAddress.Trim().Length == 0 ? "Bitte die Adresse des Terminals eintragen, z. B. 192.168.1.50:20007." : null;
+        NewTerminalNameError = NewTerminalName.Trim().Length == 0 ? T(TextKeys.Keys.Devices.View.NewTerminalNameError) : null;
+        NewTerminalLocationError = NewTerminalLocation is null ? T(TextKeys.Keys.Devices.View.NewTerminalLocationError) : null;
+        NewTerminalAddressError = NewTerminalAddress.Trim().Length == 0 ? T(TextKeys.Keys.Devices.View.NewTerminalAddressError) : null;
         if (NewTerminalNameError is not null || NewTerminalLocationError is not null || NewTerminalAddressError is not null)
         {
             FocusRequested?.Invoke(NewTerminalNameError is not null ? NewTerminalNameField
@@ -208,7 +233,7 @@ public partial class DevicesViewModel(
         Terminals.Add(choice);
         Terminal = choice;
         NewTerminalAddress = "";
-        TerminalText = $"„{terminal.Name}“ angelegt und ausgewählt. Mit „Speichern“ steuert dieser PC das Terminal an.";
+        TerminalText = T(TextKeys.Keys.Devices.View.TerminalText, new { name = terminal.Name });
     }
 
     private bool CanRemoveTerminal => CanManageTerminals && Terminal?.Terminal is not null;
@@ -222,8 +247,8 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Terminal entfernen?",
-            $"„{terminal.Name}“ steht danach an keinem PC und in keiner Kassa mehr zur Wahl; bisherige Zahlungen bleiben.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Devices.View.Text),
+            T(TextKeys.Keys.Devices.View.Text2, new { name = terminal.Name }), T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveTerminalAsync().ConfigureAwait(true);
@@ -248,8 +273,8 @@ public partial class DevicesViewModel(
 
         Terminal = Terminals[0];
         Terminals.Remove(choice);
-        TerminalText = $"„{terminal.Name}“ entfernt.";
-        await SaveAsync().ConfigureAwait(true);
+        TerminalText = T(TextKeys.Keys.Devices.View.TerminalRemoved, new { name = terminal.Name });
+        await SaveTerminalAsync().ConfigureAwait(true);
     }
 
     partial void OnTerminalChanged(TerminalChoice? value)
@@ -301,9 +326,9 @@ public partial class DevicesViewModel(
     [RelayCommand(CanExecute = nameof(CanPairDisplay))]
     private async Task PairDisplayAsync()
     {
-        DisplayCodeError = DisplayCode.Trim().Length == 0 ? "Bitte den Code vom Bildschirm eintragen." : null;
-        DisplayNameError = DisplayName.Trim().Length == 0 ? "Bitte einen Namen für die Anzeige eintragen." : null;
-        DisplayLocationError = DisplayLocation is null ? "Bitte einen Standort wählen." : null;
+        DisplayCodeError = DisplayCode.Trim().Length == 0 ? T(TextKeys.Keys.Devices.View.DisplayCodeError) : null;
+        DisplayNameError = DisplayName.Trim().Length == 0 ? T(TextKeys.Keys.Devices.View.DisplayNameError) : null;
+        DisplayLocationError = DisplayLocation is null ? T(TextKeys.Keys.Devices.View.DisplayLocationError) : null;
         if (DisplayCodeError is not null || DisplayNameError is not null || DisplayLocationError is not null)
         {
             FocusRequested?.Invoke(DisplayCodeError is not null ? DisplayCodeField : DisplayNameError is not null ? DisplayNameField : DisplayLocationField);
@@ -321,15 +346,15 @@ public partial class DevicesViewModel(
         Displays.Add(display);
         OnPropertyChanged(nameof(HasDisplays));
         DisplayCode = "";
-        DisplayText = $"„{display.Name}“ gekoppelt. Die Anzeige zeigt den Tag in wenigen Sekunden.";
+        DisplayText = T(TextKeys.Keys.Devices.View.DisplayText, new { name = display.Name });
     }
 
     /// <summary>„Kopplung aufheben“ fragt nach; die Anzeige meldet sich danach bei ihrer nächsten Anfrage ab.</summary>
     [RelayCommand]
     private async Task AskRevokeDisplayAsync(DisplayDeviceDto display)
     {
-        var answer = await AskAsync(new ConfirmRequest("Kopplung aufheben?",
-            $"„{display.Name}“ meldet sich ab und zeigt wieder einen Code. Zum erneuten Anzeigen den Code hier wieder koppeln.", "Kopplung aufheben")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Devices.View.Text3),
+            T(TextKeys.Keys.Devices.View.Text4, new { name = display.Name }), T(TextKeys.Keys.Devices.View.Text5))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -341,7 +366,7 @@ public partial class DevicesViewModel(
         {
             Displays.Remove(display);
             OnPropertyChanged(nameof(HasDisplays));
-            DisplayText = $"Kopplung von „{display.Name}“ aufgehoben.";
+            DisplayText = T(TextKeys.Keys.Devices.View.DisplayText2, new { name = display.Name });
         }
     }
 
@@ -356,6 +381,18 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial int PrinterWidth { get; set; } = 42;
 
+    /// <summary>Wie dieser PC den Drucker anspricht (T-210, ADR 0114); der Probedruck nimmt schon die noch nicht gespeicherte Wahl.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrinterConnectionIndex))]
+    public partial ReceiptPrinterConnection PrinterConnection { get; set; }
+
+    /// <summary>Für die Auswahl „Anschluss“: 0 = Netzwerk (Port 9100), 1 = Epson ePOS (HTTPS), in der Reihenfolge der Einträge.</summary>
+    public int PrinterConnectionIndex
+    {
+        get => (int)PrinterConnection;
+        set => PrinterConnection = value == 1 ? ReceiptPrinterConnection.EposHttps : ReceiptPrinterConnection.Raw;
+    }
+
     [ObservableProperty]
     public partial bool PrintAutomatically { get; set; } = true;
 
@@ -365,8 +402,13 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial string? PrinterText { get; private set; }
 
+    /// <summary>Bestätigung von „Speichern“ im Abschnitt Bondrucker.</summary>
     [ObservableProperty]
-    public partial string? SavedText { get; private set; }
+    public partial string? PrinterSavedText { get; private set; }
+
+    /// <summary>Bestätigung von „Speichern“ im Abschnitt Kartenterminal.</summary>
+    [ObservableProperty]
+    public partial string? TerminalSavedText { get; private set; }
 
     /// <summary>Läuft, wenn dieser PC ein Terminal ansteuert.</summary>
     [ObservableProperty]
@@ -386,10 +428,11 @@ public partial class DevicesViewModel(
         var current = settings.Load();
         PrinterAddress = current.PrinterAddress ?? "";
         PrinterWidth = current.PrinterWidth;
+        PrinterConnection = current.PrinterConnection;
         PrintAutomatically = current.PrintAutomatically;
 
         Terminals.Clear();
-        Terminals.Add(new TerminalChoice("Keines (Karte am eigenständigen Gerät oder anderer PC)", null));
+        Terminals.Add(new TerminalChoice(T(TextKeys.Keys.Devices.View.TerminalChoiceTitle), null));
         var locations = await api.GetAsync<List<LocationDto>>("api/locations", ct).ConfigureAwait(true);
         ct.ThrowIfCancellationRequested();
         Locations.Clear();
@@ -441,19 +484,28 @@ public partial class DevicesViewModel(
         OnPropertyChanged(nameof(HasDisplays));
     }
 
+    /// <summary>„Speichern“ im Abschnitt Bondrucker: nur die Werte des Druckers, die Wahl des Terminals bleibt.</summary>
     [RelayCommand]
-    private async Task SaveAsync()
+    private void SavePrinter()
     {
         var address = PrinterAddress.Trim();
         settings.Save(settings.Load() with
         {
             PrinterAddress = address.Length == 0 ? null : address,
             PrinterWidth = PrinterWidth,
+            PrinterConnection = PrinterConnection,
             PrintAutomatically = PrintAutomatically,
-            TerminalId = Terminal?.Terminal?.Id,
         });
+        PrinterSavedText = T(TextKeys.Keys.Devices.View.SavedText);
+    }
+
+    /// <summary>„Speichern“ im Abschnitt Kartenterminal: nur die Wahl des Terminals, danach startet die Ansteuerung neu.</summary>
+    [RelayCommand]
+    private async Task SaveTerminalAsync()
+    {
+        settings.Save(settings.Load() with { TerminalId = Terminal?.Terminal?.Id });
         await RestartAgentAsync(Terminal?.Terminal).ConfigureAwait(true);
-        SavedText = "Gespeichert für diesen PC.";
+        TerminalSavedText = T(TextKeys.Keys.Devices.View.SavedText);
     }
 
     /// <summary>Kurzer Probedruck direkt an den Drucker, ohne Beleg und ohne Server.</summary>
@@ -463,12 +515,13 @@ public partial class DevicesViewModel(
         var address = PrinterAddress.Trim();
         if (address.Length == 0)
         {
-            PrinterText = "Erst die Adresse des Druckers eintragen.";
+            PrinterText = T(TextKeys.Keys.Devices.View.PrinterText);
             return;
         }
 
-        PrinterText = "Druckt …";
-        PrinterText = await _printer(address).PrintAsync(TestPage(), CancellationToken.None).ConfigureAwait(true) ?? "Probedruck geschickt.";
+        PrinterText = T(TextKeys.Keys.Common.State.Printing);
+        PrinterText = await (_printer?.Invoke(address) ?? ReceiptPrinters.Create(address, PrinterConnection, Translator)).PrintAsync(TestPage(Translator), CancellationToken.None)
+            .ConfigureAwait(true) ?? T(TextKeys.Keys.Devices.View.PrinterText2);
     }
 
     private async Task RestartAgentAsync(PaymentTerminalDto? terminal, CancellationToken ct = default)
@@ -491,17 +544,17 @@ public partial class DevicesViewModel(
             var driver = _driver?.Invoke(terminal)
                 ?? CardTerminalDrivers.Create(terminal, Locations.FirstOrDefault(l => l.Id == terminal.LocationId)?.Currency ?? "EUR");
             ct.ThrowIfCancellationRequested();
-            var agent = new TerminalAgent(api, terminal.Id, driver);
+            var agent = new TerminalAgent(api, terminal.Id, driver, translator: Translator);
             agent.Start();
             Agent = agent;
         }
     }
 
     /// <summary>ESC/POS: Initialisieren, zentriert, Text, Vorschub und Schnitt.</summary>
-    private static byte[] TestPage()
+    private static byte[] TestPage(ITranslator translator)
     {
         List<byte> bytes = [0x1B, 0x40, 0x1B, 0x61, 0x01];
-        bytes.AddRange(Encoding.Latin1.GetBytes("AISPA Studio\nProbedruck\n" + DateTime.Now.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "\n\n\n\n"));
+        bytes.AddRange(Encoding.Latin1.GetBytes("AISPA Studio\n" + translator.Translate(TextKeys.Keys.Devices.Printer.TestPrint) + "\n" + DateTime.Now.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "\n\n\n\n"));
         bytes.AddRange([0x1D, 0x56, 0x42, 0x00]);
         return [.. bytes];
     }

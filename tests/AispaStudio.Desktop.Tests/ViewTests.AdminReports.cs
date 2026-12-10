@@ -21,7 +21,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, ReportsViewModel Reports)> OpenReports(Window window, MainViewModel main, string tab)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Zahlen");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "reports");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Reports, shell.AdminPage.Content);
@@ -283,7 +283,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Zahlen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Zahlen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "reports");
                 return Task.CompletedTask;
             });
             var reports = shell.AdminPage.Reports!;
@@ -330,7 +330,7 @@ public sealed partial class ViewTests
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.DayTab);
         reports.DayPlan.Cards[0].EditPreferencesCommand.Execute(null);
         await Pump(Settling);
-        Scan("Mein Tag");
+        Scan(UiText.T("reports.view.reportDayTab.content"));
         foreach (var tab in new[] { ReportsViewModel.BriefingTab, ReportsViewModel.HygieneTab, ReportsViewModel.ComplianceTab, ReportsViewModel.ManagementTab })
         {
             reports.SelectTabCommand.Execute(tab);

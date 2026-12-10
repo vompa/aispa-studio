@@ -49,6 +49,18 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Buchende_Person_mit_Gast_ohne_Namen_ist_ein_Paar()
+    {
+        var (eva, paul, _) = Couple();
+        paul = paul with { CustomerId = eva.CustomerId, CustomerName = eva.CustomerName, PlaceholderGuest = 2 };
+        var vm = await OpenAsync(Api(DayWith(eva, paul)));
+
+        vm.OpenAppointment(eva);
+
+        Assert.Equal("Paar", vm.Selected!.GroupTitle);
+    }
+
+    [Fact]
     public async Task Paarbuchung_zeigt_beide_Gaeste_mit_Zeit_Person_Raum_und_Status()
     {
         var (eva, paul, _) = Couple();
@@ -267,6 +279,63 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Stift_waehlt_den_Reiter_Kunde_und_der_Reiter_Termin_laesst_das_Formular_stehen()
+    {
+        var (eva, paul, _) = Couple();
+        var vm = await OpenAsync(Api(DayWith(eva, paul)).On($"GET /api/customers/{Eva.Id}", Eva));
+        vm.OpenAppointment(eva);
+        Assert.True(vm.Selected!.IsAppointmentTabActive);
+
+        await vm.Selected.EditCustomerCommand.ExecuteAsync(null);
+        Assert.True(vm.Selected.IsCustomerTabActive);
+        Assert.Equal(560, vm.PanelWidth);
+        var form = vm.Selected.CustomerForm;
+
+        vm.Selected.ShowAppointmentTabCommand.Execute(null);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.Same(form, vm.Selected.CustomerForm);
+        Assert.Equal(360, vm.PanelWidth);
+        Assert.True(vm.ShowAppointmentChips);
+
+        await vm.Selected.EditCustomerCommand.ExecuteAsync(null);
+        Assert.True(vm.Selected.IsCustomerTabActive);
+        Assert.Same(form, vm.Selected.CustomerForm);
+    }
+
+    [Fact]
+    public async Task Abbrechen_fuehrt_auf_den_Reiter_Termin_und_das_Panel_bleibt_offen()
+    {
+        var (eva, paul, _) = Couple();
+        var vm = await OpenAsync(Api(DayWith(eva, paul)).On($"GET /api/customers/{Eva.Id}", Eva));
+        vm.OpenAppointment(eva);
+        await vm.Selected!.EditCustomerCommand.ExecuteAsync(null);
+
+        vm.Selected.CustomerForm!.CancelCommand.Execute(null);
+
+        Assert.Equal(eva.Id, vm.Selected!.Appointment.Id);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.False(vm.Selected.IsCustomerTabActive);
+    }
+
+    [Fact]
+    public async Task Speichern_fuehrt_auf_den_Reiter_Termin_und_das_Panel_bleibt_offen()
+    {
+        var (eva, paul, _) = Couple();
+        var api = Api(DayWith(eva, paul))
+            .On($"GET /api/customers/{Eva.Id}", Eva)
+            .On($"PUT /api/customers/{Eva.Id}", Eva with { Phone = "+43 664 999" });
+        var vm = await OpenAsync(api);
+        vm.OpenAppointment(eva);
+        await vm.Selected!.EditCustomerCommand.ExecuteAsync(null);
+
+        await vm.Selected.CustomerForm!.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(eva.Id, vm.Selected!.Appointment.Id);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.Null(vm.Selected.CustomerForm);
+    }
+
+    [Fact]
     public async Task Gast_ohne_Namen_hat_keinen_Stift_und_ohne_Buchungsrecht_auch_nicht()
     {
         var (eva, paul, _) = Couple();
@@ -278,6 +347,30 @@ public sealed class CalendarPanelTests
         var other = await OpenAsync(Api(DayWith(eva, paul)), therapist);
         other.OpenAppointment(eva);
         Assert.False(other.Selected!.CanEditCustomer);
+    }
+
+    [Fact]
+    public async Task Gast_ohne_Namen_laedt_weder_Einwilligung_noch_Anamnese_erst_nach_dem_Nachtragen()
+    {
+        var (eva, paul, group) = Couple();
+        var unnamed = eva with { CustomerId = paul.CustomerId, CustomerName = paul.CustomerName, PlaceholderGuest = 1 };
+        var named = unnamed with { CustomerId = Eva.Id, CustomerName = eva.CustomerName, PlaceholderGuest = null };
+        var api = Api(DayWith(unnamed, paul))
+            .On($"PUT /api/appointments/{unnamed.Id}/guest", new GroupBookingResult(group, [named]));
+        var vm = await OpenAsync(api);
+        IEnumerable<string> PersonalLoads() => api.Calls.Select(c => c.Route).Where(r => r.Contains("marketing-consent") || r.Contains("/anamnesis"));
+
+        vm.OpenAppointment(unnamed);
+        await vm.Selected!.Loads;
+        await vm.Selected.ShowAnamnesisAsync();
+
+        Assert.Empty(PersonalLoads());
+
+        vm.Selected.GuestSearch.Customer = Eva;
+        await vm.Selected.NameGuestCommand.ExecuteAsync(null);
+        await vm.Selected!.Loads;
+
+        Assert.Equal([$"GET /api/customers/{Eva.Id}/anamnesis/overview", $"GET /api/customers/{Eva.Id}/marketing-consent"], PersonalLoads().Distinct().Order());
     }
 
     [Fact]
@@ -371,7 +464,7 @@ public sealed class CalendarPanelTests
     }
 
     private static RoomInfoViewModel NewRoomInfo(IReadOnlyList<string> treatments, IReadOnlyList<RoomDayRow> day) =>
-        new(TestData.Room, new DayLayout.RoomFacts("Einzelraum", "Raumpflege 10 Min.", treatments), day, "Heute", null);
+        new(TestData.Room, new DayLayout.RoomFacts("Einzelraum", "Raumpflege 10 Min.", "Raumpflege 10 Min. nach jedem Termin", treatments), day, "Heute", null);
 
     [Fact]
     public async Task Panel_nennt_die_gebundene_Zeit_mit_Vor_und_Nachbereitung()

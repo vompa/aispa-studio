@@ -1,4 +1,5 @@
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,7 @@ internal sealed class GuestAnswers(AispaDbContext db, GuestFinder finder) : IAns
         var guest = found.Guests[0];
         var visits = await GuestFinder.Visible(db.Appointments.AsNoTracking(), context)
             .Where(a => a.CustomerId == guest.Id)
+            .OwnVisits()
             .Select(a => new Visit(a.CustomerId, a.Start, a.Status, a.Treatment.Name, a.EmployeeId))
             .ToListAsync(ct);
         var employees = (await db.Employees.AsNoTracking().ToListAsync(ct)).ToDictionary(e => e.Id, e => e.InHouseName);

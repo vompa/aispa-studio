@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Documents;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Tests;
@@ -60,6 +62,28 @@ public sealed class AppointmentConfirmationTests(ApiFixture fixture)
         Assert.Contains("Verspätung kürzen wir die Behandlung.", text, StringComparison.Ordinal);
         Assert.Contains("Was mitbringen", text, StringComparison.Ordinal);
         Assert.Contains("Bitte Badekleidung mitbringen.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Ist_die_Frist_beim_Erstellen_vorbei_steht_nur_dass_sie_abgelaufen_ist()
+    {
+        var start = TestSpa.At(10);
+        var location = new Location { Name = "Wien", TimeZone = "Europe/Vienna", Currency = "EUR" };
+        var appointment = new Appointment { Treatment = new Treatment { Name = "Massage" }, Start = start, End = start.AddMinutes(50), Price = 79m };
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone);
+        var rules = new LocationOnlineRules(true, 60, 365, 24, 15, null, false, 0, 0, false, 0, "Bei Verspätung kürzen wir die Behandlung.");
+
+        string Text(DateTimeOffset createdAt) => PdfText.Text(AppointmentConfirmation.Build(
+            new AppointmentConfirmation.Booking([new AppointmentConfirmation.Part(appointment, "Eva Muster", "Anna")], location, rules, zone, createdAt),
+            appointment.Id, new DocumentHeader("Spa", [], [], createdAt, zone, null))).ReplaceLineEndings(" ");
+
+        // Genau am Ende der Frist ist die Absage noch kostenlos, wie im Kundenbereich.
+        Assert.Contains("28.02.2027 10:00", Text(start.AddHours(-24)), StringComparison.Ordinal);
+        var expired = Text(start.AddHours(-24).AddMinutes(1));
+        Assert.Contains("Die Frist für eine kostenlose Absage oder Verschiebung ist abgelaufen.", expired, StringComparison.Ordinal);
+        Assert.DoesNotContain("28.02.2027 10:00", expired, StringComparison.Ordinal);
+        Assert.DoesNotContain("24 Stunden vor dem Termin", expired, StringComparison.Ordinal);
+        Assert.Contains("Verspätung kürzen wir die Behandlung.", expired, StringComparison.Ordinal);
     }
 
     [Fact]

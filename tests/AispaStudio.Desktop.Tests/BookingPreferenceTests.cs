@@ -65,6 +65,48 @@ public sealed class BookingPreferenceTests
     }
 
     [Fact]
+    public async Task Formular_laedt_die_Personen_bei_jedem_Oeffnen_neu()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.EditBookingCommand.ExecuteAsync(null);
+        customers.CancelBookingCommand.Execute(null);
+
+        stub.On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena, SpaSample.Marco });
+        await customers.EditBookingCommand.ExecuteAsync(null);
+
+        Assert.Contains(customers.EmployeeChoices, c => c.Id == SpaSample.Marco.Id);
+    }
+
+    [Fact]
+    public async Task Oeffnen_des_Formulars_laesst_eine_stehende_Fehlermeldung_stehen()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        // Ohne Antwort auf das Speichern entsteht eine Meldung.
+        await customers.EditBookingCommand.ExecuteAsync(null);
+        await customers.SaveBookingCommand.ExecuteAsync(null);
+        var before = customers.Error;
+
+        await customers.EditBookingCommand.ExecuteAsync(null);
+
+        Assert.NotNull(before);
+        Assert.Equal(before, customers.Error);
+    }
+
+    [Fact]
     public async Task Keine_Vorliebe_nimmt_auch_fest_zurueck()
     {
         var customer = SpaSample.Customers[0] with { Booking = new CustomerBookingPreferences(SpaSample.Lena.Id, true) };

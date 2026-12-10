@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -49,13 +50,14 @@ public static class Money
     public static string Input(decimal amount, string? currency = null) =>
         amount.ToString("0.00", currency == "CHF" ? CultureInfo.InvariantCulture : German);
 
-    public static string MethodText(PaymentMethod method) => method switch
+    /// <summary>Name der Zahlart. Belege rufen ohne Übersetzer auf: sie folgen dem Land der Kasse, nicht der Sprache (ADR 0112, Punkt 9).</summary>
+    public static string MethodText(PaymentMethod method, ITranslator? translator = null) => (translator ?? Translations.German).Translate(method switch
     {
-        PaymentMethod.Cash => "Bar",
-        PaymentMethod.Card => "Karte",
-        PaymentMethod.Voucher => "Gutschein",
-        PaymentMethod.InstantTransfer => "Sofortüberweisung",
-        PaymentMethod.Treatwell => "Über Treatwell bezahlt",
-        _ => "Digitaler Euro",
-    };
+        PaymentMethod.Cash => TextKeys.Keys.Register.PaymentMethod.Cash,
+        PaymentMethod.Card => TextKeys.Keys.Register.PaymentMethod.Card,
+        PaymentMethod.Voucher => TextKeys.Keys.Register.PaymentMethod.Voucher,
+        PaymentMethod.InstantTransfer => TextKeys.Keys.Register.PaymentMethod.InstantTransfer,
+        PaymentMethod.Treatwell => TextKeys.Keys.Register.PaymentMethod.Treatwell,
+        _ => TextKeys.Keys.Register.PaymentMethod.DigitalEuro,
+    });
 }

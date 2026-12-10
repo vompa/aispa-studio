@@ -13,7 +13,7 @@ internal static class CustomerCard
     /// <summary>So viele Termine und Besuche zeigt das Stammblatt höchstens.</summary>
     public const int Shown = 5;
 
-    public sealed record Visit(DateTimeOffset Start, string Treatment, string Person, string Location, AppointmentStatus Status);
+    public sealed record Visit(DateTimeOffset Start, string Treatment, string Person, string Location, AppointmentStatus Status, int? PlaceholderGuest = null);
 
     public sealed record Data(
         Customer Customer,
@@ -72,6 +72,7 @@ internal static class CustomerCard
 
         pdf.Table(
             [new("Wann", 2), new("Behandlung", 3), new("Mit", 1.5), new("Standort", 2), new("Status", 1.5)],
-            visits.Select(v => DocumentRow.Of(DocumentBuilder.DateTime(v.Start, zone), v.Treatment, v.Person, v.Location, CustomerDisclosure.StatusLabel(v.Status))));
+            visits.Select(v => DocumentRow.Of(
+                DocumentBuilder.DateTime(v.Start, zone), CustomerDisclosure.Join('\n', v.Treatment, CustomerDisclosure.ForGuest(v.PlaceholderGuest))!, v.Person, v.Location, CustomerDisclosure.StatusLabel(v.Status))));
     }
 }

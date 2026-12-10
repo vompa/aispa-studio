@@ -45,7 +45,7 @@ internal static class FieldIds
 /// </summary>
 internal static class FieldMasks
 {
-    private const string Locations = "Stammdaten › Standorte › ";
+    private const string Locations = "Verwaltung › Betrieb › Standorte & Räume › ";
 
     public static readonly IReadOnlyList<FieldMask> All =
     [
@@ -58,9 +58,9 @@ internal static class FieldMasks
         new(FieldIds.CancellationPolicy, "Stornoregel", "masterData", "locations", Locations + "Online-Buchung", AccessRight.ManageLocation, FieldScope.Location, "Stornoregel eintragen"),
         new(FieldIds.Rooms, "Räume", "masterData", "locations", Locations + "Räume", AccessRight.ManageLocation, FieldScope.Location, "Räume anlegen", Plural: true),
         new(FieldIds.Areas, "Bereiche", "masterData", "locations", Locations + "Räume", AccessRight.ManageLocation, FieldScope.Location, "Bereiche anlegen", Plural: true),
-        new(FieldIds.Website, "Website", "masterData", "company", "Stammdaten › Firmendaten › Sitz und Kontakt", AccessRight.ManageOrganization, FieldScope.Company, "Website eintragen"),
-        new(FieldIds.Price, "Preis", "masterData", "treatments", "Stammdaten › Behandlungen › Grunddaten", AccessRight.ManageCatalog, FieldScope.Treatment, "Preis eintragen"),
-        new(FieldIds.Duration, "Dauer", "masterData", "treatments", "Stammdaten › Behandlungen › Grunddaten", AccessRight.ManageCatalog, FieldScope.Treatment, "Dauer eintragen"),
+        new(FieldIds.Website, "Website", "masterData", "company", "Verwaltung › Betrieb › Firmendaten › Sitz und Kontakt", AccessRight.ManageOrganization, FieldScope.Company, "Website eintragen"),
+        new(FieldIds.Price, "Preis", "masterData", "treatments", "Verwaltung › Behandlungen › Grunddaten und Preis", AccessRight.ManageCatalog, FieldScope.Treatment, "Preis eintragen"),
+        new(FieldIds.Duration, "Dauer", "masterData", "treatments", "Verwaltung › Behandlungen › Grunddaten und Preis", AccessRight.ManageCatalog, FieldScope.Treatment, "Dauer eintragen"),
         new(FieldIds.Promotions, "Aktionen", "promotions", null, "Aktionen", AccessRight.ManageCatalog, FieldScope.Location, "Aktionen verwalten", Plural: true),
         new(FieldIds.BusinessContacts, "Betriebsinformationen", "businessInfo", null, "Betriebsinformationen", AccessRight.ManageLocation, FieldScope.Location, "Betriebsinformationen öffnen", Plural: true),
     ];

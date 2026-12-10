@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -7,8 +8,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Sprache der Bestätigungsmail an den Gast.</summary>
 public sealed record ConsentLanguage(string Code, string Name)
 {
-    public static IReadOnlyList<ConsentLanguage> All { get; } =
-        [new("de", "Deutsch"), new("en", "Englisch"), new("fr", "Französisch"), new("it", "Italienisch")];
+    public static IReadOnlyList<ConsentLanguage> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("de", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.German)), new("en", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.English)),
+            new("fr", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.French)), new("it", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.Italian)),
+        ];
+    }
 }
 
 // ---------- Einwilligung für Wiederbuchungs-Hinweise (Ä292) ----------
@@ -21,10 +29,25 @@ public partial class AppointmentViewModel
     [NotifyPropertyChangedFor(nameof(HasConsent), nameof(ConsentText), nameof(CanRequestConsent), nameof(CanWithdrawConsent))]
     public partial MarketingConsentDto? Consent { get; private set; }
 
-    [ObservableProperty]
-    public partial ConsentLanguage ConsentMailLanguage { get; set; } = ConsentLanguage.All[0];
+    public ConsentLanguage ConsentMailLanguage
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = ConsentLanguage.For(translator)[0];
 
-    public IReadOnlyList<ConsentLanguage> ConsentLanguages { get; } = ConsentLanguage.All;
+    private IReadOnlyList<ConsentLanguage>? _consentLanguages;
+
+    public IReadOnlyList<ConsentLanguage> ConsentLanguages => CachedChoices(ref _consentLanguages, ConsentLanguage.For);
+
+    private void RenewConsentLanguages()
+    {
+        var mail = PositionOf(_consentLanguages, ConsentMailLanguage);
+        var anamnesis = PositionOf(_consentLanguages, AnamnesisLanguage);
+        _consentLanguages = null;
+        OnPropertyChanged(nameof(ConsentLanguages));
+        ConsentMailLanguage = ConsentLanguages[mail];
+        AnamnesisLanguage = ConsentLanguages[anamnesis];
+    }
 
     public bool HasConsent => Consent is not null;
 
@@ -36,18 +59,26 @@ public partial class AppointmentViewModel
     public string ConsentText => Consent switch
     {
         null => "",
-        { State: MarketingConsentState.Confirmed } c => $"Eingewilligt am {Day(c.ConfirmedAt)} ({c.Email})",
-        { State: MarketingConsentState.Pending } c => $"Angefragt am {Day(c.RequestedAt)}, wartet auf Bestätigung durch den Gast ({c.Email})",
-        { State: MarketingConsentState.Withdrawn } c => $"Widerrufen am {Day(c.WithdrawnAt)}",
-        { State: MarketingConsentState.Refused } c => $"Abgelehnt am {Day(c.WithdrawnAt)}",
-        _ => "Nicht angefragt",
+        { State: MarketingConsentState.Confirmed } c => T(TextKeys.Keys.Appointment.Consent.Confirmed, new { date = Day(c.ConfirmedAt), email = c.Email }),
+        { State: MarketingConsentState.Pending } c => T(TextKeys.Keys.Appointment.Consent.Pending, new { date = Day(c.RequestedAt), email = c.Email }),
+        { State: MarketingConsentState.Withdrawn } c => T(TextKeys.Keys.Appointment.Consent.Withdrawn, new { date = Day(c.WithdrawnAt) }),
+        { State: MarketingConsentState.Refused } c => T(TextKeys.Keys.Appointment.Consent.Refused, new { date = Day(c.WithdrawnAt) }),
+        _ => T(TextKeys.Keys.Appointment.View.ConsentText),
     };
 
     private string Day(DateTimeOffset? moment) => moment is { } value ? $"{DayLayout.Local(value, Zone):dd.MM.yyyy}" : "";
 
-    /// <summary>Lädt den Stand; bei einem Fehler zeigt das Panel die Karte nicht.</summary>
-    public async Task LoadConsentAsync() =>
+    /// <summary>Lädt den Stand; bei einem Fehler und bei einem Gast ohne Namen zeigt das Panel die Karte nicht.</summary>
+    public async Task LoadConsentAsync()
+    {
+        // Der Termin ohne Namen läuft auf die buchende Person: ihre Einwilligung gehört nicht hierher.
+        if (IsPlaceholder)
+        {
+            return;
+        }
+
         Consent = (await Api.GetAsync<MarketingConsentDto>(ConsentPath).ConfigureAwait(true)).Value;
+    }
 
     /// <summary>Fragt den Gast per Mail um Einwilligung (Double-Opt-in); der neue Stand kommt aus der Antwort.</summary>
     [RelayCommand]
@@ -56,12 +87,12 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<MarketingConsentDto>(ConsentPath, new MarketingConsentRequest(ConsentMailLanguage.Code)).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            ShowFailure("Einwilligung nicht angefragt", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Consent.NotRequested), result.Error);
             return;
         }
 
         Consent = consent;
-        ShowToast?.Invoke(consent.State == MarketingConsentState.Confirmed ? "Der Gast hat schon eingewilligt" : "Mail zum Bestätigen ist unterwegs");
+        ShowToast?.Invoke(consent.State == MarketingConsentState.Confirmed ? T(TextKeys.Keys.Appointment.Consent.AlreadyGiven) : T(TextKeys.Keys.Appointment.Consent.MailSent));
     }
 
     /// <summary>Widerruf, wenn der Gast am Empfang sagt, er möchte keine Erinnerungen mehr.</summary>
@@ -71,11 +102,11 @@ public partial class AppointmentViewModel
         var result = await Api.DeleteAsync<MarketingConsentDto>(ConsentPath).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            ShowFailure("Einwilligung nicht widerrufen", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Consent.NotWithdrawn), result.Error);
             return;
         }
 
         Consent = consent;
-        ShowToast?.Invoke("Einwilligung widerrufen");
+        ShowToast?.Invoke(T(TextKeys.Keys.Appointment.Consent.WithdrawnToast));
     }
 }

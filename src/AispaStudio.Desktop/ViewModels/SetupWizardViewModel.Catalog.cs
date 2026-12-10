@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,12 +9,13 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Ein Paket des Startkatalogs mit Häkchen; die Zeilen darunter nennen Behandlung und Dauer, schon Vorhandenes ist gekennzeichnet.</summary>
 public sealed partial class SetupPackageChoice : ObservableObject
 {
-    public SetupPackageChoice(SetupCatalogPackageDto package, bool selected)
+    public SetupPackageChoice(SetupCatalogPackageDto package, bool selected, ITranslator text)
     {
         Key = package.Key;
         Title = package.Title;
         Hint = package.Hint;
-        Lines = [.. package.Treatments.Select(t => $"{t.Name} · {t.DurationMinutes} Min.{(t.Exists ? " · vorhanden" : "")}")];
+        Lines = [.. package.Treatments.Select(t => text.Translate(t.Exists ? TextKeys.Keys.Setup.Treatments.LineExisting : TextKeys.Keys.Setup.Treatments.Line,
+            new { name = t.Name, minutes = t.DurationMinutes }))];
         IsSelected = selected;
     }
 
@@ -44,7 +46,6 @@ public sealed partial class SetupRoomChoice(Guid id, string name, bool selected)
 public sealed partial class SetupWizardViewModel
 {
     public const string TreatmentsKey = "treatments";
-    public const string NoRoomHint = "Für Behandlungen braucht es einen Behandlungsraum. Lege ihn im Schritt Räume an.";
 
     public ObservableCollection<SetupPackageChoice> Packages { get; } = [];
 
@@ -96,7 +97,7 @@ public sealed partial class SetupWizardViewModel
             var result = await _api.PostAsync<SetupCatalogApplyResult>("api/setup/catalog/apply", input).ConfigureAwait(true);
             if (result.Value is not { } applied)
             {
-                Error = result.Error ?? "Die Behandlungen wurden nicht angelegt.";
+                Error = result.Error ?? T(TextKeys.Keys.Setup.Treatments.NotApplied);
                 return;
             }
 
@@ -107,10 +108,10 @@ public sealed partial class SetupWizardViewModel
                 package.IsSelected = false;
             }
 
-            CatalogMessage = $"{created} {(created == 1 ? "Behandlung" : "Behandlungen")} angelegt, {skipped} übersprungen.";
+            CatalogMessage = T(TextKeys.Keys.Setup.Treatments.Applied, new { count = created, skipped });
             if (!await RefreshAsync().ConfigureAwait(true))
             {
-                Error = NotLoaded;
+                Error = T(TextKeys.Keys.Setup.Load.NotLoaded);
             }
         }
         finally

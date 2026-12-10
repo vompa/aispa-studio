@@ -31,7 +31,7 @@ public sealed class RegisterWizardTests
         wizard.RegisterCreated += async _ => await api.GetAsync<PosSetupDto>("api/pos/setup", TestContext.Current.CancellationToken);
         await wizard.LoadAsync();
         Assert.Equal(location.Id, Assert.Single(wizard.Locations).Id);
-        wizard.Country = RegisterWizardViewModel.Countries[2];
+        wizard.Country = CountryOption.For()[2];
         await wizard.NextCommand.ExecuteAsync(null);
         wizard.PracticeMode = true;
         Assert.False(wizard.NextCommand.CanExecute(null));

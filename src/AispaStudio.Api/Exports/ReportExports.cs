@@ -19,11 +19,11 @@ internal static class ReportExports
         routes.MapGet("/api/reports/locations/{locationId:guid}/management/export", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
                 Guid locationId, DateOnly? from, DateOnly? until, string? format, ManagementReports reports, AccessService accessService, ExportLog log,
                 ManagementDocumentSources sources, ManagementSummaries summaries, ManagementAnalyses analyses, ClaimsPrincipal user, CancellationToken ct,
-                string compare = ManagementReports.CompareModes.Previous, string content = Contents.Kpis, bool ai = false, Guid? analysisId = null) =>
+                string compare = ManagementReports.CompareModes.Previous, string content = Contents.Kpis, bool ai = false, Guid? analysisId = null, bool? benchmark = null) =>
             {
                 if (ExportFiles.Parse(format) == ExportFormat.Docx)
                 {
-                    return await WordAsync(locationId, from, until, compare, ai, reports, summaries, accessService, sources, log, analyses, analysisId, user, ct);
+                    return await WordAsync(locationId, from, until, compare, ai, ManagementReportPdfEndpoints.WithBenchmark(benchmark), reports, summaries, accessService, sources, log, analyses, analysisId, user, ct);
                 }
 
                 if (TableFormat(format) is not { } kind)
@@ -55,7 +55,9 @@ internal static class ReportExports
                 var amounts = access.Has(AccessRight.ViewAmountReports);
                 // Gästenamen nur im ganzen Bericht und nur mit dem Recht der Kundenliste, wie auf der Seite.
                 var guests = content == Contents.Report && access.Has(AccessRight.ViewCalendar);
-                if (await reports.ManagementAsync(locationId, from!.Value, until!.Value, amounts, ct, compare, guests) is not { } report)
+                var wages = content == Contents.Report && ManagementReports.MaySeeLaborCosts(access);
+                if (await reports.ManagementAsync(locationId, from!.Value, until!.Value, amounts, ct, compare, guests, wages, vouchers: content == Contents.Report,
+                        sickLeave: content == Contents.Report && ManagementReports.MaySeeSickLeave(access)) is not { } report)
                 {
                     return TypedResults.NotFound();
                 }
@@ -68,7 +70,7 @@ internal static class ReportExports
                         return Problem("analysisId", ManagementAnalyses.NotForThisReport);
                     }
 
-                    return await WorkbookAsync(report, compare, guests, amounts, analysis, sources, user, log, ct);
+                    return await WorkbookAsync(report, compare, guests, amounts, ManagementReportPdfEndpoints.WithBenchmark(benchmark), analysis, sources, user, log, ct);
                 }
 
                 var columns = new ExportColumn[]
@@ -86,7 +88,7 @@ internal static class ReportExports
             .WithName("ExportManagementKpis")
             .WithSummary("Kennzahlen des Management-Berichts für from bis until (höchstens ein Jahr) als Excel oder CSV: Kennzahl, Wert, Vorperiode, Einheit; "
                 + "ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge. Mit content=report der ganze Bericht als Excel-Arbeitsmappe (ein Blatt je Abschnitt, "
-                + "Gäste nur mit dem Recht der Kundenliste, Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist). Mit format=docx der ganze Bericht als Word-Datei "
+                + "Gäste nur mit dem Recht der Kundenliste; der Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist, ohne Angabe oder mit benchmark=true, mit benchmark=false nicht, auch für Word). Mit format=docx der ganze Bericht als Word-Datei "
                 + "(A4 hoch, Inhalt wie das PDF, der Verlauf als Tabelle, nach jeder Kennzahlen-Gruppe „Anmerkungen:“); content entfällt, ai=true nimmt den schon geschriebenen KI-Kommentar mit Hinweis auf. "
                 + "Mit analysisId stehen Arbeitsmappe und Word-Datei mit der übernommenen KI-Auswertung und Hinweis da (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler).");
 
@@ -102,10 +104,10 @@ internal static class ReportExports
 
     /// <summary>Der ganze Bericht als Arbeitsmappe: Inhalt aus <see cref="ManagementReportDocument"/>, Hinweise als letztes Blatt, ein Eintrag im Export-Protokoll.</summary>
     private static async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> WorkbookAsync(ManagementReportDto report, string compare,
-        bool guests, bool amounts, ReportTextBlock? analysis, ManagementDocumentSources sources, ClaimsPrincipal user, ExportLog log, CancellationToken ct)
+        bool guests, bool amounts, bool withBenchmark, ReportTextBlock? analysis, ManagementDocumentSources sources, ClaimsPrincipal user, ExportLog log, CancellationToken ct)
     {
         var header = await sources.Headers.ForAsync(report.LocationId, user, ct);
-        var benchmark = await sources.BenchmarkAsync(report, amounts, ct);
+        var benchmark = withBenchmark ? await sources.BenchmarkAsync(report, amounts, ct) : null;
         var document = ManagementReportDocument.Build(report, header, compare, guests, benchmark, analysis: analysis, dashboard: true);
         IReadOnlyList<ExportTable> tables = [.. document.Sections, document.NotesTable()];
         await log.RecordAsync("Bericht", ExportFormat.Xlsx, tables.Sum(t => t.Rows.Count), $"{Day(report.From)} bis {Day(report.Until)}", ct);
@@ -116,7 +118,7 @@ internal static class ReportExports
 
     /// <summary>Der ganze Bericht als Word-Datei: gleicher Inhalt und gleiche Rechte wie das PDF, ein Eintrag im Export-Protokoll.</summary>
     private static async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> WordAsync(Guid locationId, DateOnly? from, DateOnly? until,
-        string compare, bool ai, ManagementReports reports, ManagementSummaries summaries, AccessService access, ManagementDocumentSources sources, ExportLog log,
+        string compare, bool ai, bool withBenchmark, ManagementReports reports, ManagementSummaries summaries, AccessService access, ManagementDocumentSources sources, ExportLog log,
         ManagementAnalyses analyses, Guid? analysisId, ClaimsPrincipal user, CancellationToken ct)
     {
         if (ManagementReportPdfEndpoints.Invalid(from, until, compare) is { } problem)
@@ -124,7 +126,7 @@ internal static class ReportExports
             return problem;
         }
 
-        if (await ManagementReportPdfEndpoints.LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct, analyses, analysisId)
+        if (await ManagementReportPdfEndpoints.LoadAsync(locationId, from!.Value, until!.Value, compare, ai, withBenchmark, reports, summaries, access, sources, user, ct, analyses, analysisId)
             is not { } loaded)
         {
             return TypedResults.NotFound();

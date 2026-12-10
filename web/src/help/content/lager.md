@@ -22,7 +22,7 @@ Die Kacheln oben:
 - **Lagerwert:** der Wert des Bestands am Standort. Diese Kachel ist nur eine Anzeige.
 - **Nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Ein Klick führt in den Reiter **Bestellen**. Die Kachel sehen nur Personen mit dem Recht für den Standort.
 - **Unter Minimum:** ein Klick öffnet den **Bestand** mit **Nur unter Minimum**.
-- **Chargen laufen ab:** ein Klick öffnet im Reiter **Bestand** die Ansicht **Chargen**.
+- **Chargen laufen ab:** mit dem Recht für den Standort öffnet ein Klick im **Bestand** die Ansicht **Chargen**. Ohne das Recht zeigt der Klick den Punkt „Chargen laufen bald ab“ im Reiter **Zu tun**.
 - **Mehrverbrauch:** der Betrag im gewählten Zeitraum. Ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit zwei Rechten. Das eine Recht ist, Kennzahlen des Betriebs zu sehen. Das andere Recht ist „Berichte mit Beträgen“.
 
 Ein Klick auf eine Kachel mit Zahl führt dorthin, wo die Zahl zu bearbeiten ist.
@@ -31,7 +31,7 @@ Im Reiter **Zu tun** steht „Was ist zu tun“:
 
 - **Positionen nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Der Link **Bestellen öffnen** führt in den Reiter **Bestellen**.
 - Zwei Punkte führen in den **Bestand**: **Material unter dem Mindestbestand** und **Material, das nur noch für wenige Behandlungen reicht** (höchstens 5).
-- **Chargen, die bald ablaufen** oder abgelaufen sind: Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
+- **Chargen, die bald ablaufen** oder abgelaufen sind: Jede Charge steht in einer eigenen Zeile mit Material, Chargennummer, Ablaufdatum und Lagerort (höchstens 5, danach „und n weitere“). Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
 
 Zwei Dinge sehen nur Personen mit dem Recht für den Standort: den Punkt „nachbestellen“ und die Links zu **Bestellen** und **Chargen**. Die Rezeption sieht diese Teile des Lagers:
 
@@ -46,8 +46,9 @@ Unter „Was ist zu tun“ folgt der Abschnitt **Verbrauch**. Mehr dazu: [Verbra
 
 Der Reiter **Bestand** hat oben die Auswahl **Ansicht**. Zur Auswahl stehen **Material**, **Chargen** und **Bewegungen**. Die Ansicht **Chargen** zeigt die Zahl offener Chargen (Lieferpartien mit eigener Nummer), zum Beispiel „Chargen (2)“. Die Ansicht **Chargen** gibt es nur mit dem Recht für den Standort.
 
-Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt vier Spalten:
+Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Bewegungen** zeigt höchstens 1.000 Einträge im gewählten Zeitraum. Gibt es mehr, nennt sie die Gesamtzahl. Dann den Zeitraum enger wählen. Die Ansicht **Material** zeigt fünf Spalten:
 
+- **Code**: der Barcode des Materials, links vor der Bezeichnung. Die Spalte ist leer, wenn das Material keinen Code hat. Den Code legt das Feld **Barcode** im Formular fest. Dieselbe Spalte steht in der Bedarfsprüfung und im Bestellvorschlag. Auch die Listen **Bald ablaufend** und **Abgelaufen** der Ansicht **Chargen** haben sie.
 - **Material**
 - **Bestand** mit einem Balken gegen den Mindestbestand. Der Balken ist voll beim Doppelten des Mindestbestands.
 - **Reicht für**: die Zahl der Behandlungen laut Richtwert des Materials. Bei gewähltem Lagerort steht dort die Menge an diesem Ort.
@@ -55,22 +56,24 @@ Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansi
 
 Unter der Überschrift steht klein der Lagerwert.
 
-![Der Bestand mit vier Spalten und dem Seitenfenster einer Zeile](images/app/verwaltung-lager-bestand.png)
+![Der Bestand mit vier Spalten und der Seitenleiste eines Materials](images/app/verwaltung-lager-bestand.png)
 
-- Ein Klick auf eine Zeile öffnet rechts das Seitenfenster mit den übrigen Werten: Einheit, Mindestbestand, Verbrauch geplant, Bestellt, Bestellvorschlag, Läuft ab, Wert und die Mengen je Lagerort. Dort stehen auch **Buchen**, **Nachfüllen** und **Ändern**.
+- Ein Klick wählt eine Zeile. Doppelklick oder **Enter** öffnet die Seitenleiste des Materials. Offen folgt die Seitenleiste der Auswahl. **Esc** oder das Kreuz schließt die Seitenleiste.
+- Die Seitenleiste nennt zuerst Bestand und Status. Darunter stehen Einheit, Mindestbestand, Verbrauch geplant und Bestellt. Es folgen Bestellvorschlag, „Läuft ab“ und Wert. Die Mengen je Lagerort stehen in einer eigenen Karte „Lagerorte“. Leere Werte fehlen.
+- Die Seitenleiste hat die Knöpfe **Buchen**, **Nachfüllen** und **Ändern**. **Nachfüllen** gibt es nur bei einem gewählten Lagerort außer dem Hauptlager.
 - Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt der Bestand nur dessen Bestand, Mindestmenge und Wert. „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
 - Der Chip **nachbestellen** steht bei zwei Bedingungen: Der Bestand liegt unter der Mindestmenge, oder er reicht nur noch für wenige Behandlungen. Der Chip **abgelaufen** steht, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.
 - Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen. Beim Tippen im Reiter **Zu tun** wechselt das Lager zum Bestand.
 
 ## Material anlegen {#material-anlegen}
 
-Das Formular legt ein neues Material an. Das Material gilt für alle Standorte. Das Lager führt den Bestand je Standort. Anlegen dürfen Inhaber, Manager und Standortleitung. Nur sie sehen diesen Abschnitt. **Ändern** in der Zeile des Materials lädt das Material in dasselbe Formular.
+**Material anlegen** über der Liste öffnet das Formular als Seitenleiste. Das Material gilt für alle Standorte. Das Lager führt den Bestand je Standort. Anlegen dürfen Inhaber, Manager und Standortleitung. Nur sie sehen den Knopf. **Ändern** in der Seitenleiste eines Materials öffnet dasselbe Formular. **Abbrechen**, **Esc** oder das Kreuz schließt das Formular. Bei eigenen Eingaben fragt AISPA Studio vorher „Änderungen speichern?“.
 
 ### Nicht mehr verwenden {#material-nicht-mehr-verwenden}
 
-Im Kopf der Karte steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt gespeichert. Bestand und Bewegungen bleiben erhalten, aber das Material erscheint nicht mehr in Auswahl und Rezeptur.
+Im Kopf der Seitenleiste steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt gespeichert. Bestand und Bewegungen bleiben erhalten, aber das Material erscheint nicht mehr in Auswahl und Rezeptur.
 
-Der Eintrag fragt nichts nach und ist umkehrbar. Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Material löschen geht nie, denn Bewegungen und Rezepturen verweisen darauf. Der Schalter ändert nur diesen Zustand. Die ungespeicherten Eingaben im Formular ändert er nicht.
+Der Eintrag fragt nichts nach und ist umkehrbar. Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Material löschen geht nie, denn Bewegungen und Rezepturen verweisen darauf. Der Eintrag ändert nur diesen Zustand. Danach schließt die Seitenleiste. Ungespeicherte Eingaben im Formular speichert er nicht, sie gehen verloren.
 
 ### Bezeichnung {#bezeichnung}
 
@@ -134,10 +137,10 @@ Hier steht die Zahl der Tage vor dem Ablauf. Ab dann steht eine Charge dieses Ma
 
 Ein USB-Handscanner tippt den Code wie eine Tastatur und schließt mit Enter ab. Dafür ist keine Einstellung nötig. In das Feld **Material suchen oder scannen** oben im Lager klicken und scannen. Dasselbe Feld filtert den Bestand beim Tippen ohne Enter.
 
-- Die Zeile des Materials ist im Bestand gewählt. Mit dem Recht zu buchen öffnet sich zugleich die Buchung **Wareneingang**. Der Cursor steht im Feld **Menge**.
+- Die Zeile des Materials ist im Bestand gewählt. Mit dem Recht zu buchen öffnet sich die Seitenleiste mit **Wareneingang**. Der Cursor steht im Feld **Menge**. Ohne dieses Recht öffnet sich die Seitenleiste des Materials.
 - In der laufenden **Inventur** springt der Cursor in das Feld **Gezählt** der Zeile. Ohne gestartete Inventur erscheint ein Hinweis.
 - Gehört der Code zu keinem Material, fragt das Lager nach. Zur Wahl stehen **anlegen** und **zuordnen**. Beim Anlegen steht der Code schon im Feld **Barcode**.
-- Beim Zuordnen die Zeile des Materials wählen und im Seitenfenster auf **Ändern** klicken. Der Code steht danach im Formular. Dann speichern.
+- Beim Zuordnen die Zeile des Materials doppelklicken und in der Seitenleiste auf **Ändern** klicken. Der Code steht danach im Formular. Dann speichern.
 
 Scannen an der Kassa: [Artikel verkaufen](hilfe:kassa-artikel-verkaufen#scannen).
 
@@ -145,11 +148,11 @@ Scannen an der Kassa: [Artikel verkaufen](hilfe:kassa-artikel-verkaufen#scannen)
 
 Die Bedarfsprüfung rechnet zwei Dinge gegeneinander. Das eine ist der Verbrauch der gebuchten, noch offenen Termine eines Zeitraums. Das andere ist der Bestand am gewählten Standort. Die Bedarfsprüfung zählt das Material im Rezept der Behandlungen (Kosten). Dazu zählt sie die Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts. AISPA Studio bucht weiter erst ab, wenn eine Behandlung abgeschlossen ist. Sehen dürfen die Prüfung alle, die buchen dürfen.
 
-Die Bedarfsprüfung steht im Reiter **Bestellen**. Bei **Zeitraum** stehen heute, die nächsten 7 Tage und die nächsten 14 Tage zur Wahl. Darunter steht die aufklappbare Zeile **Hinweise zur Bedarfsprüfung**. Dort steht auch eine Tabelle mit Bestand, Bedarf, „Fehlt“, Terminen und „Danach noch für“. „Danach noch für“ zeigt, für wie viele weitere Behandlungen der Rest reicht. Die Hinweise sind:
+Die Bedarfsprüfung steht im Reiter **Bestellen**. Bei **Zeitraum** stehen heute, die nächsten 7 Tage und die nächsten 14 Tage zur Wahl. Darunter steht, wie viele Hinweise es gibt. Die Tabelle zeigt Bestand, Bedarf, „Fehlt“, Termine, „Danach noch für“ und die Spalte **Hinweis**. „Danach noch für“ zeigt, für wie viele weitere Behandlungen der Rest reicht. Die Spalte „Hinweis“ nennt kurz, was bei dem Material los ist:
 
-- „Bestand … reicht nicht für alle gebuchten Termine“, mit der Zeit, ab der es fehlt.
-- „Nach den gebuchten Terminen bleiben … unter der Mindestmenge“.
-- „Reicht … noch für N Behandlungen“, ab höchstens drei weiteren Behandlungen.
+- „Fehlt ab …“: Der Bestand reicht nicht für alle gebuchten Termine, mit der Zeit, ab der es fehlt.
+- „Unter Mindestmenge (…)“: Nach den gebuchten Terminen bleibt weniger als die Mindestmenge.
+- „Reicht nur für wenige Behandlungen“: Der Rest reicht nur noch für höchstens drei weitere Behandlungen.
 
 Dieselbe Warnung erscheint beim Buchen eines Termins, wenn der Termin eine dieser Grenzen nicht einhält. Es ist nur ein Hinweis. Die Buchung bleibt gültig. Dabei prüft AISPA Studio die nächsten 14 Tage. Was weiter entfernt liegt, meldet AISPA Studio nicht, weil bis dahin eine Nachbestellung möglich ist. Bestellte, noch nicht gelieferte Ware zählt nicht mit.
 

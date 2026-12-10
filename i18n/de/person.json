@@ -1,0 +1,860 @@
+{
+  "access": {
+    "textBlock": {
+      "text": "Das ist dein eigener Zugang. Ändern kann ihn eine andere Person mit Verwaltungsrecht."
+    },
+    "revokeButton": {
+      "content": "Einladung zurückziehen"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Mindestens 8 Zeichen; die Person wählt bei der ersten Anmeldung ein eigenes."
+    },
+    "formField2": {
+      "label": "E-Mail",
+      "help": "Leer heißt unbefristet. Danach wirkt der Zugang wie gesperrt, z. B. für Aushilfen oder Praktika."
+    },
+    "inviteEmailField": {
+      "placeholderText": "z. B. lena@spa.at"
+    },
+    "formField3": {
+      "label": "Name"
+    },
+    "formField4": {
+      "label": "Benutzername"
+    },
+    "formField5": {
+      "label": "Startpasswort"
+    },
+    "activeField": {
+      "content": "Zugang aktiv"
+    },
+    "textBlock2": {
+      "text": "Ausschalten sperrt sofort, auch auf angemeldeten Geräten."
+    },
+    "formField6": {
+      "label": "Rolle"
+    },
+    "textBlock3": {
+      "text": "Standorte"
+    },
+    "textBlock4": {
+      "text": "Das Backoffice arbeitet für alle Standorte, auch künftige."
+    },
+    "allLocationsField": {
+      "content": "Alle Standorte, auch künftige"
+    },
+    "locationsField": {
+      "automationName": "Standorte"
+    },
+    "plainReportsField": {
+      "content": "Auswertungen ohne Beträge im Assistenten"
+    },
+    "textBlock5": {
+      "text": "Top-Behandlungen, Auslastung, Termine je Person"
+    },
+    "amountReportsField": {
+      "content": "Berichte mit Beträgen"
+    },
+    "textBlock6": {
+      "text": "Umsätze, Kosten, Buchhaltungsexport"
+    },
+    "textBlock7": {
+      "text": "Vergeben können das nur Inhaberin und Geschäftsführung."
+    },
+    "moreToggle": {
+      "automationName": "Weitere Angaben"
+    },
+    "textBlock8": {
+      "text": "Weitere Angaben"
+    },
+    "textBlock9": {
+      "text": "Befristung, Zuordnung"
+    },
+    "formField7": {
+      "label": "Person im Team"
+    },
+    "formField8": {
+      "label": "Befristet bis einschließlich"
+    },
+    "untilField": {
+      "automationName": "Befristet bis einschließlich"
+    },
+    "extendButton": {
+      "content": "Um 30 Tage verlängern",
+      "toolTip": "Danach speichern."
+    },
+    "inviteButton": {
+      "content": "Einladung senden"
+    },
+    "createAccountButton": {
+      "content": "Zugang anlegen"
+    },
+    "textBlock10": {
+      "text": "Diesen Link der Person schicken (7 Tage gültig, einmal verwendbar). Sie legt damit ihren Passkey an."
+    },
+    "inviteLinkField": {
+      "automationName": "Einladungslink"
+    },
+    "copyLinkButton": {
+      "content": "Einladungslink kopieren"
+    },
+    "textBlock11": {
+      "text": "Neues Startpasswort"
+    },
+    "newPasswordField": {
+      "automationName": "Neues Startpasswort"
+    },
+    "resetPasswordButton": {
+      "content": "Passwort zurücksetzen"
+    },
+    "heading": "Person einladen",
+    "heading2": "Zugang anlegen",
+    "heading3": "Offene Einladung",
+    "heading4": "Zugang und Rolle",
+    "infoTip": "Ein Passkey ist die Anmeldung per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit Passwort.",
+    "inviteNameError": "Bitte einen Namen eintragen.",
+    "inviteEmailError": "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. lena@spa.at.",
+    "actionError": "Die Einladung wurde nicht gesendet.",
+    "sentText": "Einladung an {{email}} geschickt.",
+    "accountNameError": "Bitte einen Namen eintragen.",
+    "userNameError": "Bitte einen Benutzernamen eintragen.",
+    "passwordError": "Das Startpasswort braucht mindestens 8 Zeichen.",
+    "actionError2": "Der Zugang wurde nicht angelegt.",
+    "createdText": "{{name}} kann sich jetzt mit „{{userName}}“ und dem Startpasswort anmelden und wählt dabei ein eigenes Passwort.",
+    "newPasswordError": "Das Startpasswort braucht mindestens 8 Zeichen.",
+    "resetText": "Startpasswort gesetzt. {{displayName}} ändert es bei der nächsten Anmeldung.",
+    "text": "Einladung zurückziehen?",
+    "text2": "Der Link für {{displayName}} ({{email}}) gilt danach nicht mehr. Eine neue Einladung ist jederzeit möglich.",
+    "text3": "Zurückziehen",
+    "copyText": "Link kopiert.",
+    "copyText2": "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren.",
+    "choiceLabel": "Bitte wählen",
+    "choiceLabel2": "Keine (z. B. nur Rezeption)",
+    "userNameLine": "Benutzername {{userName}}",
+    "userNameLineInitial": "Benutzername {{userName}} · Startpasswort noch nicht geändert",
+    "passkeyLine_one": "{{email}} · {{count}} Passkey",
+    "passkeyLine_other": "{{email}} · {{count}} Passkeys",
+    "roleHintOwnerOnly": "{{hint}} Vergeben kann das nur der Inhaber.",
+    "invitationLine": "{{email}} · {{role}} · gültig bis {{date}}",
+    "untilExample": "z. B. 30.04.2027"
+  },
+  "card": {
+    "historyButton": {
+      "toolTip": "Wer was wann geändert hat",
+      "automationName": "Verlauf"
+    },
+    "textBlock": {
+      "text": "Verlauf"
+    },
+    "cardMenu": {
+      "deleteText": "Aus dem Team nehmen …"
+    },
+    "textBlock2": {
+      "text": "Ausgeschieden: Die Angaben sind nur lesbar."
+    },
+    "cardFlags": {
+      "automationName": "Kennzeichen"
+    },
+    "cardTabs": {
+      "automationName": "Bereiche der Personenkarte"
+    },
+    "textBlock3": {
+      "text": "Stammdaten"
+    },
+    "textBlock4": {
+      "text": "Dienstplan und Abwesenheit"
+    },
+    "noAccessHint": {
+      "text": "Die Kalenderdatei ist bei dieser Person für dich nicht freigegeben."
+    },
+    "calendarFileButton": {
+      "toolTip": "Dienste und Termine der nächsten 90 Tage als Datei für den eigenen Kalender, ohne Namen der Gäste"
+    },
+    "textBlock5": {
+      "text": "Kalenderdatei …"
+    },
+    "textBlock6": {
+      "text": "Regelarbeitszeit"
+    },
+    "textBlock7": {
+      "text": "So arbeitet die Person in einer normalen Woche; der Dienstplan geht davon aus."
+    },
+    "textBlock8": {
+      "text": "Tag"
+    },
+    "textBlock9": {
+      "text": "Von"
+    },
+    "textBlock10": {
+      "text": "Bis"
+    },
+    "textBlock11": {
+      "text": "Standort"
+    },
+    "workingHoursRows": {
+      "automationName": "Regelarbeitszeit"
+    },
+    "comboBox": {
+      "automationName": "Tag"
+    },
+    "timeField": {
+      "automationName": "Beginn"
+    },
+    "timeField2": {
+      "automationName": "Ende"
+    },
+    "comboBox2": {
+      "automationName": "Standort"
+    },
+    "button": {
+      "toolTip": "Arbeitszeit entfernen",
+      "automationName": "Arbeitszeit entfernen"
+    },
+    "addHoursButton": {
+      "content": "Arbeitszeit hinzufügen",
+      "toolTip": "Nächster Tag ohne Eintrag, mit den Zeiten des letzten Eintrags"
+    },
+    "textBlock12": {
+      "text": "Zeiten"
+    },
+    "textBlock13": {
+      "text": "Lohn"
+    },
+    "title": "Neue Person",
+    "title2": "Zugang anlegen",
+    "title3": "Person einladen",
+    "pillText": "Zugang aktiv",
+    "pillText2": "Ohne Zugang",
+    "toggleAccessLabel": "Zugang freigeben",
+    "toggleAccessLabel2": "Zugang sperren",
+    "error": "{{employeePartSaved}} Der Zugang ist nicht gespeichert: {{reason}}",
+    "error2": "Die übrigen Änderungen sind gespeichert. Die Personalnummer ist nicht gespeichert: {{reason}}",
+    "error3": "Die Stammdaten wurden nicht gespeichert.",
+    "text": "Aus dem Team nehmen?",
+    "text2": "{{displayName}} wird nicht mehr eingeplant und steht danach unter „Ausgeschiedene“. Künftige Termine vorher umbuchen.",
+    "text3": "Aus dem Team nehmen",
+    "historySectionViewModelTip": "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.",
+    "historySectionViewModelTitle": "Regelungen und Vollmachten",
+    "historySectionViewModelTip2": "Wer die Personalakte wann geändert hat, ohne Inhalt",
+    "historySectionViewModelTip3": "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.",
+    "historySectionViewModelTitle2": "Zuständigkeiten und Zertifikate",
+    "historySectionViewModelTip4": "Wer Zugang, Rolle und Standorte wann geändert hat",
+    "historySectionViewModelTitle3": "Zugang und Rolle",
+    "historySectionViewModelTip5": "Wer Dienstplan und Abwesenheiten wann geändert hat",
+    "historySectionViewModelTitle4": "Dienstplan und Abwesenheiten",
+    "flagLineText": "Zuständigkeit: {{text}}",
+    "employeePartSaved": "Stammdaten und Qualifikationen sind gespeichert.",
+    "accessNotSaved": "Der Zugang wurde nicht gespeichert.",
+    "invitationOpen": "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben.",
+    "accessOpen": "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben.",
+    "flagDutyWarning": "Warnung: {{text}} – {{warning}}",
+    "flagNote": "Hinweis: {{text}}",
+    "flagRule": "Sonderregelung: {{text}}",
+    "flagPower": "Vollmacht: {{text}}"
+  },
+  "details": {
+    "formField": {
+      "label": "Vollständiger Name",
+      "help": "Für Kalender und Gäste, z. B. Lena."
+    },
+    "formField2": {
+      "label": "Name im Haus"
+    },
+    "formField3": {
+      "label": "Farbe im Kalender"
+    },
+    "colorField": {
+      "automationName": "Farbe im Kalender"
+    },
+    "formField4": {
+      "label": "Für Gäste mit Wunsch"
+    },
+    "textBlock": {
+      "text": "Sprachen"
+    },
+    "textBlock2": {
+      "text": "Außer Deutsch, in denen die Person behandeln kann."
+    },
+    "languagesField": {
+      "automationName": "Sprachen"
+    },
+    "nameError": "Der Name der Person fehlt. Trage den vollständigen Namen ein.",
+    "freeDays": "Frei: {{days}}"
+  },
+  "duties": {
+    "button": {
+      "content": "Scan speichern unter …"
+    },
+    "button2": {
+      "content": "Scan entfernen"
+    },
+    "button3": {
+      "content": "Erneuern"
+    },
+    "button4": {
+      "content": "Ändern"
+    },
+    "button5": {
+      "content": "Löschen"
+    },
+    "textBlock": {
+      "text": "Zuständigkeiten und Zertifikate"
+    },
+    "textBlock2": {
+      "text": "Eine Zuständigkeit gibt keine Rechte. Das Programm prüft keine Rechtsvorschrift."
+    },
+    "infoBar": {
+      "title": "Nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "infoBar2": {
+      "title": "Nicht möglich"
+    },
+    "addDutyButton": {
+      "content": "Zuständigkeit hinzufügen"
+    },
+    "addCertificateButton": {
+      "content": "Zertifikat hinzufügen"
+    },
+    "formField": {
+      "label": "Zuständigkeit",
+      "help": "Leer: ohne Ende. Der Tag selbst zählt noch."
+    },
+    "dutyTypeField": {
+      "automationName": "Zuständigkeit"
+    },
+    "formField2": {
+      "label": "Gültig von",
+      "help": "Bekommt die Lageraufgaben, wenn die Person laut Dienstplan abwesend ist."
+    },
+    "formField3": {
+      "label": "Gültig bis",
+      "help": "Erfüllt eine Zuständigkeit, wenn sie dem verlangten Zertifikat gleicht."
+    },
+    "formField4": {
+      "label": "Vertretung",
+      "help": "Leer: unbefristet, ohne Erinnerung."
+    },
+    "deputyField": {
+      "automationName": "Vertretung"
+    },
+    "formField5": {
+      "label": "Bezeichnung",
+      "help": "So viele Tage vor „Gültig bis“ beginnt die Erinnerung."
+    },
+    "certificateNameField": {
+      "placeholderText": "z. B. Erste-Hilfe-Kurs",
+      "automationName": "Bezeichnung"
+    },
+    "formField6": {
+      "label": "Ausgestellt am"
+    },
+    "formField7": {
+      "label": "Gültig bis"
+    },
+    "formField8": {
+      "label": "Ausstellende Stelle"
+    },
+    "formField9": {
+      "label": "Erinnerungsfrist in Tagen"
+    },
+    "infoBar3": {
+      "title": "Nicht gespeichert"
+    },
+    "saveDuty": "Zuständigkeit speichern",
+    "saveCertificate": "Zertifikat speichern",
+    "textBlock3": {
+      "text": "Lade Zuständigkeiten und Zertifikate …"
+    },
+    "textBlock4": {
+      "text": "Zuständigkeiten"
+    },
+    "textBlock5": {
+      "text": "Keine Zuständigkeiten."
+    },
+    "dutiesList": {
+      "automationName": "Zuständigkeiten"
+    },
+    "textBlock6": {
+      "text": "Zertifikate"
+    },
+    "textBlock7": {
+      "text": "Keine Zertifikate."
+    },
+    "certificatesList": {
+      "automationName": "Zertifikate"
+    },
+    "dutyTypeError": "Bitte eine Zuständigkeit wählen.",
+    "validFromError": "Bitte ein Datum eingeben.",
+    "certificateNameError": "Bitte eine Bezeichnung eingeben.",
+    "validUntilError": "„Gültig bis“ darf nicht vor „Gültig von“ liegen.",
+    "validUntilError2": "„Gültig bis“ darf nicht vor „Ausgestellt am“ liegen.",
+    "remindDaysError": "Bitte 1 bis 365 Tage eingeben.",
+    "error": "Der Scan ist größer als 5 MB. Bitte kleiner scannen oder als PDF verkleinern.",
+    "error2": "Der Scan muss ein PDF, JPEG oder PNG sein. Bitte die Datei als PDF speichern oder fotografieren.",
+    "show": "Scan gespeichert",
+    "error3": "Der Scan wurde nicht geladen.",
+    "show2": "Scan als Datei gespeichert",
+    "text": "{{kind}} löschen?",
+    "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "text3": "Löschen",
+    "show3": "Gelöscht",
+    "loadFailureFallback": "Die Zuständigkeiten und Zertifikate wurden nicht geladen",
+    "openCertificateTitle": "Zertifikat hinzufügen",
+    "openCertificateTitle2": "Zertifikat ändern",
+    "openCertificateTitle3": "Zertifikat erneuern",
+    "openTitle": "Zuständigkeit hinzufügen",
+    "openTitle2": "Zuständigkeit ändern",
+    "regulationOptionLabel": "Keine Vertretung"
+  },
+  "hrFile": {
+    "textBlock": {
+      "text": "Personalakte"
+    },
+    "textBlock2": {
+      "text": "Nur Inhaberin und Manager sehen diese Einträge. Die Person bekommt sie auf Anfrage als PDF."
+    },
+    "infoBar": {
+      "title": "Personalakte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "infoBar2": {
+      "title": "Nicht möglich"
+    },
+    "hrAddConversationButton": {
+      "content": "Gespräch anlegen"
+    },
+    "hrAddNoteButton": {
+      "content": "Anmerkung anlegen"
+    },
+    "hrAddWarningButton": {
+      "content": "Verwarnung anlegen"
+    },
+    "hrExportButton": {
+      "content": "Als PDF speichern"
+    },
+    "formField": {
+      "label": "Datum",
+      "help": "Ab diesem Tag erinnert der Kalender die Leitung."
+    },
+    "formField2": {
+      "label": "Art",
+      "help": "Leer: 2 Jahre nach dem Datum. Danach wird die Verwarnung gelöscht."
+    },
+    "hrConversationKindField": {
+      "automationName": "Art"
+    },
+    "formField3": {
+      "label": "Teilnehmende"
+    },
+    "textBlock3": {
+      "text": "Vereinbarungen"
+    },
+    "hrAgreements": {
+      "automationName": "Vereinbarungen"
+    },
+    "checkBox": {
+      "automationName": "Erledigt"
+    },
+    "textBox": {
+      "automationName": "Vereinbarung"
+    },
+    "button": {
+      "content": "Entfernen"
+    },
+    "hrAddAgreementButton": {
+      "content": "Vereinbarung hinzufügen"
+    },
+    "formField4": {
+      "label": "Folgetermin"
+    },
+    "hrFollowUpDoneField": {
+      "content": "Folgegespräch geführt"
+    },
+    "formField5": {
+      "label": "Ausgesprochen von"
+    },
+    "hrHandedOverField": {
+      "content": "Schriftlich übergeben"
+    },
+    "formField6": {
+      "label": "Ablaufdatum"
+    },
+    "hrFormError": {
+      "title": "Nicht gespeichert"
+    },
+    "textBlock4": {
+      "text": "Lade Personalakte …"
+    },
+    "textBlock5": {
+      "text": "Noch keine Einträge."
+    },
+    "hrEntries": {
+      "automationName": "Einträge der Personalakte"
+    },
+    "button2": {
+      "content": "Bearbeiten"
+    },
+    "button3": {
+      "content": "Löschen"
+    },
+    "formTitle": "Neues Gespräch",
+    "formTitle2": "Gespräch bearbeiten",
+    "formTitle3": "Neue Verwarnung",
+    "formTitle4": "Verwarnung bearbeiten",
+    "formTitle5": "Neue Anmerkung",
+    "formTitle6": "Anmerkung bearbeiten",
+    "saveConversation": "Gespräch speichern",
+    "saveWarning": "Verwarnung speichern",
+    "saveNote": "Anmerkung speichern",
+    "error": "Das PDF konnte nicht erstellt werden.",
+    "error2": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.",
+    "error3": "Der Eintrag wurde nicht gespeichert.",
+    "text": "Eintrag löschen?",
+    "text2": "Löschen",
+    "show": "Gelöscht",
+    "dateError": "Trage das Datum ein, z. B. 21.10.2026.",
+    "issuedByError": "Trage ein, wer die Verwarnung ausgesprochen hat.",
+    "expiresError": "Wähle ein Ablaufdatum ab dem Datum der Verwarnung.",
+    "loadFailureFallback": "Die Personalakte wurde nicht geladen",
+    "savedFile": "Gespeichert: {{fileName}}",
+    "conversation": "Gespräch",
+    "warningTitle": "Verwarnung, {{day}}",
+    "noteTitle": "Anmerkung, {{day}}",
+    "participants": "Teilnehmende: {{participants}}",
+    "agreementDone": "Erledigt: {{text}}",
+    "agreementOpen": "Offen: {{text}}",
+    "followUp": "Folgetermin: {{day}}",
+    "followUpDone": "Folgetermin: {{day}}, geführt",
+    "issuedBy": "Ausgesprochen von: {{issuedBy}}",
+    "handedOver": "Schriftlich übergeben",
+    "notHandedOver": "Nicht schriftlich übergeben",
+    "validUntil": "Gültig bis: {{day}}",
+    "deleteMessage": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "enterReason": "Trage den Grund ein.",
+    "enterNotes": "Trage die Notizen ein.",
+    "enterNote": "Trage die Anmerkung ein.",
+    "pdfFileType": "PDF-Datei"
+  },
+  "overview": {
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Kennzahlen zu dieser Person sind für dich nicht freigegeben."
+    },
+    "infoBar": {
+      "title": "Kennzahlen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "overviewTiles": {
+      "automationName": "Kennzahlen"
+    },
+    "loadError": "Die Übersicht wurde nicht geladen.",
+    "tileLabel": "Nächster Dienst",
+    "tileLabel2": "Nächster Dienst",
+    "tileHint": "in den nächsten {{shiftLookaheadDays}} Tagen",
+    "tileLabel3": "Diese Woche",
+    "tileLabel4": "Offene Anträge",
+    "tileHint2": "davon {{expired}} abgelaufen",
+    "noShift": "Keiner geplant",
+    "planned": "{{hours}} h geplant",
+    "recorded": "{{hours}} h erfasst",
+    "leaveLabel": "Resturlaub {{year}}",
+    "leavePlanned": "{{days}} geplant",
+    "noEntitlement": "Kein Anspruch hinterlegt",
+    "certificates": "Zertifikate",
+    "allValid": "Alle gültig",
+    "due_one": "{{count}} fällig",
+    "due_other": "{{count}} fällig",
+    "today": "Heute"
+  },
+  "payroll": {
+    "infoBar": {
+      "title": "Lohn nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Die Nummer der Lohnverrechnung oder Steuerberatung (Dienstnehmernummer in BMD, Personalnummer in DATEV)."
+    },
+    "formField": {
+      "label": "Personalnummer"
+    },
+    "textBlock2": {
+      "text": "Nur lesen: Die Personalnummer ändern Inhaberin und Manager."
+    },
+    "textBlock3": {
+      "text": "Monatswerte"
+    },
+    "formField2": {
+      "label": "Monat"
+    },
+    "personPayrollMonthField": {
+      "automationName": "Monat"
+    },
+    "textBlock4": {
+      "text": "Lade Monatswerte …"
+    },
+    "textBlock5": {
+      "text": "Keine Dienste oder Abwesenheiten im Monat."
+    },
+    "textBlock6": {
+      "text": "Position"
+    },
+    "textBlock7": {
+      "text": "Menge"
+    },
+    "textBlock8": {
+      "text": "Lohnart"
+    },
+    "personPayrollRows": {
+      "automationName": "Monatswerte der Person"
+    },
+    "textBlock9": {
+      "text": "Die Mengen kommen aus dem Dienstplan. Eine Provision gibt es nicht; die Lohnverrechnung rechnet Zuschläge über die Lohnart."
+    },
+    "loadError": "Die Lohnangaben wurden nicht geladen.",
+    "loadError2": "Die Monatswerte wurden nicht geladen.",
+    "save": "Die Personalnummer wurde nicht gespeichert."
+  },
+  "qualifications": {
+    "textBlock": {
+      "text": "Qualifikationen der Person"
+    },
+    "textBlock2": {
+      "text": "Wer eine Qualifikation hat, bekommt die Behandlungen angeboten, die sie verlangen."
+    },
+    "textBlock3": {
+      "text": "Noch keine Qualifikationen angelegt."
+    },
+    "personQualificationsField": {
+      "automationName": "Qualifikationen der Person"
+    },
+    "textBlock4": {
+      "text": "Qualifikationen verwalten"
+    },
+    "textBlock5": {
+      "text": "Umbenennen und Hinzufügen gilt sofort für das ganze Team und alle Behandlungen."
+    },
+    "qualificationNameField": {
+      "automationName": "Qualifikation"
+    },
+    "button": {
+      "content": "Umbenennen"
+    },
+    "newQualificationField": {
+      "placeholderText": "z. B. Hot Stone",
+      "automationName": "Neue Qualifikation"
+    },
+    "addQualificationButton": {
+      "content": "Hinzufügen"
+    },
+    "newNameError": "Bitte einen Namen für die Qualifikation eintragen.",
+    "manageError": "Die Qualifikation ist nicht hinzugefügt. Bitte den markierten Namen eintragen.",
+    "nameError": "Bitte einen Namen für die Qualifikation eintragen.",
+    "manageError2": "Die Qualifikation ist nicht umbenannt. Bitte den markierten Namen eintragen."
+  },
+  "regulations": {
+    "button": {
+      "content": "Ändern"
+    },
+    "button2": {
+      "content": "Löschen"
+    },
+    "textBlock": {
+      "text": "Regelungen und Vollmachten"
+    },
+    "textBlock2": {
+      "text": "Sonderregelungen warnen beim Planen und Buchen, sie sperren nie. Vollmachten gelten zusätzlich zur Rolle."
+    },
+    "infoBar": {
+      "title": "Nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "infoBar2": {
+      "title": "Nicht möglich"
+    },
+    "addNoteButton": {
+      "content": "Hinweis anlegen"
+    },
+    "addRuleButton": {
+      "content": "Sonderregelung anlegen"
+    },
+    "addPowerButton": {
+      "content": "Vollmacht erteilen"
+    },
+    "formField": {
+      "label": "Hinweis",
+      "help": "Sehen nur Inhaberin und Manager; die Warnung beim Planen und Buchen nennt ihn nicht."
+    },
+    "formField2": {
+      "label": "Sichtbar für",
+      "help": "Leer: ohne Ende. Der Tag selbst zählt noch."
+    },
+    "visibilityField": {
+      "automationName": "Sichtbar für"
+    },
+    "showAsSymbolField": {
+      "content": "Als Symbol im Dienstplan und im Kalender zeigen"
+    },
+    "formField3": {
+      "label": "Art"
+    },
+    "ruleKindField": {
+      "automationName": "Art der Sonderregelung"
+    },
+    "formField4": {
+      "label": "Keine Termine nach"
+    },
+    "formField5": {
+      "label": "Stunden pro Tag"
+    },
+    "formField6": {
+      "label": "Freie Wochentage"
+    },
+    "daysOffField": {
+      "automationName": "Freie Wochentage"
+    },
+    "formField7": {
+      "label": "Grund"
+    },
+    "formField8": {
+      "label": "Vollmacht"
+    },
+    "powerKindField": {
+      "automationName": "Vollmacht"
+    },
+    "formField9": {
+      "label": "Gültig von"
+    },
+    "formField10": {
+      "label": "Gültig bis"
+    },
+    "infoBar3": {
+      "title": "Nicht gespeichert"
+    },
+    "saveNote": "Hinweis speichern",
+    "saveRule": "Sonderregelung speichern",
+    "savePower": "Vollmacht speichern",
+    "textBlock3": {
+      "text": "Lade Regelungen und Vollmachten …"
+    },
+    "textBlock4": {
+      "text": "Hinweise"
+    },
+    "textBlock5": {
+      "text": "Keine Hinweise."
+    },
+    "notesList": {
+      "automationName": "Hinweise"
+    },
+    "textBlock6": {
+      "text": "Sonderregelungen"
+    },
+    "textBlock7": {
+      "text": "Keine Sonderregelungen."
+    },
+    "rulesList": {
+      "automationName": "Sonderregelungen"
+    },
+    "textBlock8": {
+      "text": "Vollmachten"
+    },
+    "textBlock9": {
+      "text": "Keine Vollmachten."
+    },
+    "powersList": {
+      "automationName": "Vollmachten"
+    },
+    "noteTextError": "Bitte einen Text eingeben.",
+    "validFromError": "Bitte ein Datum eingeben.",
+    "validUntilError": "„Gültig bis“ darf nicht vor „Gültig von“ liegen.",
+    "valueError": "Bitte die Uhrzeit eingeben.",
+    "valueError2": "Bitte die Stunden eingeben.",
+    "valueError3": "Bitte mindestens einen Wochentag wählen.",
+    "text": "{{kind}} löschen?",
+    "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "text3": "Löschen",
+    "show": "Gelöscht",
+    "loadFailureFallback": "Die Regelungen und Vollmachten wurden nicht geladen",
+    "openTitle": "Hinweis anlegen",
+    "openTitle2": "Hinweis ändern",
+    "openTitle3": "Sonderregelung anlegen",
+    "openTitle4": "Sonderregelung ändern",
+    "openTitle5": "Vollmacht erteilen",
+    "openTitle6": "Vollmacht ändern"
+  },
+  "dutyRow": {
+    "replaceScan": "Scan ersetzen",
+    "addScan": "Scan hinzufügen",
+    "validRange": "Gültig von {{from}} bis {{until}}",
+    "validFrom": "Gültig ab {{from}}",
+    "deputy": "Vertretung: {{name}}",
+    "expiredTitle": "{{name}} (abgelaufen)",
+    "issuedOn": "Ausgestellt am {{date}}",
+    "validUntil": "Gültig bis {{date}}",
+    "unlimited": "Unbefristet",
+    "issuedBy": "Ausstellende Stelle: {{name}}",
+    "remind_one": "Erinnerung {{count}} Tage vor dem Ablauf",
+    "remind_other": "Erinnerung {{count}} Tage vor dem Ablauf",
+    "scanStored": "Scan gespeichert",
+    "expiredOn": "Abgelaufen am {{date}}",
+    "expiresOn": "Läuft am {{date}} ab",
+    "pickScan": "Scan des Zertifikats wählen",
+    "pickScanType": "PDF oder Bild",
+    "warningName": "{{title}}, Warnung: {{warning}}"
+  },
+  "dutyKind": {
+    "duty": "Zuständigkeit",
+    "certificate": "Zertifikat",
+    "scan": "Scan",
+    "scanOf": "Scan zu {{name}}"
+  },
+  "visibility": {
+    "leadership": "Nur Leitung",
+    "team": "Ganzes Team"
+  },
+  "ruleKind": {
+    "noAppointmentsAfter": "Keine Termine nach Uhrzeit",
+    "maxHoursPerDay": "Höchstens Stunden pro Tag",
+    "fixedDaysOff": "Feste freie Wochentage",
+    "protectionPeriod": "Schutzfrist"
+  },
+  "powerKind": {
+    "cashVoid": "Kassa-Storno",
+    "cashClosing": "Kassa-Abschluss",
+    "safe": "Tresor",
+    "bankDeposit": "Bankeinzahlung",
+    "keys": "Schlüssel",
+    "acceptDeliveries": "Lieferungen annehmen",
+    "triggerOrders": "Bestellungen auslösen",
+    "deputy": "Vertretung der Leitung"
+  },
+  "regulationRow": {
+    "validRange": "Gültig von {{from}} bis {{until}}",
+    "validFrom": "Gültig ab {{from}}",
+    "validUntil": "Gültig bis {{until}}",
+    "unlimited": "Ohne Befristung",
+    "expiredTitle": "{{title}} (abgelaufen)",
+    "withSymbol": "{{visibility}}, mit Symbol im Dienstplan und Kalender",
+    "reason": "Grund: {{reason}}",
+    "grantedBy": "Erteilt von {{name}}"
+  },
+  "regulationKind": {
+    "note": "Hinweis",
+    "rule": "Sonderregelung",
+    "power": "Vollmacht"
+  },
+  "hrConversation": {
+    "annual": "Jahresgespräch",
+    "feedback": "Feedback",
+    "return": "Rückkehr",
+    "occasion": "Anlass"
+  },
+  "area": {
+    "profile": "Profil",
+    "workTime": "Arbeitszeit",
+    "payAndFile": "Lohn und Akte"
+  }
+}

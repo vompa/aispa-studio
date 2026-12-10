@@ -277,7 +277,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Anderer Bereich", async () =>
             {
                 var shell = (ShellViewModel)main.Content!;
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 await Pump(Settling);
             });
             await AssertNoBindingErrors(log, "Zum Kalender", async () =>

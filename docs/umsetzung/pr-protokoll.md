@@ -9701,3 +9701,1124 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Sie-Form, „der Auftraggeber“, englische Namen nur dort, wo sie im Code so heißen.
 - **Bewusst offen:** ob `I18Next.Net` als Fork unter `vompa` gespiegelt wird (ein Maintainer, lange Pause vor 2.0.0); die Sprachenliste, Hilfe und Handbuchbilder, die Freigabe der Pflichttexte und die Sprache je Benutzerin; ob der Kundenbereich mit seinem Budget von 100 kB gzip nachzieht; die Slice-Schätzung ist nach [ADR 0084](../entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md) und nach dieser Entscheidung nicht neu gerechnet.
 - **Testaufwand:** keine Tests (reine Dokumentation).
+
+## Berichte: Kassendifferenz, Umsatzsteuer je Satz und Lohnkosten (Aufgabe T-148, 02.12.2026)
+
+- **Auftrag:** Die Berichte um Kassendifferenz je Tag, Umsatzsteuer je Satz und Lohnkosten ergänzen (Wirkung V, Planfreigabe des Auftraggebers vom 28.11.2026, Wunsch Backoffice; ADR 0107 „Offen“). „Gestempelte Stunden“ entfallen: Es gibt keine Stempeluhr, die Leitung trägt die Zeiten ein (T-015; Entscheidung des Auftraggebers vom 02.12.2026). Die Rezeption bekommt die Berichte nicht (T-150).
+- **Was:** Im Reiter **Umsatz** stehen die Tabellen „Umsatzsteuer je Satz“ und „Kassendifferenz je Tag“, im Reiter **Personal** „Lohnkosten“, je mit Summe. Dieselben Tabellen stehen in PDF, Excel und Word. Das `ManagementReportDto` hat dafür `CashDifferences`, `TaxByRate` und `LaborCosts` (neue freie Felder, kein Bruch nach ADR 0085). Drei lesende Abfrageklassen hinter Interfaces (`ICashDifferenceQuery`, `ITaxByRateQuery`, `ILaborCostQuery`), keine Migration. Eine gemeinsame Tabellenvorlage in der Windows-App (`FigureTable`).
+- **Detailentscheidungen:**
+  - **Kassendifferenz aus den festgeschriebenen Tagesabschlüssen,** nicht neu gerechnet. Je Tag (Ortszeit des Abschlusses) stehen Überschuss, Fehlbetrag und Saldo getrennt, damit sich zwei Kassen nicht aufheben. Die bestehende Warnung und „Das fällt auf“ rechnen aus derselben Abfrage, mit unverändertem Ergebnis (Summe der Beträge). Übungskassen zählen wie bisher mit.
+  - **Umsatzsteuer je Beleg mit `TaxRates.Summarize` der Kassa,** dann je Satz addiert: die Beträge passen zu den gedruckten Belegen. „Umsatz netto“ und die Tagesabschlüsse runden über die Summe und können um Cent abweichen; die Hilfe sagt das. Belege wie beim Umsatz des Berichts (Verkauf und Storno).
+  - **Lohnkosten = eingetragene Zeiten am Standort × Arbeitgeberkosten je bezahlter Stunde** aus „Kosten“ (eigener Satz, sonst Standardsatz des Standorts, sonst „kein Satz“ und nicht in der Summe). Zeiten wie in „Zeiten“ (`TimeTrackingService.DaysAsync`, Tag des Beginns, ohne gelöschte und ohne laufende Abschnitte). Es gilt der heutige Satz, eine Historie der Sätze gibt es nicht. Urlaub, Krankenstand, Feiertage, Zuschläge und Monatsgehälter sind nicht abgebildet; die Maske sagt „Ohne Urlaub, Krankenstand und Feiertage“. Keine neue Kennzahl und keine Auffälligkeit.
+  - **Rechte:** Kassendifferenz und Umsatzsteuer wie die übrigen Beträge (`ViewFinance` für den Bericht, `ViewAmountReports` für die Zahlen). Lohnkosten strenger, weil sie den Satz je Person zeigen: `ViewAmountReports` **und** (`ManageLocation` oder `ViewStaffRecords`). Damit sehen sie Inhaber, Manager, Backoffice und die Standortleitung mit „Berichte mit Beträgen“, die Rezeption auch mit diesem Recht nicht. Der Server lässt das Feld sonst weg (`ManagementReports.MaySeeLaborCosts`; Maske, PDF, Mail des PDF, Excel, Word).
+  - **Warum nicht `ViewStaffRecords` allein** (wörtlich das strengste Recht): Damit fiele die Standortleitung heraus. Sie trägt die Zeiten selbst ein und sieht mit „Berichte mit Beträgen“ die Sätze schon heute unter „Kosten“.
+  - **Kein passendes Tabellen-Control:** Treffer in `Controls` sind `AnswerTable` (Antworttabelle des Assistenten, stapelt Spalten, ohne Summe) und `WorkingTimeTable` (feste Spalten der Arbeitszeit); die Berichtstabellen sind einzeln geschriebene Grids. `FigureTableTemplate` folgt dem Muster von `LossRowTemplate` und dient allen drei neuen Tabellen.
+  - **KI, Assistent, Vergleich und Wochen- oder Monatsbericht per Mail** bekommen die drei Auswertungen nicht; die Texte an die KI sind unverändert.
+  - **Ausgabe:** Eine Tabelle steht nur da, wenn sie Zeilen hat; ohne Einträge ändert sich keine bisherige Datei.
+- **Geprüft** (02.12.2026):
+  - Vorher rot: je ein neuer API-Test in `ReportTests` für Kassendifferenz und Umsatzsteuer (Exit 2). Beim Lohnkosten-Test war der rote Lauf (Exit 2) rot wegen eines Fehlers im Testaufbau (500 bei Zeiten mit Offset, siehe unten), nicht wegen der fehlenden Auswertung; danach nicht noch einmal rot gefahren.
+  - Nachher grün: API `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests`, `ManagementAnalysisTests`, `ChannelScanTests`, `ApiVersionTests` 62 von 62; Windows-App `ViewTests.Management_*` 23 von 23; `ManagementDashboardModelTests`, `AdminReportsTests`, `ManagementCompareTests`, `ManagementAnalysisTests`, `HelpTests`, `HelpPageCheckTests` 92 von 92; nach den letzten Hilfetexten `HelpTests`, `HelpPageCheckTests` 30 von 30.
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0 je Paket; `npm run gen:api`, `vitest run src/help` 79 von 79, `npm run typecheck`, `npm run format:check`.
+  - Bilder der drei Tabellen als Inhaberin angesehen (neuer Ansichtstest `Management_Zahlentabellen_*`, 1440 × 900, hell).
+- **Nicht geprüft:** Bedienung im echten Fenster mit Demo-Daten (Handtest T-148), PDF, Excel und Word mit den neuen Tabellen angesehen oder im Inhalt durch einen Test geprüft, dunkles Farbschema, Breite 1100, Schriftgröße „Sehr groß“, Screenreader, Demo-Daten auf eingetragene Zeiten, volle Suiten, voller Bildlauf, übrige Web-Prüfkette. Handbuchbilder nicht neu erzeugt: ihre Beispieldaten enthalten die neuen Felder nicht; ein Bild der neuen Tabellen fehlt.
+- **Testaufwand:** 4 neue Tests (3 API, 1 Ansicht), rund 14 Testminuten. **Zahl der langsamen Läufe überschritten** (2 je Paket erlaubt): je Paket rot, grün und ein Ansichtslauf, bei C zusätzlich alle `Management_*`-Ansichten.
+- **Beim Schreiben festgestellt** (nicht geändert):
+  - `POST /api/locations/{id}/time-records` antwortet mit 500 statt mit einem Fehlertext, wenn Beginn oder Ende einen Offset ungleich 0 haben (Npgsql nimmt nur UTC). Die Windows-App schickt UTC.
+  - „Berichte mit Beträgen“ lässt sich der Rezeption weiter vergeben; sie sieht dann Umsatzsteuer und Kassendifferenz wie die übrigen Beträge (T-150).
+  - `GET /api/costs/locations/{id}/employees` (`CostEndpoints`, `ListEmployeeCosts`) zeigt die Stundensätze schon heute allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Recht; die neue Regel der Lohnkosten ist strenger als dieser Weg (erledigt in T-182).
+  - **Übungskassen** zählen in der Steuertabelle mit. Die übrigen Auswertungen schließen sie auch nicht aus: Die Buchhaltung bucht sie mit dem Zusatz „(Übungskassa)“, der Bericht zählt sie und warnt.
+- **Avalonia-Linter** über den Worktree mit `--fail-on error`: Exit 0 (0 Fehler, 21 Warnungen, 130 Hinweise).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+
+### Nach dem kalten Diff-Review (T-148, 02.12.2026)
+
+- **Befund, behoben:** „Umsatzsteuer je Satz“ summierte verkaufte Wertgutscheine und die Schweizer Rappenrundung als 0-%-Umsatz. Beide stehen jetzt in keinem Satz, sondern getrennt als nicht steuerbar (`ManagementReportDto.NotTaxable`; in der Maske im Satz über der Tabelle, in PDF, Excel und Word als Tabelle „Nicht steuerbar“).
+- **Vorbild:** Die Kassa führt Wertgutscheine auf dem Konto „Mehrzweckgutscheine (nicht steuerbar)“, die DSFinV-K nennt 0 % „Nicht Steuerbar“. Beleg und Tagesabschluss zeigen die Zeilen weiter mit 0 %; sie sind unverändert.
+- **Erkennung:** Wertgutschein am Erlöskonto, Rundung an einer Zeile ohne Rechnungsposition mit 0 % und dem Text `PosModel.CashRoundingDescription` (bisher als Text in `PosService`).
+- **Geprüft:** neuer Test `ReportTests.Wertgutscheinverkauf_und_Rappenrundung_*` vorher rot (Exit 2, 0-%-Zeile mit 50,02), nachher grün: `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests` 44 von 44; `ViewTests.Management_Zahlentabellen_*` 1 von 1, Bild angesehen; `vitest run src/help` 79 von 79; Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`. Ein neuer Test, drei langsame Läufe.
+
+
+## Berichte: offene Gutscheine, Stornos unter 24 Stunden und Krankenstand (Aufgabe T-149, 02.12.2026)
+
+- **Auftrag:** Die Berichte um die Liste einzelner Gutscheine mit Ablaufdatum, Stornos unter 24 Stunden vor Terminbeginn, Krankenstand und buchbare freie Zeitfenster ergänzen (Wirkung V, Planfreigabe des Auftraggebers vom 28.11.2026; ADR 0107 „Offen“). Die Rezeption bekommt die Berichte nicht (T-150).
+- **Was:** Drei der vier Punkte sind gebaut. Reiter **Umsatz**: „Offene Gutscheine“. Reiter **No-Shows und Stornos**: „Stornos unter 24 Stunden“. Reiter **Personal**: „Krankenstand“. Alle drei stehen auch in PDF, Excel und Word, aus demselben Berichtsmodell. Das `ManagementReportDto` hat dafür `OpenVouchers`, `LateCancellations` und `SickLeave` (neue freie Felder, kein Bruch nach ADR 0085). Drei lesende Abfrageklassen hinter Interfaces (`IOpenVoucherQuery`, `ILateCancellationQuery`, `ISickLeaveQuery`), keine Migration. In der Windows-App dient die vorhandene Tabellenvorlage `FigureTableTemplate`.
+- **Detailentscheidungen:**
+  - **Gutscheine für den ganzen Betrieb, Stand heute,** wie die Kennzahl „Offene Gutscheine (heute)“, damit die Summe dazu passt. Offen heißt Status aktiv mit Restwert oder offenen Behandlungen. Frühestes Ablaufdatum zuerst, abgelaufene sind gekennzeichnet, unbefristete stehen unten. Höchstens 100 Zeilen; Anzahl und Summe zählen alle.
+  - **Code gekürzt schon in der Abfrage** („••••“ und die letzten vier Zeichen): Der volle Code steht nie im Berichtsmodell. Keine Käufer, Empfänger oder Gäste.
+  - **Zeitpunkt der Absage aus dem Verlauf** (`sync.history`, jüngster Wechsel auf „storniert“): Der Termin selbst speichert keinen. Ohne Eintrag steht der Termin unter „Zeitpunkt unbekannt“.
+  - **24 Stunden sind fest** (Auftrag), nicht die Stornofrist des Standorts, die „kurzfristig“ im Verlauf bestimmt. Bei genau 24 Stunden zählt die Absage als früher. Absagen nach Beginn stehen getrennt. Absagen durch den Betrieb zählen nicht. Keine Kennzahl, keine Auffälligkeit.
+  - **Krankenstand nur als Summe** der Kalendertage im Zeitraum und im Vergleichszeitraum, über alle Personen am Standort, ohne Namen, Notizen und Gründe. Quelle ist der veröffentlichte Dienstplan, wie in „Arbeitszeit laut Dienstplan“; ausgeschiedene Personen zählen für frühere Zeiträume mit. Wer an zwei Standorten arbeitet, zählt an beiden. Bei sehr kleinen Teams lässt die Summe auf die Person schließen; deshalb das enge Recht.
+  - **Rechte** (der Bericht selbst braucht weiter `ViewFinance`): Gutscheine nur mit `ViewAmountReports`. Stornos unter 24 Stunden wie No-Shows und Stornos, ohne weiteres Recht (nur Anzahlen); den Zugang zum Bericht ohne `ViewFinance` sperrt der Server (vorhandener Test in `RolesTests`, in dieser Aufgabe nicht ausgeführt). Krankenstand nur mit `ManageLocation` oder `ViewStaffRecords`: Inhaber, Manager, Standortleitung, Backoffice; die Rezeption auch mit „Berichte mit Beträgen“ nicht.
+  - **KI, Assistent, Wochen- und Monatsbericht per Mail** bekommen keine der drei Auswertungen: `ManagementAnalyses.FactsText` und `ManagementSummaries.FactsText` (KI-Kommentar) bauen Feld für Feld und nennen sie nicht, und Gutscheine und Krankenstand werden nur auf ausdrückliche Anforderung geladen.
+  - **Mail aus der Maske:** Das PDF aus „Per Mail senden“ geht an eine eingetippte Adresse und enthält den Krankenstand nie. Gekürzte Gutscheine und die Stornos stehen darin.
+  - **Buchbare freie Zeitfenster sind nicht gebaut.** Die Belegungslogik (`ResourcePlanner.FreeSlots`) rechnet je Behandlung, Tag, Person, Raum und Gerät. Welche Behandlung für den Bericht als Bezug gilt, ist offen; eine Zahl ohne diese Festlegung wäre nicht ehrlich. Es bleibt bei „Räume, nächste 14 Tage“.
+- **Geprüft** (02.12.2026):
+  - Je ein neuer API-Test in `ReportTests`, vorher rot (Exit 2: Feld fehlt), nachher grün: Gutscheine (gekürzter Code, voller Code nicht in der Antwort, ohne Beträge keine Liste), Stornos (unter der Grenze, genau darauf, nach Beginn, ohne Eintrag, Absage des Betriebs), Krankenstand (Backoffice und Standortleitung sehen die Summe, die Rezeption mit „Berichte mit Beträgen“ weder im Bericht noch in der Arbeitsmappe).
+  - API `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests`, `ManagementAnalysisTests`, `ApiVersionTests` 64 von 64.
+  - Windows-App `ViewTests.Management_*` 23 von 23; `ManagementDashboardModelTests`, `AdminReportsTests`, `ManagementCompareTests`, `ManagementAnalysisTests`, `HelpTests`, `HelpPageCheckTests` 92 von 92.
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0 je Paket; `npm run gen:api`; `vitest run src/help` 79 von 79.
+  - Bilder der drei Tabellen als Inhaberin angesehen (Ansichtstest `Management_Zahlentabellen_*`, 1440 × 900, hell, erweitert).
+- **Nicht geprüft:** Bedienung im echten Fenster mit Demo-Daten (Handtest T-149), Inhalt von PDF und Word mit den neuen Tabellen, dass das Mail-PDF den Krankenstand weglässt (nur im Code, kein Test), dass KI und Assistent die Felder nicht bekommen (am Code geprüft, kein neuer Test), Stornos bei Demo-Daten (deren Verlauf wird nachgebaut) und bei ohne Verbindung erfassten Absagen, Laufzeit mit sehr vielen Stornos, dunkles Farbschema, Breite 1100, Schriftgröße „Sehr groß“, Screenreader, volle Suiten, voller Bildlauf. Handbuchbilder nicht neu erzeugt.
+- **Testaufwand:** 3 neue Tests (API), 1 erweiterter Ansichtstest, rund 18 Testminuten. Die Zahl der langsamen Läufe je Paket ist überschritten (Fehlläufe durch Testaufbau und eine unnötige Using-Zeile, dazu die Läufe der betroffenen Klassen am Ende).
+- **Beim Schreiben festgestellt** (nicht geändert):
+  - Die Karte „Arbeitszeit laut Dienstplan“ und die Pflichtberichte zeigen „Krank“ je Person allein mit `ViewFinance`, also auch einer Rezeption mit „Berichte mit Beträgen“. Das ist lockerer als die neue Regel (T-150 oder eigene Aufgabe; erledigt in T-185).
+  - Der Tagesstart nennt der Rezeption „Krankenstand“ je Person, der Dienstplan ebenso.
+  - Die Gutscheinliste als PDF (`VoucherListEndpoints`) zeigt volle Codes mit `ViewAmountReports`.
+
+## Stundensätze je Person nur für Leitung und Backoffice (Aufgabe T-182, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026, ausdrücklich „Ja, einschränken“: Stundensätze je Person sieht nur, wer „Berichte mit Beträgen“ **und** `ManageLocation` oder `ViewStaffRecords` hat. Bisher lieferte `GET /api/costs/locations/{id}/employees` die Sätze allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Zusatzrecht.
+- **Was:** Der Endpunkt antwortet ohne die Regel mit 403 und Fehlertext. Die Windows-App zeigt auf „Kosten“ dann unter „Personal“ nur einen grauen Hinweis; Vollkosten, Kostensätze und Räume bleiben. Hilfe unter „Kosten“, „Seite Kosten“ und „Zugänge“ ergänzt.
+- **Detailentscheidungen:**
+  - **Die Regel steht einmal** als `UserAccess.SeesHourlyRates` (`Access/Roles.cs`, neben `SeesManagementContacts`). `ManagementReports.MaySeeLaborCosts` reicht nur noch dorthin weiter; seine Aufrufer bleiben unverändert, damit der Eingriff unter `Reporting` klein bleibt (parallel läuft T-149).
+  - **Prüfung im Endpunkt,** weil `RequirePermission` und `AlsoAllow` „A und (B oder C)“ nicht ausdrücken. Die Gruppe verlangt weiter `ViewAmountReports` und den Standortzugang.
+  - **PUT unverändert:** Er verlangt zusätzlich `ManageCatalog`; das haben nur Inhaber, Manager und Standortleitung, alle mit `ManageLocation`. Der neue Test hält fest, dass die Rezeption mit Beträgen dort 403 bekommt (war schon vorher so).
+  - **Windows-App:** 403 nur bei den Sätzen gilt als „nicht freigegeben“ (`CostsViewModel.ShowsNoHourlyRates`, Muster `PersonOverviewViewModel.ShowsNoAccess` aus T-158). Die App prüft keine Rolle selbst; der Server entscheidet.
+  - **Kein neuer ADR, aber ein Nachtrag zu ADR 0070:** dessen Tabelle nennt für `/api/costs` zum Lesen nur `ViewAmountReports`; die Regel selbst gilt für die Lohnkosten schon (ADR 0107, Nachtrag T-148).
+- **Wege zu Stundensätzen je Person:**
+
+| Weg | Was er zeigt oder ändert | Stand |
+| --- | --- | --- |
+| `GET /api/costs/locations/{id}/employees` | Satz je Person | eingeschränkt (neu) |
+| `PUT /api/costs/employees/{id}` | ändert den Satz einer Person und gibt ihn zurück | eingeschränkt (bestehend, Code unverändert): zusätzlich `ManageCatalog`; das haben nur Inhaber, Manager und Standortleitung, alle mit `ManageLocation` |
+| Lohnkosten im Management-Bericht (Maske, PDF, Mail des PDF, Excel, Word) | Satz und Kosten je Person | eingeschränkt seit T-148, jetzt dieselbe Regel |
+| KI-Auswertung, Assistent, Vergleich, Zusammenfassung, Wochen- und Monatsbericht per Mail | rufen den Bericht ohne Lohnkosten auf | nicht betroffen |
+| `GET /api/costs/locations/{id}/analysis` (Vollkosten, aufgeklappt „n min zu … €/h“) | Durchschnitt der Sätze aller Personen mit den nötigen Qualifikationen | **offen:** passt nur eine Person (oder haben alle denselben eigenen Satz), ist der Durchschnitt ihr Satz; bleibt allein mit `ViewAmountReports` lesbar, nicht ohne Rücksprache geändert (erledigt in T-183) |
+| Deckungsbeitrag im Bericht | Summen aus den Vollkosten, kein Satz | nicht betroffen (nur Summen) |
+| `GET`/`PUT /api/costs/locations/{id}/settings` | Standardsatz Personal und Raumpflege je Standort | nicht betroffen (kein Satz einer einzelnen Person; der Standardsatz gilt für alle ohne eigenen) |
+| `/api/costs/rooms`, `/api/costs/treatments/{id}/materials` | Raum- und Materialkosten | nicht betroffen |
+| Offline-Bestand der Windows-App | `api/costs` und Berichte werden nicht gespeichert | nicht betroffen |
+| Abgleich (`/api/system/sync`), Verlauf, übrige Exporte | Abgleich-Konflikte zeigen nur Schlüssel; Verlauf und Exporte führen keine Kostensätze | nicht betroffen (Codesuche) |
+| Web-Oberflächen | rufen `api/costs` nicht auf | nicht betroffen |
+
+- **Geprüft** (02.12.2026):
+  - Vorher rot: `CostTests.Stundensaetze_je_Person_*` (Exit 2, erwartet 403, bekommen 200).
+  - Nachher grün: API `CostTests` und `ReportTests.Lohnkosten_*` 5 von 5 (Exit 0); Windows-App `AdminCostsBusinessInfoTests`, `ViewTests.Verwaltung_Kosten`, `ViewTests.Kosten_ohne_fehlende_Angaben_zeigen_keinen_Hinweis` 13 von 13 (Exit 0).
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0), `web/openapi/aispa-api.json` unverändert, daher kein `gen:api`-Unterschied; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `vitest run src/help` zuerst Exit 1 (ein zu langer Satz in „Zugänge“), nach dem Kürzen 79 von 79 (Exit 0); Avalonia-Linter `--fail-on error` Exit 0 (0 Fehler, 21 Warnungen, 130 Hinweise).
+- **Testaufwand:** 2 neue Tests (1 API, 1 Windows-App), 3 langsame Läufe, rund 5 Testminuten. Der Test der Windows-App wurde nicht vorher rot gefahren.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-182), Bild des grauen Hinweises, `HelpTests` und `HelpPageCheckTests` der Windows-App nach den Hilfetexten, volle Suiten, übrige Web-Prüfkette. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Beim Schreiben festgestellt** (nicht geändert): der offene Weg über die Vollkosten (Tabelle oben).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+
+
+### Nach dem kalten Diff-Review (T-149, 02.12.2026)
+
+- **Befund, behoben:** „Stornos unter 24 Stunden“ zählte als Storno durch Gäste auch Absagen, die AISPA Studio selbst setzt (Anzahlung nicht bezahlt, keine Karte hinterlegt, bereinigte Treatwell-Dublette). Sie setzen `CancelledByBusiness` nicht.
+- **Lösung nur in der Auswertung:** Die Absagewege selbst sind unverändert, weil das Flag Gebühren, Texte an den Gast und die Meldung „Ersatztermin fehlt“ (T-156) steuert. Die drei Gründe stehen jetzt als gemeinsame Konstanten in `SystemCancelReasons` (gleicher Wortlaut, ältere Daten werden erkannt). Dubletten zählen nicht; die zwei automatischen Freigaben stehen in einer eigenen Zeile außerhalb der Summe (`LateCancellationSummary.Automatic`).
+- **Grenzen:** Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Die Rezeption kann eine „Vormerkung freigeben“; das zählt weiter als Storno (geändert in T-186). Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen alle diese Fälle wie bisher.
+- **Offen beim Auftraggeber** (nicht geändert):
+  - Die Gutscheinliste im Bericht zeigt einer standortgebundenen Leitung mit „Berichte mit Beträgen“ Einzelzeilen des ganzen Betriebs.
+  - Die gekürzte Gutscheinliste geht mit „Per Mail senden“ an eine eingetippte Adresse mit (entschieden und erledigt in T-184).
+- **Nebenbei berichtigt:** Der Kommentar und die Hilfe nannten die Gutscheinliste der Kassa als vollständige Liste; diese gilt je Standort.
+- **Geprüft:** neuer Test `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_und_bereinigte_Dubletten` vorher rot (Exit 2), nachher grün zusammen mit dem Test zu den 24 Stunden (2 von 2); Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help`.
+- **Nicht geprüft:** die neue Zeile in der Windows-App (kein Ansichtslauf, kein Bild), in PDF, Excel und Word; die drei Absagewege selbst über ihre Auslöser.
+
+## Server-Betrieb: weitere Spas registrieren nur mit Schalter (Aufgabe T-179, 02.12.2026)
+
+- **Auftrag** (der Auftraggeber, 02.12.2026): „Schalter, Standard aus“. Neue Spas lassen sich nur anlegen, wenn der Betreiber das einschaltet.
+- **Ausgangsstand, gemessen:** `TenantTests.Neues_Spa_registrieren_legt_Inhaber_an_und_startet_leer` grün gegen den alten Code: `POST /api/tenant/signup` legt ohne Anmeldung ein Spa an und meldet an. Die zwei neuen Tests waren rot: neben vorhandenen Spas antwortete der Endpunkt mit vergebener E-Mail 400 statt 403, auf einer leeren Datenbank bekam die zweite Registrierung 200.
+- **Regel:** Die Registrierung geht, wenn `Tenancy:AllowSignup=true` ist **oder** die Datenbank noch keinen Mandanten hat. Sonst 403 „Registrierung geschlossen.“ mit der Erklärung „Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.“
+- **Was:** `Tenancy/SignupSwitch.cs` (Standard aus, leer gilt als aus, jeder andere Wert als `true`/`false` bricht den Start ab), Prüfung in `TenantEndpoints`, die Seite „Anmelden“ zeigt die Erklärung des Servers, Hilfe (`server.md#weitere-spas`, `anmelden-web.md`), Anleitungen `docs/installation/server.md` und `azure.md`, `docs/features.md`, OpenAPI-Beschreibung.
+- **Wer den Schalter einschaltet:** `compose.yaml` (Entwicklung, `${AISPA_ALLOW_SIGNUP:-true}`, damit auch `compose.scale.yaml` und `compose.images.yaml`), das Aspire-AppHost und die API-Tests (`ApiFixture`). `compose.https.yaml` setzt ausdrücklich `${AISPA_ALLOW_SIGNUP:-false}`, sonst erbte die Variante im Netz das `true` aus `compose.yaml`. `infra/azure` setzt nichts.
+- **Detailentscheidungen:**
+  - Das erste Spa einer leeren Datenbank bleibt ohne Schalter möglich: Die Anleitungen für HTTPS-Server und Azure legen so die erste Inhaberin an; eingeschränkt werden nur weitere Spas.
+  - Der Einzelplatz ist nicht betroffen: Er richtet das Spa über `POST /api/auth/standalone/setup` ein, die Registrierung antwortet dort wie bisher mit 404.
+  - Die Prüfung steht vor der Prüfung der Eingaben, damit der geschlossene Endpunkt nicht verrät, welche E-Mail ein Konto hat.
+  - Aufrufer (Codesuche): nur die Seite „Anmelden“ (`web/src/signin/SignupForm.tsx`) und die API-Tests; Windows-App, Beispieldaten und Skripte rufen die Registrierung nicht auf.
+  - Kein neuer ADR: In ADR 0024, 0041 und 0087 fand die Suche nach „Registrierung“ und „signup“ keine Regel zu einer offenen Registrierung. Damit ist der offene Punkt aus den Abschnitten zu T-174 und T-176 erledigt.
+- **Geprüft** (02.12.2026):
+  - Vorher rot: `TenantTests` 2 von 8 fehlgeschlagen (Exit 2); `SignupForm.test.tsx` 1 von 6 fehlgeschlagen (allgemeiner Text statt Erklärung, Exit 1).
+  - Nachher grün: API `TenantTests`, `CalendarSubscriptionTests`, `StandaloneAuthTests`, `ChannelScanTests`, `ModuleTests` 35 von 35 (Exit 0); `vitest run src/help src/signin` 101 von 101 (Exit 0).
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0), `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0, `npm run gen:api`, `typecheck`, `lint`, `format:check` je Exit 0.
+  - `docker compose config`: mit `compose.yaml` steht `"true"`, mit `compose.https.yaml` dazu `"false"`.
+- **Testaufwand:** 3 neue Tests (2 API, 1 Web), 3 langsame Läufe (der erste brach beim Übersetzen des neuen Tests ab), rund 6 Testminuten.
+- **Nicht geprüft:** Bedienung im Browser (Handtest T-179), ein laufender Compose- oder Azure-Server, der Weg über `extraSettings` in Azure, die Hilfetests der Windows-App, `knip`, Web-Build, volle Suiten. Für den Abbruch beim Start mit einem ungültigen Wert gibt es keinen Test.
+- **Bewusst offen:**
+  - Auf einer leeren Datenbank gewinnt, wer zuerst registriert (wie bisher); die Anleitungen sagen, das gleich zu tun.
+  - Zwei gleichzeitige erste Registrierungen auf einer leeren Datenbank können beide durchgehen (keine Sperre, wie bei der Einrichtung im Einzelplatz).
+  - Der Knopf **Neues Spa registrieren** bleibt auch bei geschlossener Registrierung sichtbar; die Absage kommt nach dem Abschicken.
+  - `/api/auth/dev/register` kann weiter neue Test-Spas anlegen; den Endpunkt gibt es nur in `Development`.
+  - Ein bestehender HTTPS- oder Azure-Server lehnt nach dem Update weitere Registrierungen ab, bis der Betreiber den Schalter setzt (gewollt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+
+## „Kein Ersatz gewünscht“ schließt die Warnung „Ersatztermin fehlt“ (Aufgabe T-180, 02.12.2026)
+
+- **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: Die Warnung „Ersatztermin fehlt“ bekommt einen zweiten Knopf „Kein Ersatz gewünscht“, der den Fall serverseitig mit Name (angemeldete Person) und Zeit protokolliert schließt. Die Warnung bleibt sonst nicht abhakbar. Damit ist der offene Punkt (2) aus T-156 (kein Abschluss für „Gast will keinen Ersatztermin“) erledigt; eine zeitliche Grenze gibt es weiter nicht.
+- **Was:**
+  - Server: `RestoreFailures` bekommt `DismissedAt`, `DismissedByUserId`, `DismissedByName` (Migration `RestoreFailureDismissal`, `AispaDbContext`). Neu `POST /api/appointments/{id}/restoration/dismissal` (Recht „Buchen“, Standort aus dem Termin): 204 beim Schließen und wenn nichts mehr offen ist, 404 ohne Fall zum Termin (auch fremder Mandant), 403 für einen Standort ohne Zugang. Die offene Abfrage filtert geschlossene Fälle aus. Im Verlauf des Termins steht „Kein Ersatz gewünscht, vermerkt von …“.
+  - Windows-App: zweiter Knopf (Ghost) auf der Meldungskarte, sekundär in der Detailansicht (`MessageItem.SecondaryActionLabel`); Rückfrage „Kein Ersatz gewünscht?“ mit „Warnung schließen“ und „Abbrechen“, danach Toast „Warnung ohne Ersatztermin geschlossen“. Ohne Verbindung gesperrt wie die erste Aktion, nichts wird vorgemerkt.
+  - Handbuch: `kalender-termin-stornieren#ersatztermin`; [meldungen.md](../gestaltung/meldungen.md) M4 nennt die Ausnahme.
+- **Detailentscheidungen:**
+  - Rückfrage, weil sich das Schließen nicht zurücknehmen lässt; nicht als zerstörend gezeichnet, denn nichts wird gelöscht.
+  - Der Vermerk bleibt eine eigene, unveränderte Zeile. Je Termin gibt es höchstens eine **offene** Zeile (gefilterter eindeutiger Index `DismissedAt IS NULL`); das Wiederherstellen löscht nur die offene. So übersteht der Vermerk auch ein späteres gelungenes Zurücknehmen.
+  - Erneutes Scheitern öffnet wieder, als neuer Fall mit neuem Zeitpunkt: Wer den Termin später zurücknehmen will, will ihn doch wieder, und ohne Warnung ginge das verloren. Der neue Zeitpunkt verhindert, dass der Fall einen Ersatztermin an sich zieht, der schon einem anderen Fall gehört. Nebenwirkung: Es genügt, dass die Rückfrage zum Zurücknehmen die belegte oder vergangene Zeit meldet (`restoration/blocked`), auch bei „Abbrechen“; die Hilfe sagt das.
+  - Geschlossen wird nur, was gerade in den Meldungen steht (`OpenAtAsync`). Ein durch eine Buchung erledigter Fall bekommt keinen Vermerk: sonst ginge sein Ersatztermin an einen anderen Fall desselben Gastes über, und dessen Warnung verschwände. Das Ausfiltern eines wirklich offenen Falls ändert keine andere Zuordnung, weil ihm kein Termin zugeordnet war; dafür zählt sein Termin, solange er vom Betrieb storniert bleibt, auch nach dem Schließen nicht als Ersatz für einen anderen Fall.
+  - Zwei Rechner im selben Augenblick: Der erste Vermerk bleibt (`ExecuteUpdate` nur auf die offene Zeile).
+  - Name als Momentaufnahme neben der Benutzer-Id (wie `ClosureNotice.SentByName`); ohne Anzeigenamen „Unbekannt“.
+  - Verlauf: zusätzlicher Eintrag in `AppointmentHistory` (Muster der Terminbestätigungen), keine neue Tabelle in `sync.history`. Auf der Seite „Verlauf“ (Aktivitäten) erscheint er nicht.
+  - Das Anonymisieren löscht weiter alle Zeilen zum Gast, auch die Vermerke mit Name und Zeit der Person aus dem Team (Entscheidung des Auftraggebers).\n  - Zurückrollen der Migration löscht die Vermerke: ohne die neuen Spalten wären sie wieder offene Fälle.
+- **Geprüft:** `AppointmentUndoTests` vorher rot (27 Tests, 2 rot: die beiden erlaubten Fälle; der Ablehnungstest war schon ohne Endpunkt grün, weil auch dann 404 kommt), nachher grün (27 von 27), Exit 0; `MessagesPanelTests` mit dem neuen ViewModel-Test (nicht vorher rot, ohne die neue Eigenschaft baut er nicht) und der Ansichtstest `Ersatztermin_fehlt_…` mit der Zusicherung für den neuen Knopf, 18 von 18, Exit 0; Bild als Inhaberin angesehen (die zwei Knöpfe brechen in der Seitenleiste untereinander um); `textRules.test.ts` 8 von 8, Exit 0 (erster Lauf rot wegen zwei zu langer Sätze); `npm run gen:api` Exit 0; `dotnet build AispaStudio.slnx -c Release` 0 Warnungen, 0 Fehler; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; statische Regeltests der Ansichten (`Knopfbeschriftungen_…`, `Alle_Gruende_…`, `Jede_ListBox_…`, `Jeder_Design_DataContext_…`) 110 von 110, Exit 0.
+- **Nicht geprüft:** echtes Fenster; Rückfrage und Detailansicht im Bild; Verhalten ohne Verbindung; 403 für fremden Standort und für Rollen ohne „Buchen“ (nur über den bestehenden `RequirePermission`); zwei gleichzeitige Rechner; Migration auf einer befüllten Datenbank; volle Suite, Web-Prüfkette und Bildlauf; kein Handbuchbild zeigt diese Karte, keines neu erzeugt.
+- **Beim Schreiben festgestellt:** Der Ablehnungstest (404) war schon ohne den Endpunkt grün, weil auch eine fehlende Route 404 liefert; er sichert, dass der offene Fall dabei bleibt. Die Knopfzeile aller Meldungskarten ist jetzt ein `WrapPanel` statt eines waagrechten `StackPanel`; sichtbar anders nur, wenn Knöpfe nicht nebeneinander passen (kein voller Bildlauf). Die offenen Punkte (1), (3) und (4) aus T-156 bleiben offen. design.md 5.15 nennt die Ausnahme zur einen Aktion.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Knopf mit höchstens vier Wörtern, Rückfrage als Frage mit der Folge im Text, Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+- **Testaufwand:** 4 neue Tests (3 API, 1 ViewModel), eine Zusicherung im bestehenden Ansichtstest; 3 Testläufe (rot, grün, Desktop), rund 5 Testminuten.\n- **Nachbesserung nach kaltem Review (02.12.2026), zwei Warnungen, beide behoben:** (1) Das Zurückrollen der Migration scheiterte am eindeutigen Index (23505), sobald Vermerk und offener Fall zum selben Termin standen; `Down` löscht die Vermerke jetzt zuerst. (2) Ein Ersatztermin, der selbst zum Fall wurde und „ohne Ersatz“ geschlossen wurde, zählte wieder als Ersatz und schloss still den ersten Fall; er ist jetzt ausgenommen, solange er vom Betrieb storniert bleibt. Zwei neue API-Tests, `AppointmentUndoTests` vorher rot (29 Tests, 2 rot), nachher grün (29 von 29, Exit 0); `dotnet build AispaStudio.slnx -c Release` ohne Warnung, `dotnet format --verify-no-changes` Exit 0. Offen aus dem Review, nicht geändert: Bucht ein zweiter Rechner genau zwischen Prüfen und Schreiben des Vermerks einen Ersatz, kann dieser an einen anderen Fall desselben Gastes gehen; die Rückfrage zum Schließen sagt „lässt sich nicht zurücknehmen“, obwohl ein erneutes Scheitern den Fall wieder öffnet (so gewollt, Hilfe nennt es).
+
+## Stundensatz in der Rechnung der Vollkosten (Aufgabe T-183, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026: Wer die Stundensätze je Person nicht sehen darf (`UserAccess.SeesHourlyRates`), sieht den Satz auch in der Vollkostenrechnung nicht („n min zu … €/h“). Minuten und Gesamtkosten bleiben.
+- **Was:** `GET /api/costs/locations/{id}/analysis` schreibt die Herleitung zum Personal ohne die Regel als „65 min, 75 % produktiv“. Die Windows-App zeigt den Text des Servers, an ihr ändert sich kein Code. Hilfe unter „Seite Kosten“, „Vollkosten ansehen“ und „Wie die Vollkosten gerechnet werden“ ergänzt.
+- **Detailentscheidungen:**
+  - `CostAnalysis.AnalyzeAsync` verlangt `withStaffRate` ohne Vorgabewert, damit jeder neue Aufrufer entscheidet. Der Deckungsbeitrag im Bericht liest nur Summen und ruft ohne Satz auf.
+  - Die Zeile „Raumpflege … zu … €/h“ bleibt: Das ist der Satz des Standorts für die Reinigung, kein Satz einer Person.
+  - Ausgaben: Die Herleitung steht in keinem Export, PDF oder Mailtext (Codesuche nach `CostAnalysis` und `Parts`: Endpunkt, Windows-App, Deckungsbeitrag).
+- **Geprüft** (02.12.2026): `CostTests.Stundensaetze_je_Person_*` erweitert, vorher rot (Exit 2, „65 min zu 0,00 €/h“), nachher `CostTests` 4 von 4 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help` 79 von 79.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-183), Tests der Windows-App, volle Suiten, übrige Web-Prüfkette. `DemoDataTests` nur angepasst und übersetzt, nicht ausgeführt. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Beim Schreiben festgestellt** (nicht geändert):
+  - Der Satz lässt sich aus „Personal“ (Betrag), den Minuten und der produktiven Arbeitszeit weiter zurückrechnen; Betrag und Gesamtkosten sollen laut Auftrag bleiben.
+  - Die Kostensätze des Standorts samt „Standard-Stundensatz Personal“ liest weiter jede Person mit „Berichte mit Beträgen“.
+- **Testaufwand:** kein neuer Test (ein vorhandener erweitert), 3 langsame Läufe (der mittlere brach beim Übersetzen eines zweiten Aufrufers im Test ab), rund 4 Testminuten.
+
+## Offene Gutscheine nicht im PDF per Mail (Aufgabe T-184, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026 zum offenen Punkt aus T-149: Die Liste der offenen Gutscheine steht nicht in dem PDF, das aus der Maske per Mail verschickt wird. Gespeichertes PDF, Excel und Word behalten sie.
+- **Was:** `POST /api/reports/locations/{id}/management/send` lädt den Bericht ohne die Liste und, wie schon bisher, ohne Krankenstand. Hilfe unter „Bericht als Dokument ausgeben“ und „Offene Gutscheine einzeln“, OpenAPI-Beschreibung.
+- **Detailentscheidungen:**
+  - Ein Schalter `typedRecipient` ersetzt `health` in `ManagementReportPdfEndpoints.LoadAsync`: Er meint beides, was nicht an eine eingetippte Adresse geht. Gespeichertes PDF und Word rufen ohne ihn auf.
+  - Die Kennzahl „Offene Gutscheine (heute)“ mit Anzahl und Summe bleibt im Mail-PDF; entschieden ist nur die Liste.
+- **Geprüft** (02.12.2026): neuer Test `ReportTests.Mail_aus_der_Maske_*` (Gutscheinliste und Krankenstand im gespeicherten PDF, beides nicht im Mail-PDF), vorher rot (Exit 2, gekürzter Code im Mail-PDF), nachher `ReportTests` und `ManagementReportPdfTests` 38 von 38 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format --verify-no-changes` Exit 0 für die geänderten Dateien; `npm run gen:api`; `vitest run src/help` 79 von 79 (ein Lauf davor rot wegen eines zu langen Satzes, einer wegen Zeitüberschreitungen unter Last). Damit ist auch die Lücke aus T-149 geschlossen, dass kein Test das Weglassen des Krankenstands prüfte.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-184), Word und Excel im Inhalt (Aufrufe unverändert), Tests der Windows-App, volle Suiten.
+- **Testaufwand:** 1 neuer Test, 2 langsame Läufe, rund 7 Testminuten (eine zweite Sitzung testete gleichzeitig).
+
+## Krankenstand je Person in den Pflichtberichten nur für Leitung und Backoffice (Aufgabe T-185, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026: Krankheit je Person verschwindet für die Rezeption (und jede Rolle ohne `ManageLocation` oder `ViewStaffRecords`) aus Berichten und Pflichtberichten samt Exporten. Dienstplan und Tagesstart zeigen sie weiter. Pflichtberichte, die Krankheit gesetzlich enthalten müssen, bleiben unverändert und werden nachgefragt.
+- **Was:** `GET /api/reports/locations/{id}/compliance` liefert ohne die Regel (`ManagementReports.MaySeeSickLeave`, wie beim Krankenstand aus T-149) `SickDays = 0` und das neue Feld `SickLeaveHidden`. Die Windows-App blendet dann in den Pflichtberichten und in der Karte „Arbeitszeit laut Dienstplan“ die Spalte „Krank (Tage)“ aus (`WorkingTimeTable.ShowsSickDays`). Hilfe und OpenAPI-Beschreibung ergänzt, keine Migration.
+- **Detailentscheidungen:**
+  - `SickDays` bleibt eine Zahl: Ein leeres Feld wäre ein Typwechsel nach ADR 0085, ältere Windows-Apps könnten den Bericht nicht mehr lesen. Muster `AmountsHidden`. Eine ältere App zeigt der Rezeption deshalb 0.
+  - Vorhandenes Control erweitert statt eines neuen (Treffer: `WorkingTimeTable`, an beiden Stellen verwendet); es kennt das Recht nur als Schalter.
+  - Die Hinweise nach dem Arbeitszeitrecht, Stunden, Arbeitstage und Urlaub bleiben; kein Hinweistext nennt Krankheit.
+  - **Gesetzliche Aufzeichnung:** Die Tabelle kommt aus dem geplanten Dienstplan, nicht aus den Zeiten, und hat keinen Export. Inhaber, Manager, Standortleitung und Backoffice sehen sie vollständig; Zeiten, Abwesenheitsliste und Lohnverrechnung sind unverändert. Ob eine Aufzeichnung für Behörden den Krankenstand auch für die Rezeption enthalten müsste, ist rechtlich nicht geprüft (Frage an den Auftraggeber).
+- **Wege zum Krankenstand je Person** (Codesuche nach `RosterKind`, `SickDays`, „Krank“):
+
+| Weg | Recht | Stand |
+| --- | --- | --- |
+| Pflichtberichte, Tabelle „Arbeitszeitaufzeichnung laut Dienstplan“ | `ViewFinance` | eingeschränkt (neu) |
+| Karte „Arbeitszeit laut Dienstplan“ im Management (dieselben Daten) | `ViewFinance` | eingeschränkt (neu) |
+| Management-Bericht „Krankenstand“ (Summe) in Maske, PDF, Excel, Word | `ManageLocation` oder `ViewStaffRecords` | eingeschränkt seit T-149; Mail nie |
+| Export „Abwesenheiten“ und Dienstplan-Export (`/staff/export`), Dienstplan als PDF | `ManageLocation` | eingeschränkt (bestehend) |
+| Lohnverrechnung (Krankentage je Person) | `ManageOrganization` (Inhaber, Manager) | eingeschränkt (bestehend) |
+| Zeiten des Standorts | `ManageLocation` | eingeschränkt (bestehend); führen keinen Krankenstand |
+| KI-Kommentar, KI-Auswertung, Wochen- und Monatsbericht per Mail | rufen die Pflichtberichte nicht auf | nicht betroffen |
+| Dienstplan, Tagesstart, Abwesenheit im Kalender | `ViewCalendar` bzw. `Book` | bleibt (Auftrag) |
+| Verlauf (Änderungen am Dienstplan, „Krankenstand“) | `ViewCalendar` | **offen**, nicht geändert |
+| Assistent: Antworten zum Team aus dem Dienstplan („Ist Lena da?“) | wie Dienstplan | **offen**, nicht geändert |
+
+- **Geprüft** (02.12.2026): `ReportTests.Krankenstand_steht_nur_als_Summe_*` um die Pflichtberichte erweitert, vorher rot (Exit 2, Rezeption bekam 2 Tage), nachher grün; neuer Ansichtstest `ViewTests.Management_Ueberblick_blendet_Krank_ohne_das_Recht_darauf_aus` 1 von 1 (nicht vorher rot, ohne das neue Feld baut er nicht); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help` 79 von 79.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-185), Reiter „Pflichtberichte“ ohne die Spalte im Ansichtstest und als Bild, das Bild der Karte nicht angesehen, übrige Tests der Klassen `ReportTests` und `ViewTests.Management_*`, `RolesTests`, volle Suiten. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Testaufwand:** 1 neuer Ansichtstest, 1 erweiterter API-Test; **Zahl der langsamen Läufe überschritten** (rot, ein nach 170 s abgebrochener gemeinsamer Lauf, in dem nur der Ansichtstest durchlief, und ein API-Lauf, zugleich rot für T-186), rund 7 Testminuten unter Last durch eine zweite Sitzung.
+
+## Anonymisieren behält die Vermerke „Kein Ersatz gewünscht“ (Aufgabe T-188, 02.12.2026)
+
+- **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: Die offene Frage aus T-180 ist entschieden. Beim Anonymisieren eines Gastes bleiben die Vermerke „Kein Ersatz gewünscht“; nur offene Fälle „Ersatztermin fehlt“ fallen weg. Das berichtigt die Detailentscheidung im Abschnitt zu T-180 („Das Anonymisieren löscht weiter alle Zeilen zum Gast“).
+- **Was:** `CustomerAnonymizer.ClearFreeTextAsync` löscht aus `RestoreFailures` nur noch Zeilen ohne `DismissedAt`. [ADR 0093](../entscheidungen/0093-gast-anonymisieren.md) hat einen Nachtrag.
+- **Detailentscheidungen:**
+  - Der Vermerk nennt Termin, Zeit und die Person aus dem Team, keine Angabe des Gastes. Er folgt damit Punkt 3 von ADR 0093 (Zeilen behalten, Werte des Gastes leeren) wie „Storniert von Lena“.
+  - Der offene Fall fällt weiter weg: Für einen anonymisierten Gast lässt sich nichts mehr buchen, die Warnung hätte keine Handlung mehr.
+  - Keine Migration, kein neuer Endpunkt, keine Änderung an der Oberfläche; die Hilfe zum Anonymisieren sagt schon, dass der Verlauf ohne Werte des Gastes bleibt.
+- **Geprüft:** neuer Test `Given_ein_Vermerk_Kein_Ersatz_und_ein_neuer_offener_Fall_When_der_Gast_anonymisiert_wird_Then_bleibt_nur_der_Vermerk` vorher rot (`Assert.Single() Failure: The collection was empty`, der Vermerk fehlte im Verlauf), nachher grün; `AppointmentUndoTests` und `CustomerAnonymizeTests` zusammen 44 von 44, Exit 0 (die Vollständigkeitsprobe findet den Gast weiter nur in `ReceiptRecipients`); `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `dotnet build AispaStudio.slnx -c Release` 0 Warnungen, 0 Fehler.
+- **Nicht geprüft:** echtes Fenster (Verlauf des Termins eines anonymisierten Gastes), volle Suite, Abgleich zwischen zwei Rechnern.
+- **Beim Schreiben festgestellt:** Im Abschnitt zu T-180 stehen an zwei Stellen die Zeichen `\n` statt eines Zeilenumbruchs (nach „Entscheidung des Auftraggebers).“ und nach „rund 5 Testminuten.“); nicht geändert.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, „der Auftraggeber“, keine neuen Oberflächentexte.
+- **Testaufwand:** 1 neuer Test, 2 Testläufe (rot, grün), rund 5 Testminuten.
+
+## Auskunft für den Gast vollständig: alle Standorte, Angaben je Land, Nachweis, Export (Aufgabe T-189, 02.12.2026)
+
+- **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: die Lücken der Datenschutz-Auskunft schließen. Umfang nach Rückfrage: alle vier Lücken (Angaben zur Verarbeitung je Land, fehlende Inhalte, Nachweis, Export nach Art. 20 DSGVO); die Auskunft enthält immer alle Standorte. Hinweis des Auftraggebers: Die Auskunft hängt vom Land ab.
+- **Was:** [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md).
+  - Auskunft als PDF ohne Standortfilter, dazu Notiz und Stornogrund am Termin, Notiz am Eintritt, Nachsorge, Terminserien, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“ je Land (`DisclosureNotice`).
+  - Jedes Erzeugen schreibt einen Vermerk (`SentDocuments`, Art `customer-disclosure`, Weg `created`); der Verlauf des Gastes zeigt „Datenschutz-Auskunft erstellt von …“.
+  - Neuer Endpunkt `GET /api/customers/{id}/export` (`CustomerDataExport`, JSON) und Menüeintrag **Daten als Datei (JSON)** in der Kundenkarte.
+  - Hilfe `kunden-kundenkarte` angepasst; ADR 0093 nennt den offenen Punkt als erledigt.
+- **Detailentscheidungen:**
+  - Empfänger stehen als Kategorien mit dem Satz „Die einzelnen Empfänger nennen wir Ihnen auf Anfrage.“ Geplant war, nur eingeschaltete Module zu nennen; die Software kennt aber die Verträge des Spas nicht, deshalb feste Kategorien mit „wenn wir ihn nutzen“ beim KI-Dienst.
+  - Der Nachweis nutzt `SentDocuments` statt einer eigenen Tabelle: keine Migration, und der Vermerk trägt keine Angabe des Gastes (bleibt beim Anonymisieren).
+  - Der Vermerk entsteht beim Erzeugen, nicht bei der Übergabe. Speichern und danach Drucken ergibt zwei Vermerke; das ist hingenommen.
+  - Der Export enthält nur bereitgestellte Daten (Art. 20 Abs. 1 DSGVO, Art. 28 DSG): ohne Vermerke des Teams, Kennzeichen, Stornogründe, Nachsorge, Zahlungen, Verlauf, ohne die Notiz am Eintritt und ohne die Herkunft der Einwilligung. Ein anonymisierter Gast liefert 404.
+  - Der Export lädt über dieselbe Funktion wie die Auskunft (eine Abfrage zu viel für Zahlungen und Verlauf, dafür kein doppelter Ladeweg).
+  - Die App zeigt nach dem Speichern „Gespeichert: <Dateiname>“ zusätzlich als Toast, weil die Meldung der Auskunft-Karte nur bei offener Karte sichtbar ist.
+  - Der Rechts-Beleg steht im ADR statt in `.code-guardian-rechtsbelege.md`, damit Entscheidung und Rechtsstand zusammenbleiben.
+- **Rechts-Beleg:** 10 belegt, 7 offen, keine Rechtsberatung (Fundstellen und offene Punkte im ADR 0113). Feste Annahmen in den Texten, die ein Spa prüfen muss: „keine automatisierte Entscheidung“ und die Aufbewahrungsfristen.
+- **Geprüft:** neue Tests vorher rot (Abschnitt „Frühere Auskünfte“ fehlte; Verlauf ohne Eintrag; Export-Route 404), nachher `CustomerDisclosureTests` und `CustomerDataExportTests` 17 von 17, Desktop `CustomerCardTests` 13 von 13, `CustomerAnonymizeTests` 14 von 14 (Vollständigkeitsprobe unverändert), jeweils Exit 0; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `dotnet build AispaStudio.slnx -c Release` 0 Warnungen, 0 Fehler; Web: Hilfetests 79 von 79, `format:check` und `typecheck` Exit 0.
+- **Nicht geprüft:** echtes Fenster (Menü, Speicherdialog), die JSON-Datei von Hand, volle Suite, voller Bildlauf. Zwei Export-Tests und der Desktop-Test waren vor dem Produktivcode nicht rot (Reihenfolge beim Bau; die fehlende Route liefert ohnehin 404).
+- **Offen:** Absagen an Einträge der Warteliste fehlen unter „Nachrichten an Sie“; die Notiz am Eintritt hat keinen eigenen Test; Auskunft und Export im Kundenbereich; Schweizer Spa mit Gästen aus der EU; die offenen Punkte des Rechts-Belegs.
+- **Beim Schreiben festgestellt:** `GET /api/customers/{id}/history/pdf` liefert auch für einen anonymisierten Gast eine Auskunft (keine Prüfung auf `DeletedAt`); nicht geändert, weil nicht beauftragt.
+- **Handbuchbild:** `kunde-auskunft-pdf` gezielt neu erzeugt (das Menü hat einen Eintrag mehr); die Markierung im Bild fehlt, der volle Bildlauf erzeugt sie neu.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze (Hilfe höchstens 15 Wörter, durch `textRules.test.ts` geprüft), „der Auftraggeber“, Knopftext 22 Zeichen, feste Texte ohne Konjunktiv.
+- **Testaufwand:** 12 neue Tests über vier Pakete (höchstens 5 je Paket), rund 10 Testläufe, rund 35 Testminuten.
+
+## Test der HTTPS-Variante mit eigener Domain (Aufgabe T-174, 02.12.2026)
+
+- **Auftrag:** „Ich möchte das auch im Docker mit meiner Domain testen.“
+- **Was:** `compose.https.yaml` auf einem Windows-Laptop mit Docker Desktop hinter einem Heimrouter, eigene Subdomain per CNAME auf einen DynDNS-Namen, nur TCP 443 weitergeleitet. Im Repository nur Doku: Abschnitt „Server im Haus mit DynDNS und Portweiterleitung“ in [server.md](../installation/server.md); die Voraussetzung nennt nur noch Port 443 als nötig.
+- **Detailentscheidungen:** Testaufbau (DynDNS-Dienst, `.env`, Aufrufskript) liegt außerhalb des Repositorys, weil er Zugangsdaten enthält; DynDNS ist nicht an das Produkt gebunden (Auftraggeber).
+- **Geprüft:** Stand 0b7f2402: Zertifikat von Let's Encrypt über TLS-ALPN-01; `/anmelden/` 200, `/health` und `/alive` 404; Registrierung und erneute Anmeldung mit Passkey am Handy über das Mobilnetz (Chrome); zweite Registrierung abgelehnt; Windows-App aus dem Stand `dev` mit `AISPA_API_URL` angemeldet (Auftraggeber).
+- **Nicht geprüft:** Umleitung von Port 80 (nicht weitergeleitet), Erneuerung des Zertifikats, IP-Wechsel mit DynDNS, ein Linux-Server, die fertigen Images aus der Registry.
+- **Beim Schreiben festgestellt:** „Neues Spa registrieren“ wird auch angeboten, wenn der Server keine weitere Registrierung annimmt; die Ablehnung kommt erst nach dem Ausfüllen.
+
+## Freigegebene Vormerkungen sind kein Storno durch Gäste (Aufgabe T-186, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026 zur Grenze aus T-149: Von der Rezeption freigegebene Vormerkungen zählen in „Stornos unter 24 Stunden“ nicht als Storno durch Gäste, sondern in der Zeile der nicht vom Gast verursachten Absagen.
+- **Was:** Die Auswertung zählt den Grund „Vormerkung freigegeben“ zu `LateCancellationSummary.Automatic`. Die Zeile heißt in der Windows-App „Nicht in der Summe: automatisch oder durch das Team freigegeben“, in PDF, Excel und Word „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“. Hilfe ergänzt. Die Absage selbst ist unverändert.
+- **Detailentscheidungen:**
+  - Der Wortlaut steht jetzt als `SystemCancelReasons.HoldReleased`, `BookingService` schreibt dieselbe Konstante. Ältere Absagen werden am unveränderten Text erkannt.
+  - Das Feld `Automatic` behält seinen Namen (ADR 0085); nur Beschreibung und Beschriftung nennen jetzt auch das Team.
+- **Geprüft** (02.12.2026):
+  - `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_*` um die Vormerkung erweitert, vorher rot (Exit 2, 2 statt 3).
+  - Endstand von T-183 bis T-186, mit `dev` gemischt (T-188, T-189): `ReportTests`, `CostTests`, `ManagementReportPdfTests` 42 von 42 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen (Exit 0); `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api` Exit 0 ohne Unterschied zu den gestagten Dateien; `vitest run src/help` 79 von 79 (Exit 0).
+  - Ein erster Durchlauf davor fand Leerraumfehler in `LateCancellationQuery` (Format Exit 2); nach der Umformatierung alles wiederholt.
+- **Nicht geprüft:** die längere Zeilenbeschriftung in der Windows-App (kein Ansichtslauf, kein Bild) und in PDF, Excel und Word; das Freigeben über `…/hold/release` selbst (der Test setzt den Grund über die Absage); übrige Tests, volle Suiten.
+- **Grenzen** (wie T-149): Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Wer beim Stornieren von Hand genau „Vormerkung freigegeben“ als Grund einträgt, zählt in dieselbe Zeile. Eine vorgemerkte Zeit, die über **Stornieren** statt **Freigeben** abgesagt wird, zählt nach dem eingetragenen Grund.
+- **Beim Schreiben festgestellt** (nicht geändert): Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen freigegebene Vormerkungen weiter mit.
+- **Testaufwand:** kein neuer Test (ein vorhandener erweitert); der rote Lauf gemeinsam mit T-185, danach 2 Läufe der drei Klassen auf dem Endstand (rund 7 Minuten).
+
+## Abschnitte der Personenkarte bei Personen anderer Standorte (Aufgabe T-187, 02.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat entschieden, dass die Personenliste betriebsweit bleibt. Die übrigen Abschnitte der Personenkarte sollen bei Personen anderer Standorte wie die Übersicht (T-158) einen grauen Hinweis zeigen statt eines roten Balkens.
+- **Nachgestellt:** Ansichtsmodell-Test mit 403 auf die Ladewege, vor der Änderung rot: alle vier Abschnitte trugen „Kein Zugang zu diesem Standort.“ als Fehler (`.test-logs/t-187-red.log`, Exitcode 2).
+- **Betroffen:** „Urlaubskonto“ (trifft die Standortleitung) sowie „Zuständigkeiten und Zertifikate“, „Personalakte“ und „Regelungen und Vollmachten“. Die letzten drei sehen nur Inhaberin und Geschäftsführung; sie antworten mit 403, wenn der Zugang auf Standorte beschränkt ist.
+- **Nicht betroffen** (am Code gelesen): „Dienstplan und Abwesenheit“ und „Zeiten“ fragen über den Pfad eines sichtbaren Standorts, der Server filtert den Inhalt und antwortet nicht mit 403. „Lohn“ fragt ohne Person im Pfad. „Stammdaten“, „Regelarbeitszeit“, „Qualifikationen“ und „Zugang und Rolle“ laden nichts je Person.
+- **Was:** Neues Control `NoAccessHint` mit dem einen Hinweistext. Die vier Ansichtsmodelle setzen bei 403 `ShowsNoAccess` statt eines Fehlers; Ladetext, Knöpfe zum Anlegen, PDF-Ausgabe, Jahreswechsel und die Leerzeilen sind dann ausgeblendet. Der Server bleibt unverändert.
+- **Geprüft:** `PersonCardTests`, `HrFileTests`, `DutiesTests`, `RegulationsTests` 80/80, Exitcode 0 (`t-187-green.log`); `dotnet build AispaStudio.slnx -c Release` Exitcode 0 ohne Warnungen (`t-187-build.log`); `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0 (`t-187-format.log`).
+- **Nicht geprüft:** Ansicht im laufenden Fenster (Handtest-Block T-187), Ansichtstests, volle Suiten, Bilder.
+- **Offen:** Die Verlauf-Seitenleiste (Dienstplan, Personalakte, Regelungen, Zuständigkeiten) und der Knopf „Kalenderdatei …“ fragen ebenfalls je Person; sie sind keine Abschnitte und blieben unverändert. Ihr Verhalten bei 403 ist nicht nachgestellt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext, ein kurzer Satz in der Anrede der Übersicht.
+- **Testaufwand:** 1 neuer Test, 2 Läufe, rund 2 Minuten.
+
+## Keine Auskunft als PDF für anonymisierte Gäste (Aufgabe T-190, 02.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat entschieden: „Ja, 404 einbauen“ (Befund „Beim Schreiben festgestellt“ aus T-189).
+- **Was:** `GET /api/customers/{id}/history/pdf` liefert für einen anonymisierten Gast 404 und schreibt keinen Vermerk, wie `/export`. Die Beschreibung des Endpunkts und [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) Punkt 5 sagen das. Die Windows-App ist unverändert.
+- **Geprüft:** Test `Ein_anonymisierter_Gast_bekommt_keine_Auskunft_mehr_und_keinen_neuen_Vermerk` vorher rot (404 erwartet, 200 bekommen), nachher grün in `CustomerDisclosureTests`.
+- **Nicht geprüft:** das Verhalten der Windows-App bei einem anonymisierten Gast im echten Fenster.
+
+## Auskunft nennt Absagen an Einträge der Warteliste (Aufgabe T-191, 02.12.2026)
+
+- **Auftrag:** Offener Punkt aus T-189.
+- **Was:** „Nachrichten an Sie“ in der Auskunft enthält jetzt auch die gesendeten Absagen wegen Schließung an Einträge der Warteliste des Gastes (`ClosureNotice.WaitlistEntryId`), mit Zeit, Weg, Betreff und Text. Hilfe `kunden-kundenkarte` und ADR 0113 nachgezogen.
+- **Geprüft:** Test `Eine_Absage_an_einen_Eintrag_der_Warteliste_steht_unter_Nachrichten_an_Sie` vorher rot (Betreff fehlte im PDF, Exitcode 2), nachher grün in `CustomerDisclosureTests`.
+- **Nicht geprüft:** das PDF von Hand, eine Absage per SMS an die Warteliste.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Halbsatz in der Hilfe ergänzt.
+
+## Karte der Auskunft nennt die Rechtsgrundlage nach dem Sitz (Aufgabe T-192, 02.12.2026)
+
+- **Auftrag:** Bei Sitz in der Schweiz soll die Karte „Auskunft über gespeicherte Daten“ Art. 25 DSG statt Art. 15 DSGVO nennen.
+- **Was:** `GET /api/tenant` liefert zusätzlich `disclosureBasis` aus `DisclosureNotice.Basis`, derselben Quelle wie der Einleitungssatz im PDF. Die Windows-App liest den Wert beim Öffnen der Karte.
+- **Detailentscheidungen:**
+  - Die Rechtsgrundlage kommt von der API, die App kennt keine Länderregel. Das neue Feld ist optional und nur in der Antwort (kein Breaking Change, ADR 0085).
+  - Ohne Antwort der API steht der Satz ohne Rechtsgrundlage da, statt eine falsche zu nennen.
+  - Das Handbuchbild `kunde-auskunft-pdf` ist nicht neu erzeugt: Für Österreich ist der Satz zeichengleich.
+- **Geprüft:** Test `Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG` vorher rot (Karte nannte Art. 15 DSGVO, Exitcode 2), nachher grün in `CustomerCardTests`.
+- **Nicht geprüft:** echtes Fenster, Ansichtstests und Bilder, das Feld `disclosureBasis` in einem API-Test.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut des Satzes unverändert, nur die Rechtsgrundlage wechselt.
+
+## Registrierung: nur ein erstes Spa bei gleichzeitigen Anfragen (Aufgabe T-195, 02.12.2026)
+
+- **Auftrag:** Wirkung S. Erledigt den offenen Punkt aus T-179: Bei ausgeschaltetem `Tenancy:AllowSignup` konnten zwei gleichzeitige erste Registrierungen auf einer leeren Datenbank beide durchgehen (erst prüfen, dann anlegen, ohne Sperre).
+- **Lösung:** Ist der Schalter aus, nimmt die Anlege-Transaktion in `TenantEndpoints` zuerst `pg_advisory_xact_lock(hashtextextended('tenant-signup', 0))` und prüft dann erneut, ob es ein Spa gibt. Wenn ja, kommt dieselbe 403 wie bisher. Die Sperre liegt in der Datenbank, gilt also für alle API-Instanzen (ADR 0087), und endet mit der Transaktion. Muster wie in `SetupCatalog`.
+- **Detailentscheidungen:**
+  - Die frühe Prüfung vor der Eingabeprüfung bleibt, damit der geschlossene Endpunkt keine Konten verrät.
+  - Bei eingeschaltetem Schalter gibt es weder Sperre noch zweite Prüfung.
+  - `TenantLocks` ist die Sperre des Betreibers für Spas, kein gegenseitiger Ausschluss, und blieb unberührt.
+- **Test:** `TenantTests.Ohne_Schalter_entsteht_bei_zwei_gleichzeitigen_ersten_Registrierungen_nur_ein_Spa`: zwei Hosts auf einer leeren Datenbank; eine Schreibsperre des Tests auf `aispa."Tenants"` hält beide Anfragen an, bis die Datenbank zwei wartende Sitzungen meldet.
+- **Geprüft:** neuer Test vorher rot (beide 200, Exit 2), nachher grün in `TenantTests` 9 von 9 (Exit 0); `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0); `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0.
+- **Testaufwand:** 1 neuer Test, 3 langsame Läufe statt höchstens 2 (im ersten fehlte im neuen Test das Schema vor dem Tabellennamen).
+- **Nicht geprüft:** zwei echte API-Instanzen als eigene Prozesse, volle Suiten.
+- **Beim Schreiben festgestellt** (aus T-179, nicht geändert): Die Einrichtung im Einzelplatz hat weiter keine solche Sperre.
+
+## Verlauf und Kalenderdatei bei Personen anderer Standorte (Aufgabe T-196, 02.12.2026)
+
+- **Auftrag:** „Offen“ aus T-187: Die Verlauf-Seitenleiste und der Knopf „Kalenderdatei …“ fragen je Person; ihr Verhalten bei 403 war nicht nachgestellt.
+- **Nachgestellt:** zwei Ansichtsmodell-Tests mit 403, vor der Änderung beide rot mit „Kein Zugang zu diesem Standort.“: die vier Verläufe als Ladefehler, die Kalenderdatei als Fehler der Karte (`.test-logs/t-196-red.log`, Exitcode 2).
+- **Erreichbar** (am Code gelesen): Der Berechtigungsfilter prüft bei Routen mit `employeeId` den Standort der Person. Den Knopf sieht die Standortleitung bei jeder Person. Die Verläufe „Dienstplan und Abwesenheiten“, „Personalakte“, „Regelungen und Vollmachten“ und „Zuständigkeiten und Zertifikate“ sehen Inhaber- und Manager-Rollen; ein Manager-Zugang kann auf Standorte beschränkt sein.
+- **Nicht erreichbar:** Der Verlauf „Zugang und Rolle“ (`/api/staff/{userId}/history`) hat keine Person im Pfad und prüft nur die Rolle, wie die App selbst. Nichts gebaut.
+- **Was:** Diese vier Verläufe zeigen bei 403 den grauen Hinweis `NoAccessHint` statt Fehler und „Erneut laden“. Die Kalenderdatei weicht nach der 403 einem grauen Hinweis. Der Server bleibt unverändert.
+- **Detailentscheidungen:**
+  - Der Knopf verschwindet erst nach dem Klick. Die App bildet die Standortregel nicht nach (wie T-158), und eine Probeabfrage der Datei stünde im Exportprotokoll.
+  - Der Hinweis im Verlauf ist je Abschnitt eingeschaltet (`HintsNoAccess`). Die Verläufe außerhalb der Personenkarte bleiben unverändert.
+  - Die Kalenderdatei hat einen eigenen Satz, weil sie kein Abschnitt ist.
+- **Geprüft:** `PersonCardTests`, `AppointmentFilesTests`, `HistorySectionTests`, `HrFileTests`, `DutiesTests`, `RegulationsTests`, `ExportButtonTests`, `ListExportTests`, `TeamTests` 162/162, Exitcode 0 (`t-196-green.log`); `dotnet build AispaStudio.slnx -c Release` Exitcode 0 ohne Warnungen (`t-196-build.log`); `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0 (`t-196-format.log`).
+- **Nicht geprüft:** Ansicht im laufenden Fenster (Handtest-Block T-196), Ansichtstests, volle Suiten, Bilder.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächensatz, kurz und in der Anrede des Abschnittshinweises.
+- **Testaufwand:** 2 neue Tests, 2 Läufe.
+
+## Tooltips beim Öffnen eines Panels und an gesperrten Knöpfen (Aufgabe T-197, 02.12.2026)
+
+- **Auftrag:** Befund aus T-160 und dem Handtest T-163, Schritt 10: Per **Enter** geöffnet, liegt der Hinweis des fokussierten Knopfs über dem nächsten. Dazu die offene Messung zu gesperrten Knöpfen und zur Pille „Keine Kontaktmöglichkeit“.
+- **Was:** (1) Neu `ToolTipBehavior.FocusWithoutTip`: Fokus mit Fokusrahmen wie bei Tab, aber ohne Tooltip. Genutzt von `SidePanel` beim Öffnen und von `ActivityView` beim Öffnen des Panels im Verlauf (das Panel aus dem Handtest ist nicht `SidePanel`, sondern holt den Fokus selbst). (2) `ToolTipBehavior` setzt `ToolTip.ShowOnDisabled` mit Stil-Rang für jedes Steuerelement mit Tooltip; ein eigener Wert gewinnt. `DisabledHint` muss es deshalb nicht mehr selbst setzen.
+- **Messung im Ansichtstest (Headless, Zeiger ruht auf dem Ziel):**
+  - Gesperrtes „Mit KI auswerten“ (Grund über `DisabledHint`): Tooltip erscheint, vor und nach der Änderung.
+  - Gesperrter Knopf nur mit `ToolTip.Tip`: Tooltip erschien nicht (rot), nach der Änderung ja. Ein Grep über die AXAML-Dateien fand 17 Knöpfe mit gebundenem `IsEnabled` und Tooltip ohne `ShowOnDisabled` oder `DisabledHint`, zum Beispiel den Bondruck in der Kassa („Bondrucker unter „Geräte“ einrichten“).
+  - Pille „Keine Kontaktmöglichkeit“: Tooltip gesetzt, erscheint im Headless-Test (gemessen im Panel **Neuer Termin**, Lauf nach der Änderung). Die Pille ist ein `Border`, der nie gesperrt ist; ein fehlendes `ShowOnDisabled` erklärt den Befund dort also nicht. Nicht nachgestellt, keine Änderung an der Pille.
+- **Detailentscheidungen:**
+  - Eigener Aufruf statt `NavigationMethod.Unspecified`: Der Fokusrahmen nach der Tastatur bleibt.
+  - Nur das Öffnen ist still. Die Rückkehr des Fokus beim Schließen und die Tab-Navigation bleiben, wie sie sind.
+  - `ShowOnDisabled` zentral statt an 17 Stellen (design.md 5.22: der gesperrte Knopf sagt, wann er verfügbar wird). Die Texte dieser Knöpfe sind unverändert; manche nennen die Aktion statt des Grunds.
+- **Geprüft:** drei neue Ansichtstests (alle vorher rot, nachher grün); gezielter Lauf mit 407 Tests (Filter ToolTip, Tooltip, Mehr, Verlauf, TermsAndTooltip, Hinweis, Seitenleiste, gesperrter Knopf, KI-Knopf, Neuer Termin) grün; Release-Build ohne Warnung, `dotnet format --verify-no-changes` ohne Befund. Im Test `Deaktivierter_Knopf_nennt_im_Tooltip_den_Grund…` entfiel die Erwartung, dass `ShowOnDisabled` nach dem Freigeben wieder aus ist.
+- **Nicht geprüft:** echtes Fenster; volle Suite und Bildlauf. Andere Stellen, die beim Öffnen selbst `Focus(NavigationMethod.Tab)` rufen (zum Beispiel Personenkarte, Rückfragedialog, Kalender), sind unverändert. Der Befund aus T-160, dass der Hinweis am gesperrten „Mit KI auswerten“ im echten Fenster nach einem Klick nicht wiederkommt, bleibt offen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte.
+- **Testaufwand:** 3 neue Tests, 2 Läufe; dazu zwei vorübergehende Messzeilen in bestehenden Tests, nicht übernommen.
+
+## Avalonia 12.2.1 (Aufgabe T-200, 02.12.2026)
+
+- **Auftrag:** Avalonia von 12.1.6 auf 12.2.1 anheben; der Auftraggeber hat dafür einen vollen Lauf der Desktop-Suite freigegeben.
+- **Was:** `AvaloniaVersion` in `Directory.Packages.props` auf 12.2.1. Mitgezogen als transitive Pakete: `Avalonia.BuildServices` 11.3.2 → 12.0.0, `MicroCom.Runtime` 0.11.6 → 0.11.7. `THIRD-PARTY-NOTICES.md` neu erzeugt; dabei auch nachgezogen: WolverineFx 6.64.1 (stand schon in den Paketversionen), `tslib` und `@tybys/wasm-util` entfallen (laut `web/package-lock.json` nur Entwicklungsabhängigkeiten).
+- **Detailentscheidungen:**
+  - `Avalonia.Controls.WebView` 12.1.2 und `AvaloniaUI.DiagnosticsSupport` 2.2.3 bleiben: beide sind laut NuGet die neuesten Fassungen.
+  - `FluentTheme` bleibt. Fluent 2 aus 12.2 ist ein eigenes Paket (`Avalonia.Themes.Fluent2`), das man einschalten muss.
+  - In den gelesenen Teilen der Release Notes zu 12.2.0 und 12.2.1 und im Blogbeitrag zu 12.2 wurde kein Abschnitt mit Breaking Changes gefunden. Der Build brauchte keine Codeänderung.
+- **Geprüft:** `dotnet build AispaStudio.slnx -c Release` Exitcode 0, 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` Exitcode 0 (0 Fehler, 21 Warnungen, 130 Hinweise); volle Desktop-Suite in einem Prozess: 4678 Tests, 4675 grün, 1 übersprungen (`LocalServerPackageTests`, ohne Paket), 2 rot, Exitcode 2, 70 min 47 s (`t-200-desktop.log`); ein gezielter Wiederholungslauf der beiden roten Testmethoden 8/8 grün, Exitcode 0 (`t-200-desktop-retry.log`).
+- **Nicht geprüft:** Bilder (der Lauf speichert ohne `AISPA_SCREENSHOTS` keine; kein Bildlauf), echtes Fenster, Veröffentlichung und Setup, `LocalServerPackageTests`, API-Suite und Web-Tests. Ob die beiden roten Tests auch mit 12.1.6 in einem vollen Lauf rot werden, ist nicht gemessen.
+- **Beim Schreiben festgestellt:** Die beiden roten Tests scheiterten mit „The calling thread cannot access this object“. `SettingsTransactionTests.Verbindung_loesen_…` läuft außerhalb von `ViewTests.Session.Dispatch` und schreibt über `MainViewModel.StartAsync` und `TypeScaleController.WriteResources` in die Ressourcen der Anwendung, die dem Oberflächen-Thread der Ansichtstests gehört. Beim zweiten roten Test (`DocumentActionsTests.PDF_Speichern_…`) warf im selben Lauf eine Farb-Animation auf dem Oberflächen-Thread; dass sie vom selben Zugriff kommt, liegt nahe, ist aber nicht belegt. Die CI nimmt im Job ohne Ansichtstests nur die Klasse `ViewTests` aus; beide roten Tests laufen dort im selben Prozess, der Wettlauf kann also auch dort auftreten. Nicht behoben; Vorschlag für eine Folgeaufgabe: `SettingsTransactionTests` in `ViewTests.Session.Dispatch` ausführen.
+- **Testaufwand:** 0 neue Tests, 2 Läufe.
+
+
+## i18n-Kern der Windows-App (Aufgabe T-198, 02.12.2026)
+
+- **Auftrag:** Erste Umsetzungs-Slice von [ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md) für die Windows-App, Plan freigegeben vom Auftraggeber; Beweis an der Anmeldemaske.
+- **Was:** Pakete `I18Next.Net` und `I18Next.Net.Abstractions` 2.0.0, `I18Next.Net.Generators` 2.0.0 nur als Analyzer (`PrivateAssets="all"`, in `scripts/third-party-notices.py` als nicht ausgeliefert vermerkt). Katalog `i18n/de.json` mit 78 Schlüsseln, erzeugte Datei `i18n/de/login.json`, Skript `scripts/i18n-generate.py`. In `AispaStudio.Desktop/Localization`: `ITranslator`, `I18NextTranslator`, `Translations`, `TExtension` (`{loc:T …}`), `TextKeys`. `LoginView` und `LoginViewModel` lesen alle Texte aus dem Katalog; `MainViewModel` und `App` reichen den Übersetzer weiter. `THIRD-PARTY-NOTICES.md` neu erzeugt. Anleitung `i18n/README.md`, Nachtrag in ADR 0112.
+- **Detailentscheidungen:**
+  - Die erzeugten Dateien liegen neben dem Katalog in `i18n/de/` und nicht im Projekt der App, weil API und Web sie später ebenso lesen. Eingebettet als `i18n.de.{namensraum}.json`.
+  - Schlüssel: erster Teil Namensraum, Rest verschachtelt, Namen in camelCase (der Generator macht daraus `TextKeys.Keys.Login.Setup.Step`). AXAML schreibt den Schlüssel wie der Katalog (`login.setup.title`), C# nimmt die Konstanten (`login:setup.title`); `I18NextTranslator` nimmt beide.
+  - Die Markup-Erweiterung bindet an ein Objekt je Schlüssel mit der Eigenschaft `Value`, nicht an einen Indexer: Das hängt nicht an der Schreibweise der Änderungsmeldung für Indexer. Der Sprachwechsel kommt über ein schwaches Ereignis von Avalonia (`WeakEvent`), damit ein verlassenes `LoginViewModel` nicht am Übersetzer hängen bleibt.
+  - ViewModels ohne übergebenen Übersetzer (Tests) nehmen `Translations.German`, das nie die Sprache wechselt; so stört der Test mit der Pseudosprache keine parallel laufenden Tests.
+  - Fehlt ein Schlüssel auch im Deutschen, steht „⚠“ da, nicht der Schlüssel und nicht leer; das verhindern Konstanten und Katalogtest schon vorher.
+  - Die Länderauswahl der Einrichtung steht in der Sprache beim Öffnen der Anmeldung und wechselt nicht mitten in der Eingabe, damit die Auswahl erhalten bleibt. Fehlermeldungen, die schon angezeigt werden, bleiben ebenfalls in der alten Sprache stehen.
+  - Kein Text der Anmeldemaske ist ein Pflichttext; alle tragen `mandatory: false`. Die Zeile „Anfragen aus allen Kanälen, von der KI vorbereitet“ beschreibt eine Funktion und ist keine KI-Kennzeichnung.
+  - Literale bleiben: „AISPA Studio“, die Schrittziffern 1 bis 3, das Muster `ABCD-EFGH`, die Zeichen für verdeckte Eingaben.
+- **Geprüft:** neue Tests `LocalizationTests` (5) zuerst rot mit einer vorübergehend geänderten `login.json` (Katalogtest und Ansichtstest rot; der Übersetzertest zeigte dabei einen echten Fehler bei der Mehrzahl, behoben), danach 5/5 grün; Klassen `StandaloneLoginTests`, `QuickSwitchTests`, `DemoSpaTests`, `LoginStartupTests`, `MainViewModelTests`, `LocalSignOutFailureTests`, `SetupWizardTests`, `TermsAndTooltipTests`, `DesignTokenTests`, `ClientArchitectureTests`, `LocalizationTests`: 208/208 grün; `ViewTests` mit `*Anmeld*`: 42/42 grün. Analyzer: ungültiges JSON in `login.json` ergab `error I18N001`, ein unbekannter Schlüssel ohne Namensraum `error I18N010` (vorübergehende Probe, nicht committet). `dotnet build AispaStudio.slnx -c Release` Exitcode 0, 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` Exitcode 0 (0 Fehler); `dotnet publish` der Windows-App Exitcode 0, die DLL enthält die Ressource `i18n.de.login.json`, `I18Next.Net.Generators.dll` liegt nicht im Paket.
+- **Nicht geprüft:** echtes Fenster (Handtest), volle Suite, Bilder, Web, API.
+- **Beim Schreiben festgestellt (Stolperfallen der Bibliothek):** Die Pseudosprache greift nur mit `postProcess` in den Werten, nicht schon durch die gewählte Sprache; `I18NextTranslator` setzt es selbst. Ein fehlender Schlüssel liefert den Schlüssel ohne Namensraum zurück; `Exists` braucht die Werte (sonst gilt ein Mehrzahlschlüssel als fehlend). Das Backend erwartet für eine fehlende Datei `null`, keinen leeren Datenstrom. I18N010 erkennt Schlüssel mit Namensraum (`login:…`) nicht. `TermsAndTooltipTests` prüft Tooltips nur als Literal in AXAML; Tooltips aus dem Katalog prüft der Test nicht mehr.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; alle Texte der Anmeldemaske zeichengleich in den Katalog übernommen, ADR-Nachtrag und Anleitung im Sie-freien Sachstil.
+- **Testaufwand:** 5 neue Tests, 4 Läufe (1 rot, 1 grün, 1 Klassen, 1 Ansichten).
+
+## Sperre gegen neue feste Oberflächentexte (Aufgabe T-199, 03.12.2026)
+
+- **Auftrag:** Plan freigegeben vom Auftraggeber: Neue feste Texte in der Windows-App sollen die Prüfung rot machen.
+- **Was:** Scan `ArchitectureScan.Texts.cs`, Test `FixedUiTextTests` mit Ausgangsliste `fixed-ui-texts.json` (2946 Treffer in 100 AXAML-Dateien, 3308 in 246 C#-Dateien, zusammen 6254 in 346 Dateien). `TermsAndTooltipTests` setzt für `{loc:T …}` den deutschen Katalogtext ein und prüft damit auch diese Tooltips samt Beschriftung. Regel T23 in `texte.md`, Absatz in `arbeitsweise.md`, Abschnitt in `i18n/README.md`, Nachtrag in ADR 0112.
+- **Detailentscheidungen:**
+  - Gezählt wird die Anzahl je Datei, damit verschobene Zeilen nichts ändern. Ein Text, der in derselben Datei einen alten ersetzt, fällt dadurch nicht auf.
+  - „Deutsches Satz-Literal“ in C# heißt: mindestens zwei Wörter (eines mit drei Buchstaben) oder ein Wort mit Umlaut, Platzhalter nicht mitgezählt; reine Datumsformate zählen nicht. Einzelne Wörter ohne Umlaut sind von Bezeichnern nicht zu unterscheiden.
+  - Ausgenommen sind Literale in der Anweisung nach `throw` und in Logger-Aufrufen sowie die Literale „AISPA Studio“ und `ABCD-EFGH`.
+  - Textscan statt Roslyn, wie die übrigen Architekturprüfungen, ohne neues Paket. Verschachtelte Zeichenketten in Platzhaltern werden dabei ungenau, aber immer gleich gezählt.
+  - `AISPA_UPDATE_TEXT_BASELINE=1` senkt die Liste und streicht erledigte Dateien, hebt aber keinen Wert an. Nach dem Umbenennen einer Datei wird der Eintrag von Hand verschoben.
+- **Geprüft:** `FixedUiTextTests` (3) und `TermsAndTooltipTests`: 8/8 grün. Probe mit je einem eingefügten festen Text in `LoginView.axaml` und `LoginViewModel.cs` (nicht committet): rot mit „1 statt erlaubt 0“ für beide Dateien und Hinweis auf `i18n/README.md`.
+- **Nicht geprüft:** volle Suite, CI unter Linux, Web.
+- **Beim Schreiben festgestellt:** Nicht erkannt werden einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views` sowie Tooltips, die C# aus dem Katalog setzt (für die Regeln T22). Die Prüfung auf alte Begriffe (T12) liest den Katalog noch nicht.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Regel und Nachtrag sachlich, Entscheidung zuerst.
+- **Testaufwand:** 3 neue Tests, 3 gezielte Läufe (2 grün mit Bau, 1 rote Probe ohne Bau), zusammen unter 2 Minuten.
+
+## i18n-Umstellung Teil 1: Start und Einrichtung (Aufgabe T-203, 03.12.2026)
+
+- **Auftrag:** Plan freigegeben vom Auftraggeber: Die Ansichten Startbildschirm, Assistent „Betrieb einrichten“, Sicherung und Netz der Windows-App und die genannten ViewModels lesen ihre Texte aus dem Katalog ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)); dazu die [i18next Best Practices](https://www.i18next.com/principles/best-practices).
+- **Was:** 164 Schlüssel in den neuen Namensräumen `startup` (18), `setup` (58), `backup` (30) und `network` (58). Neu `LocalizedViewModel` (Übersetzer über den Konstruktor, berechnete Texte folgen dem Sprachwechsel). `ShellViewModel`, `MainViewModel`, `ConnectionSettings` und `App` reichen den Übersetzer weiter. Die Ausgangsliste sinkt um 153 Treffer auf 2851 in 93 AXAML-Dateien und 3250 in 237 C#-Dateien. Regeln für Schlüssel und Sätze in `i18n/README.md`.
+- **Rest auf denselben Bildschirmen** (nicht Teil von T-203, Treffer in der Ausgangsliste): `MainViewModel.cs` (24, darunter „Keine Verbindung“, „Verbinde …“, „Datenbank wird vorbereitet …“, „Anmeldung wird geladen …“ in Statuszeile und Verbindungskarte), `MainViewModel.DeviceAccess.cs` (5), `MainViewModel.Requirements.cs` (1), die Karten zum Wiederherstellen und Verbinden (`RestoreView.axaml` 9, `RestoreView.axaml.cs` 2, `RestoreViewModel.cs` 1, `JoinView.axaml` 8) und Wochentage samt Namen der Zeitfelder (`OpeningDayViewModel.cs` 2). Nicht in der Sperre erfasst, weil außerhalb von `ViewModels` und `Views`: die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`). Titel und Hinweise der Schritte kommen aus der API.
+- **Start:** `Translations.Current` ist ein statisch angelegtes Feld und steht vor jeder Ansicht bereit. Ein Test geht den Weg der App (`MainWindow`, `MainViewModel` mit `Translations.Current`, `SetupWizardView`): deutsche Texte, nirgends „⚠“.
+- **Detailentscheidungen:**
+  - Zusammengesetzte Sätze sind ganze Sätze mit Platzhaltern. Das Ergebnis des Startkatalogs bildet die Mehrzahl über `count`; die Zeile eines Pakets hat zwei ganze Fassungen (mit und ohne „vorhanden“).
+  - Datum und Uhrzeit (erster freier Platz in `de-AT`, letzte Sicherung `dd.MM.yyyy HH:mm`, Abendsicherung `HH:mm`) formatiert weiter der Code und setzt sie als Platzhalter ein: Ein Format der Sprache hätte den deutschen Text verändert. Die Formate folgen damit noch nicht der Sprache.
+  - Pflichttexte (`mandatory`): die Einleitung der Sicherung (Aufbewahrung der Kassa-Daten) sowie Titel und Text der Warnung zum Wiederherstellungsschlüssel (Gesundheitsdaten).
+  - `SetupWizardViewModel.Team.cs` gehört zum selben Assistenten und ist mit umgestellt. `SetupWizardViewModel.Catalog.cs` enthält keine Daten, die gespeichert werden; die Pakete kommen aus der API. Eine Ausnahme in der Sperre war nicht nötig.
+  - Literale bleiben: „AISPA Studio“, das Zeichen „–“ zwischen Beginn und Ende, die Meldung der `IOException` in `ConnectionSettings` (technisch, nicht angezeigt). `SetupWizardViewModel.cs` steht mit 2 Treffern in der Liste: zwei Pfade der API mit Platzhalter, die der Textscan als zwei Wörter zählt.
+  - Bereits angezeigte Meldungen, der Stand des Startbildschirms, die Paketzeilen und die Namen der Sprungknöpfe bleiben nach einem Sprachwechsel in der alten Sprache, bis sie neu entstehen.
+  - `LoginViewModel` behält vorerst seine eigene Fassung von `T()` und Abonnement, die jetzt auch in `LocalizedViewModel` steht.
+  - Die früheren öffentlichen Textkonstanten sind entfernt; Tests vergleichen mit dem deutschen Wortlaut.
+  - Nachgezogen aus T-198: Die Überschrift der Anmeldung mit Passwort hat den eigenen Schlüssel `login.passwordLogin.title` (vorher teilte sie `login.signIn` mit den Knöpfen). Offen: `login.setup.hintSignInPage` und `login.code.newCodeUrl` werden als zweiter Satz an einen anderen angehängt.
+- **Geprüft:** Release-Build 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler. 20 Testklassen zu Start, Einrichtung, Sicherung, Netz, Server und Katalog: 316/316 grün (mit Senken der Ausgangsliste). Ansichtstests zu Beispiel-Spa, Server, Einrichtung, Startauswahl und Startbildschirm: 54/54 grün. Abschlusslauf mit `FixedUiTextTests` ohne Update-Schalter, `LocalizationTests`, `TermsAndTooltipTests`, Ansichtstests zu Sicherung und Netz und allen Tests mit „Anmeld“ im Namen: 108/110; rot waren beide Fälle von `StartupSignInTests.Nach_Verbindungsausfall_und_Zeitlimit_der_Anmeldung_startet_die_gemerkte_Person_offline` mit „The calling thread cannot access this object“ in `TypeScaleController.WriteResources`; die Klasse allein danach zweimal 6/6 grün. `FixedUiTextTests` allein ohne Update-Schalter: 3/3 grün. Ansichtstests aus `ViewTests.Bindings` und `ViewTests.ButtonNames`: 12/12 grün. Prüfskript: Jedes entfernte Literal steht wortgleich im Katalog oder ist zu einem Platzhalter- oder Mehrzahlsatz umgebaut (von Hand durchgesehen).
+- **Nicht geprüft:** echtes Fenster (Handtest), volle Suite, Bilder, CI unter Linux, Web, API.
+- **Beim Schreiben festgestellt:** Das Rot in `StartupSignInTests` kam aus einem lokalen Lauf, der Ansichtstests und diese Klasse in einem Prozess mischte. Der Weg liegt in unverändertem Code: `MainViewModel.ShowShellAsync` ruft `TypeScaleController.Choose`, das in `Application.Current` schreibt; läuft im selben Prozess schon die Sitzung der Ansichtstests, gehört diese einem anderen Thread. Allein lief die Klasse zweimal grün. Ob die CI betroffen sein kann, ist nicht geprüft (auch `LocalizationTests` startet die Sitzung).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 2 neue Tests; Läufe: Klassen, zweimal Ansichten, Abschlusslauf, dazu 3 kurze (2 Wiederholungen, `FixedUiTextTests`), zusammen unter 5 Testminuten. Das sind mehr als die vorgesehenen 3 langsamen Läufe, wenn der Abschlusslauf (36 s) als langsam zählt.
+
+## i18n-Umstellung Teil 2: Rest des Startbildschirms (Aufgabe T-204, 03.12.2026)
+
+- **Auftrag:** Der Rest der Startbildschirme aus T-203 liest seine Texte aus dem Katalog ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)): `MainViewModel` samt Teilen, `RestoreViewModel`, `OpeningDayViewModel`, `RestoreView`, `JoinView`.
+- **Was:** 73 neue Schlüssel (52 in `startup`, 21 im neuen Namensraum `common`). Die Ausgangsliste sinkt auf 2833 Treffer in 91 AXAML-Dateien und 3216 in 232 C#-Dateien; in den Dateien des Auftrags von 52 auf 1.
+- **Detailentscheidungen:**
+  - Je Wochentag eigene Sätze für Name, „… öffnet“ und „… schließt“. `OpeningDayViewModel` bekommt den Übersetzer über den Konstruktor; `OpeningDayViewModel.Weekdays` nennt nur noch die Tage. In `LocationsViewModel` sind deshalb drei Zeilen angepasst; ohne übergebenen Übersetzer bleiben die Tage dort Deutsch.
+  - Titel und Typname des Datei-Dialogs „Sicherung wählen“ liest die Person, sie kommen aus dem Katalog. Das Dateimuster `aispa-*.dump` bleibt Literal.
+  - Literale bleiben: die Überschrift im Absturzprotokoll (`MainViewModel.DeviceAccess.cs`, der eine verbleibende Treffer), Pfade der API, der Name der Startphase des Servers unter „Phase“, der Text der API vor „ …“ und das Eingabemuster `Host=…;Database=…;Username=…;Password=…` (neu in `IntendedLiterals`; damit sinkt auch `SyncView.axaml` um 1).
+  - Die Meldung der Karte „Empfangsgerät bestätigen“ hat zwei ganze Fassungen, mit und ohne Grund.
+  - Pflichttext (`mandatory`): die Einleitung zum Wiederherstellen (vorhandene Daten werden beiseitegelegt, nicht gelöscht).
+  - `MainViewModel`, `RestoreViewModel` und `OpeningDayViewModel` erben von `LocalizedViewModel`.
+  - Die öffentliche Konstante `MainViewModel.ServerUnreachableAdvice` ist entfernt; Tests vergleichen mit dem Wortlaut.
+  - Bereits angezeigte Meldungen bleiben nach einem Sprachwechsel stehen; der Countdown zum Abmelden folgt ihm.
+- **Geprüft:** Release-Build 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler. Klassen zu Hauptfenster, Start, Einrichtung, Sicherung, Abgleich, Meldungen, Katalog und Sperre (Lauf mit Senken der Ausgangsliste): 154/157; die drei roten Fälle aus `MessageBarTests` sind danach angepasst (siehe unten), `MessageBarTests` mit `FixedUiTextTests` ohne Update-Schalter grün. `StartupSignInTests` allein: 6/6. 33 Ansichtstests zu Startbildschirm, Anmeldefeldern, Einrichtung, Startprüfung und Standorten: 33/33. `FixedUiTextTests` ohne Update-Schalter und die Klassen zu Standorten: 40/40. Der Test zum Startweg zeigt zusätzlich die Karten zum Wiederherstellen und Verbinden und die Wochentage, nirgends „⚠“.
+- **Nicht geprüft:** echtes Fenster und Datei-Dialog (Handtest), volle Suite, Bilder, CI, Web, API.
+- **Beim Schreiben festgestellt:**
+  - Seit T-203 rot und hier angepasst: drei Fälle in `MessageBarTests` zu `BackupView.axaml` und `NetworkView.axaml` suchten den Wortlaut im AXAML, der seit T-203 im Katalog steht. Sie setzen jetzt vor der Prüfung den deutschen Text ein.
+  - Der Countdown sagt bei einer Sekunde „in 1 Sekunden“. Die Schlüssel `_one` und `_other` sind angelegt und tragen den bisherigen Wortlaut.
+  - Noch nicht aus dem Katalog: die Funde der Startprüfung und die Meldungen und Fortschritte des lokalen Servers (`Services`, nicht von der Sperre erfasst) sowie der Fenstertitel „AISPA Studio – Rezeption“ (`MainWindow.axaml`).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** kein neuer Test, ein vorhandener erweitert; ein längerer Lauf (Ansichten, 73 s) und vier kurze, zusammen unter 3 Testminuten.
+
+## Desktop-Tests: Schriftgröße nur auf dem Oberflächen-Thread schreiben (Aufgabe T-202, 03.12.2026)
+
+- **Auftrag:** Der Auftraggeber: „Ja, T-202 beheben“. Der Lauf der Desktop-Tests ohne Ansichtstests war rot, je nach Reihenfolge mit 6 bis 49 Fällen („calling thread cannot access this object“).
+- **Was:** `TypeScaleController` schreibt die Schriftwerte nur noch auf dem Thread der Anwendung. Die Ursache: Tests außerhalb der Oberflächen-Sitzung schrieben aus fremden Threads in deren Ressourcen.
+- **Detailentscheidungen:** Von außen wird nicht auf den Oberflächen-Thread nachgereicht, damit ein Test die Schrift anderer Tests nicht verändert. Die laufende App ruft nur vom Oberflächen-Thread auf.
+- **Geprüft:** neuer Test vorher rot (fremder Thread überschrieb die Werte, 22 statt 28); Desktop ohne Ansichtstests dreimal hintereinander 2968 Tests ohne Fehler; Ansichtstests zur Schriftgröße 15 von 15; Release-Build ohne Warnungen; `dotnet format` ohne Befund.
+- **Nicht geprüft:** Ansichtstests insgesamt, volle Suite, CI, echtes Fenster.
+
+## i18n-Umstellung Teil 3: Programmhülle (Aufgabe T-205, 03.12.2026)
+
+- **Auftrag:** Die Programmhülle der Windows-App liest ihre Texte aus dem Katalog ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)): `ShellViewModel` samt Beispiel-Spa, `ShellBanners`, `SidePanels`, `MessagesPanelViewModel`, `HelpViewModel`, `ShellView`, `HelpView`, `HelpBrowser`, `HelpWindow`, `MainWindow`. Zusatz des Auftraggebers: Tests sollen die Mehrsprachigkeit unterstützen.
+- **Was:** 138 neue Schlüssel (116 im neuen Namensraum `shell`, 16 im neuen Namensraum `help`, 6 Rollen unter `common.role`). Die Ausgangsliste sinkt von 2833 auf 2803 Treffer in 88 statt 91 AXAML-Dateien und von 3216 auf 3150 in 226 statt 232 C#-Dateien. In den Dateien des Auftrags bleiben 3: zwei Pfade der API (`ShellViewModel.cs`) und die Adresse der lokalen Hilfe-Seite (`HelpViewModel.cs`).
+- **Detailentscheidungen:**
+  - `NavItem` trennt Kennung und Anzeigetext: `Key` (für Hilfe und KI, dieselben Werte wie bisher, z. B. `geraete`, `im-netz`) ist fest, `Title` kommt aus dem Katalog und folgt dem Sprachwechsel. `ShellViewModel.PageKey`, das die Kennung aus dem Titel bildete, ist entfernt.
+  - `ShellViewModel`, `NavItem`, `MessagesPanelViewModel` und `HelpViewModel` erben von `LocalizedViewModel`.
+  - Die Texte in `SidePanels.cs` und die Seitenleiste „Meldungen“ kommen aus dem Katalog, bleiben aber Deutsch, bis der Kalender seinen ViewModels den Übersetzer durchreicht; Kalenderdateien sind nicht geändert. Ebenso bleibt die Rolle in der Anmeldung (`RoleText` ohne Übersetzer) Deutsch.
+  - Die Namen der Knöpfe „Erledigt“ und „Erneut senden“ am Abgleichfehler und die Namen der Knöpfe für Farbschema und Schrift standen als `StringFormat` im AXAML; sie sind jetzt ganze Sätze aus dem Katalog (Konverter in `ShellView`, Eigenschaften in `ShellViewModel`).
+  - Pflichttexte (`mandatory`): beide Fassungen des Banners ohne Verbindung (Kassa, Ersatzbelege), der Hinweis nach 48 Stunden (RKSV), der Untertitel von „Wunsch eintippen“ (Hinweis zur KI) und der Datenschutzsatz über den offenen Fragen an die Hilfe.
+  - An das Banner ohne Verbindung wird der Hinweis nach 48 Stunden weiter als eigener Satz angehängt.
+  - „AISPA“ unter dem Logo ist der Produktname und steht in `IntendedLiterals`.
+  - Literale bleiben: Parameter in der Adresse der Hilfe und Werte an ihr Skript (`thema`, `abschnitt`, `schema=hell` …), `de-AT` und der Ordner `hilfe` für den Browser, Datumsformate.
+  - Die Konstanten `DemoBarText`, `UnexpectedErrorText` und `TextSizeNotSavedText` sind entfernt. Angepasste Tests holen den Text über den Schlüssel aus dem Katalog.
+  - Bereits angezeigte Meldungen, die Gruppen der Seitenleiste „Meldungen“ und die Zeilen der offenen Fragen bleiben nach einem Sprachwechsel stehen, bis sie neu entstehen.
+- **Geprüft:** Release-Build 0 Warnungen; Desktop-Tests ohne Ansichtstests: 2969, davon 2968 grün und 1 übersprungen (darin `FixedUiTextTests` ohne Update-Schalter, `LocalizationTests`, `TermsAndTooltipTests`). Ansichtstests zu Beispiel-Spa, Meldungen, Navigation, Seitenleisten, Hilfe, Schriftgröße, Knopfnamen und Anmeldefeldern: 143, davon 142 grün; rot war der beim Umbau angepasste Test zu den Knopfnamen (Erwartung noch „Posteingang“). Nach der Korrektur die Tests zu Knopfnamen, Fehlermeldung und Schriftgröße: 30/30. `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler.
+- **Nicht geprüft:** echtes Fenster (Handtest), Titel des Hilfefensters, volle Suite, alle übrigen Ansichtstests, Bilder, CI, Web, API.
+- **Beim Schreiben festgestellt:**
+  - „Änderung(en)“ in der Kurzinfo der Verbindung steht wortgleich in `_one` und `_other`.
+  - Noch nicht aus dem Katalog: der Ersatzname „Seite“ für die Fläche ohne Auswahl (`FallbackValue` in `ShellView.axaml`), der Zusatz „, gewählt“ im Menü der Schriftgröße (`TextSizeOption` in `Services`), der Hinweis am Kreuz in `CompanionViewModel` und die Titel der Seitenleisten, die ihre ViewModels selbst bilden.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 1 neuer Test (Navigation in der Pseudosprache) und 1 zusätzlicher Fall im Test zur Anrede (Namensraum `shell`); zwei Zusicherungen zu `PageKey` entfielen. Vier längere Läufe (zweimal ohne Ansichtstests, zweimal Ansichten) und zwei kurze, zusammen rund 9 Testminuten.
+
+## i18n-Umstellung: Werkzeug für die Masken und Probebereich Lager (Aufgabe T-206, 03.12.2026)
+
+- **Auftrag:** Der Auftraggeber: „Ja, Werkzeug planen“. Die Texte in AXAML stellt ein Skript auf Position auf Katalogschlüssel um; Probebereich sind die Lagermasken. Zusatz: Tests sollen die Mehrsprachigkeit unterstützen.
+- **Probe vorab:** `{loc:T …}` an einer eigenen CLR-Eigenschaft ohne AvaloniaProperty: Bei `string` bricht der Bau (AVLN3000). Bei `object` baut die App ohne Meldung, zur Laufzeit steht die Bindung selbst (`Avalonia.Data.ReflectionBinding`) in der Eigenschaft. Unter den eigenen Steuerelementen gibt es unter den sichtbaren Attributen keine solche Eigenschaft (`FormField.Message` hat einen privaten Setter).
+- **Was:** `scripts/i18n-migrate-axaml.py`; 222 Texte in den 12 Dateien `Views/Stock*.axaml` umgestellt, keiner übersprungen, 222 Schlüssel im neuen Namensraum `stock`. Die Ausgangsliste sinkt von 2803 Treffern in 88 auf 2581 in 76 AXAML-Dateien; C# unverändert (3150).
+- **Tests:** Neue Testhilfe `UiText` (deutscher Text zum Schlüssel; AXAML mit eingesetztem Katalogtext). Auf die eingesetzte Fassung umgestellt: alte Begriffe und Tooltip-Länge, Tastenkürzel (Kürzel im Text, Menüeinträge), Technische Angaben und „Verstanden“, „Überblick wurde nicht geladen“, Richtungswörter, Anrede, „Abbrechen“ im Kalender, Strg+S. Der Test „jeder AXAML-Schlüssel steht im Katalog“ las schon alle AXAML-Dateien. Sieben Textvergleiche in Lager-Ansichtstests holen den Text über den Schlüssel.
+- **Erfasste Texte der Quelltextprüfungen** (alle AXAML, Umstellung vollständig im Speicher, vorher = nachher mit Einsetzen; in Klammern ohne Einsetzen): Sperre 3004 = 3004 (1), Tooltip-Länge 280 = 280 (0), Kürzel im Text 39 = 39 (1), Menükürzel 6 = 6 (4), Richtungswörter 425 = 425 (29), Anrede 938 = 938, „Abbrechen“ im Kalender 9 = 9 (0), Strg+S 12 = 12 (0), alte Begriffe 22939 → 23027 (19997); die 88 mehr sind die neuen Zeilen `xmlns:loc`. Die Zahlen stammen aus einem Nachbau der Suchmuster in Python; bei den beiden Kürzel-Prüfungen sind es die Muster aus `ShortcutHintsTests`, nur über AXAML.
+- **Detailentscheidungen:**
+  - Schlüssel `bereich.maske.element.attribut` aus Dateiname, `x:Name` oder Elementtyp; gleicher Text bekommt je Fundstelle einen eigenen Schlüssel. Heißt ein Element wie sein Attribut oder seine Maske, bekommt es den Zusatz `Element` (sonst CS0542 in den erzeugten Konstanten).
+  - `area` bleibt wie im Bestand `app`. `mandatory` setzt eine Dateiliste im Skript; im Lager keiner. Zur Durchsicht gemeldet und geprüft: `stock.batchTrace.textBlock9.text` („Behandlung oder Beleg“) ist ein Spaltenkopf, kein Pflichttext.
+  - Tests ersetzt das Skript nur bei Texten aus mindestens zwei Wörtern mit genau einem Schlüssel, in einer Testdatei mit dem Bereich im Namen und nicht neben einem ViewModel-Member. Eine erste, weitere Fassung hatte in `StockExportDialogTests` eine ViewModel-Konstante erfasst; die Stelle ist zurückgenommen, die Regel enger.
+- **Bildvergleich:** 87 Bilder aus den 82 Lager-Ansichtstests, vor und nach dem Lauf im selben Worktree. 84 sind pixelgleich; 3 wichen in je 12 Pixeln ab (`probe-lager-kopf-mindestfenster` und `probe-lager-sprungziele` an derselben Stelle der Navigation, `verwaltung-lager-lieferung-datum`). Die drei Tests liefen danach noch zweimal mit den umgestellten und zweimal mit den unveränderten Ansichten: Bei `sprungziele` und `lieferung-datum` kamen mit den unveränderten Ansichten beide Fassungen vor. `kopf-mindestfenster` zeigte unverändert dreimal die erste Fassung; seine abweichende Stelle ist bytegleich mit den zwei Fassungen, zwischen denen `sprungziele` ohne Änderung wechselt. Das Rendern schwankt also; ein Unterschied durch die Umstellung ist nicht zu sehen.
+- **Geprüft:** `i18n-generate.py`; Release-Build der Solution 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler (21 Warnungen, 131 Hinweise); Desktop ohne Ansichtstests: 2981, davon 2980 grün und 1 übersprungen (darin `FixedUiTextTests` ohne Update-Schalter und die 12 Fälle der Pseudosprache); die 82 Lager-Ansichtstests 82/82; die auf `UiText` umgestellten Quelltextprüfungen in `ViewTests` 7/7.
+- **Nicht geprüft:** volle Suite (Auftraggeber: erst nach der gesamten i18n-Umstellung), Ansichtstests außerhalb des Lagers (außer den drei umgestellten Quelltextprüfungen), ein Bau mit vollständig umgestellten Masken, Inhalte von Datenvorlagen im Pseudosprach-Test (ohne DataContext), CI, echtes Fenster, Ladezeit der Masken.
+- **Beim Schreiben festgestellt:**
+  - **Lücke der Sperre:** `ActionText`, `Help`, `ui:DisabledHint.Text`, `DeactivateText`, `DeleteText`, `CloseTip`, `AddText` und `ui:OverflowStrip.Header` tragen sichtbare Texte, stehen aber nicht in der Attributliste. Über alle AXAML sind es rund 156 Werte mit Leerzeichen oder Umlaut (`ActionText` 69, `Help` 65), in den `Stock*`-Dateien 12; sie sind weiter fest. Vor der Umstellung der übrigen Masken sollte die Liste in Sperre und Skript wachsen.
+  - Zum Lager gehören auch `StoragePlacesSection`, `MovementBookingPanel` und `Controls/DocumentActions.axaml`; das Muster `Views/Stock*` erfasst sie nicht. Die eigenen Steuerelemente (Hilfe-Fragezeichen, Meldungsleiste, Speichern-Leiste, „Weitere Aktionen“) setzen ihre Texte im C# unter `Controls`, das die Sperre nicht liest. Der Pseudosprach-Test führt diese Reste als benannte Ausnahmen.
+  - Die Texte der Lager-ViewModels stehen weiter im C#; die Lagermasken folgen dem Sprachwechsel deshalb erst zum Teil.
+  - Handbuchbilder sind nicht neu erzeugt, weil sich die Darstellung nicht ändert (siehe Bildvergleich).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 1 neuer Test (Pseudosprache je Lagermaske, 12 Fälle). Zwei Bildläufe von je gut 10 Minuten, vier kurze Nachläufe zum Bildvergleich, zweimal Desktop ohne Ansichtstests (der erste rot durch die Funde des neuen Tests) und kurze Läufe: rund 26 Testminuten, das Budget von 20 ist überschritten.
+
+## i18n-Umstellung: alle übrigen Masken (Aufgabe T-207, 03.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 03.12.2026 entschieden: Pflichttexte grob lassen (Dateiliste des Skripts unverändert, Lockern später), die volle Desktop-Suite erst nach der gesamten i18n-Umstellung, Tests holen Texte über Schlüssel.
+- **Lücke der Sperre geschlossen (Commit 1):** Sperre und Skript erfassen jetzt auch `ActionText`, `Help`, `ui:DisabledHint.Text`, `DeactivateText`, `DeleteText`, `CloseTip`, `AddText` und `ui:OverflowStrip.Header`. Ein Suchlauf über alle AXAML fand keine weiteren sichtbaren Attribute mit Leerzeichen oder Umlaut. Alle acht Ziele sind bindbare `StyledProperty` oder `AttachedProperty` vom Typ `string` (`InfoBar`, `MoreMenuButton`, `SearchField`, `SidePanelHeader`, `FormField`, `DisabledHint`, `OverflowStrip`); die Ausschlussliste `UNBINDABLE` bleibt leer. Die Ausgangsliste stieg dadurch bewusst von 2581 auf 2741 Treffer in AXAML (+160); C# blieb bei 3150.
+- **Trockenlauf:** 108 geprüfte AXAML-Dateien, 82 mit festen Texten; 2741 Fundstellen = 2740 ersetzt + 1 übersprungen (`RemindersView`: Satz mit den Platzhaltern `{{1}}` bis `{{5}}` der Nachrichtenvorlage, bleibt fest). Keine Schlüsselkonflikte (`i18n-generate.py`). Pflichttexte nach Dateiliste 401, zur Durchsicht 44 (Hinweise auf KI, Einwilligung, Anamnese, Beleg; die Dateiliste bleibt nach Entscheidung des Auftraggebers grob). Nacharbeitsliste der Tests: 1686 Stellen in 258 Dateien, davon 100 eindeutig ersetzbar.
+- **Umstellung (Commit 3):** ein Lauf über alle Masken. Katalog nun 3416 Schlüssel in 71 Namensräumen (vorher 676). Ausgangsliste AXAML 2741 auf 1 (nur der übersprungene Satz), C# unverändert 3150. 100 eindeutige Textvergleiche in Tests auf `UiText.T` umgestellt (nur Texte mit mindestens zwei Wörtern und genau einem Schlüssel, in einer Testdatei mit dem Bereich im Namen). Mehrdeutige und Ein-Wort-Treffer (1586 Stellen) bleiben bewusst unverändert; die deutschen Texte sind zeichengleich, diese Tests bleiben grün. Das Skript lässt künftig Eigenschaftsmuster (`{ Content: "…" }`) aus; drei so erfasste Stellen in `ViewTests.PosSalesColumn` sind von Hand berichtigt.
+- **Tests (Commit 4):** Die Pseudosprach-Prüfung läuft über alle Masken und Steuerelemente mit Katalogtexten (aufgelöst über `x:Class`) außer 36 Masken mit Resten im C# (Liste `MasksWithTextsInCode`, jeder C#-Block streicht seine). Neuer Test: jede Maske mit Katalogtexten wird einmal geladen und in Deutsch und Pseudosprache auf den Platzhalter „⚠“ und auf eine Bindung in einer nicht bindbaren Eigenschaft geprüft (alle `string`- und `object`-Eigenschaften sowie ToolTip, Automation, DisabledHint, OverflowStrip); Probe: ein falscher Schlüssel in `StockView` macht ihn rot. `Alle_Gruende_beginnen_mit_Verfuegbar…` und `Knopfbeschriftungen_haben_hoechstens_26_Zeichen` lesen AXAML über `UiText.Axaml` (sonst hätte die zweite nach der Umstellung nichts mehr geprüft).
+- **Prüfung:** Release-Build der Solution 0 Warnungen, 0 Fehler; `dotnet format --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler (21 Warnungen, 132 Hinweise); Desktop ohne Ansichtstests: 3033 Tests, 3032 grün, 1 übersprungen (darin `FixedUiTextTests` ohne Update-Schalter und die Pseudosprach-Fälle). Roter Zwischenstand: nach der Umstellung nur der Messtest für die Ladezeit (nicht committet, Umgebungsvariable fehlte); alle anderen Tests waren grün. Quelltextprüfungen der `ViewTests` (Gründe, Knopfbeschriftungen, Felder, ListBox, Abbrechen, Aufklappknöpfe, Siezen und weitere): 235 von 235 grün. Namens- und Bedienprüfungen der `ViewTests` (`Jede_Seite_*`, Einstellungsmasken, Neuer Termin, Gruppenbuchung, Freie Zeit, Balken-Tab-Stopp): 19 von 19 grün (rund 6 Minuten).
+- **Bildvergleich (Stichprobe):** 16 Ansichtstests aus Kalender, Kassa, Kunden, Verwaltung (Team, Kosten), Berichte, KI/Hilfe und Rückfragedialog, 50 Bilder, vor und nach der Umstellung im selben Worktree. 35 pixelgleich, 15 weichen ab: 11 in einem 8 Pixel hohen Streifen mit 120 oder 60 Pixeln (immer an derselben Stelle, am unteren Rand der Navigation), 3 mit 137 Pixeln, `kunden-import-4-probelauf` (Hell und Dunkel) mit rund 2000 Pixeln in einer Zeile. Ein zweiter Lauf derselben umgestellten Fassung weicht gegen den ersten in denselben Bildern und Bereichen ab (dazu `kassa-rechnung-leiste-belegnummer` mit 17 Pixeln): Das Rendern schwankt, ein Unterschied durch die Umstellung ist nicht zu sehen. Die Grenze von 12 Pixeln aus T-206 gilt hier nicht, weil die Schwankung größer ist; bei `kunden-import-4-probelauf` ist die Zeile vermutlich zeitabhängig (nicht untersucht).
+- **Ladezeit** (Anlegen und Anzeigen im Fenster ohne DataContext, 10 Läufe nach einem Warmlauf, Median): Kalender 231 ms vorher, 181 ms nachher; Kasse 173 ms, 169 ms; Kunden 228 ms, 212 ms. Streuung groß (Kalender 128 bis 424 ms). Eine messbare Verlangsamung durch die rund 2700 zusätzlichen Bindungen ist nicht zu sehen; mit Daten (Datenvorlagen) nicht gemessen.
+- **Nicht geprüft:** volle Suite und die restlichen Ansichtstests (Auftraggeber: erst nach der gesamten i18n-Umstellung). Ansichtstests, die durch die Umstellung rot werden könnten, ohne dass sie gelaufen sind: solche, die fest geschriebene Texte aus AXAML-Quelltext oder aus der Maske im Test vergleichen und nicht über `UiText` laufen; die gesuchten Quelltextprüfungen sind umgestellt und laufen grün, die übrigen Ansichtstests vergleichen den deutschen Text der laufenden Maske, der zeichengleich ist. Außerdem nicht geprüft: Pflichttexte (Dateiliste grob), Inhalte von Datenvorlagen im Pseudosprach-Test (ohne DataContext), CI, echtes Fenster, Handbuchbilder (nicht neu erzeugt, Darstellung unverändert).
+- **Beim Schreiben festgestellt:** 36 Masken zeigen neben dem AXAML noch feste Texte aus C# (Standardtexte von `SidePanelHeader` „Schließen (Esc)“, KI-Kennzeichen „Von der KI erstellt“, „ÜBUNGSKASSA – kein gültiger Beleg“, „Technische Angaben“, „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“ und weitere); sie stehen in `MasksWithTextsInCode` und sind Aufgabe der C#-Blöcke. `RemindersView` behält den Satz mit `{{1}}` bis `{{5}}` fest.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 1 neuer Test (Ladeprüfung) und die erweiterte Pseudosprach-Prüfung (Theorie, keine neue Methode). Rund 17 Testminuten insgesamt (drei Bildläufe zu je 1,5 Minuten, vier Läufe Desktop ohne Ansichtstests zu je einer Minute, Quelltext- und Namensprüfungen der `ViewTests`), unter dem Budget von 30 Minuten.
+
+## i18n-Umstellung: C#-Texte, Block 1 (Aufgabe T-208 Block 1, 03.12.2026)
+
+- **Auftrag:** Erster von sieben Blöcken der C#-Umstellung (Plan des Auftraggebers): gemeinsame Bausteine und kleinere ViewModels. Teilstand: 84 von 338 Fundstellen in 11 der 38 Dateien umgestellt; der Rest ist ehrlich offen (siehe unten), nicht versteckt.
+- **Umgestellt:** `DeletionDialog` (Lösch-Dialog), `UnsavedChanges` (Rückfrage „Änderungen speichern?“), `CopyFeedback`, `SyncViewModel`, `HandbookViewModel`, `OnlineRulesViewModel`, `DutyOverviewViewModel`, `CompanyViewModel` (ohne die Länderliste), `SenderRulesViewModel` (nur die Meldungen des ViewModels), `ScanReviewDialogViewModel` (Anamnese, Schlüssel als Pflichttext markiert), `LeaveAccountViewModel` (nur die vier Fehlermeldungen). Neue Schlüssel: 89 (Katalog 3416 auf 3505), davon neue allgemeine Knopftexte `common.action.*` (Löschen, Schließen, Speichern, Verwerfen, Übernehmen, Zurücksetzen) und `common.copy.*`; Mehrzahl über `_one`/`_other` (wartende Änderungen im Abgleich; „Frage(n)“ und „Feld(er)“ im Papierbogen bleiben zeichengleich).
+- **Vorgehen:** ViewModels erben von `LocalizedViewModel`, der Übersetzer kommt als letzter, optionaler Konstruktorparameter (`ITranslator? translator = null`, ohne Angabe gilt Deutsch, wie bei `LoginViewModel`); statische Helfer nehmen ihn als optionalen letzten Parameter. Durchgereicht wird er nur, wo der Erzeuger ihn schon hat (`ShellViewModel` an `SyncViewModel`, `HandbookViewModel` an `UnsavedChanges`); alle übrigen Erzeuger (Verwaltung, Berichte, Kalender) zeigen bis zu ihrem Block Deutsch.
+- **Literal geblieben:** API-Pfade und Abfragen (`api/…/{id}/…`, rund 40 Fundstellen, die die Sperre als Text zählt), Länder- und Zahlungsartnamen (`CountryNames`, `Money`), HTML-Einbettungscode in `CompanyViewModel`, Ausnahme- und Lognamen.
+- **Offen in Block 1 (254 Fundstellen in 27 Dateien):** `AccountingViewModel` (46, Kontenzuordnung mit Pflichttexten), `BusinessInfoViewModel` (34), `RightsTableViewModel` (26), `StoragePlacesViewModel` (23), `AreasViewModel` (16), `DispatchLogViewModel` (14, statische Filter- und Zeitraumlisten), `LeaveAccountViewModel` (9, darunter der aus Bausteinen zusammengesetzte Hinweis `HintFor`, der als ganze Sätze neu zu schneiden ist), `ConflictNotice` (7, öffentliche Konstanten, die der Kalender und Tests verwenden), `DocumentActionsViewModel`, `SendDocumentDialogViewModel`, `ExportViewModel` und `HistorySectionViewModel` (öffentliche Konstanten und Parameter mit Text, von vielen Erzeugern genutzt), `GapsViewModel`, `PlatformText`, `PeriodFormViewModel`, `BirthdayText`, Ausweichtexte der Zeilen-Records (`SenderRuleRow`, `ExpiringRow`) und kleine Reste. Gründe: Sie hängen an Erzeugern und Tests in Kalender, Kassa, Berichten und Team und gehören in deren Blöcke, oder sie brauchen einen eigenen Schnitt der Sätze.
+- **Prüfung:** Release-Build Desktop und Tests 0 Warnungen, 0 Fehler; Desktop ohne Ansichtstests und die Ansichtstests zu den umgestellten Masken siehe unten; `FixedUiTextTests` und `LocalizationTests` ohne Update-Schalter grün (74 Tests); Ausgangsliste C# von 3150 auf 3066 (Block-1-Dateien 338 auf 254). `MasksWithTextsInCode` bleibt unverändert: `SyncView` zeigt über das Steuerelement `TechnicalDetails` weiter „Technische Angaben“ (Controls außerhalb der Sperre), `CompanyView` den festen Text „Code kopiert.“ im Code-behind.
+- **Nicht geprüft:** volle Suite (Auftraggeber: erst nach der gesamten Umstellung), echtes Fenster (Handtest), Sprachwechsel im laufenden Fenster für die Masken, deren Erzeuger den Übersetzer noch nicht durchreichen, Pflichttexte (Dateiliste grob), CI. Die gemeinsamen Bausteine unter `Controls/` (z. B. „Schließen (Esc)“ in `SidePanelHeader`, `InfoBar`, `HistoryPanel`) wurden in diesem Teilstand nicht angefasst.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 0 neue Tests; Läufe: Desktop ohne Ansichtstests 2 (je rund 1 Minute), Sperre und Pseudosprache 1, Ansichtstests zu den umgestellten Masken 1.
+
+## i18n-Umstellung: Roslyn-Werkzeug für die einfachen C#-Texte (Aufgabe T-209, 03.12.2026)
+
+- **Auftrag:** Plan des Auftraggebers vom 03.12.2026: ein Werkzeug statt Handarbeit für die mechanischen C#-Texte, Trockenlauf über alle Dateien, Probelauf auf der Lager-Gruppe.
+- **Werkzeug:** `tools/I18nMigrateCs` (Konsole, nicht in `AispaStudio.slnx`, nicht ausgeliefert) liest die Dateien unter `ViewModels` und `Views` mit dem Syntaxbaum von Roslyn. Vererbung (`LocalizedViewModel`, `ViewModelBase`) und string-Member löst es über alle Dateien der Windows-App aus dem Syntaxbaum auf, ohne SemanticModel. Es erkennt dieselben Literale wie die Sperre (Liste `IntendedLiterals` aus `ArchitectureScan.Texts.cs`, ohne `throw` und Logger). Ersetzt wird nur an einer Positivliste von Orten in Instanzcode von Klassen mit `LocalizedViewModel`: `return`, Ausdruckskörper, Zuweisung an eine bekannte string-Eigenschaft, rechte Seite von `??`, Argument einer Fehler- oder Statusmeldung (`ShowError` …), jeweils durch Klammern, `?:`-Zweige und Arme eines switch-Ausdrucks hindurch. `$"…"` nur mit Bezeichnern oder Memberzugriffen als Platzhalter, benannt nach dem letzten Bezeichner (`{{number}}` für `Order.Number`). Schlüssel `bereich.klasse.zweck` (Zweck aus dem Zielnamen, sonst Zähler), Konstante `TextKeys.Keys.…`, gleicher Text nicht zusammengelegt; `mandatory` nach der Dateiliste des AXAML-Skripts. Ersetzt wird nur die Spanne des Literals; BOM, Zeilenenden und Formatierung bleiben, `using AispaStudio.Desktop.Localization;` kommt bei Bedarf dazu.
+- **Selbstprüfung:** Katalogtext gleich dem dekodierten Wert des Literals; bei Platzhaltern ergibt der Katalogtext mit Beispielwerten denselben Text wie der alte `$"…"`; nach dem Ersetzen zählt die Datei genau die übersprungenen Stellen; der neue Katalog wird zurückgelesen und verglichen.
+- **Aufruf:** `dotnet run --project tools/I18nMigrateCs -- "ViewModels/Stock*.cs" --report .test-logs/i18n-cs.txt` (Trockenlauf), mit `--apply` schreiben, danach `python -X utf8 scripts/i18n-generate.py` und die Ausgangsliste senken ([i18n/README.md](../../i18n/README.md)).
+- **Trockenlauf über alle C#-Dateien** (381 Dateien geprüft, 221 mit Fundstellen, vor dem Probelauf): 3017 Fundstellen; die Sperre zählt für dieselben Dateien 3064, die Abweichung von 47 kommt von verschachtelten Literalen in `$"…"` und von `throw` und Logger an anderer Stelle der Anweisung (je Datei im Bericht). Sofort ersetzbar 1, **ersetzbar nach Wechsel der Basisklasse auf `LocalizedViewModel` 843**, nicht ersetzbar 2173: Methodenargument 548, static 357, Ausdruck als Platzhalter 291, API-Pfad, URL oder Dateiname 284, Klasse ohne `ViewModelBase` 158, Eigenschaftsinitialisierer 148, const 107, Teil eines anderen Textes 48, lokale Variable 47, Formatierung 45, Mehrzahl (`count`) 42, Indexer oder Auflistung 29, Verkettung mit `+` 17, Argument an `base` oder `this` 16, doppelter Platzhaltername 15, Ziel keine bekannte string-Eigenschaft 8, Vergleich 5, anderer Ort 3, Lambda 2, Standardwert 2, Feldinitialisierer 1.
+- **Probelauf Lager:** Die elf Teil-ViewModels des Lagers und `StockViewModel` erben jetzt von `LocalizedViewModel` (von Hand, Muster wie T-208). `StockViewModel` nimmt `ITranslator? translator = null` als letzten Parameter und reicht ihn über `PartTranslator` an seine Teile. Der Erzeuger `AdminPageViewModel` reicht noch keinen Übersetzer durch (Deutsch bis zu seinem Block). Das Werkzeug hat 101 Stellen in 15 Dateien ersetzt (Katalog 3505 auf 3606 Schlüssel), Ausgangsliste C# von 3066 auf 2965. Die berechneten Eigenschaften mit Ausdruckskörper stehen in der `translated`-Liste des Basisaufrufs. Nicht ersetzt bleiben 180 Stellen der Gruppe, vor allem Zeilen-Records (`PurchaseOrderCard`, `CountRow`), statische Formatierer (`StockFormat`) und Konstruktorargumente (`ConfirmRequest`). `StockTodoViewModel` und `StockExportDialogViewModel` behalten ihre Basis (keine ersetzbare Stelle bzw. gemeinsame Basis `ConfirmDialogViewModel`).
+- **Detailentscheidungen:** Roslyn in Fassung 5.0.0 statt der neuesten 5.12.0: Das transitive Pinning in `Directory.Packages.props` gilt auch für die ausgelieferte API, die Roslyn 5.0.0 über Wolverine mitbringt; eine neuere Fassung hätte das Produkt geändert. Deshalb steht das Paket entgegen dem Wortlaut des Auftrags **nicht** in `NOT_SHIPPED` von `scripts/third-party-notices.py`: Die Menge filtert die ausgelieferten Projekte und hätte den ausgelieferten Baustein aus den Hinweisen genommen; `tools/` steht ohnehin nicht in `PROJECTS`. `THIRD-PARTY-NOTICES.md` neu erzeugt, unverändert. Tests als eigenes Projekt `tools/I18nMigrateCs.Tests` außerhalb der Solution, damit das Werkzeug kein Teil des Produkts und der CI wird; `.editorconfig` erlaubt dort Unterstriche in Testnamen wie unter `tests/`.
+- **Beim Schreiben festgestellt:** Das Werkzeug erkennt keine Satzbausteine, die erst über einen Rückgabewert in einen Platzhalter fließen (`MovementBookingViewModel.MissingInput` liefert „das Material“, „der Grund“ für den Satz mit `{{missing}}`). Solche Stellen bleiben zeichengleich, gehören aber vor der Übersetzung als ganze Sätze neu geschnitten. Tests mit dem alten Wortlaut (z. B. `AdminStockTests`, `ViewTests.AdminStock`) bleiben grün, weil der deutsche Text gleich bleibt; sie sind noch nicht auf `UiText.T` umgestellt.
+- **Prüfung:** Werkzeugtests 12 von 12 grün (3 Tests, eine Theorie mit 10 Fällen); Release-Build Desktop und Tests 0 Warnungen, 0 Fehler; Desktop ohne Ansichtstests 3033 Tests, Exit 0 (darin `FixedUiTextTests` und `LocalizationTests` ohne Update-Schalter); Ansichtstests Lager 72 von 72 grün; `dotnet format` (Solution und beide Werkzeugprojekte) ohne Änderung; avalonia-lint `--fail-on error` Exit 0 (0 Fehler, 8 Warnungen, 127 Hinweise); Lizenzhinweise neu erzeugt, unverändert.
+- **Nicht geprüft:** volle Suite, echtes Fenster (Handtest), Sprachwechsel im laufenden Lager (Erzeuger ohne Übersetzer), CI.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 3 neue Tests (Werkzeug: erlaubte Orte, abgelehnte Orte mit Grund als Theorie mit 10 Fällen, Bytes erhalten); Läufe: Werkzeugtests 2, Sperre mit Update 1, Desktop ohne Ansichtstests 2 (der erste mit einem Thread-Fehler in `TypeScaleTests`, einzeln und in der Wiederholung grün), `TypeScaleTests` einzeln 1, Ansichtstests Lager 1.
+
+## Bondrucker über Epson ePOS (verschlüsselt) (Aufgabe T-210, 03.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 03.12.2026 einen Epson TM-T20IV angeschlossen; über Port 9100 kam nichts. Umsetzung nach Plan mit drei Entscheidungen des Auftraggebers: Auswahlfeld „Anschluss“, Zertifikat nur für die Druckeradresse, Logo des Spas als eigene Aufgabe T-211 ([ADR 0114](../entscheidungen/0114-bondrucker-ueber-epson-epos-https.md)).
+- **Ursache:** Epson liefert in der EU seit 2025 mit „Secure Printing“ aus. Port 9100 druckt dann nicht und legte das Druckwerk des Testgeräts bis zum Aus- und Einschalten lahm (dreimal gemessen). Port 9143 ist am Gerät zu. Über ePOS-Print per HTTPS kamen dieselben Bytes des Servers einwandfrei (Umlaute, €, QR-Code, Teilschnitt).
+- **Umsetzung:** `ReceiptPrinterConnection` (Raw, EposHttps) in `DesktopSettings.PrinterConnection`, Standard Raw. `EposReceiptPrinter` schickt die ESC/POS-Bytes als Hex in `command` an `/cgi-bin/epos/service.cgi?devid=local_printer&timeout=10000` und wertet `success` und `code` aus. `ReceiptPrinters.Create` wählt den Weg; Kassa, Storno, Ersatzbeleg und Probedruck nutzen ihn. Die Auswahl „Anschluss“ steht unter „Geräte › Bondrucker“; der Probedruck nimmt schon die ungespeicherte Wahl. Texte im Katalog (`devices.printer.*`, `devices.view.connection*`).
+- **Detailentscheidungen:** Auswahl statt Erkennung, weil die Erkennung einen Versuch an Port 9100 bräuchte, der das Testgerät lahmlegt. Das Zertifikat gilt nur, wenn der Host der Anfrage gleich der eingetragenen Adresse ist (`EposReceiptPrinter.TrustsHost`). Ein Port in der Adresse gilt auch für HTTPS (Standard 443). Der Server bleibt unverändert. `NetworkReceiptPrinter` behält seinen festen deutschen Text.
+- **Namen der Auswahl:** zuerst „Netzwerk (Port 9100)“ und „Epson ePOS (HTTPS)“; die Prüfung „Technikdeutsch nur unter Technische Angaben“ verlangt Fachbegriffe nur dort, deshalb „Netzwerk (Standard)“ und „Epson ePOS (verschlüsselt)“, Port und HTTPS stehen unter „Technische Angaben“.
+- **Speichern je Abschnitt** (Befund des Auftraggebers im Handtest, 03.12.2026): Der gemeinsame Knopf unter „Anzeigen“ ist weg. Bondrucker und Kartenterminal haben je einen eigenen **Speichern** (primär, design.md 5.1: einer je Karte) mit eigener Bestätigung; jeder speichert nur seine Werte. „Terminal entfernen“ speichert jetzt nur noch die Terminalwahl, nicht mehr ungespeicherte Druckerwerte. Der Bildtest „ein Primärknopf“ prüft jetzt einen je Karte.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Oberflächentexte kurz, aktiv, mit Abhilfe; Hilfe „Bondrucker einrichten“, „Kartenterminal einrichten“ und die Abschnitte „Anschluss“ und „Speichern“ in `geraete` ergänzt.
+- **Geprüft:** Release-Build Desktop und Tests 0 Fehler; `dotnet format` ohne Änderung; gezielt 190 Tests grün (`DeviceTests`, `EposReceiptPrinterTests`, `QuickSwitchTests`, `HelpTests`, `LocalizationTests`, `FixedUiTextTests`, `MessageBarTests`, `TermsAndTooltipTests`), Bildtests Geräteseite und Kassa nach dem Bezahlen 12 von 12; Web-Textregeln 8 von 8. Am echten TM-T20IV (Secure Printing) aus der App gegen API und Datenbank in Docker: Probedruck über „Epson ePOS“ gedruckt, Beleg aus der Kassa vollständig mit Umlauten, USt, QR-Code und Schnitt (Foto des Auftraggebers).
+- **Nicht geprüft:** volle Suite, CI, „Netzwerk (Standard)“ an einem Drucker ohne Secure Printing, Kartenterminal mit eigenem Speichern am echten Gerät.
+- **Beim Schreiben festgestellt:** Warum der TM-T20IV nach Daten an Port 9100 ganz stehen bleibt, ist ungeklärt (Firmware). Der Demo-Modus aus dem Build-Ordner scheitert lokal am fehlenden PostgreSQL; lokale Prüfungen laufen über Docker. Das Beleg-Layout nach Vorlage des Auftraggebers mit Logo und der Probedruck mit allen Angaben des Spas gehören zu T-211.
+- **Testaufwand:** 6 neue Tests (`EposReceiptPrinterTests` 4, `DeviceTests` 2), einer über dem Budget von 5 wegen des Nachtrags „Speichern je Abschnitt“; Läufe: gezielte Desktop-Klassen 3, Bildtests der Geräteseite 2.
+
+## Kundenkarte: „Speichern“ löscht die feste Therapeut:in nicht mehr (Aufgabe T-213, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 die Empfehlungen zu den offenen Fragen angenommen („Ja alle“) und die Einschränkung beim Ladefehler bestätigt („Nein, wie gebaut“).
+- **Was:** Das Formular „Termine am liebsten“ öffnet nicht mehr, wenn die Personenliste nicht lädt. Eine gespeicherte Person, die nicht in der Auswahl steht, bleibt als „Bisherige Person (nicht in der Auswahl)“ gewählt. „Übernehmen“ ersetzt sie nur durch eine wählbare Person. Gleichzeitige Abrufe der Liste teilen sich einen Abruf.
+- **Detailentscheidungen:** Beim Ladefehler bleibt das Formular zu, statt mit dem Ersatzeintrag zu öffnen; damit lassen sich dann auch Wunschtage und Zeiten nicht ändern. Keine Änderung an der API.
+- **Geprüft:** je Verlustweg ein zuerst roter Test gegen die Stub-API; nach dem Einmischen von `dev` Build und Desktop-Tests (Ergebnis in der Aufgabenliste).
+- **Nicht geprüft:** echtes Fenster (Handtest), echte API, volle Suite.
+- **Beim Schreiben festgestellt:** Der Lesetext der Karte zeigt für eine ausgeschiedene Person „unbekannt“. Der Server schlägt weiter auch ausgeschiedene Personen vor.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext und zwei Sätze im Hilfeartikel, kurz und aktiv.
+
+## Doku-Funde der Gesamtprüfung und einheitlicher Wortlaut der Ausfallmeldung (Aufgabe T-208, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 beauftragt, die Doku-Funde der Gesamtprüfung zu beheben („Ja, beides“): ADR 0112, ADR-Index, Stand-Dokument und Wortlaut der Ausfallmeldung.
+- **Was:** ADR 0112 trennt Entschiedenes vom Umsetzungsstand und fasst Klasse 1 widerspruchsfrei; ADR 0114 steht im Index; das Stand-Dokument nennt T-200, T-202, T-206 bis T-209 und T-213. Die Warnungen der Kassa und die Erinnerung im Pflichtbericht zur Ausfallmeldung in Österreich verwenden den bestätigten Wortlaut „ohne unnötigen Aufschub über FinanzOnline, in der Regel binnen einer Woche“.
+- **Detailentscheidungen:** Der Text für andere Länder bleibt zeichengleich. Der Katalogtext `shell.offline.longOutage` bleibt unverändert; er nennt das Ende des Ausfalls nicht. Keine neue Rechtsaussage, keine Rechtsberatung.
+- **Geprüft:** Release-Build ohne Warnungen, `dotnet format --verify-no-changes`, Web-Hilfetests, API-Tests `SubstituteReceiptTests` und `ReportTests`.
+- **Nicht geprüft:** volle Suite; kein neuer Test und kein eigener Handtestblock für den geänderten Wortlaut.
+- **Beim Schreiben festgestellt:** Die Warnung zum Signaturausfall über 48 Stunden verweist auch bei Kassen außerhalb Österreichs auf FinanzOnline (Altbestand, eigene Aufgabe).
+
+## Ausfallwarnungen je Land, Epson-Meldungen und Veröffentlichung nach allen Jobs (Aufgabe T-218, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 die Empfehlungen der Prüfung angenommen („Ja, alle“).
+- **Ausfallwarnung je Land:** Dauert der Signaturausfall über 48 Stunden, nennt die Kassa für Deutschland TSE, Ausfallzeit und Ausfallgrund, für die Schweiz die Dokumentation. FinanzOnline steht dort nicht mehr.
+- **Österreich:** Kassenwarnungen, Pflichtbericht, Hinweis ohne Verbindung (`shell.offline.longOutage`) und zwei Hilfeartikel sagen „ohne unnötigen Aufschub über FinanzOnline melden, im Allgemeinen längstens binnen einer Woche“ und nennen das Ende des Ausfalls.
+- **Epson:** Läuft die Zeit der App ab, sagt die Meldung, vor dem erneuten Drucken am Drucker nachzusehen. Eine unbrauchbare Adresse (etwa mit „https://“) meldet die App als ungültig. Die Hilfe nennt beide Meldungen und rät zu einem eigenen Netz für Drucker und Kassa statt Gäste-WLAN.
+- **CI:** `windows-download` wartet zusätzlich auf `web`, `avalonia-lint` und `docker`. Bei Pull Requests ändert sich nichts: Die drei Jobs haben keine eigene Bedingung, die Bedingung von `windows-download` (nur Push auf `main`) bleibt.
+- **Detailentscheidungen:** Der OpenAPI-Text zur Außerbetriebnahme nennt „Finanzverwaltung (AT: FinanzOnline, DE: ELSTER)“; der Beispielsatz im Vertragskommentar ist neutral. Die 48-Stunden-Schwelle bleibt für alle Länder. Die Zeitüberschreitung ist von einem Abbruch durch den Aufrufer getrennt. Der Text behauptet nicht, der Drucker sei erreichbar, weil auch ein ausgeschalteter Drucker in die Grenze läuft. Die Adresse prüft erst der Druckversuch, nicht das Speichern. Keine weiteren Rechtsaussagen, keine Rechtsberatung.
+- **Geprüft:** Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Desktop-Tests ohne Ansichtstests 3095 grün, 1 übersprungen; `PosTests`, `SubstituteReceiptTests`, `ReportTests` 103 grün; Web-Hilfetests 79 grün; `npm run gen:api` und `format:check`. Die zwei Epson-Tests waren vor der Änderung rot.
+- **Nicht geprüft:** volle Suite, Ansichtstests, CI-Lauf mit dem neuen `needs`, echter Drucker, Handtest. Der Test zur Länderwarnung lief nicht vor der Änderung.
+- **Beim Schreiben festgestellt:** Der Bondrucker über „Netzwerk (Standard)“ meldet eine Zeitüberschreitung weiter als „nicht erreichbar“. Der Pflichtbericht nennt für die Schweiz die GeBüV; diese Fundstelle hat die Prüfung nicht gelesen. Für Deutschland erfasst die Kassa keinen Ausfallgrund.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Texte durchgesehen (Anrede, aktiv, ein Gedanke je Satz, Beschriftungen wie in der App, keine Richtungswörter, einheitliche Begriffe), Web-Hilfetests grün.
+- **Testaufwand:** 3 neue Testmethoden (Länderwarnung als Theorie mit 3 Fällen, 2 Epson); Läufe: Epson rot 1, Desktop ohne Ansichtstests 1, API-Klassen 1, Web-Hilfe 1.
+
+## Details und Formulare der Verwaltung als Seitenleiste (Aufgabe T-212, 04.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat verlangt, „Artikeldetails wieder in einem Seitenpanel öffnen, gleich wie Verlauf“ und „auch die anderen Verwaltungsmasken ansehen“. Entschieden am 03.12.2026: Öffnen wie im Verlauf, alle Fundstellen. Grund: Die Einzelheiten eines Materials standen im Rollbereich der ganzen Maske und verschwanden beim Scrollen.
+- **Was** ([ADR 0115](../entscheidungen/0115-eine-seitenleiste-je-verwaltungsmaske.md)):
+  - Lager: Einzelheiten eines Materials, „Bewegung buchen“ und Materialformular teilen sich eine Seitenleiste.
+  - Lager, „Einrichtung“: Lagerorte und Lieferanten mit stehendem Formular; Liste und Formular rollen getrennt.
+  - Team › Zeiten und Personenkarte: Tageskorrektur als Seitenleiste. Auf der Personenkarte auch die Formulare von „Zuständigkeiten“, „Personalakte“ und „Regelungen und Vollmachten“.
+  - Doku: ADR 0115, Design-Brief, Hilfeartikel, Handbuchbilder.
+- **Detailentscheidungen** (Begründungen ausführlich im ADR):
+  - Eine Leiste rechts je Maske (design.md 5.12 verbietet zwei Leisten übereinander); eine neue ersetzt die offene. Hat die offene eigene Eingaben, fragt die App zuerst.
+  - „Bewegung buchen“ fragt „Bewegung noch buchen?“. Den Anfangsfokus hat **Abbrechen**, damit ein gewohnheitsmäßiges Enter nie bucht. Eine bloße Vorbelegung zählt nicht als Eingabe.
+  - Neben oder über dem Inhalt: Die Leiste steht daneben, wenn der Inhalt dabei seine Mindestbreite behält (Lager 750, Team › Zeiten 1024), sonst darüber; auf der Personenkarte immer darüber. Beim Mindestfenster bliebe der Materialliste daneben praktisch kein Platz.
+  - Lagerorte und Lieferanten bekommen keine Leiste: Liste (bis 300) und Formular (bis 720) passen nicht in 360.
+  - Der Tageseditor im Wochenplan bleibt das Fenster unter der Zelle (design.md 6 Punkt 8).
+  - Handbuchbilder: Nur die betroffenen Bilder sind neu erzeugt, mit den Skripten zum Verkleinern und Vergleichen. `verwaltung-team.png` und `verwaltung-team-person-lohn.png` sind erzeugt, aber nicht sichtbar geändert und bleiben beim alten Stand.
+  - Zwei Aufnahmestellen verlegt, die Prüfungen der Tests bleiben: `Material_anlegen_ueber_Klick` nimmt `verwaltung-lager-material` jetzt vor dem Anlegen auf (danach ist die Leiste zu, der Artikel zeigt sie offen). `Verwaltung_Team_Zustaendigkeiten_legt_per_Tippen_ein_Zertifikat_an_und_warnt_beim_abgelaufenen` nimmt `verwaltung-team-person-zustaendigkeiten` vor dem Anlegen auf und rückt den Abschnitt nach oben (am Ende des Tests stand die Liste mit dem abgelaufenen Kurs außerhalb des Bilds). Der Endstand beider Tests heißt `…-angelegt` und `…-gespeichert` und ist kein Handbuchbild.
+- **Geprüft:**
+  - Abschlussschritt (04.12.2026): Release-Build von `AispaStudio.Desktop.Tests` mit 0 Warnungen und 0 Fehlern; 11 Bildtestmethoden der betroffenen Bilder, 17 Läufe, alle grün (2 min 43 s); nach dem Verlegen der Aufnahmestellen die zwei Methoden erneut, 3 Läufe grün (43 s). Jedes geänderte Bild angesehen. `dotnet format AispaStudio.slnx --verify-no-changes` ohne Änderung (Exitcode 0).
+  - Hilfetexte am Endstand: `src/help` mit Vitest, 12 Testdateien, 79 Tests grün (darunter die Textregeln); `HelpTests` der Windows-App: 26 Tests, 25 grün, **1 rot** (`Jede_Ansicht_hat_hoechstens_ein_Fragezeichen_ohne_Abschnitt_und_keines_doppelt`: „TeamView.axaml: 3 Fragezeichen ohne Abschnitt“).
+  - Je Paket am jeweiligen Paketstand, nicht am Endstand, laut Protokolldateien unter `.test-logs/t212-*.log` im Worktree (hier nicht wiederholt), jeweils letzte Läufe ohne Fehler: P1 183 Tests und 77 Scan-Tests, P2 222, P3 346, P4 338, P5 230 und 102 Ansichtstests, P6 393 und 52 Ansichtstests, P7 323 und 70 Ansichtstests, Korrekturen 966 und 84 Ansichtstests, 209, 185, 168, zuletzt 15 und 19.
+  - Nach dem Abschlussschritt (Commit `50cc9c9b`): Der Ansichtstest der Lagerdetails legt den Einzelklick auf eine andere Zeile als den Doppelklick. Vorher konnten beide je nach Laufzeit zu einem Doppelklick verschmelzen; die App war nicht betroffen.
+  - Übernahme nach `dev` vom Auftraggeber freigegeben (05.12.2026). Nach dem Einmischen von `dev` (`0e28c86a`): Release-Build mit 0 Warnungen und 0 Fehlern, `dotnet format --verify-no-changes` ohne Änderung, `scripts/i18n-generate.py` ohne Änderung, Desktop-Tests ohne `ViewTests` 3105 Tests (3104 grün, 1 übersprungen: lokales Serverpaket), `src/help` mit Vitest 79 Tests grün, 45 gezielte Ansichtstests (alle Methoden aus `ViewTests.AdminStock` und `ViewTests.Team`, deren Dateien der Merge berührt hat, und `Alle_Gruende_beginnen_mit_Verfuegbar_und_sind_kurz`) grün (8 min 21 s).
+- **Nicht geprüft:** volle Testsuite (nur mit Freigabe des Auftraggebers), voller Handbuchbildlauf, CI, echtes Fenster (Handtest T-212). Mindestmengenzeile in „Lagerorte“ bei 1100 Breite mit offener Hilfe. Fokus nach **Verwerfen** in der Rückfrage (ungemessen). Nach dem Einmischen von `dev`: die übrigen Ansichtstests der Aufgabe (unter anderem `ViewTests.StockDetail`, `StockSetup`, `TimesPanel`, `CardForms`, `SidePanelHost`). Die 11 Handbuchbilder der Aufgabe sind vor den letzten Änderungen auf `dev` entstanden und nicht neu erzeugt.
+- **Bewusst offen:**
+  - Der rote Test in `HelpTests` aus dem Abschlussschritt ist behoben: Die Fragezeichen der Leisten „Personalakte“ und „Regelungen und Vollmachten“ in `TeamView.axaml` öffnen den passenden Abschnitt (Commit `44aadbb0`); nach dem Einmischen von `dev` laufen alle `HelpTests` grün.
+  - Diese Verhaltensänderungen hat der Auftraggeber am 05.12.2026 freigegeben: Ein einfacher Klick auf ein Material öffnet die Einzelheiten nicht mehr (Doppelklick oder Enter). Das ständig sichtbare leere Formular „Material anlegen“ unter der Materialliste entfällt. Einzelheiten, „Bewegung buchen“ und Materialformular stehen nicht mehr gleichzeitig offen. Formulare in „Personalakte“ und „Regelungen und Vollmachten“ sind nicht mehr gleichzeitig offen.
+  - Bei 1100 Breite liegt die Meldung nach dem Buchen kurz über dem linken Rand von **Buchen**.
+  - Der Design-Brief widerspricht sich beim Fuß der Seitenleisten (ADR 0115, „Offen“); eine Vereinheitlichung ist nicht Teil der Aufgabe.
+- **Beim Schreiben festgestellt:** Im Bild `verwaltung-lager-bestand` steht der Tooltip „Schließen (Esc)“ neben dem Kreuz der Leiste; in `verwaltung-lager-wareneingang` und `verwaltung-lager-lieferanten` stehen Tooltip und Bestätigung aus dem Testablauf. `verwaltung-lager-wareneingang` zeigt die Leiste nach dem Buchen, also mit leerem Formular. `verwaltung-team-zeiten` zeigt „Pause 30 min“ neben dem Hinweis „Pause kürzer als 30 Minuten.“; den Hinweis setzt der Test selbst in die Testdaten. `scripts/help-images.sh` ruft `python3` auf; auf diesem Rechner hat nur `python` Pillow, deshalb liefen die beiden Bildskripte mit `python`.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): In diesem Schritt keine neuen Oberflächen- oder Hilfetexte; neu sind dieser Abschnitt, die Zeile im Stand, der Handtestblock und ein berichtigter Kommentar. Die Hilfeartikel der Aufgabe bestehen die Textregeln (`web/src/help/textRules.test.ts`, im Lauf oben). Die Oberflächentexte der Pakete P1 bis P7 (Rückfrage „Bewegung noch buchen?“, Bestätigung „Gebucht: …“, Knöpfe der Leisten) sind hier nicht erneut geprüft.
+- **Testaufwand:** über die ganze Aufgabe 33 neue und 1 entfernter `[Fact]`/`[Theory]` (gezählt in `git diff dev..HEAD -- tests`); im Abschlussschritt keine neuen Tests, 2 Bildtestläufe.
+
+## Kassa: Verwerfen nach Storno, Nacherfassung mit Kundenrabatt, Anzahlung mit Gutschein oder Paket (Aufgabe T-219, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat die Behebung der drei Funde der Kassa-Prüfung beauftragt, die den Alltag an der Kassa behindern.
+- **Verwerfen nach Storno:** Gibt es zur Rechnung Belege und ist keine Position bezahlt, entfernt „Verwerfen“ die offenen Positionen und schließt die Rechnung ab. Beleg und Stornobeleg bleiben unverändert. Mit bezahlter Position bleibt die Ablehnung.
+- **Nacherfassung:** Der Rabatt aus der Kundenkartei wird wie der Barzahlungsrabatt nicht angewendet. Gebucht wird, was auf dem Ersatzbeleg steht.
+- **Anzahlung mit Einzweckgutschein oder Paket:** Würde der Beleg durch den Abzug negativ, lehnt die Kassa ab, nennt die Anzahlung und dass nur Inhaber und Manager sie retournieren.
+- **Detailentscheidungen:** Geprüft wird die Summe des ganzen Belegs, nicht der einzelne Termin: Fälle, die heute aufgehen (Gutschein genau über den Rest, weitere Position auf dem Beleg), bleiben möglich. Beim Verwerfen sperren nur noch Kartenzahlungen ohne Beleg; verbuchte sind mit dem Storno erledigt und bleiben gespeichert. Keine Änderung an Steuer, Beträgen, Signatur oder API-Vertrag. Kein Kassiervorgang, der bisher durchging, wird nun abgelehnt: Einen negativen Beleg lehnte die Kassa schon vorher ab („Zu viel bezahlt“ oder beim Trinkgeld); neu ist die Meldung.
+- **Geprüft:** drei neue Testmethoden (vier Fälle), vor der Änderung alle rot; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; `PosTests`, `SubstituteReceiptTests`, `DepositTests`, `ClosureDepositTests`, `GuestBalanceTests`, `PosDayListTests` 129 grün; Desktop-Tests ohne Ansichtstests 3095 grün, 1 übersprungen; Web-Hilfetests 79 grün.
+- **Nicht geprüft:** volle Suite, Ansichtstests, `DemoBulkTests` (die Beispieldaten kassieren keinen bisher gültigen Beleg anders), echtes Fenster (Handtest), echtes Kartenterminal.
+- **Beim Schreiben festgestellt:** Steht neben dem Termin eine weitere Position auf dem Beleg, kann Anzahlung plus voller Abzug weiter durchgehen; der Überhang mindert dann die andere Position. Beim Paket sperrt die Windows-App schon selbst („zu viel“), solange der eingetragene Betrag über dem offenen liegt; die neue Meldung erscheint dort nicht. Der Beispieldaten-Speicher (`MemoryDemoOps`) lehnt Verwerfen mit Belegen weiter ab; die Beispieldaten nutzen den Fall nicht. Ein abgelehnter Ersatzbeleg lässt sich weiter nicht mit Verweis auf einen von Hand erstellten Beleg schließen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine neue Meldung und fünf Hilfeartikel ergänzt, kurz und aktiv, Web-Hilfetests grün.
+- **Testaufwand:** 3 neue Testmethoden (4 Fälle); Läufe: neue Tests rot 1, API-Klassen 1, Desktop ohne Ansichtstests 1, Web-Hilfe 2 (der erste rot an den Textregeln).
+
+## Nacharbeit zur Kundenkarte, Beispielfragen des Assistenten, Sperre gegen feste Texte (T-208, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 den Empfehlungen aus der Prüfung zugestimmt.
+- **„Termine am liebsten“:** Die Personenliste lädt bei jedem Öffnen des Formulars neu. Eine stehende Fehlermeldung bleibt beim Öffnen stehen. Der Server schlägt nicht mehr aktive Personen nicht mehr vor; Wochentag und Tageszeit schlägt er weiter vor. Die gespeicherte nicht wählbare Person bleibt als Ersatzeintrag.
+- **Gast anonymisieren (Hilfe):** Die Aufbewahrungsfristen stehen je Land (Österreich, Deutschland, Schweiz) im vorgeschlagenen Wortlaut; keine weiteren Rechtsaussagen. Keine Rechtsberatung.
+- **Beispielfragen des Assistenten:** 13 Katalogschlüssel, keine Pflichttexte; sie folgen der Oberflächensprache (Nachtrag in ADR 0112). Die deutschen Texte sind zeichengleich.
+- **Übersehene Texte:** „{name} entfernen“ (Rechte-Tabelle) und „{Datei} gespeichert.“ (Lohn) kommen aus dem Katalog.
+- **Sperre:** Sie zählt jetzt auch ein einzelnes Wort, das durch Leerraum von einem Platzhalter getrennt ist; Abkürzungen ohne Kleinbuchstaben zählen nicht. 25 neue Funde in 19 Dateien stehen in der Ausgangsliste: `BusinessInfoViewModel` 2, `PersonCardViewModel` 4, `StockItemFormViewModel` 2, `StockOverviewViewModel` 2, je 1 in `CalendarViewModel`, `CalendarViewModel.Keyboard`, `GroupBookingViewModel`, `ManagementReportViewModel`, `ManagementReportViewModel.Dashboard`, `MovementBookingViewModel`, `PersonDutiesViewModel`, `PosViewModel`, `PosViewModel.Promotions`, `PosViewModel.Recommendations`, `PromotionsViewModel`, `ReportTabViewModel`, `StockMovementsViewModel`, `StockViewModel.Scan`, `TimesheetViewModel`. Die Zahlen gelten für den Stand `c9c16c57` ohne T-212; nach einer Probe-Zusammenführung mit `6308e754` (T-212) entfällt beim Einmischen genau der Eintrag `MovementBookingViewModel`.
+- **Detailentscheidungen:** Scheitert das Neuladen der Personen, öffnet das Formular mit der alten Liste und zeigt die Meldung. Dateinamen `lohn-….csv` bleiben fest. Das Werkzeug `tools/I18nMigrateCs` ist nicht erweitert.
+- **Offen:** Beim Speichern nimmt der Server weiter jede vorhandene Person an, und der Lesetext der Karte holt den Namen aus der Auswahl. Die Sperre erkennt Wörter mit Bindestrich ohne Platzhalter daneben („PDF-Datei“) nicht. Ob der Assistent Fragen in anderen Sprachen versteht, ist nicht geprüft.
+- **Geprüft:** Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Desktop-Tests ohne Ansichtstests 3098 grün, 1 übersprungen; `CustomerBookingPreferencesTests` 3 grün; Ansichtstests mit „Kundenkarte“ oder „Assistent“ im Methodennamen 86 grün; Web-Hilfetests 79 grün.
+- **Nicht geprüft:** volle Suite, übrige Ansichtstests und API-Klassen, echtes Fenster.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine Tabellenzelle der Hilfe geändert, Web-Hilfetests grün.
+- **Testaufwand:** 4 neue Testmethoden; Läufe: Desktop ohne Ansichtstests 1, API-Klasse 2 (der erste rot am Testaufbau), Ansichtstests 1, Web-Hilfe 1, Sperre 1 (rot, zum Zählen der neuen Funde).
+
+## Doku-Nachzug: ADR 0112, ADR 0116, Übergabe und Stand (T-220, 05.12.2026)
+
+- **Auftrag:** Funde der Prüfung vom 05.12.2026 zur Doku nachziehen.
+- **Was:** ADR 0112 um zwei Entscheidungen („Online“, „(Excel)/(CSV)“) und einen Klarstellungssatz ergänzt; neuer [ADR 0116](../entscheidungen/0116-reverse-proxy-caddy-fuer-die-https-variante.md) zu Caddy mit Zeile im Index; überholte Angaben in [Übergabe](../uebergabe.md) und [Stand](../stand-und-offene-punkte.md) berichtigt und die Entscheidungen des Auftraggebers vom 05.12.2026 dort genannt.
+- **Detailentscheidungen:** ADR 0116 belegt nur aus dem Repository und der Aufgabe T-174. In der Übergabe ersetzt der Stand vom 05.12.2026 die Reihenfolge vom 20.10.2026.
+- **Nicht geprüft:** keine Tests, kein Build; weder Hilfe noch Code geändert. Die übrigen Abschnitte der Übergabe (Stand 20.10.2026) sind nicht durchgesehen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, aktiv, Rolle statt Name.
+- **Testaufwand:** keine Tests.
+
+## Restliche feste Texte, Ausnahmeliste der Masken aufgelöst (T-208, 05.12.2026)
+
+- **Auftrag:** Hinweis am Kreuz der Seitenleisten, die neuen Funde der erweiterten Sperre, die früher gesperrten Stellen und „PDF-Datei“ in den Textkatalog.
+- **Was:** 26 Schlüssel (24 Texte, davon zwei mit Mehrzahl). `SidePanelHeader` hat keinen festen Standardtext mehr, der Stil setzt `shell.panel.closeTip`. Damit zeigt keine Maske mehr einen festen Text, die Ausnahmeliste `MasksWithTextsInCode` (7 Einträge) ist entfernt. Sperre von 85 Fundstellen in 50 Dateien auf 61 in 40.
+- **Detailentscheidungen:** Der deutsche Wortlaut bleibt zeichengleich. `management.figures.net` und `pos.offer.addName` sind wie ihre Nachbarn Pflichttext, die übrigen nicht. „kein Lieferant“ folgt dem Sprachwechsel, die Wahl bleibt erhalten. Fest bleiben Stornogründe, „Storno: …“ in der Belegansicht, Ländernamen, die Einheit „Stück“, der Buchungsgrund „Abgelaufen, Charge …“, die Wirkungstexte der Rechte-Tabelle und die Dateinamen für Lohn und Personalakte.
+- **Offen (von der Sperre nicht erkannt, nicht geändert):** „(deaktiviert)“ hinter dem Lieferanten, „keines“ beim verknüpften Produkt, der Name „Schließen“ des Kreuzes für Screenreader.
+- **Geprüft:** Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Desktop-Tests ohne Ansichtstests 3114 grün, 1 übersprungen; 25 Ansichtstests nach Methodennamen grün.
+- **Nicht geprüft:** volle Suite, übrige Ansichtstests, API-Tests, Web, echtes Fenster, Sprachwechsel der neuen ViewModel-Texte.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut der Oberfläche unverändert.
+- **Testaufwand:** keine neuen Tests; Läufe: Sperre 1, Maskentest als Probe 1, Desktop ohne Ansichtstests 1, Ansichtstests 1.
+
+## Abfrage `?locationId=` umgeht keine Standortbindung mehr (T-225, 06.12.2026)
+
+- **Auftrag:** Fund 1 der Prüfung vom 05.12.2026 beheben: `?locationId=` ersetzte den Standort einer Id in Route oder Körper und die Prüfung „Nur eigene Termine“.
+- **Ursache:** `PermissionFilter.ResolveAsync` las `locationId` aus Route oder Abfrage zuerst und beendete damit die Auflösung. Bei `POST /api/appointments/{id}/status?locationId=<eigener Standort>` galt der fremde Termin als eigener, und `EmployeeId` blieb leer.
+- **Fix:** Reihenfolge Route, dann Anfragekörper, erst zuletzt die Abfrage (Rückfall für Listen ohne Id wie `/api/pos/registers?locationId=…`). Kommentar im Kopf von `RequirePermission` angepasst. Keine Änderung an Schnittstelle oder Rechten.
+- **Detailentscheidungen:** Die Kassen-Routen unter `/api/pos` prüfen den Standort zusätzlich in `CheckRegisterLocationAsync`; deshalb war `PosTests` (decommission mit `?locationId=`) schon vorher 403 und bleibt es. Die Lücke bestand an den Routen ohne diese zweite Prüfung (Termine und Körper mit Standort). Kein Aufruf in Desktop oder Web sendet Route-Id und `?locationId=` zugleich (Abgleich mit `web/openapi/aispa-api.json` und Suche in `src/AispaStudio.Desktop`, `web/src`).
+- **Geprüft:** 3 neue Tests in `AccessTests` vor dem Fix rot (Termin per Route, „Nur eigene Termine“, Körper mit Standort), danach grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; API-Klassen AccessTests, PosTests, RolesTests, StaffDutyTests, StaffRightsTableTests, PromotionTests, BusinessContactTests, CalendarSubscriptionTests, CardTerminalTests, FiscalCredentialsTests, ChannelTests, SubstituteReceiptTests grün.
+- **Nicht geprüft:** volle Suite, Desktop, Web, Belege und Kassen über Routen ohne zweite Prüfung (nur Termine und Körper per Test belegt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
+- **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
+
+## KI-Suche: Kopf aufklappbar, Antwort auswählbar (Aufgabe T-245, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber wollte in der Leiste „KI und Hilfe“ mehr Platz für die Suche und eine Antwort, die sich lesen und weiterverwenden lässt. Dieser Teil betrifft nur die Oberfläche.
+- **Kopf:** Die Erklärung zur Seite (Überschrift, erster Text, „Ganze Beschreibung öffnen“) ist standardmäßig eingeklappt; es bleibt die Überschrift mit Pfeil. Der Kopf ist ein `AccordionHeader` wie die Bereiche „Weitere Angaben“ (Enter und Leertaste schalten, Screenreader hören „zugeklappt“ oder „aufgeklappt“, Fokusrahmen aus dem gemeinsamen Stil). Der Zustand steht in `CompanionViewModel.TopicOpen`, gilt für die Sitzung und bleibt beim Wechsel der Seite erhalten; gespeichert wird er nicht. Der Name für Screenreader ist die Überschrift des Themas, dafür kein neuer Text.
+- **Antwort:** Der Antworttext ist ein `SelectableTextBlock` (mit der Maus auswählen, Strg+C kopiert); Name und Live-Ansage bleiben der Antworttext. Kennzahlen stehen mit Klasse `num` (Ziffern gleich breit) rechtsbündig. Die Tabelle mit zwei Spalten bekommt eine Kopfzeile aus den Spaltennamen (13 px, halbfett, ruhig), Werte rechtsbündig mit `num`; der Name der Tabelle für Screenreader nennt jetzt Zeilen- und Spaltenzahl und die Spalten (`controls.answerTable.summary`).
+- **Detailentscheidungen:** Markdown wurde nach Diskussion dreier Reviewer nicht gebaut. Begründung: Der Text hat keine Herkunft (er könnte vom Modell oder aus Daten stammen), Tabellen und Verweise sind dagegen typisiert; ein Markdown-Parser öffnete den Weg für Verweise und Bilder ohne Prüfung. Keine Vertragsänderung.
+- **Bewusst gelassen:** Mehrspaltige Tabellen bleiben Blöcke je Zeile (die schmale Leiste hat keinen Platz für Spalten, daher auch keine Kopfzeile dort); die Zeilen der Listen-Antwort sind Knöpfe und nicht auswählbar; Quelle und Hinweis bleiben `TextBlock`; kein Merken des Zustands über den Neustart; kein Hilfetext geändert, weil der Handbuchtext den Kopf nicht beschreibt.
+- **Geprüft:** 3 Testmethoden zum Zustand (`CompanionTests`) und eine Erweiterung des Ansichtstests zur Antwort-Ansage (auswählbar, eingeklappt, Öffnen per Kopf); `CompanionTests`, die vier Ansichtstests zu Antwort und Tabelle (Hinweis, Ansage, Kontakt, Auswertung), `FixedUiTextTests`, `CatalogTextTests` grün; Release-Build ohne Warnungen. Die Tests liefen erst nach der Umsetzung (nicht rot vorher).
+- **Nicht geprüft:** volle Suite und die ganze `ViewTests`-Klasse, Handbuchbilder (die Leiste zeigt den Kopf nun eingeklappt; Bilder mit aufgeklapptem Kopf wurden nicht neu erzeugt), Sicht im echten Fenster, Screenreader.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Text im Katalog (Zusammenfassung der Tabelle), keine Ausnahmeliste erweitert.
+- **Testaufwand:** 3 neue Testmethoden plus eine erweiterte; langsame Läufe 4 grün, 0 rot.
+
+## Lagerdetail wie das Seitenpanel eines Termins (Aufgabe T-241, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fand das Detail eines Materials im Lager (Reiter „Bestand“) nicht passend zum Design: Lagerorte als lose Textzeilen in zu großer Schrift. Es soll aussehen und lesbar sein wie das Seitenpanel eines Termins.
+- **Was:** Zwei Karten (`panelcard`, Abstand 12, Rand 16) in `StockView.axaml`. Karte „Bestand“: Beschriftung („Gesamtbestand“ bzw. „Bestand am Lagerort“) mit der Status-Pille rechts, darunter der Bestand mit Einheit groß (Stufe Überschrift 18/600), dann Einheit, Mindestbestand, Verbrauch geplant und die übrigen Werte als Zeilen `tablerow` mit Beschriftung links (`group`, 14 halbfett) und Wert rechts (`num`). Karte „Lagerorte“ nur bei mehreren Lagerorten: Lagerort links, Menge mit Einheit rechtsbündig (`num`), gleiche Zeilenhöhe und Trennlinien. Die Pille steht wie bisher nur bei „nachbestellen“ oder „abgelaufen“. Fuß mit **Buchen**, **Nachfüllen**, **Ändern** unverändert. Ein Lagerort ist ein eigenes Ding (`StockPlaceLine`) statt eines Textblocks mit Zeilenumbrüchen; `StockDetailLine.IsStacked` entfällt, weil es nur dafür da war.
+- **Detailentscheidungen:** Die Pille bleibt im Inhalt der Karte (die Seitenleiste des Lagers hat keinen Platz im Kopf dafür), nicht im Kopf. Der Text der Pille bleibt „nachbestellen“, weil sie auch bei wenigen Behandlungen und nicht nur unter dem Mindestbestand steht; ein neuer Wortlaut wäre eine Funktionsänderung. Keine Änderung an Daten, Schnittstelle oder Rechten. Zwei neue Katalogtexte (`stock.overview.detailTotalLabel`, `stock.overview.detailAtPlaceLabel`), die Sperrliste wächst nicht.
+- **Hilfe:** `lager.md` nennt die Karte „Lagerorte“. Das Handbuchbild `verwaltung-lager-bestand.png` (und die Bilder `verwaltung-lager-detail-*`, soweit vorhanden) zeigt noch die alte Darstellung und ist nicht neu erzeugt.
+- **Geprüft:** siehe Bericht der Aufgabe (Build, gezielte Tests, Format).
+- **Nicht geprüft:** volle Suite, echtes Fenster, Dunkelmodus, Sehr-groß-Schrift im Mindestfenster.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Texte sind Substantive als Beschriftung, Wortlaut sonst unverändert.
+- **Testaufwand:** 2 neue Testmethoden (Lagerortzeilen, Beschriftung am Lagerort); ein Ansichtstest angepasst; Läufe: siehe Bericht.
+
+## Bedarfsprüfung: Hinweis als Spalte statt Textwand (Aufgabe T-240, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fand den aufklappbaren Bereich „N Hinweise zur Bedarfsprüfung“ im Lager unübersichtlich: lange Sätze mit denselben Zahlen wie die Tabelle, in kleiner gelber Schrift. Entscheidung: der Hinweis wird eine Spalte der Tabelle.
+- **Was:** Der Aufklappbereich entfällt. Über der Tabelle steht nur noch die Zeile mit der Zahl der Hinweise. Die Tabelle hat die neue Spalte „Hinweis“ in Schrift und Zeilenhöhe der übrigen Spalten (Zustandsfarbe wie „Fehlt“): „Fehlt ab 02.03. 16:00“, „Bestand reicht nicht“ (ohne Zeitpunkt), „Unter Mindestmenge (10 Stk)“, „Reicht nur für wenige Behandlungen“. `DemandRow` trägt `Hint` und `HasHint`, das ViewModel baut sie aus `Warning`, `ShortFrom` und `MinimumQuantity` der Zeile; keine Änderung an der API. Der volle Satz der API hängt am Namen der Zeile für Screenreader (`DemandRow.Summary`). Hilfe `lager-bedarf-pruefen` und `lager` beschreiben die Spalte.
+- **Detailentscheidungen:** Die Zeit steht in der Zeitzone des Geräts wie in den übrigen Lager-Listen („dd.MM. HH:mm“). Das Web (`StockDemand.tsx`) bleibt unverändert. Der Name der Zeile besteht nun aus dem bisherigen Satz und angehängt dem Satz der API; die Beschreibung des Auftrags („der volle Satz bleibt als Name“) galt vorher nicht, der Name war der zusammengesetzte Satz.
+- **Veraltete Handbuchbilder (nicht neu erzeugt):** `verwaltung-lager-bedarf` (zeigt noch den Aufklappbereich und die Tabelle ohne Spalte „Hinweis“); wird mit dem nächsten Bildlauf erneuert.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, aktiv, Rolle statt Name; neue Texte im Katalog, Sperrliste unverändert.
+- **Testaufwand:** 2 neue Testmethoden, 1 angepasste; ViewModel-Ebene.
+
+## Lager „Zu tun“: ablaufende Chargen einzeln, Kachel immer klickbar (Aufgabe T-239, 06.12.2026)
+
+- **Auftrag:** Im Reiter „Zu tun“ des Lagers zeigte „Was ist zu tun“ von mehreren ablaufenden Chargen nur die erste („… und 1 weitere“), und die Kachel „Chargen laufen ab“ war ohne Verwaltungsrecht nicht klickbar. Der Auftraggeber hat entschieden: jede Charge als eigene Zeile, die Kachel immer klickbar.
+- **Umsetzung:** `StockTodoItem` hat eine Zeilenliste (`Lines`); `AddExpiring` baut je Charge eine Zeile aus Material, Charge, Ablaufdatum und, wenn vorhanden, Lagerort, höchstens 5, danach „und n weitere“ (neuer Schlüssel `stock.todo.moreBatches`). Die Kachel springt mit Verwaltungsrecht weiter auf den Reiter „Chargen“; ohne Recht wechselt sie auf „Zu tun“ und holt den Abschnitt „Was ist zu tun“ mit der Liste ins Bild (`ExpiringRequested`, Muster wie beim Verbrauch).
+- **Detailentscheidungen:** Der Reiter „Chargen“ bleibt ohne Recht gesperrt (Test der Rezeption prüft das jetzt mit Klick). Ins Bild kommt der ganze Abschnitt „Was ist zu tun“, nicht die einzelne Zeile; der Link „Chargen öffnen“ bleibt nur mit dem Recht. Hilfetext Lager angepasst.
+- **Geprüft:** 3 neue Tests in `AdminStockTests`, 2 bestehende Erwartungen (`StockSubtabsTests`, `StockLayoutTests`) an die neue Darstellung angepasst; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; `AdminStockTests`, `FixedUiTextTests`, `StockLayoutTests`, `StockSubtabsTests` grün.
+- **Nicht geprüft:** Aussehen und Scrollen im echten Fenster (Handtest T-239), Bildlauf der Handbuchbilder, Hilfetests, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Katalogtext „und {{rest}} weitere“; Sperrliste unverändert.
+- **Testaufwand:** 3 neue Testmethoden.
+
+## Assistent findet freie Wörter in den Betriebsinformationen (T-238, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fragte den Assistenten nach „Einbruch“ und bekam „Dazu habe ich nichts gefunden“, obwohl die „Inventar- und Einbruchversicherung“ in den Betriebsinformationen steht.
+- **Ursache:** `BusinessIntents` erkennt ein einzelnes Wort ohne Kategoriewort nicht als Kontaktfrage. Die Frage wurde `Unknown` und ging in den Handbuchzweig. Zusätzlich durchsuchte `BusinessContactSearch.Score` nur Bezeichnung, Firma, Ansprechperson, Zuständigkeit und Kategorie.
+- **Änderung:** `RoleAssistant` sucht bei `Unknown` vor dem Handbuchzweig frei in den Betriebsinformationen des Standorts (`BusinessAnswers.TryFreeSearchAsync` an `BusinessContactAnswers.TryFreeSearchAsync`). `Score` durchsucht zusätzlich Deckung, Versicherer und Notizen. Hilfetext zu den Kontakten ergänzt.
+- **Detailentscheidungen:** Nur lesbare Treffer ergeben eine Antwort (Quelle „Betriebsinformationen“, nie von der KI umformuliert). Gibt es nur Einträge der Stufe „Leitung“, die die Person nicht lesen darf, geht es wie bisher weiter und es erscheint keine Meldung „Berechtigung fehlt“, damit diese Einträge nicht verraten werden. Rechte und Standortbindung unverändert; keine Suche in anderen Verwaltungsbereichen (eigene Aufgabe, falls gewünscht).
+- **Geprüft:** 4 neue Tests in `BusinessContactAnswerTests`, vor der Änderung 3 rot, danach alle 36 der Klasse grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Hilfetests (`src/help`).
+- **Nicht geprüft:** volle Suite, Desktop; Fragen aus anderen Bereichen als Betriebsinformationen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Aufzählungspunkt im Hilfetext, Sätze bis 15 Wörter.
+- **Testaufwand:** 4 neue Testmethoden; Läufe: rot 1, grün 1.
+
+## Freie Suche findet auch Material (T-243, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber gibt in der KI-Suche „Kosmetik“ ein, sieht kurz eine Suche, dann bricht sie ab, und nichts steht unter „Zuletzt gefragt“. Auch Material soll gesucht werden können.
+- **Änderung:** Die freie Suche aus T-238 (`BusinessAnswers.TryFreeSearchAsync`) sucht nach den Betriebsinformationen zusätzlich Material (`StockAnswers.TryFreeSearchAsync`): nach Bezeichnung, Lieferantennummer und Code. Die Antwort ist die vorhandene Bestandsantwort (Quelle „Lagerbestand des Standorts …“). Hilfetext ergänzt.
+- **Detailentscheidungen:** Es zählt nur Material mit Bewegungen am gefragten Standort, sonst träfe jedes Wort das Material aller Standorte. Das Recht ist wie bei den Lager-Antworten „Kalender ansehen“; ohne Recht oder ohne Treffer gibt es keine Meldung, die Frage geht weiter wie bisher. Material hat keine Kategorie; eine Suche danach entfällt.
+- **Zum Abbruch:** Die Oberfläche merkt sich die Frage vor dem Aufruf und zeigt bei einem Fehler des Aufrufs oder einer leeren Antwort nur die Meldung mit „Erneut fragen“. Der Server liefert für unbekannte Wörter eine Antwort ohne Fehler; einen Fehler im Server konnte ich im Test nicht nachstellen. Der Abbruch ist deshalb nicht belegt behoben (vermutlich fehlte dem Spa kein Treffer, sondern der Aufruf des Sprachmodells schlug fehl); er bleibt im Handtest zu beobachten.
+- **Geprüft:** 3 neue Tests in `StockAnswerTests` (Treffer nach Bezeichnung und Code, ohne Recht nichts, anderer Standort nichts), vorher rot, danach grün; Build ohne Warnungen; `dotnet format`; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, der Abbruch im laufenden Programm.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Aufzählungspunkt im Hilfetext, Sätze bis 15 Wörter.
+- **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
+
+## Kunde im Terminpanel als eigener Reiter (Aufgabe T-237, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber: „Besser wäre es, die Bearbeitung des Kunden als eigenen Tab zu öffnen.“ Bisher ersetzte das Kundenformular die Terminansicht im Panel.
+- **Was:** Im Terminpanel erscheinen die Reiter „Termin“ und „Kunde“, sobald das Kundenformular offen ist. Der Stift wählt den Reiter „Kunde“ (breites Panel). Der Reiter „Termin“ zeigt den Termin wieder, das Formular bleibt mit den Eingaben stehen. Speichern oder Abbrechen führt zurück auf „Termin“, das Panel bleibt offen. Der Reiter hängt an `AppointmentViewModel.IsCustomerTabActive`; Breite, Chips und Fokus im ersten Feld folgen ihm statt `IsEditingCustomer`.
+- **Detailentscheidungen:** Ohne offenes Formular gibt es keine Reiterleiste (kein leerer Reiter „Kunde“). Ein erneuter Klick auf den Stift bei offenem Formular lädt es nicht neu, sondern wählt nur den Reiter. Die Beschriftungen stehen im Textkatalog (`calendar.view.panelTabs.automationName`, `appointmentTab.content`, `customerTab.content`; der Automationsname ist derselbe Text). Pfeiltasten zwischen den Reitern sind nicht eingebaut (der frühere Kommentar dazu war falsch und ist entfernt); die Reiter sind normale Tab-Stopps.
+- **Geprüft:** Release-Build ohne Warnungen; `CalendarPanelTests` (24, davon 3 neu), `FixedUiTextTests` (Sperrliste wächst nicht), die fünf Panel-Methoden der `ViewTests` grün; `dotnet format --verify-no-changes`; Hilfetests `src/help`.
+- **Nicht geprüft:** volle Suite; Aussehen und Bedienung im echten Fenster (Handtest T-237); die neuen Tests wurden nicht gegen den alten Stand rot gesehen (sie nutzen neue Eigenschaften und würden dort nicht kompilieren). Das Handbuchbild `kalender-kundendaten.png` zeigt noch das Formular ohne Reiter und ist veraltet; nicht neu erzeugt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Texte nur „Termin“, „Kunde“ und „Bereiche des Termins“; Hilfetexte angepasst.
+- **Testaufwand:** 3 neue Testmethoden (VM-Ebene); Läufe: grün 1 je Gruppe, kein roter Lauf.
+
+## Aus der PIN-Sitzung am Empfangsgerät wird keine dauerhafte Anmeldung mehr (T-226, 06.12.2026)
+
+- **Auftrag:** Fund 2 der Prüfung vom 05.12.2026 beheben: Wer am Empfangsgerät die PIN einer Kollegin kannte, konnte in der PIN-Sitzung einen Code für die Windows-App erzeugen und bekam so ein dauerhaftes Cookie der fremden Person.
+- **Ursache:** Das Cookie der PIN-Anmeldung trug kein Kennzeichen; `device-code`, Passkey hinzufügen und PIN ändern prüften nur die Anmeldung. Das neue Startpasswort ließ die PIN der Person gültig.
+- **Fix:** Claim `aispa:session=quick-switch` am Cookie der PIN-Anmeldung, übernommen beim Erneuern des Cookies (`Channels.KeepChannelOnRefresh`) und beim Wechsel in die Mitarbeiter-App. Der Endpunktfilter `DenyInQuickSwitchSession()` antwortet 403 mit „Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.“ auf `device-code`, `passkey/creation-options`, `passkey` sowie `PUT` und `DELETE` auf `pin`. Ein neues Startpasswort löscht die PIN der Person. Kommentar in `QuickSwitch.cs` berichtigt, Hilfetext „PIN festlegen oder ändern“ ergänzt.
+- **Ausbau (mit dem Plan freigegeben):** In einer per PIN angemeldeten Sitzung entfallen Einmal-Code für die Windows-App, Passkey hinzufügen sowie PIN ändern oder entfernen; nach einem neuen Startpasswort gilt die bisherige PIN nicht mehr. Wer das braucht, meldet sich normal an. Anmeldung am Empfangsgerät, Wechsel der Person und die Arbeit in der Sitzung bleiben unverändert.
+- **Detailentscheidungen:** Die Desktop-App zeigt bei 403 die Servermeldung (`detail`), deshalb keine Änderung am Desktop und kein neuer Katalogtext. Die Oberfläche blendet die gesperrten Knöpfe nicht aus. Länge und Versuchsgrenze der PIN bleiben. `ExecuteDeleteAsync` direkt in `StaffEndpoints` weicht von der Regel „keine Abfrage außerhalb der Datenschicht“ ab; der Altbestand dort ist ähnlich, deshalb kein Umbau.
+- **Geprüft:** 5 neue Tests; 3 davon vor dem Fix rot (device-code, PIN und Passkey, Startpasswort), danach grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; API-Klassen QuickSwitchTests, StandaloneAuthTests, ChannelScanTests, ChannelTests, AuthEndpointTests, DeviceSignInTests, AccessTests; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, echtes Gerät; die API-Klassen wurden nach der letzten Änderung an `Channels.cs` nicht erneut gesamt gefahren (Claim-Erhalt bei Cookie-Erneuerung und Mitarbeiter-App-Test sind per Unit-Test rot und grün belegt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Meldung und Hilfesatz kurz, ohne Fachwörter außer Passkey.
+- **Testaufwand:** 5 neue Testmethoden (davon eine Prüfung von `KeepChannelOnRefresh` ohne Warten auf das Stempel-Intervall); Läufe: rot 2, grün 2.
+
+## Personalverwaltung und Empfangsgerät sind in der PIN-Sitzung gesperrt (Aufgabe T-246, 06.12.2026)
+
+- **Auftrag:** Folge von T-226: In der PIN-Sitzung am Empfangsgerät konnte eine Person mit Verwaltungsrecht noch dauerhafte Zugänge anlegen (neuer Zugang mit Startpasswort, Passwort einer anderen Person setzen, Einladung versenden) und das Empfangsgerät neu anmelden.
+- **Fix:** `DenyInQuickSwitchSession()` auf die schreibenden Routen von `/api/staff` (Zugang ändern, Einladung anlegen und zurückziehen, Zugang mit Startpasswort anlegen, Passwort zurücksetzen) sowie auf `POST` und `DELETE` `/api/auth/shared-device`. Antwort 403 mit „Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.“ Die Einladung annehmen (`/api/auth/invitations/{token}/accept`) bleibt unverändert.
+- **Ausbau (vom Auftraggeber ausdrücklich freigegeben):** In der PIN-Sitzung entfallen neue Zugänge mit Startpasswort, das Passwort einer anderen Person setzen, Einladungen versenden und das Empfangsgerät neu anmelden. Mit Passkey oder Passwort angemeldet bleibt alles wie bisher.
+- **Detailentscheidungen:** Gesperrt sind nur schreibende Routen. Die Listen (`GET /api/staff`, `GET /api/staff/invitations`) bleiben lesbar, weil die Desktop-App die Seite „Team“ nur ganz oder gar nicht lädt und bei 403 einen Ladefehler zeigte. Die Desktop-App zeigt bei den gesperrten Knöpfen die Servermeldung (wie bei T-226) und wurde nicht geändert. Die Änderung eines bestehenden Zugangs (`PUT /api/staff/{userId}`) ist mit gesperrt, weil sie Rolle und Standorte erweitert.
+- **Geprüft:** 2 neue Tests in `QuickSwitchTests` (Einladung und Zugang ändern gesperrt, Liste lesbar, normale Sitzung darf; Empfangsgerät anmelden und abmelden gesperrt, normale Sitzung darf), vorher rot; Klassen QuickSwitchTests und AccessTests grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, echtes Gerät; `POST /api/staff/accounts` und `POST /api/staff/{userId}/password` gibt es nur im Einzelplatz-Betrieb, den die Testumgebung (Server-Betrieb) nicht abdeckt; dort wirkt derselbe Filter, ohne eigenen Test.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfesatz, kurz, ohne neue Fachwörter.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 3.
+
+## Lager: Code vor der Bezeichnung (Aufgabe T-242, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber bemerkte, dass die Suche im Lager auch nach dem Code (Barcode) des Materials findet, die Listen den Code aber nicht zeigen. Vorschlag: den Code vor der Bezeichnung anzeigen.
+- **Was:** Eine schmale Spalte **Code** (Breite 120) vor der Bezeichnung in vier Listen: Bestand (`StockOverviewSection`), Bedarfsprüfung (`StockDemandSection`, eigene Spalte mit gemeinsamer Breite), Bestellvorschlag (`StockOrdersSection`) und die Chargenlisten **Bald ablaufend** und **Abgelaufen** (`StockTasksSection`). Schriftgröße wie die Nachbarspalten, Farbe gedämpft (`muted`), bei Länge mit Auslassungspunkten gekürzt; ohne Code bleibt das Feld leer. Der Name der Zeile für Screenreader beginnt nur bei vorhandenem Code mit „Code …“ (`StockFormat.WithCode`).
+- **Ohne API-Änderung:** Das Lager lädt die Materialliste (`StockItemDto.Barcode`) ohnehin; `StockViewModel.CodeOf(itemId)` schlägt den Code je `ItemId` nach, bei allen vier Listen mit demselben Weg. Weder DTO noch OpenAPI noch `gen:api` sind betroffen.
+- **Detailentscheidungen:** (1) „Chargen“ ist hier die Ansicht der Ablauf-Aufgaben (`StockTasksViewModel`), nicht die Rückverfolgung einer Charge: Dort wählt man ein Material, und die Zeilen sind Buchungen ohne Material. (2) Beim Bestellen tragen nur die Zeilen des Bestellvorschlags den Code; die Positionen der Bestellkarten haben Mengenfelder und zeigen schon die Lieferantennummer. (3) Die Abverkaufsliste der Chargen zeigt Kassenartikel, nicht Material, und bleibt ohne Code. (4) Tippen im Suchfeld filtert weiterhin nur nach dem Namen; der Code wird mit Enter (Scanner) gefunden. Das ändert diese Aufgabe nicht.
+- **Hilfe:** `lager.md` (fünf Spalten statt vier), `lager-bedarf-pruefen.md`, `lager-bestellen.md` und `lager-ablauf-aufgaben.md` nennen die Spalte. Die Handbuchbilder (`verwaltung-lager-bestand.png`, `verwaltung-lager-bedarf.png` und die Bilder zu Bestellen und Ablauf) zeigen die Spalte noch nicht und sind nicht neu erzeugt.
+- **Geprüft:** vier neue Testmethoden in `StockSubtabsTests` (je Liste eine), zuerst rot (4 von 4), dann grün; die ganze Klasse `StockSubtabsTests`, `FixedUiTextTests` und `LocalizationTests` grün; Build mit 0 Warnungen; `dotnet format --verify-no-changes`.
+- **Nicht geprüft:** volle Suite, die Ansichtstests (`ViewTests`) und Handbuchbilder, Sicht im echten Fenster, Mindestfenster, Dunkelmodus, Screenreader.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Katalogtexte, der Spaltenkopf „Code“ und „Code {{code}}“ für den Namen der Zeile; Sperrliste unverändert.
+- **Testaufwand:** 4 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## PostgreSQL-Hauptversion des Einzelplatz-Pakets wird geprüft (Aufgabe T-229, 06.12.2026)
+
+- **Auftrag:** Befund B1 der Betriebsprüfung: Das Einzelplatz-Paket kopiert PostgreSQL vom CI-Läufer (`PGROOT`). Hebt GitHub dort die Hauptversion an, startet der vorhandene Datenordner auf jedem Einzelplatz nicht mehr (`pg_ctl start` meldet „database files are incompatible with server“), und der alte Stand ist nicht mehr einzuspielen. Der Auftraggeber hat die Umsetzung freigegeben.
+- **Fix:** (1) `ci.yml` liest nach dem Kopieren die Hauptversion aus `postgres.exe --version` und bricht den Paketbau mit klarer Meldung ab, wenn sie nicht der festen Zahl `$expectedPostgresMajor` (17) im Workflow entspricht. (2) `LocalServer.StartDatabaseAsync` vergleicht vor `pg_ctl status` und `pg_ctl start` die Hauptversion in `PG_VERSION` des Datenordners mit der des mitgelieferten Servers (`postgres --version`). Bei Abweichung bricht der Start mit dem neuen Text `startup.localServer.databaseVersionMismatch` ab, der beide Versionen nennt und auf den Support verweist.
+- **Detailentscheidungen:** Lässt sich eine der beiden Versionen nicht lesen (Prozess scheitert, unbekanntes Format), startet die Datenbank wie bisher; die Prüfung soll nur einen sicheren Fehler früher melden, nie einen Start verhindern, der gehen würde. Ein frischer Datenordner wird nicht geprüft, er entsteht mit dem mitgelieferten Server. Ein gewollter Wechsel der Hauptversion braucht einen eigenen Umzug (Sicherung, neuer Datenordner, Einspielen) und ist nicht Teil dieser Aufgabe; Meldung und Hilfe (`einzelplatz.md`) sagen das. Befund B2 (Wiederherstellen bei nicht startender Datenbank) bleibt eigene Aufgabe.
+- **Geprüft:** 2 neue Tests in `LocalServerTests` (abweichende Hauptversion: klare Meldung, kein `pg_ctl start`; Version nicht lesbar: Start wie bisher), der erste vor der Änderung rot, dann grün; die ganze Klasse `LocalServerTests` grün. Die Regex im Workflow in PowerShell an „17.2“ und „18.1“ geprüft.
+- **Nicht geprüft:** der echte CI-Lauf des Workflows, `LocalServerPackageTests` mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine neue Meldung und vier Hilfesätze, kurz; Sperrliste unverändert.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## Wiederherstellen bei nicht startender Datenbank (Aufgabe T-230, 06.12.2026)
+
+- **Problem:** `LocalServer.RestoreAsync` startete zuerst die vorhandene Datenbank, um ein Spa zu erkennen. Startete der Datenordner nicht (beschädigt oder andere PostgreSQL-Hauptversion, seit T-229 mit klarer Meldung), brach das Wiederherstellen mit diesem Fehler ab. Die Sicherung wurde nie eingespielt, genau im Schadensfall (Befund B2).
+- **Änderung:** Die neue Methode `HasReadableSpaAsync` fängt eine `LocalServerException` beim Starten oder Prüfen ab und wertet sie als „kein Spa prüfbar“. Dann gilt der bestehende Weg: Daten beiseitelegen (nie löschen), neuen Datenordner anlegen, Sicherung einspielen. Ein lesbar laufendes Spa mit Daten wird weiter nie überschrieben. Kommentar der Schnittstelle und Hilfe (`einzelplatz.md`, „Aus einer Sicherung wiederherstellen“) nennen den dritten Fall.
+- **Detailentscheidungen:** Abgefangen wird nur `LocalServerException`, andere Fehler (Abbruch, Dateisystem) bleiben sichtbar. Der Auftraggeber hat die Umsetzung freigegeben.
+- **Geprüft:** 1 neuer Test in `LocalServerTests` (Datenordner mit abweichender Version: wird beiseitegelegt, neuer Ordner angelegt, Sicherung eingespielt, API gestartet), vor der Änderung rot, danach grün; der Fall „Spa vorhanden wird nicht überschrieben“ bleibt durch den bestehenden Test gedeckt.
+- **Nicht geprüft:** echter beschädigter Datenordner mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfesatz, kurz, ohne Konjunktiv; kein neuer Oberflächentext.
+- **Testaufwand:** 1 neue Testmethode; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## Stand vor dem Update im Einzelplatz (Aufgabe T-231, 06.12.2026)
+
+- **Problem:** Nach einem Update startet der Einzelplatz und migriert die Datenbank sofort (`Database__MigrateOnStartup`). Das gilt auch, wenn nie eine Sicherung eingerichtet wurde. Es gab keinen Stand von vor dem Update und keinen Rückweg (Befund B3).
+- **Änderung:** `LocalServer` führt im Datenordner die Marke `app-version.txt` mit der zuletzt gestarteten App-Fassung. Weicht die Fassung der App ab, legt der Start vor dem Start der API (die Datenbank läuft schon) mit `pg_dump` den Stand `vor-update-<alte Fassung>.dump` im Datenordner ab. Die letzten zwei dieser Dateien bleiben, ältere löscht die App. Die Fassung kommt aus der Assembly (CI setzt sie mit `-p:Version`, ohne Zusatz nach `+`). Der Pfad zu `pg_dump` und der Aufruf sind dieselben wie bei der Sicherung (die Hilfsmethode `DumpAsync` dient beiden).
+- **Detailentscheidungen:**
+  - Marke statt „letzte Sicherung jünger als 24 Stunden“: Die Marke fragt genau nach dem Update und hängt nicht davon ab, ob ein Sicherungsordner eingerichtet ist oder das USB-Laufwerk steckt.
+  - Ohne Marke (erster Start mit dieser Funktion oder neuer Datenordner) sichert der Start nur, wenn schon ein Spa existiert. Ein frisch angelegter Einzelplatz hat nichts zu sichern. Die Datei heißt dann `vor-update-unbekannt.dump`.
+  - Ein Fehler beim Sichern (Platte voll, Ordner gesperrt) bricht den Start nicht ab. Ein Sicherungsfehler dürfte den Betrieb nicht sperren. Der Grund steht in `protokolleor-update.log`. Die Marke wird trotzdem gesetzt, weil die API gleich migriert. Der Stand ersetzt nicht die Sicherung im Sicherungsordner.
+  - Speicherplatz: Je Update liegt höchstens eine Datei mehr im Datenordner, nie mehr als zwei insgesamt (Größe wie eine Sicherung). Aufgeräumt werden nur Dateien nach dem Muster `vor-update-*.dump`; sie liegen im Datenordner, nicht im Sicherungsordner, und zählen nicht zu den 14 Sicherungen.
+  - Im Beispiel-Spa und bei einer laufenden API (zweite Instanz) legt der Start keinen Stand ab. Kein neues Einstellungsfeld, keine neue Oberfläche.
+- **Geprüft:** 3 neue Tests in `LocalServerTests`: neue Fassung legt vor der API den Stand ab und setzt die Marke, gleiche Fassung und fehlende Marke ohne Spa legen keinen ab; ein Sicherungsfehler lässt den Start weiterlaufen; nur die letzten zwei Stände bleiben, fremde Dateien bleiben unberührt. Vor der Änderung rot (3 Fehler), danach grün.
+- **Nicht geprüft:** echter Update-Lauf über Velopack mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Hilfesätze (Einzelplatz, Sicherung), kurz, ohne Konjunktiv; kein neuer Oberflächentext.
+- **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## Ältere App an neuerer Datenbank (Aufgabe T-232, 06.12.2026)
+
+- **Problem:** Setup-Installation und ZIP-Ordner teilen sich den Datenordner. Startet die ältere App an einer Datenbank, die die neuere App migriert hat, arbeitet sie auf einem Schema, das sie nicht kennt. `MigrateAsync` spielt nur Fehlendes ein und prüft nichts darüber hinaus.
+- **Änderung:** `DatabaseMigrations.ApplyAsync` vergleicht vor jeder Migration, unter der Sperre, die angewandten Migrationen von `AispaDbContext` und `OnlineDbContext` mit denen des Builds (`FindUnknownApplied`). Steht eine unbekannte darin, bricht der Lauf mit `DatabaseNewerThanAppException` ab: „Diese Datenbank gehört zu einem neueren Stand von AISPA Studio …“ samt der ersten unbekannten Migration. Der Befehl `migrate` endet dann mit Exitcode 1, der Start der API scheitert und die Meldung steht im Protokoll, dessen letzte Zeilen die Seite „Einzelplatz startet nicht“ zeigt. Eine neue Datenbank, eine gleiche und eine ältere laufen wie bisher.
+- **Detailentscheidungen:**
+  - Beide Prüfungen laufen vor der ersten Migration, damit eine ältere App nicht einmal teilweise migriert.
+  - Der Schlüsselring (`KeyStoreDbContext`) wird nicht geprüft: Er migriert nur mit `DataProtection:Store=Database` getrennt in `KeyStoreMigration`, nicht in `ApplyAsync`. Eine neue Oberfläche entsteht nicht.
+  - Der Hilfetext in `einzelplatz.md` nennt den geteilten Datenordner und die Folge.
+- **Geprüft:** 2 neue Testmethoden in `MigrateCommandTests` (3 Fälle): reine Vergleichsfunktion; Datenbank mit unbekannter Migration in `public` und in `online` endet mit Exitcode 1, Meldung im Ausgabetext, Verlauf unverändert. Vor der Änderung rot (Prüfung abgeschaltet), danach grün.
+- **Nicht geprüft:** echter Lauf der Desktop-App mit zwei Fassungen, Anzeige der Meldung auf der Seite „Einzelplatz startet nicht“, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfeabsatz mit kurzen Sätzen, ohne Konjunktiv und ohne „bitte“; kein neuer Oberflächentext, die Meldung steht im Protokoll.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+
+## Sicherungen länger aufbewahren (Aufgabe T-234, 06.12.2026)
+
+- **Problem:** Die App behielt nur die letzten 14 Sicherungsdateien. „Jetzt sichern“ kann jeder, der die Seite sieht. 14-mal drücken oder ein Schaden, den jemand nach mehr als zwei Wochen bemerkt, löschte jeden Stand vor dem Schaden.
+- **Änderung:** `LocalServer.SelectBackupsToDelete` ist eine reine Methode über die Dateinamen (`aispa-JJJJMMTT-hhmmss.dump`). Je Kalendertag zählt nur die jüngste Sicherung; die letzten 14 Tage mit Sicherung bleiben. Dazu bleibt die erste Sicherung jedes der letzten 12 Monate (bis zum Monat der neuesten Sicherung). Alles andere löscht `PruneBackups` samt `.schluessel.json`. Das Datum kommt aus dem Namen, nicht aus dem Dateisystem. Dateien außerhalb des Musters bleiben unberührt.
+- **Detailentscheidungen:**
+  - 14 Tage und 12 Monatserste; kein neues Einstellungsfeld, keine neue Oberfläche.
+  - Speicherplatz: bis zu 26 Dateien (je Datei ein Schlüsseldatei daneben) statt 14, also knapp das Doppelte.
+  - Auslegung „erste Sicherung des Monats“: die älteste noch vorhandene Datei des Monats nach dem Namen. Sie bleibt, sobald sie einmal die älteste ist, bei jedem weiteren Aufräumen erhalten.
+  - Mehrere Sicherungen am selben Tag: nur die jüngste zählt zu den 14 Tagen; die anderen fallen weg, außer sie sind die erste des Monats.
+  - Die Monatsgrenze richtet sich nach dem Monat der neuesten Sicherung, nicht nach der Uhr. Die Methode braucht keine Zeit und ist testbar.
+  - Der bestehende Test „Sicherung“ erwartete 14 Dateien nach 16 Tagen; er erwartet jetzt 15 (14 Tage plus der Oktober-Erste). Das ist die gewollte Folge.
+  - Hilfe `sicherung.md`, `seite-sicherung.md` und die Installationsdoku nennen die neue Aufbewahrung.
+- **Geprüft:** 3 neue Tests in `LocalServerTests` (zwei Sicherungen am selben Tag; 14 Tage plus Monatserste; Monatserste älter als 12 Monate fallen weg, fremde Dateien bleiben).
+- **Nicht geprüft:** Aufräumen mit echten Dateien über mehrere Monate im laufenden Programm, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze kurz, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+- **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1 (Übersetzungsfehler), grün 1.
+
+## Hilfe nennt die Zugänge, die nicht in der Sicherung liegen (Aufgabe T-233, 06.12.2026)
+
+**Auftrag:** Der Auftraggeber entschied: nur die Hilfe ergänzen, die Schlüssel nicht in die Sicherung aufnehmen.
+
+**Was:** `einzelplatz.md` (Abschnitt „Aus einer Sicherung wiederherstellen“), `sicherung.md` (Abschnitt „Was im Ordner liegt“) und `standalone.md` nennen den TSE-Zugang, die Zahlungszugänge, das Mailkonto und den KI-Schlüssel. Sie sind nach dem Wiederherstellen auf einem neuen PC neu einzutragen.
+
+**Detailentscheidungen:** Keine Codeänderung. `DataProtection__Store=Database` bleibt aus, weil die Schlüssel sonst unlesbar in der Sicherungsdatei stünden.
+
+**Geprüft:** Hilfetests (`npm --prefix web test -- src/help`): 79 von 79.
+
+**Nicht geprüft:** Wie die Kassa bis zur Neueingabe bucht (Ausfallmodus oder Sperre); Befund B5 in `.test-logs/f4-f-betrieb.md`.
+
+## Abrufe von Gesundheitsdaten vollständig protokollieren (Aufgabe T-227, 08.12.2026)
+
+**Auftrag:** Laut ADR 0013 steht jeder Lesezugriff auf Gesundheitsdaten im Protokoll. Drei Wege fehlten: die Antwort des KI-Assistenten aus dem Bogen, der Abruf des Fotos eines Papierbogens und die Antwort auf das Übernehmen. Der Auftraggeber hat entschieden, nur zu protokollieren. Niemandem wird etwas weggenommen: Rechte und Antworten bleiben gleich.
+
+**Was:** `HealthAccessLog.WriteAsync` hat eine Überladung mit der Kennung der Person. `GuestAnamnesisAnswers` schreibt je entschlüsseltem Bogen einen Eintrag mit dem neuen Zweck `Assistant`. `…/anamnesis/scans/{id}/image` schreibt `Scan`, `…/confirm` schreibt `Anamnesis`, beide mit dem Termin des Fotos. Die Abrufliste der Windows-App nennt „KI-Assistent“. Hilfe, ADR 0013 (Nachtrag), OpenAPI und `schema.d.ts` sind nachgezogen.
+
+**Detailentscheidungen:**
+- Neuer Zweck statt Wiederverwenden, damit die Leitung Abrufe über den Assistenten erkennt. Keine Migration, der Zweck liegt als Text vor.
+- Ein Eintrag auch bei „Keine Frage mit Ja beantwortet“, denn der Bogen wurde entschlüsselt. Ohne Bogen oder ohne Recht kein Eintrag.
+- Beim Übernehmen entsteht der Eintrag nur, wenn die Übernahme gelingt.
+- Folge des neuen Enumwerts: Die Windows-App liest Enums streng. Eine ältere App an neuerem Server lädt eine Abrufliste mit diesem Zweck nicht (nicht ausgeführt). Ein älterer Server an einer Datenbank mit solchen Einträgen wird nicht abgewiesen. Annahme: Noch ist keine Version bei Kunden im Betrieb.
+- Ein Öffnen des Prüfdialogs erzeugt bei fertig gelesenem Foto 2 Einträge „Fotografierter Bogen“ (Vorschlag und Foto; aus `ScanReviewDialogViewModel` hergeleitet, nicht gemessen). Liest die KI noch, kommt alle 2 Sekunden einer dazu. Übernehmen ergänzt einen Eintrag „Bogen im Termin“.
+
+**Geprüft:** 4 neue Tests in `HealthAccessLogTests`: 3 zuerst rot („The collection was empty“), der Gegenfall ohne Bogen schon vorher grün. Danach `HealthAccessLogTests`, `GuestAnamnesisTests`, `AnamnesisChannelTests`, `HealthHintTests`: 26 von 26. Desktop `FixedUiTextTests` 4 von 4, die zwei Ansichtstests zur Abrufliste 2 von 2. Hilfetests 79 von 79. Build ohne Warnungen, `dotnet format`, `typecheck`, `format:check`.
+
+**Nicht geprüft:** Volle Suite. Die Anzeige „KI-Assistent“ in der Abrufliste hat keinen Ansichtstest. Kein Handtest im laufenden Programm. Ältere App an neuerem Server.
+
+**Beim Schreiben festgestellt (nicht gebaut):**
+- Eine Einschränkung der Hinweise im Assistenten ist vom Auftraggeber abgelehnt beziehungsweise zurückgestellt.
+- Tagesplan und `GET …/anamnesis/check` (beim Buchen) geben Ja/Nein-Merker ohne Eintrag.
+- Der Hintergrundlauf der KI schreibt keinen Eintrag. Das ist gewollt, weil keine angemeldete Person liest.
+- Nur gelesen: Mit Claude-Schlüssel geht die Antwort des Assistenten samt Gastname und Hinweisen zum Umformulieren an Claude (`RoleAssistant`, `AnswerPhrasing`). Eigener Punkt (Wirkung S) zur Entscheidung des Auftraggebers.
+- Der Prüfdialog fragt alle 2 Sekunden ab und schreibt dabei viele Einträge; die Liste zeigt nur 100. Eine Entdoppelung wäre ein eigener Punkt.
+
+**Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+
+**Testaufwand:** 4 neue Testmethoden; langsame API-Läufe: rot 1, grün 1.
+
+## Anamnese-Antworten des Assistenten nicht mehr an Claude (Aufgabe T-247, 08.12.2026)
+
+**Auftrag:** Mit Claude-Schlüssel ging die Antwort des Assistenten zur Anamnese zum Umformulieren an Claude, samt Gastname und Hinweisen wie „Allergie“. Der Auftraggeber hat entschieden, sie nicht mehr zu senden. Damit entfällt die Umformulierung dieser Antworten; es erscheint immer der feste Satz.
+
+**Was:** `ModelAnswerPhraser` nimmt Blöcke mit dem Thema `GuestAnamnesis` aus, wie schon die Kontakte des Betriebs. Hilfe „KI-Assistent fragen“ und ADR 0072 (Nachtrag) sind nachgezogen.
+
+**Detailentscheidungen:**
+- Ausgenommen ist das ganze Thema, auch die Gast-Auswahl und „Kein Fragebogen hinterlegt“. Das gilt unabhängig vom Recht auf Gesundheitsdaten.
+- Die Hilfe spricht nur von den Antworten des Assistenten, nicht von Frage oder Tagesstart.
+
+**Geprüft:** 1 neuer Test in `GuestAnamnesisTests`, zuerst rot („Assert.Empty() Failure: Collection was not empty“). Danach `GuestAnamnesisTests`, `HealthAccessLogTests`, `BusinessAnswerTests`: 23 von 23. Hilfetests 79 von 79. Build ohne Warnungen, `dotnet format`.
+
+**Nicht geprüft:** Volle Suite. Kein Aufruf mit echtem Claude-Schlüssel, kein Handtest im laufenden Programm. Die Gast-Auswahl und „Kein Fragebogen hinterlegt“ haben keinen eigenen Test mit Modell.
+
+**Beim Schreiben festgestellt (nicht gebaut):**
+- Die Frage selbst geht nur an Claude, wenn die festen Regeln sie nicht erkennen. Sie kann den Gastnamen enthalten.
+- Der Tagesstart schickt „Uhrzeit, Gastname: Erstbesuch ohne Gesundheitsfragebogen“ an die KI (`DailyReports`, `BriefingSummaries`). Die Hilfe sagt dagegen, Gesundheitsdaten sehe die KI nicht.
+- Das Foto des Papierbogens geht vollständig an Claude (dokumentiert, ADR 0057; die Einwilligung ist T-228).
+
+**Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+
+**Testaufwand:** 1 neue Testmethode; langsame API-Läufe: rot 1, grün 1.
+
+## Rote Ansichtstests nach den Änderungen am Lager und an „KI und Hilfe“ (Aufgabe T-248, 08.12.2026)
+
+- **Anlass:** Die CI des Standes `bf3bb1a3` war in zwei Gruppen der Ansichtstests rot (3 Methoden); die übrigen Jobs waren grün. Alle drei Fehler ließen sich lokal nachstellen. Ursache war in allen Fällen eine veraltete Erwartung im Test: T-242 und T-245 liefen ohne diese Ansichtstests.
+- **Chargen-Kopf** (`Given_die_Ansicht_Chargen_…`): T-242 (`40edda10`) setzt auf Auftrag die Spalte „Code“ vor die Bezeichnung. Die erwartete Kopfzeile nennt sie jetzt. Prüfabsicht unverändert: Jede der drei Tabellen hat eine Kopfzeile über den Zellen ihrer Zeilen, die Anrede ist unpersönlich.
+- **Lagerdetails** (`Lagerdetails_bleiben_beim_Scrollen_sichtbar`): Der Test suchte die Zeile mit vier Spalten; seit T-242 sind es fünf, das Material ist die zweite. Prüfabsicht unverändert: Die Leiste steht im breiten Fenster neben der Liste, dem Material bleiben mindestens 160, im Mindestfenster bleibt die Leiste beim Scrollen sichtbar.
+- **Seite „Hilfe“** (`Auf_der_Seite_Hilfe_zeigt_die_Leiste_nur_den_Assistenten`): Seit T-245 (`48bbe303`) ist das Thema anfangs eingeklappt, „Ganze Beschreibung öffnen“ deshalb unsichtbar. Der Test klappt es zuerst auf. So beweist die Prüfung danach weiterhin, dass die Seite „Hilfe“ den Teil ausblendet und nicht nur das Einklappen.
+- **Beim Schreiben festgestellt (nicht behoben, Entscheidung offen):** Die Grenze, ab der die Detailleiste im Lager neben der Liste steht (Inhalt mindestens 750, [design.md](../design.md) 5.12 Punkt 12), stammt aus der Zeit vor der Spalte „Code“. Gemessen im Ansichtstest: Bei Fensterbreite 1243 px bleiben dem Material 37 px, bei 1280 px 74 px, erst bei 1366 px 160 px; bei 1241 px liegt die Leiste über der Liste und das Material hat 395 px. Der Test prüft nur 1440 px (234 px). Vorschlag: Grenze fürs Lager auf 882 (750 plus 120 Spalte und 12 Abstand). Dann liegt die Leiste bis etwa 1374 px über der Liste statt daneben; wegen dieser Einschränkung nicht ohne den Auftraggeber geändert.
+- **Geprüft:** die drei Methoden vorher rot; danach die Ansichtstests der Dateien zu Lager, Companion und Hilfe gezielt (158 von 158 grün), `FixedUiTextTests` (4 von 4), Release-Build ohne Warnungen, `dotnet format --verify-no-changes`.
+- **Nicht geprüft:** volle Suite und die ganze Klasse `ViewTests`, CI nach der Änderung, Sicht im echten Fenster.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen oder geänderten Oberflächen-, Hilfe- oder Katalogtexte; Sperrliste unverändert.
+- **Testaufwand:** keine neuen Testmethoden, drei angepasst. Langsame Läufe: rot 1, zwei Messläufe zur Spaltenbreite, grün 1 (rund 15 Minuten); ein Lauf mehr als das Budget von drei, wegen der Messung.
+
+## Handtest-Lauf und Arbeitsanweisung (08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): fehlende Handtests nach Themen durchführen, Fehler mit Schwere erfassen, schwere Funde nachprüfen lassen, am Ende eine Arbeitsanweisung.
+- **Was:** [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md) mit Befunden, Entscheidungsfragen und Paketen; Stand je Schritt in den Handtest-Dateien nachgetragen, überholte Erwartungen berichtigt. Kein Code geändert.
+- **Detailentscheidungen:** Fester Stand `bce03f96`, im Lauf nichts behoben. Schwere Funde von Claude Opus nachgestuft, unsichere zusätzlich blind von Claude Fable.
+- **Geprüft:** an der laufenden Windows-App und im Browser mit Demo-Daten; Zahlen je Thema in der Arbeitsanweisung, Abschnitt 7.
+- **Nicht geprüft:** siehe Arbeitsanweisung, Abschnitt 8. Keine Tests und keine CI, weil nur Doku geändert ist.
+
+## Gast ohne Namen und Krankenstand: Gesundheitsdaten (Aufgaben T-249 und T-250, 08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): „Ja, Paket 1“ der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md), Funde K1 und A6b.
+- **Was (T-249):** Ein Termin eines Gastes ohne Namen gilt als Termin ohne Person. Der Server lehnt Anamnesewege, Links und fotografierte Bögen dazu ab, Behandlungskarte, Tagesplan und Bereitstellen nennen „Gast n · Name folgt“ ohne Daten der buchenden Person, Terminfenster und „Mein Tag“ blenden aus, Kundenkarte, PDFs, Auskunft und Datenexport kennzeichnen „für Gast n“.
+- **Was (T-250):** Der Tagesstart nennt der KI bei jeder Abwesenheit nur „abwesend“; der Assistent formuliert Antworten mit Krankenstand nicht um.
+- **Weggefallen oder eingeschränkt (vom Auftraggeber mit dem Plan freigegeben):** die oben genannten Karten und Angaben beim Gast ohne Namen; Auskunft der buchenden Person ohne Termin- und Behandlungsnotiz der Gast-Termine; Abwesenheitsgründe in der KI-Zusammenfassung; Umformulieren bei Krankenstand.
+- **Detailentscheidungen:** Alle Abwesenheiten heißen für die KI gleich, weil „abwesend“ nur beim Krankenstand ihn verraten würde. „Verschieben“, „Absagen“ und die Stornogebühr bleiben beim Termin ohne Namen möglich (Abweichung vom Plan, Punkt 7), gesperrt ist nur „Bogen senden“. Aufrufe, die nur den Kunden kennen, sperrt die Oberfläche, nicht der Server. Keine Migration schon gespeicherter Bögen.
+- **Geprüft:** neue Tests je zuerst rot; danach gezielt die berührten Klassen von API, Windows-App und Web (zuletzt `GroupBookingTests`, `CustomerDisclosureTests`, `CustomerDataExportTests`, `AssistantCommandTests`: 68 von 68), Hilfe-Tests 79 von 79, `dotnet format --verify-no-changes` und Release-Build. Kalter Review: fünf Warnungen, keine kritische; zwei davon behoben (Eintritte in der Auskunft, Name im Absage-Vorschlag).
+- **Nicht geprüft:** volle Suite, Handtest an der App, die KI-Wege mit echtem Claude-Schlüssel, CI.
+- **Beim Schreiben festgestellt (nicht behoben):** Assistent zu Besuchen und nächstem Termin sowie die Hover-Karte im Kalender zählen Gast-Termine bei der buchenden Person; Stornogrund und Eintrittsnotiz der Gäste stehen weiter in deren Auskunft; eine Gruppe ohne eigenen Termin der buchenden Person verliert ihren Buchungstext in der Auskunft; der Tagesstart erinnert beim Gast ohne Namen nicht an den fehlenden Bogen; lehnt der Server ein fotografiertes Blatt ab, nennt der Dialog den Grund nicht; eine getippte Frage („Lena ist krank“) geht selbst an das Modell.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+- **Handbuchbilder:** keine neu erzeugt. Die Bilddaten der Ansichtstests (`SpaSample`) enthalten keinen Termin ohne Namen; das einzige Bild mit „Name folgt“ in einem Seitenfenster ist der Sauna-Eintritt, dessen Maske unverändert ist.
+- **Testaufwand:** 10 neue Tests: Krankenstand 2 (im Budget von 5), Gast ohne Namen 8 (überschritten). 23 Testläufe laut Protokolldateien, Budget 3 je Teil. Nächste Pakete enger schneiden.
+
+## Auskunft, Gastnamen an die KI und Dienstplan-Aushang (Aufgaben T-263 und T-258, 08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): „Ja, ausblenden“, „Namen weglassen“, „Nur ‚abwesend‘“.
+- **Was:** Auskunft der buchenden Person ohne Stornogrund und Eintrittsnotiz der Gäste ohne Namen. Tagesstart-Fakten an die KI mit „Gast“ statt des Namens. Aushang mit „abwesend“ statt des Grundes; Notizen nur mit der Wahl „Mit Notizen“.
+- **Weggefallen (vom Auftraggeber entschieden):** die genannten Angaben, im KI-Satz die Gastnamen, auf dem Aushang der Abwesenheitsgrund und voreingestellt die Notiz.
+- **Detailentscheidungen:** Der Datenexport bleibt, er enthielt weder Notizen noch Stornogründe. Die Zeile ohne Namen entsteht beim Rechnen (`DailyReports.AboutGuest`), nicht durch Textsuche, und bleibt im Server. Namen von Mitarbeitenden bleiben. Die Wahl „Mit Notizen“ wird nicht gespeichert.
+- **Geprüft:** neue und erweiterte Tests zuerst rot; `GroupBookingTests`, `BriefingSummaryTests`, `RosterPdfTests` 34 von 34; Desktop-Klassen zum Aushang und Textkatalog, der Menütest nach der Korrektur 2 von 2; `dotnet format`, Release-Build, in `web` Format, Lint, Typen, Hilfe-Tests 79 von 79.
+- **Nicht geprüft:** volle Suite, Handtest an der App, die KI-Antwort mit echtem Schlüssel, ein eigener kalter Review (Diff von der leitenden Sitzung gelesen).
+- **Testaufwand:** 1 neue Testmethode, 3 langsame Läufe plus der wiederholte Menütest.
+- **Handbuchbilder:** keine neu erzeugt; die Dienstplan-Hilfe zeigt weder das Menü „Ausgabe“ noch den Aushang.
+- **Beim Schreiben festgestellt (nicht behoben):** Der frei eingegebene Sperrgrund unter „Räume und Geräte“ geht weiter an die KI und kann einen Namen enthalten. Verdacht, nicht geprüft: Bereichs-Eintritte erscheinen im Tagesstart als gesperrter Raum ohne Grund.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+
+## Anzahlung an der Kassa und kurzfristige Buchung (Aufgaben T-251 und T-253, 08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): „Ja, Paket 2“; „Klar sagen“, „Erst nach Beratung“, „Alle Wege“; nach dem Review „Satz bleibt, Hilfe warnt“.
+- **Was:** Nach einer Anzahlung an der Kassa wird online nichts mehr verlangt. Liegt eine Buchung schon in der Stornofrist, sagen Buchungsseite, Mails und Terminbestätigung das ohne vergangenes Datum. Wo zum Anrufen aufgefordert wird, steht im Kundenbereich die Nummer als `tel:`-Link.
+- **Weggefallen (freigegeben):** nach Barzahlung Link, Erinnerung, Freigabe, „erneut zahlen“ und Zahlaufforderung; bei kurzfristiger Buchung Erstattungsdatum und „online bis“.
+- **Detailentscheidungen:** Eine Abfrage für die Regel (`AppointmentDepositQueries`), statisch und ohne Interface. Ob die Frist vorbei ist, entscheidet der Server (`ShortNoticeBefore`, `FreeCancellationOver`, beide additiv); bei Gleichstand ist noch kostenlos. Wird die Barzahlung vor Ablauf der Zahlungsfrist storniert, gilt die ursprüngliche Frist weiter, eine übersprungene Erinnerung kommt nicht nach. Nach Ablauf ist die Freigabezeit geleert, der Termin bleibt. Nach einem Storno der Barzahlung ist eine neue Anforderung erst möglich, wenn die Anzahlungszeile entfernt ist.
+- **Geprüft:** Tests zuerst rot. API gezielt (`DepositTests`, `OnlineBookingTests`, `AppointmentConfirmationTests`, `GuestLanguageFallbackTests`), zuletzt 52 von 52 nach der Korrektur; ein Desktop-Ansichtstest 1 von 1; Web `src/booking` und `src/help` 152 von 152; `dotnet format`, Release-Build ohne Warnungen, in `web` Format, Lint, Typen, knip, Build, Bundle (`/buchen/` 96,9 kB, `/help/` 98,8 kB). Kalter Review über den Stand vor der Korrektur: 7 Warnungen, nichts Kritisches; Testzahlung, Fristentscheid im Browser, ein Kommentar und die Hilfe sind behoben. Die Korrektur selbst hat nur die leitende Sitzung gelesen.
+- **Nicht geprüft:** volle Suite, `PosTests`, Handtest an App und Browser, Kontrast des neuen Links, echter Mailversand und Zahlungsanbieter, Wortlaut fr und it, Rechtsprüfung der Texte.
+- **Testaufwand:** 9 neue Testmethoden, 9 .NET-Läufe mit Tests und ein Abbruch beim Kompilieren, über drei Schreibrunden und den Review.
+- **Handbuchbilder:** keine neu erzeugt.
+- **Beim Schreiben festgestellt (nicht behoben):** Keine Oberfläche erfasst eine Anzahlung an der Kassa (zwei Reviewer bestätigt, T-265). Eine schon geöffnete Zahlungsseite lässt sich nach Barzahlung noch abschließen (T-266, nicht nachgestellt). Die Mail „Karte hinterlegen“ nennt die abgelaufene Frist nicht (T-267). Eine Mail des Ausfall-Assistenten bittet ohne Nummer um Anruf (T-268). Die Absage durch das Team erstattet nicht automatisch (T-269). Storno-Rückfrage und späte Absage kennen die Kassa-Anzahlung nicht (T-270). Der Hinweis „Rechtzeitig storniert; die Erstattung läuft über das Storno des Anzahlungsbelegs“ klingt automatisch, ist es aber nicht. Nach zurückgenommener Schließzeit-Absage mit Erstattung gibt es keinen Weg zu einer neuen Anzahlung. `CancellableUntil` und die beim Buchen gespeicherten Fristen können nach einer Änderung am Standort auseinanderlaufen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+
+## Datei-Dialoge nach einem Seitenwechsel (Aufgabe T-252, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch, dev bleibt vorerst der gemeinsame Stand, pushen nach meiner Durchsicht.“ Befunde E1, C3 und E2 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Export, Import, Terminliste, Auskunft als Datei, Kopieren und „Link öffnen“ gehen auch nach einem Seitenwechsel. Esc schließt den Kunden-Import auch in Schritt 3.
+- **Ursache:** Das ViewModel lebt länger als die Ansicht. Der Adapter hing mit `??=` an der ersten Ansicht, die danach kein Fenster mehr hat. Bei Esc verlor der Dialog beim Warten den Fokus.
+- **Detailentscheidungen:** Eine Regel (`Views/WindowBinding`): Der Adapter hängt am Fenster, ein von außen gesetzter bleibt, nach Abmelden oder Serverwechsel wirkt er nicht mehr. `IFileSaver` und `IFilePicker` bleiben unverändert; die ursprünglich vorgesehene Meldung „kein Fenster“ entfällt, weil der Fall damit nicht mehr auftritt. Der Dialog gibt den Fokus nach dem Warten zurück; das gilt für alle Rückfragedialoge.
+- **Geprüft:** Tests zuerst rot (3 von 4). `FileDialogBindingTests`, `DocumentActionsTests`, `CustomerImportFlowTests`, `AppointmentFilesTests`, `ActivityTests`, `ActivityPanelTests`, `StorageFileSaverLifetimeTests` und ausgewählte `ViewTests` grün; Format-Prüfung 0; kalter Review mit einer Warnung (Verlauf und Kassa), behoben und nachgeprüft.
+- **Nicht geprüft:** volle Suite und Handtest an der App (folgen am Ende des Auftrags), eigene Seitenwechsel-Tests je Maske, Esc ohne vom Test gesetzten Fokus.
+- **Handbuchbilder:** keine, es ändert sich keine Ansicht.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Texte in der Oberfläche.
+
+## Dokumente: Sonderzeichen, Umbruch, Rechnung, Management-Bericht (Aufgabe T-254, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“. Befunde T1, P3, B1 bis B4, C4 und P14 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Namen mit ć, đ, ł stehen richtig in jedem PDF. Wörter brechen nicht mehr mitten um. Euro-Beträge tragen den Tausenderpunkt. Beleg und Rechnung nennen die Befristung des Gutscheins. Der Tagesabschluss nennt die Firmenanschrift des Belegs. Im Management-Bericht steht „Das fällt auf“ oben, „Letzter Besuch“ ist gefüllt, und der Vergleich mit anderen Spas folgt dem Häkchen. Meldungen nennen den gewählten Dateinamen.
+- **Weggefallen (freigegeben):** Ohne Häkchen kein Vergleich mit anderen Spas in PDF, Word, Excel und „Per Mail senden“ der Windows-App.
+- **Detailentscheidungen:** PDF in Unicode, fehlende Zeichen werden „?“ (ADR 0092, Nachtrag). Spalten werden einzeln verbreitert. `benchmark` ist optional; ohne Angabe bleibt das frühere Verhalten (ADR 0085). Geplante Bericht-Mail und KI-Auswertung bleiben unverändert. Der Tagesabschluss behält die Standortzeilen.
+- **Geprüft:** Tests zuerst rot. API gezielt (Dokument-, PDF-, Berichts- und Exportklassen, zuletzt 212 grün), Desktop gezielt grün, Hilfetests 79 grün, Format-Prüfung 0, kalter Review mit vier Warnungen, drei behoben und nachgeprüft.
+- **Nicht geprüft:** volle Suite, `ViewTests`, Sichtprüfung der erzeugten Dokumente, Handtest (folgen am Ende des Auftrags).
+- **Offen für den Auftraggeber:** Sollen Gäste mit 0 Besuchen (etwa Gutscheinkäufer) unter „Beste Gäste“ bleiben? Soll auch eine übernommene KI-Auswertung ohne Häkchen keinen Vergleich ins PDF tragen?
+- **Handbuchbilder:** keine neu erzeugt.
+
+## Kassa: Listen aktuell, Einchecken vorgemerkt, Abzug neben Anzahlung (Aufgaben T-255 und T-236, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; zu T-236 „Ablehnen, zuerst rückzahlen“. Befunde P4, P12, P13 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Nach einem Storno lädt die Kassa die Listen neu. Antwortet der Server beim Einchecken nicht, wird es vorgemerkt und so genannt. Was ein wartender Ersatzbeleg bezahlt, steht sofort unter „Erledigt“. Dieselbe Ersatzbeleg-Id gleichzeitig ergibt einen Beleg.
+- **Weggefallen (freigegeben):** Anzahlung plus voller Gutschein- oder Paketabzug, der eine andere Position mindert, wird abgelehnt; zuerst die Anzahlung zurückgeben.
+- **Detailentscheidungen:** Die vorhandene Prüfung gilt je Rechnungszeile. Gutschein und Paket nehmen zuerst Termine ohne Anzahlung. Die SubstituteId wird unter der Kassensperre erneut geprüft.
+- **Nicht gebaut: P11.** Der entschiedene Weg über `substitute-receipts` kennt weder Kunden- und Barzahlungsrabatt noch Anzahlungen und lehnt solche Rechnungen ab; die Entscheidung liegt wieder beim Auftraggeber (T-273).
+- **Geprüft:** Tests zuerst rot; API und Desktop gezielt grün; Format-Prüfung 0; kalter Review mit zwei Warnungen, beide behoben.
+- **Nicht geprüft:** volle Suite, übrige `ViewTests`, Handbuchbilder, Handtest ohne Verbindung (folgt am Ende des Auftrags), die Korrekturen nach dem Review ohne zweiten kalten Review.
+- **Beim Schreiben festgestellt (nicht behoben):** Ein abgelehnter Ersatzbeleg erscheint erst nach „Aktualisieren“ wieder unter „Heute abzurechnen“.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, Begriffe wie in Oberfläche und Hilfe.
+
+## Anzahlung: an der Kassa erfassen, nie doppelt, Absage durch das Spa (Aufgaben T-265, T-266, T-267, T-269, T-270, T-272, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; Knopf im Terminfenster, Absage fragt „Gast sagt ab“ oder „Spa sagt ab“, bei „Spa“ geht die online bezahlte Anzahlung selbst zurück, nach Anzahlung an der Kassa kein „Karte per Link“ und keine späte Online-Absage gegen Gebühr, nach Barzahlung wird der offene Online-Zahlauftrag geschlossen.
+- **Was:** „Anzahlung kassieren …“ im Terminfenster führt in die Kassa; der Server nennt, ob und wie viel (`GET …/deposit/register`, im Kern, auch im Einzelplatz). Die Rezeption sieht „Anzahlung bezahlt“. Nach der Barzahlung wird die Zahlungsseite beim Anbieter beendet und die Adresse geleert; der Auftrag bleibt unverändert und gilt als geschlossen, solange die Anzahlung steht. Die Kartenmail nennt eine abgelaufene Stornofrist. Die Rückfrage beim Absagen fragt „Wer sagt ab?“. Buchen mit veralteter Fristangabe gibt 409 und verlangt neue Zustimmung, Verschieben weist auf eine abgelaufene Frist hin, der tel-Link versteht „00“.
+- **Weggefallen (freigegeben):** kein „Karte per Link“ und keine späte Online-Absage gegen Gebühr nach Anzahlung an der Kassa; die alte Zahlungsseite gilt nach Barzahlung nicht mehr.
+- **Detailentscheidungen:** Die Server-Regeln der Anzahlungszeile bleiben, auch für stornierte Termine; die Zulässigkeit liefert ein zusätzlicher Lesezugriff. Der Status des Online-Auftrags wird nicht geändert, weil ein gespeicherter Statuswechsel mit Rückweg im Review zwei Wettläufe mit dem Zahlungsanbieter zeigte; nach dem Storno der Barzahlung gilt der frühere Stand (der Gast kann über seinen Link erneut zahlen). Kommt trotzdem eine Zahlung der beendeten Sitzung an, steht sie am Termin als bezahlt ohne Beleg und wird nicht erstattet. „Spa sagt ab“ erstattet nur online bezahlte Anzahlungen, die Rezeption darf die Wahl treffen, obwohl sie von Hand nicht erstatten darf. Die Wahl wird bei vorgemerkter Absage mitgeschickt. Der Auftrag „sag … ab“ aus „KI und Hilfe“ fragt ebenfalls.
+- **Geprüft:** Tests zuerst rot (API), kalter Review in zwei Runden (Server und Oberflächen getrennt), Korrekturen mit Nachreview; gezielte Klassen von API und Windows-App, Kundenbereich-Tests, Hilfe-Tests 79, `dotnet format` 0.
+- **Nicht geprüft:** volle Suite, `ViewTests`, echtes Stripe, Handtest, Handbuchbilder (das Terminfenster zeigt den neuen Knopf in keinem Bild; „termin-stornieren-2“ ohne die neue Rückfrage).
+- **Offen für den Auftraggeber:** Eine Zahlung, die nach dem Beenden der Sitzung doch ankommt, bleibt beim Zahlungsanbieter; es gibt keinen Erstattungsweg dafür. Serie, ganze Buchung, KI-/Mail- und Treatwell-Absage erstatten die Anzahlung weiter nicht (T-274). Hat der Kartenlink schon vor der Kassa-Anzahlung die Gast-Seite erreicht, bleibt er gültig.
+- **Beim Schreiben festgestellt (nicht behoben):** Storniert die Rezeption die Barzahlung, solange die beendete Zahlungsseite beim Anbieter noch gilt, meldet Stripe sie als abgelaufen; der Auftrag steht dann auf „Zahlung abgebrochen“, und der Gast muss „Erneut versuchen“ wählen, statt automatisch eine neue Seite zu bekommen (ein Versuch, das zu lösen, brach im Review jede Stripe-Buchung und ist zurückgenommen). Close und die Schließen-Nachricht gehen nach dem Commit in die Queue; stürzt die API dazwischen ab, bleibt die Zahlungsseite offen und eine Zahlung steht ohne Beleg am Termin. Verlässt jemand die Kassa ohne zu bezahlen, bleibt die Rechnung offen und der Knopf fehlt, bis die Zeile entfernt ist.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+
+## Gast ohne Namen: keine Besuche, Mails oder KI-Daten der buchenden Person (Aufgaben T-259, T-260, T-261, T-262, T-264, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; die Termine eines Gastes ohne Namen zählen nicht als Besuche der buchenden Person, es gibt keine Wiederbuchungs-Mail und keinen Folgetermin dafür, und der frei eingegebene Sperrgrund geht nicht mehr an die KI.
+- **Was:** Eine gemeinsame Bedingung `OwnVisits()` (`Scheduling/AppointmentVisits.cs`) lässt Gast-Termine aus der Besuchszählung heraus: Termin-Panel, Kundenkarte (Besuche, No-Shows, Sterne), Hover-Karte, Assistent (Besuche, nächster Termin, Gästesuche), Berichte (abwandernde und verlorene Gäste, ohne Folgetermin, Rangliste), Kundenexport und Vorschlag der festen Person. Der Umsatz je Person bleibt, wie er war. Die Wiederbuchungs-Mail geht nur nach eigenen abgeschlossenen Terminen. „Meine Termine“ im Kundenbereich nennt „Für Gast n“ (neues, optionales Feld `PlaceholderGuest`, additiv). Der Tagesstart nennt beim Gast „Gast n · Name folgt: Name fehlt, Bogen erst danach“, die KI-Fakten tragen keinen Sperrgrund und keinen Namen der buchenden Person mehr, und ein Eintritt in Sauna oder Ruheraum erscheint nicht mehr als gesperrter Raum. Im Kalender öffnen Strg+Enter und „Kundenkarte“ beim Gast keine fremde Karte, der Folgetermin ist gesperrt, Meldungen und Suchtreffer nennen „Gast n · Name folgt“, und das Foto-Bestätigen zeigt den Grund des Servers.
+- **Weggefallen (freigegeben):** Termine des Gastes zählen nicht als Besuche, auch nicht in den No-Show-Zahlen der Karte; keine Wiederbuchungs-Mail und kein Folgetermin für den Gast; der Sperrgrund geht nicht an die KI.
+- **Detailentscheidungen:** Geld bleibt unberührt: Stammgast-Erlass, Anzahlung, Ausfallgebühr und No-Show-Sperre online rechnen weiter mit der buchenden Person (offen, siehe unten). Namen von Mitarbeitenden bleiben. Der Folgetermin ist die einzige Regel, die im Client liegt, weil der Server keinen Folgetermin kennt. Das Verschieben in „Meine Termine“ bleibt für Gruppen wie bisher gesperrt.
+- **Geprüft:** Tests der neuen Klassen `GuestVisitCountTests`, `GuestNoticeTests` (zuerst rot, Bereichs-Eintritt nachgestellt) und `GuestCalendarTests` (Quelltext zurückgestellt, alle rot), gezielte Nachbarklassen von API und Windows-App, Kundenbereich-Tests, `dotnet format`; kalter Review von Server und App getrennt.
+- **Nicht geprüft:** volle Suite, Handtest, Handbuchbilder; die Berichte (Stammgäste, verlorene Gäste, ohne Folgetermin, Rangliste), der Kundenexport und die Hover-Karte laufen nur über die vorhandenen Nachbarklassen.
+- **Offen für den Auftraggeber:** Sollen Stammgast-Erlass, Anzahlung, Ausfallgebühr und No-Show-Sperre für Gäste ohne Namen anders rechnen als für die buchende Person (T-275)? Die Zahlen für Neukunden, Wiederbuchungsquote und ersten Besuch bei Aktionen in den Management-Berichten zählen Gast-Termine noch mit.
+- **Beim Schreiben festgestellt (nicht behoben):** Die Toasts für verspätete Gäste, Lückenvorschläge, Reservierungen und gescheiterte Wiederherstellungen kommen aus Server-Daten ohne Gastnummer und können den Namen der buchenden Person zeigen; die Tastenhilfe (F1) nennt „Folgetermin“ und „Kundenkarte“ allgemein. Die Schreiber haben die Tests teils erst nach dem Code geschrieben; die Rotprobe wurde bei Teil A nicht nachgestellt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, „Gast n · Name folgt“ wie in Kalender und Tagesstart.
+
+## Breiten, Hinweise und KI-Knopf (Aufgabe T-256, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; Beleg, Lager, Berichte-Kopf und gesperrte Knöpfe aus dem Handtest, dazu: „Im KI Button Rechts unten steht KI der Text kann weg es reicht das logo in dem Button und bei einem Klick erklärt er sich selbst“.
+- **Was:** Der Beleg nach dem Bezahlen hat keine feste Breite mehr und zeigt Beträge und Gutscheincode ganz (P2). Die Lager-Detailleiste steht erst ab einer Inhaltsbreite von 882 neben der Liste, damit der Materialname lesbar bleibt (L2). Der Knopf unten rechts zeigt nur das Zeichen; Name, Hinweis beim Zeigen und Klick sind unverändert, [design.md](../design.md) 5.28 ist nachgezogen. Die Kacheln der Berichte brechen an der Wortgrenze in die nächste Zeile um und wachsen mit der Schriftstufe (neue Ressource `TileMinWidth`, H4). Feldbeschriftungen brechen in schmalen Spalten um, App-weit über die Vorlage `FormField` (H1, V6). Zeilen der Terminliste im Assistenten brechen um, statt mit Auslassungspunkten zu enden (A5).
+- **Weggefallen (freigegeben):** Das Wort „KI“ im Knopf unten rechts.
+- **Detailentscheidungen:** Die Mindestbreite der Kacheln hängt an der Schriftstufe (160, 190, 220), weil ein fester Wert entweder das Wort brach oder fünf Leitkacheln nicht mehr in eine Zeile ließ. Die Änderung an `FormField` gilt für jedes Feld, weil das Umbrechen sonst in jeder Maske einzeln gelöst wäre; kurze Beschriftungen sehen gleich aus.
+- **Geprüft:** Neue Tests zuerst rot (Beleg, Lager, Kacheln, Feldbeschriftung, Assistentenliste), gezielte Nachbarklassen (Kassa, Lager, KI, Berichte, Companion, Feldrahmen, Wichtige Masken), `dotnet format`; kalter Review der Oberflächen.
+- **Nicht geprüft:** volle Suite, Bildlauf (Handbuchbilder mit Beleg, KI-Knopf und Berichten sind nicht neu erzeugt), die vollständigen Masken Firmendaten und Kosten bei „Sehr groß“ (nur der Feldrahmen im schmalen Host), die echte Maus.
+- **Nicht nachstellbar, nichts geändert:** K6 und B7: Der Hinweis „Verfügbar ab dem Tag des Termins.“ und der Grund bei „Mit KI auswerten“ öffnen sich im Test mit echtem Zeiger; der Handtest-Schritt sollte neu gesetzt werden. H2 (Berichte-Kopf bei „Sehr groß“ und 1100 × 680) liegt außerhalb der Zusage aus [design.md](../design.md). H5 („KI und Hilfe“ neben „Bezahlen“): Im Test überlappt der Knopf „Bezahlen“ nicht. K4 (Platzhalter des Geburtstags) ist bei „Normal“ und „Sehr groß“ ganz sichtbar. T3 (Leerraum im Wochenplan): gemessen 140 px zwischen Kopf und Karte (Kopfzeile, Entwurfsband, Text); viel Leerraum liegt unter der Karte.
+- **Offen für den Auftraggeber:** Bei genau elf Treffern bringt „Alle zeigen“ in der Terminliste des Assistenten nur eine Zeile; eine Schwelle wie „ab zwölf“ würde die Regel „bis zehn Zeilen, darüber Alle zeigen“ ändern.
+- **Beim Schreiben festgestellt (nicht behoben):** Der Schreiber von Teil B überschritt die Grenze von fünf langsamen Läufen (17, davon die Hälfte Kompilier- und Filterfehler). Ein bestehender Test auf `UniformGrid` wurde auf `TileGrid` umgestellt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Sätze außer dem entfallenen Wort.
+
+## Regeln und Texte: Zahlenformat, Mails, Verlauf, Paar-Panel, Import (Aufgaben T-257, T-268, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; die Punkte H3, A3, B5, V1, V2, V4, K3, E3, der Mengenfehler aus L3 und die Mail des Ausfall-Assistenten (T-268).
+- **Was:** Stundenangaben stehen mit Komma („14,5 h“, H3). Die Mail des Ausfall-Assistenten nennt die Telefonnummer des Standorts, ohne Nummer bittet sie um eine Antwort auf die Mail (T-268). Assistenten-Antworten nennen den Weg in der App „Verwaltung › Betrieb › Standorte & Räume › …“ statt „Stammdaten ›“ (A3). Der Zahlungsverlauf sagt „kassiert von“ bei Bezahlt und Anzahlung (V1). Offene Gutscheine heißen „Behandlungsgutschein“ (B5). Im Paar-Panel ziehen Kopf, Knopf und Kalender nach, wenn ein anderes Datum gewählt wird (K3). Der Verlauf nennt „Beleg K1 Nr. 12“ statt „Beleg Nr. K1 Nr. 12“ (V2). Der Posteingang zeigt den Sprachnamen statt des Codes (V4). Das Datumsformat im Kunden-Import hat einen Erklärsatz und einen Hilfesatz (E3). Die zwei Mengenfehler im Lager sprechen nicht mehr „Du“ an (L3, nur diese zwei).
+- **Detailentscheidungen:** Nur Punkte ohne Freigabe sind umgesetzt; was eine Regel ändert oder Geld, Recht und Datenschutz berührt, blieb liegen (siehe unten). Die Du-Zeilen im übrigen Lager und in den Einrichtungstexten sind nicht angefasst.
+- **Geprüft:** Gezielte Klassen von API und Windows-App (Arbeitszeit, Ausfall, Business-Vollständigkeit, Aktivität, Berichte, Paar-Panel, Verlauf, Posteingang, Import, Katalog), Hilfe-Tests 79, `dotnet format`; kalter Review von Server und App getrennt. Rot gesehen haben die Schreiber nur H3 und zwei Lager-Tests; die übrigen Tests entstanden mit der Änderung.
+- **Nicht geprüft:** volle Suite, Handtest, Handbuchbilder (das Bild zu Schritt 2 des Kunden-Imports kann abweichen), der Umbruch des E3-Hinweises bei schmalem Fenster, die Abschnittsnamen im App-Weg gegen die Masken.
+- **Offen für den Auftraggeber (nicht umgesetzt, weil Regel, Geld, Recht oder Datenschutz):** L1: Die Chargenzuordnung rechnet den Verbrauch vor einem Eingang mit; eine zeitliche Zuordnung änderte die gebuchte Charge (Rückverfolgung). C1: „probe@“ wird als E-Mail akzeptiert; eine strengere Regel ersetzte die dokumentierte Entscheidung „die Regel des Servers, nicht strenger“ und ließe den Import solche Zeilen ablehnen. C2: Der Verlauf nennt nach einer Auskunft keinen Namen, wenn die Person keinen Mitarbeiter-Eintrag hat; ein Konto-Name im Nachweis ist ein Personenbezug. L6: Datumsformat „8.9.2027“ statt „08.09.2027“ in den Lager-Tabellen oder App-weit. W3: Preis je Uhrzeit bei der Online-Buchung ohne Erklärung. W4: „(Europe/Vienna)“ in Mails und Buchungsseite. W5: „Mit Passwort anmelden“ führt im Servermodus auf eine Seite ohne Passwortfeld. A4: „Quelle unten“, obwohl die Quelle oben steht; der Hinweis ist die KI-Kennzeichnung.
+- **Beim Schreiben festgestellt (nicht behoben):** Die übrigen Du-Imperative im Lager und in den Einrichtungstexten (rund 24 Zeilen in `stock.json`, etwa 65 App-weit) widersprechen [texte.md](../gestaltung/texte.md). Die Desktop-Tests `CompanionBlockTests` und `ViewTests.Assistant` enthalten „Stammdaten ›“ nur als Beispieltext.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Sätze bis 15 Wörter, kein Konjunktiv, kein „Du“ in den geänderten Texten.
+
+## Kleinkram der Windows-App: Kassa, Warteliste, Profil, Paar-Etikett, Meldung, Hilfe (Aufgabe T-278, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; die Kleinpunkte P9, P5, H7, H10, K2, P10 und H9 der Arbeitsanweisung zum Handtest.
+- **Was:** Die Kassa ohne Rechnung zeigt weder „Alles gedeckt“ noch ein aktives Bezahlen (P9). Ein Termin in der Warteliste der Kassa zeigt „fertig seit …“ nur noch, wenn er eingecheckt ist und nicht als nicht erschienen gilt (P5). Der Hinweis „Nicht gespeichert“ verschwindet nach erfolgreichem Speichern der Schriftgröße (H7). Das Löschen von Sitzung und Lesestand scheitert nicht mehr, wenn der Profilordner fehlt (H10). Ein Paar mit einem Gast ohne Namen heißt „Paar“ statt „Spa-Tag“ (K2). Konfliktmeldungen lauten „Lena ist …“ statt „Lena: ist …“ (P10), auch in der Konfliktliste, im Wiederherstellen-Text und im Toast. Die Hilfe führt „Erste Schritte“ nur noch einmal in der Gliederung (H9, Bereich des Themas heißt jetzt „Einrichtung“).
+- **Detailentscheidungen:** P10 gilt nur für Gründe, die mit „ist“, „hat“ oder „steht“ beginnen; andere Gründe („Raum Zeder: belegt.“) und Sammelkonflikte („Team: …“) behalten die bisherige Form. Die Gast-Identität im Paar-Etikett ist (Kunden-Id, Platzhalter-Gast). Für den Ordner des Profils haben `WindowsSessionStore` und `WindowsOfflineStore` einen optionalen Parameter, der Standardpfad bleibt.
+- **Geprüft:** Gezielte Klassen der Windows-App (Kassa, Warteliste, Schriftgröße, Profil, Kalender, Paar-Panel, Gruppen, Client, Konflikte, Katalog), Hilfe-Tests, `dotnet format`; kalter Review mit Nachreview ohne Befund. Rot gesehen haben die Schreiber die Tests zu P9, P5, H7, H9, K2 (Panel); der Test zu P10 wurde über angepasste Bestandstests rot.
+- **Nicht geprüft:** volle Suite, Handtest, Bilder. Der Test `ProfileClearTests` läuft nur unter Windows.
+- **Offen für den Auftraggeber:** P8: Ein Platzhalter „unbefristet“ am Gutscheinfeld wäre in Deutschland und der Schweiz falsch, solange die Vorbelegung fehlt; die österreichische Rechtslage zur Frist ist weiter offen, daher zurückgenommen. B6: Soll der Reiterwechsel in den Berichten immer nach oben springen, auch beim Sprung über „Das fällt auf“? L4, P7 und A1 sind aus dem Quelltext nicht eindeutig zu lokalisieren und brauchen das Nachstellen im Handtest. K2: In „Paar mit Gast 2 · Name folgt“ ist der Zusatz lang. Ein Sammelkonflikt erscheint in zwei Formen („Team: …“ und ohne Namen, `OutsideHoursText`). „Anna: hat Urlaub“ im Serientext (`BookingService.Series.cs`) bleibt in der alten Form. Ein nicht erschienener Termin steht in „Wartet auf Abrechnung“ ohne Kennzeichen (bestand vorher).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Sätze bis 15 Wörter, kein Konjunktiv, kein „Du“ in den geänderten Texten.
+
+## Kleinkram Texte und kleine Anzeigen: Rückfrage, Bereiche, Steuer, Marge, Verbindung, offene Gutscheine (Aufgabe T-279, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; die Vorschläge P6, K5, B9, V7, H8 und B8 der Arbeitsanweisung zum Handtest.
+- **Was:** Die Rückfrage „Rechnung übernehmen“ fokussiert bei nicht geprüfter Kennung „Zurück und prüfen“ (P6). Bereiche zeigen für andere Tage „höchstens x / y“ statt „bis“ (K5). Die Steuer-Tabelle sagt, dass einzelne Cent von Umsatz netto und Tagesabschlüssen abweichen können (B9). Die Spalte in „Kosten“ heißt „Marge zum Listenpreis“, im Bericht „Marge aus Belegen je Termin“, die Hilfe grenzt beide ab (V7). „Verbindung prüfen“ im Hinweis ohne Verbindung meldet kurz „Verbunden“ oder „Noch keine Verbindung“, nur beim Klick (H8). Offene Gutscheine im Management-Bericht zeigen zuerst zehn Zeilen, „Alle zeigen“ blendet die geladenen ein, „Weniger zeigen“ nimmt sie zurück (B8, freigegebener Wegfall).
+- **Detailentscheidungen:** Die Rückmeldung zu H8 hängt an der Statusabfrage, nicht an der Folgearbeit des Einbuchens. Der Knopf zu B8 steht außerhalb der Tabelle, damit der Fokus beim Umschalten bleibt, und wird danach ins Bild geholt. Die zugänglichen Namen der Knöpfe beginnen mit der sichtbaren Beschriftung. Der Server liefert weiter bis zu 100 Zeilen, PDF, Excel und Word bleiben unberührt.
+- **Geprüft:** Gezielte Klassen und Methoden der Windows-App (Kassa, Bereiche, Meldungsleiste, Katalog, Gutscheinliste mit 100 Zeilen und echten Klicks), Hilfe-Tests, `dotnet format`; kalter Review mit Nachreview. Rot gesehen: P6, H8 und der Test zu B8 (Knopf im Bild).
+- **Nicht geprüft:** volle Suite, Handtest, Bilder. Vier Hilfebilder zeigen noch den alten Stand (beide Kosten-Bilder, das Umsatz-Bild, die Rückfrage). Ein Test, dass der Dialog wirklich „Zurück und prüfen“ fokussiert, fehlt. Der Test zur Reihenfolge bei H8 prüft nur „Toast vor dem Vorausladen“, nicht „vor dem Neuladen“.
+- **Offen für den Auftraggeber:** A2: Die Kontaktdaten-Antwort des Assistenten nennt alle Werte im Satz und in der Tabelle; der Satz ist die einzige automatisch vorgelesene Stelle, kürzen hieße, dass Screenreader die Werte nicht mehr hören. L5: Die Bestellvorschläge würden Mengen auf eine Stelle runden; der Entwurf führt drei Stellen. V5: Wann gilt der Ort in einer Terminanfrage per Mail als eindeutig, wenn es mehrere Standorte gibt? V8: Der Rechenweg der Vollkosten zeigt Beträge unter 1 Euro mit vier Stellen; zwei Stellen oder ein Satz je Stunde. B9: Der Hinweis zu den Cent fehlt in PDF, Excel und Word. V7: PDF, Excel und der KI-Satz heißen weiter „Marge je Termin“. H8: Der Toast „Noch keine Verbindung“ weicht von [meldungen.md](../gestaltung/meldungen.md) M1 ab (Zustandshinweise sind keine Toasts); eine Ausnahme dort wäre zu beschließen. B8: Soll „Alle zeigen“ nach dem Neuladen oder einem Wechsel von Standort und Zeitraum zurückgesetzt werden? P6: Soll der Fokus auf „Zurück und prüfen“ auch bei geprüfter Kennung gelten?
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Sätze bis 15 Wörter, kein Konjunktiv, kein „Du“ in den geänderten Texten.
+
+## Allergie-Kennzeichen im Tagesplan wird protokolliert (Vorschlag V9, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): Das Allergie-Kennzeichen soll protokolliert werden, höchstens ein Eintrag je Person, Gast und Tag.
+- **Was:** Liest der eigene Tagesplan das Kennzeichen aus dem Bogen eines Gastes, steht ein Abruf mit dem Zweck „Allergie-Kennzeichen im Tagesplan“ im Abrufprotokoll. Das gilt auch bei der Antwort „nein“, denn der Bogen wurde gelesen. Ohne Bogen, im fremden Plan und bei Terminen ohne Namen entsteht nichts. Die Leitung sieht den Eintrag in der Abrufliste des Gastes.
+- **Detailentscheidungen:** Der Tag ist der UTC-Kalendertag. Der neue Zweck steht am Ende des Enums und ist additiv ([ADR 0085](../entscheidungen/0085-api-version-in-den-pfaden.md)); die Spalte ist ein Text mit 20 Zeichen, es braucht keine Migration. Nachtrag in [ADR 0013](../entscheidungen/0013-standorte-kundenstamm-gesundheitsdaten.md).
+- **Geprüft:** `HealthAccessLogTests` (fünf neue Tests, je rot gesehen beim Zurückdrehen der Bedingung), `GroupBookingTests` und `HealthHintTests` angepasst, Katalog-Test, Hilfe-Tests, `dotnet format`; kalter Review mit zwei Nachreviews, die letzten Befunde (Gast-Grenze, Wortlaute) danach behoben und nicht erneut gelesen.
+- **Nicht geprüft:** volle Suite, Handtest. Gleichzeitige Plan-Aufrufe können mehrere Einträge schreiben, weil Prüfen und Schreiben nicht atomar sind (im Code und im ADR vermerkt); ein eindeutiger Index mit Migration wäre die Alternative. Die Abrufliste zeigt höchstens 100 Einträge, die Hilfe „Mein Tag“ nennt das Protokoll nicht.
+- **Offen für den Auftraggeber:** Eine ältere Windows-App lädt die Abrufliste eines Gastes mit einem solchen Eintrag nicht, wie schon am 08.12.2026 beim Zweck „KI-Assistent“. Soll der Tag der Ortszeit statt UTC folgen?
+
+## Gutschein suchen an der Kassa (Aufgabe T-284, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): Gutschein-Suche zuerst; die Rechte legt die Umsetzung fest.
+- **Was:** In der Zahlungszeile „Gutschein“ öffnet **Gutschein suchen** eine Seitenleiste. Gesucht wird nach Code-Teil, Käufer, Empfänger oder Restwert; die Gutscheine des Rechnungsgastes stehen oben. Höchstens 25 Treffer mit Gesamtzahl. „Übernehmen“ setzt den Code in die Zeile und fragt den Restwert ab.
+- **Detailentscheidungen:** Recht wie das Einlösen (Book: Inhaberin, Leitung, Standortleitung, Rezeption). Die vier sichtbaren Zeichen sind Sichtschutz am Tresen, kein Zugriffsschutz: Gutschein-PDF, Paketliste und Assistent liefern mit demselben Recht den vollen Code. Deshalb kein Vermerk in den Versandvermerken (er hätte Gutscheine aus „noch nicht versendet“ genommen), nur eine Zeile im Serverprotokoll, kein eigenes Rate-Limit, keine Migration. Die Empfängersuche ist auf die Standorte des Mandanten begrenzt, weil der Online-Kontext keinen Mandantenfilter hat. Der Knopf steht unter dem Feld.
+- **Geprüft:** `VoucherSearchTests`, Desktop-Tests der Leiste und der Kassa, Hilfe-Tests, `dotnet format`, Release-Build; kalter Plan-Review und kalter Diff-Review.
+- **Nicht geprüft:** volle Suite. Nach der Nachbesserung kein zweiter kalter Review.
+- **Offen:** Ob „Gutscheine des Gastes“ auch vom Gast geschenkt bekommene meinen soll; heute zählt der Käufer.
+- **Nachbesserung nach Handtest und zwei Maskenreviews:** Leerzustand nennt den Gast; nach dem Übernehmen stehen Käufer und Empfänger unter dem Code-Feld; eine Zahl sucht den Restwert schon ab zwei Ziffern; Treffer zeigen das Kaufdatum; Namen auch als „Nachname Vorname“; Tooltip am gesperrten „Übernehmen“; Zählerzeile und Hinweistext gekürzt. Das Hilfebild der Kassa ist neu.
+- **Bewusst offen:** Neben der offenen Suche rückt „Bezahlen“ bei 1440 Pixeln unter die Rechnung, wie bei der schmalen Kassa. Die gewählte Zeile hat keinen Balken links (gemeinsamer Listenstil). Enter im Suchfeld wählt nicht den einzigen Treffer.
+
+## Listen schneiden nichts mehr still ab (Aufgabe T-286, 10.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): die Listen beheben, die still abschneiden.
+- **Was:** Online-Zahlungen zeigen alle offenen Fälle zuerst, danach die neuesten 100. Der Eingang zeigt alle offenen Nachrichten, dazu die neuesten 100 übrigen. Lagerbewegungen und Versandprotokoll nennen bei gekürzter Liste die Gesamtzahl. Der Lagerort-Filter greift vor der Grenze. Die Kundenkarte nennt die Zahl aller Termine.
+- **Detailentscheidungen:** Antworten bleiben Arrays, neu sind nur optionale Parameter, Zähl-Endpunkte und ein Feld (ADR 0085). Offene Fälle und offene Nachrichten haben bewusst keine Obergrenze. Die App filtert Lagerorte zusätzlich selbst, falls der Server älter ist. Eine bezahlte Bestellung mit Fehler gilt als Problem, weil der Stand „Failed“ nicht mehr gesetzt wird.
+- **Geprüft:** gezielte Klassen in API und Windows-App, Hilfe-Tests, `dotnet format`, Release-Build; kalter Plan-Review und kalter Diff-Review.
+- **Nicht geprüft:** volle Suite, Web-Lint und Typecheck.
+- **Handtest** (10.12.2026): Beide Schritte bestanden. Dabei gefunden und behoben: In den Lagerbewegungen standen Zeilen und Spaltenköpfe versetzt, weil die Materialspalte je Zeile eine eigene Breite hatte. Außerdem ragte „Grund und Bezug“ rechts hinaus; Material, Lagerort und diese Spalte brechen jetzt um.
+- **Beim Schreiben festgestellt:** Eine bezahlte, nicht ausgestellte Bestellung kann das Team in der App nicht abschließen; sie bleibt dauerhaft oben stehen. Warteliste (200) und Wiederbuchung (100) kappen weiter.

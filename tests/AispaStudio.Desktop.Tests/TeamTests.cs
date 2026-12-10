@@ -213,7 +213,7 @@ public sealed class TeamTests
         access.InviteName = "Nina Koller";
         Assert.Null(access.InviteNameError);
         access.InviteEmail = "nina@spa.test";
-        access.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Therapist);
+        access.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Therapist);
         await access.InviteCommand.ExecuteAsync(null);
 
         var post = Assert.Single(api.Calls, c => c.Route == "POST /api/staff/invitations");
@@ -240,7 +240,7 @@ public sealed class TeamTests
         Assert.Equal([PersonCardViewModel.AccessTab], card.Sections);
         Assert.Equal(["Zugang und Rolle"], card.HistorySections.Select(h => h.Title));
 
-        card.Access!.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Owner);
+        card.Access!.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Owner);
         Assert.True(team.HasUnsavedChanges);
         Assert.False(await team.SaveChangesAsync());
 
@@ -373,7 +373,7 @@ public sealed class TeamTests
         team.Saved += () => saved++;
         var card = await Choose(team, "Lena Huber");
         card.Details!.Name = "Lena Maria Huber";
-        card.Access!.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Owner);
+        card.Access!.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Owner);
 
         Assert.False(await team.SaveChangesAsync());
 
@@ -452,7 +452,7 @@ public sealed class TeamTests
         var card = await Choose(team, "Lena Huber");
         card.Details!.Name = "Anders";
         card.Qualifications!.Options.Single(o => o.Label == "Hot Stone").IsChecked = false;
-        card.Access!.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Reception);
+        card.Access!.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Reception);
         Assert.True(team.HasUnsavedChanges);
 
         team.Discard();

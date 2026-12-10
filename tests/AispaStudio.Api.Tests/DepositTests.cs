@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
@@ -55,6 +57,24 @@ public sealed class DepositTests(ApiFixture fixture)
         var paid = await client.PostAsJsonAsync($"/api/online/bookings/{booked.ManageToken}/deposit/test", new TestPaymentResult(true), TestSpa.Json, Ct);
         Assert.Equal(HttpStatusCode.OK, paid.StatusCode);
         return await WaitForAsync(spa, booked.Appointment.Id, d => d.Status == OnlineDepositStatus.Receipted);
+    }
+
+    /// <summary>Rechnung an der Kassa mit der Anzahlungszeile auf den Termin, noch unbezahlt.</summary>
+    private static async Task<BillDto> OpenDepositBillAsync(TestSpa spa, CashRegisterDto register, Guid appointmentId)
+    {
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        return await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Deposit, appointmentId, null, 1, 23.70m, 0, null, null, null, null, null), Ct);
+    }
+
+    private static Task<ReceiptDto> PayCashAsync(TestSpa spa, Guid billId, decimal amount) =>
+        spa.PostAsync<ReceiptDto>($"/api/pos/bills/{billId}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, amount, null, null)]), Ct);
+
+    private async Task<int> AccessLinkCountAsync(TestSpa spa, Guid appointmentId)
+    {
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        return await scope.ServiceProvider.GetRequiredService<OnlineDbContext>().AccessLinks.CountAsync(l => l.AppointmentId == appointmentId, Ct);
     }
 
     [Fact]
@@ -306,5 +326,97 @@ public sealed class DepositTests(ApiFixture fixture)
         Assert.Contains("nicht bezahlt", released.Hint, StringComparison.Ordinal);
         Assert.Contains("Anzahlung", mail.Text, StringComparison.Ordinal);
         Assert.Equal(OnlineAppointmentState.Cancelled, guest!.State);
+    }
+
+    [Fact]
+    public async Task Nach_Anzahlung_an_der_Kassa_laesst_sich_keine_per_Link_anfordern()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await RequireDepositAsync(spa);
+        var register = await CreateRegisterAsync(spa);
+        var customer = await spa.PostAsync<CustomerDto>("/api/customers", new CustomerInput("Bea", "Bar", NewEmail(), null, null, null), Ct);
+        var booked = await TestSpa.ReadAsync<AppointmentDto>(await spa.BookAsync(TestSpa.At(14), Ct, customer: customer.Id), Ct);
+        Task<DepositRequestOffer> OfferAsync() => spa.GetAsync<DepositRequestOffer>($"/api/appointments/{booked.Id}/deposit/offer", Ct);
+
+        var bill = await OpenDepositBillAsync(spa, register, booked.Id);
+        var onOpenBill = await OfferAsync();
+        var receipt = await PayCashAsync(spa, bill.Id, 23.70m);
+        var paid = await OfferAsync();
+        var request = await spa.Client.PostAsJsonAsync($"/api/appointments/{booked.Id}/deposit/request", new { }, TestSpa.Json, Ct);
+
+        Assert.Equal((false, "Für diesen Termin gibt es schon eine Anzahlung."), (onOpenBill.Possible, onOpenBill.Reason));
+        Assert.Equal((false, "Für diesen Termin gibt es schon eine Anzahlung."), (paid.Possible, paid.Reason));
+        Assert.Equal(HttpStatusCode.Conflict, request.StatusCode);
+
+        // Nach dem Storno steht die Zeile wieder unbezahlt auf der Rechnung; erst ohne sie lässt sich wieder anfordern.
+        await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/void", new VoidRequest("Fehler"), Ct);
+        var reopened = await OfferAsync();
+        var discarded = await spa.Client.DeleteAsync($"/api/pos/bills/{bill.Id}", Ct);
+        var again = await OfferAsync();
+
+        Assert.False(reopened.Possible);
+        Assert.Equal(HttpStatusCode.NoContent, discarded.StatusCode);
+        Assert.True(again.Possible);
+    }
+
+    [Fact]
+    public async Task Nach_Barzahlung_gibt_es_keine_Erinnerung_und_keine_Freigabe()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await RequireDepositAsync(spa, holdHours: 2);
+        var register = await CreateRegisterAsync(spa);
+        var open = await BookAsync(spa, TestSpa.At(13), NewEmail());
+        var appointmentId = open.Appointment.Id;
+        var payUntil = open.Appointment.Deposit!.PayUntil!.Value;
+        var depositId = (await spa.GetAsync<DepositStaffDto>($"/api/appointments/{appointmentId}/deposit", Ct)).Id;
+        await PayCashAsync(spa, (await OpenDepositBillAsync(spa, register, appointmentId)).Id, 23.70m);
+        var scopes = fixture.Factory.Services.GetRequiredService<IServiceScopeFactory>();
+        var linksBefore = await AccessLinkCountAsync(spa, appointmentId);
+
+        // Die Erinnerung legt vor der Mail einen neuen Link an; ohne neuen Link ging keine hinaus.
+        await RemindUnsecuredBookingHandler.Handle(new RemindUnsecuredBooking(depositId, true, payUntil.AddMinutes(-25)), scopes, Ct);
+        var linksAfter = await AccessLinkCountAsync(spa, appointmentId);
+        await ReleaseUnpaidDepositHandler.Handle(new ReleaseUnpaidDeposit(depositId, payUntil.AddMinutes(5)), scopes, Ct);
+        var queuedAgain = await fixture.Factory.Services.GetRequiredService<UnsecuredBookingRelease>()
+            .RunOnceAsync(payUntil.AddMinutes(10), spa.Location.Id, Ct);
+        using var client = spa.OnlineClient();
+        var guest = await client.GetFromJsonAsync<OnlineAppointment>($"/api/online/bookings/{open.ManageToken}", TestSpa.Json, Ct);
+        // Die Online-Anzahlung steht noch auf „ausstehend“; auch die Testzahlung nimmt sie nicht mehr an.
+        var testPayment = await client.PostAsJsonAsync($"/api/online/bookings/{open.ManageToken}/deposit/test", new TestPaymentResult(true), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, testPayment.StatusCode);
+        Assert.Equal(linksBefore, linksAfter);
+        Assert.Equal(OnlineAppointmentState.Booked, guest!.State);
+        Assert.Equal(0, queuedAgain);
+    }
+
+    [Fact]
+    public async Task Nach_Barzahlung_wird_keine_Online_Anzahlung_mehr_verlangt()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await RequireDepositAsync(spa);
+        var register = await CreateRegisterAsync(spa);
+        var open = await BookAsync(spa, TestSpa.At(13), NewEmail());
+        var appointmentId = open.Appointment.Id;
+        using var client = spa.OnlineClient();
+        var aborted = await client.PostAsJsonAsync($"/api/online/bookings/{open.ManageToken}/deposit/test", new TestPaymentResult(false), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.OK, aborted.StatusCode);
+        await PayCashAsync(spa, (await OpenDepositBillAsync(spa, register, appointmentId)).Id, 23.70m);
+
+        var guest = await client.GetFromJsonAsync<OnlineAppointment>($"/api/online/bookings/{open.ManageToken}", TestSpa.Json, Ct);
+        var retry = await client.PostAsync($"/api/online/bookings/{open.ManageToken}/deposit/retry", null, Ct);
+        var staff = await spa.Client.GetAsync($"/api/appointments/{appointmentId}/deposit", Ct);
+
+        Assert.Null(guest!.Deposit);
+        Assert.Equal(HttpStatusCode.NotFound, retry.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, staff.StatusCode);
+
+        // Auch die schon verrechnete Anzahlung zählt als bezahlt.
+        await spa.SetStatusAsync(appointmentId, AppointmentStatus.CheckedIn, Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [appointmentId]), Ct);
+        await PayCashAsync(spa, bill.Id, 55.30m);
+        var settled = await spa.Client.GetAsync($"/api/appointments/{appointmentId}/deposit", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, settled.StatusCode);
     }
 }

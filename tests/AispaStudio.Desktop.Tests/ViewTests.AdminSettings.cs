@@ -27,9 +27,9 @@ public sealed partial class ViewTests
         .On("GET /api/retention/settings", RemindersTests.Rebook with { Intervals = [new RebookIntervalDto(SpaSample.Treatments[0].Id, 42)] })
         .On("GET /api/treatments", SpaSample.Treatments)
         .On("GET /api/dispatch-log/summary", RemindersTests.Summary)
-        .On("GET /api/dispatch-log?days=30", new[] { DispatchLogViewModelTests.Rebook, DispatchLogViewModelTests.Failed, DispatchLogViewModelTests.Reminder })
-        .On("GET /api/dispatch-log?kind=reminder&days=30", new[] { DispatchLogViewModelTests.Reminder })
-        .On("GET /api/dispatch-log?kind=rebook&days=30", new[] { DispatchLogViewModelTests.Rebook, DispatchLogViewModelTests.Failed });
+        .On("GET /api/dispatch-log?days=30&limit=500", new[] { DispatchLogViewModelTests.Rebook, DispatchLogViewModelTests.Failed, DispatchLogViewModelTests.Reminder })
+        .On("GET /api/dispatch-log?kind=reminder&days=30&limit=500", new[] { DispatchLogViewModelTests.Reminder })
+        .On("GET /api/dispatch-log?kind=rebook&days=30&limit=500", new[] { DispatchLogViewModelTests.Rebook, DispatchLogViewModelTests.Failed });
 
     /// <summary>Den Bereich in der offenen Verwaltung anklicken, bis seine Maske geladen ist.</summary>
     private static async Task<object?> ClickArea(Window window, ShellViewModel shell, string title)
@@ -169,7 +169,7 @@ public sealed partial class ViewTests
                 // Die Vorlage für WhatsApp erscheint nur beim Kanal WhatsApp.
                 await AssertNoBindingErrors(log, "Erinnerungen: WhatsApp", async () =>
                 {
-                    shell!.AdminPage.Reminders!.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+                    shell!.AdminPage.Reminders!.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
                     await Pump(Settling);
                 });
                 Assert.True(Named<TextBox>(window, "TemplateField").IsEffectivelyVisible);

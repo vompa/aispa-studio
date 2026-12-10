@@ -380,11 +380,44 @@ describe('Online-Buchung', () => {
     expect(requests.find((r) => r.path === '/api/online/bookings/verwalten-123/deposit/test')?.body).toEqual({ paid: true })
   })
 
+  it('sagt vor dem Buchen, dass die Absagefrist schon vorbei ist, und nennt sonst die Erstattung', async () => {
+    routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, depositPercent: 30 }] })
+    // Ob die Zeit schon in der Frist liegt, sagt der Server mit diesem Zeitpunkt; genau darauf ist die Absage noch kostenlos.
+    routes['GET /api/online/locations/loc-1/availability'] = () => ({
+      status: 200,
+      body: { ...availability, shortNoticeBefore: '2027-03-01T09:16:00Z' },
+    })
+    const { unmount } = render(<BookingApp />)
+    await chooseTreatmentAndTime()
+
+    expect(
+      screen.getByText(
+        /schon abgelaufen\. Wenn Sie absagen oder nicht kommen, bleibt die Anzahlung von €\s23,70 beim Spa\. Sagt das Spa ab, bekommen Sie sie zurück\./,
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/erstatten wir den Betrag|Online stornierbar bis/)).toBeNull()
+    await expectAccessible()
+
+    unmount()
+    routes['GET /api/online/locations/loc-1/availability'] = () => ({
+      status: 200,
+      body: { ...availability, shortNoticeBefore: '2027-03-01T09:15:00Z' },
+    })
+    render(<BookingApp />)
+    await chooseTreatmentAndTime()
+
+    expect(screen.getByText(/Bei einer Absage bis 24 Stunden vorher erstatten wir den Betrag/)).toBeTruthy()
+    expect(screen.getByText('Online stornierbar bis 24 Stunden vor Beginn.')).toBeTruthy()
+    expect(screen.queryByText(/schon abgelaufen/)).toBeNull()
+  })
+
   it('sagt, wenn kein Standort online buchbar ist', async () => {
-    routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, bookingEnabled: false }] })
+    const contact = { street: null, postalCode: null, city: null, phone: '+43 1 234', email: null, directions: null }
+    routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, bookingEnabled: false, contact }] })
     render(<BookingApp />)
 
     expect(await screen.findByText(/nicht online buchbar/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: '+43 1 234' }).getAttribute('href')).toBe('tel:+431234')
     expect(screen.queryByRole('radio')).toBeNull()
   })
 
@@ -1034,6 +1067,51 @@ describe('Termin per Link', () => {
     expect(await screen.findByRole('button', { name: 'Karte hinterlegen (Test)' })).toBeTruthy()
     expect(requests.some((r) => r.path.endsWith('/card/accept'))).toBe(true)
     await expectAccessible()
+  })
+
+  it('nennt beim Zustimmen zur Karte die abgelaufene Frist, wer nur zahlt aber erst nach ihrem Ende', async () => {
+    const card = { feeAmount: 39.5, currency: 'EUR', feePercent: 50, setupUrl: null, testMode: true, deadlineHours: 24 }
+    const awaiting = { ...appointment, canCancel: false, cardGuarantee: { ...card, status: 'AwaitingConsent' } }
+    // Ob die Frist vorbei ist, sagt nur der Server; die Uhr des Geräts zählt nicht.
+    routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: { ...awaiting, freeCancellationOver: true } })
+    window.location.hash = '#/termin/tok'
+    const { unmount } = render(<BookingApp />)
+
+    expect(await screen.findByText(/schon abgelaufen\. Wenn Sie absagen oder nicht kommen, berechnen wir €\s39,50/)).toBeTruthy()
+    unmount()
+    // Wer nur zahlt, kann nie absagen; die Frist läuft für ihn trotzdem noch.
+    routes['GET /api/online/bookings/tok'] = () => ({
+      status: 200,
+      body: { ...awaiting, cancellableUntil: '2020-01-01T09:15:00Z', freeCancellationOver: false },
+    })
+    render(<BookingApp />)
+
+    expect(await screen.findByText(/später als 24 Stunden vorher absagen/)).toBeTruthy()
+    expect(screen.queryByText(/schon abgelaufen/)).toBeNull()
+  })
+
+  it('zeigt die Nummer des Standorts als Link zum Anrufen, ohne Nummer nur den Text', async () => {
+    const late = (phone: string | null) => ({
+      ...appointment,
+      canCancel: false,
+      canReportLate: true,
+      locationContact: { street: null, postalCode: null, city: null, phone, email: null, directions: null },
+    })
+    routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: late('+43 (0) 1 234-5') })
+    window.location.hash = '#/termin/tok'
+    const { unmount } = render(<BookingApp />)
+
+    expect(await screen.findByText(/Online-Storno ist nicht mehr möglich/)).toBeTruthy()
+    // Einmal beim Storno, einmal bei „Ich komme später“.
+    const links = screen.getAllByRole('link', { name: '+43 (0) 1 234-5' })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['tel:+4312345', 'tel:+4312345'])
+    await expectAccessible()
+    unmount()
+    routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: late(null) })
+    render(<BookingApp />)
+
+    expect(await screen.findByText('Online-Storno ist nicht mehr möglich. Bitte rufen Sie uns an.')).toBeTruthy()
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
   it('nennt die Frist für die Karte und meldet einen freigegebenen Termin', async () => {

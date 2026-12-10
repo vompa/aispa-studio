@@ -70,6 +70,18 @@ public partial class ManagementReportView : UserControl
     private void OnClick(object? sender, RoutedEventArgs e)
     {
         // Der Befehl der Zeile läuft nach diesem Ereignis; erst danach steht der neue Reiter im Baum.
+        if (e.Source is Button { Name: "ManagementVoucherToggle" } toggle)
+        {
+            // Die Tabelle schrumpft beim Zuklappen, der Rollbereich klemmt den Versatz: den Knopf wieder ins Bild holen; beim Aufklappen bleibt die Ansicht stehen.
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_model?.VoucherShowAll == false)
+                {
+                    toggle.BringIntoView();
+                }
+            }, DispatcherPriority.Loaded);
+        }
+
         if (e.Source is Button { Name: "InsightLink", CommandParameter: InsightRow insight })
         {
             Dispatcher.UIThread.Post(() => ShowSectionStart(insight.Key), DispatcherPriority.Background);

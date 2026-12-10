@@ -1,0 +1,203 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Feiertage, Schulferien und Hinweise aus öffentlichen Kalender-Adressen. Die Quelle bestätigt der Betrieb."
+    },
+    "newButton": {
+      "automationName": "Neues Abo"
+    },
+    "textBlock2": {
+      "text": "Neues Abo"
+    },
+    "infoBar": {
+      "title": "Die Kalender-Abos konnten nicht geladen werden.",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "textBlock4": {
+      "text": "Es gibt noch kein Kalender-Abo."
+    },
+    "subscriptionList": {
+      "automationName": "Kalender-Abos"
+    },
+    "textBlock5": {
+      "text": "Links ein Abo wählen oder mit „Neues Abo“ eines anlegen."
+    },
+    "textBlock6": {
+      "text": "Voreingestellt"
+    },
+    "textBlock7": {
+      "text": "Abo"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "So heißt das Abo in der Liste und im Kalender, z. B. „Feiertage Salzburg“."
+    },
+    "formField2": {
+      "label": "Art",
+      "help": "https:// oder webcal://, nur öffentliche Adressen ohne Zugangsdaten. Leer: nur Datei-Import."
+    },
+    "formField3": {
+      "label": "Quelle",
+      "help": "Alle Standorte: das Abo gilt überall dort, wo die Region passt."
+    },
+    "formField4": {
+      "label": "Adresse",
+      "help": "Land (AT) oder Bundesland, Kanton (AT-9, CH-ZH). Leer: überall."
+    },
+    "urlField": {
+      "placeholderText": "z. B. https://example.org/feiertage.ics"
+    },
+    "textBlock8": {
+      "text": "Gilt für"
+    },
+    "formField5": {
+      "label": "Standort"
+    },
+    "formField6": {
+      "label": "Region"
+    },
+    "textBlock9": {
+      "text": "Zustand"
+    },
+    "activeCheck": {
+      "content": "Aktiv"
+    },
+    "textBlock10": {
+      "text": "Aus: kein Abruf und keine Anzeige (Kalender, Assistent), für alle. Im Kalender ausblenden kann jede Person für sich."
+    },
+    "fetchButton": {
+      "content": "Jetzt abrufen"
+    },
+    "importButton": {
+      "content": "Datei importieren"
+    },
+    "textBlock11": {
+      "text": "Datei: ICS oder CSV, höchstens 2 MB; sie gilt für das laufende Jahr und die zwei folgenden."
+    },
+    "showCheck": {
+      "content": "Im Kalender zeigen (nur für mich)"
+    },
+    "textBlock12": {
+      "text": "Widersprüche"
+    },
+    "conflictList": {
+      "automationName": "Widersprüche zu den Feiertagsregeln"
+    },
+    "checkBox": {
+      "content": "Übernehmen"
+    },
+    "checkBox2": {
+      "content": "Ignorieren"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "deleteButton": {
+      "content": "Löschen"
+    },
+    "sourceHint": "Ein Vorschlag füllt Adresse, Art und Region aus. Alles bleibt änderbar.",
+    "loadError": "Die Kalender-Abos konnten nicht geladen werden.",
+    "locationChoiceTitle": "Alle Standorte",
+    "loadError2": "Die Kalender-Abos konnten nicht geladen werden.",
+    "headingText": "Neues Abo",
+    "conflictsHint": "Alle Widersprüche zu den Feiertagsregeln sind entschieden.",
+    "notifyText": "Die Entscheidung wurde nicht gespeichert.",
+    "notifyText2": "Tag übernommen",
+    "notifyText3": "Tag ignoriert",
+    "notifyText4": "Entscheidung zurückgenommen",
+    "nameError": "Name mit höchstens 120 Zeichen angeben.",
+    "urlError": "Die Adresse muss mit https:// oder webcal:// beginnen.",
+    "urlError2": "Die Adresse darf keinen Benutzernamen und kein Passwort enthalten.",
+    "urlError3": "Höchstens 500 Zeichen.",
+    "regionError": "Region als Ländercode oder ISO-Code, z. B. „AT“ oder „CH-ZH“.",
+    "notifyText5": "Der Abruf wurde nicht gestartet.",
+    "notifyText6": "Der Abruf läuft im Hintergrund.",
+    "notifyText7": "Die Datei ist größer als 2 MB.",
+    "notifyText8": "Die Datei wurde nicht importiert.",
+    "notifyText9": "Die Anzeige im Kalender wurde nicht umgestellt.",
+    "text": "Abo löschen?",
+    "text2": "Das Abo „{{name}}“ und seine gespeicherte Kopie werden gelöscht. Die Feiertagsregeln des Programms bleiben. Ausschalten behält die Kopie.",
+    "text3": "Löschen",
+    "notifyText10": "Das Abo konnte nicht gelöscht werden.",
+    "notifyText11": "Gelöscht.",
+    "prefixExample": "z. B. AT-5"
+  },
+  "kind": {
+    "publicHoliday": "Gesetzliche Feiertage",
+    "schoolHoliday": "Schulferien",
+    "notice": "Hinweise",
+    "other": "Sonstiges"
+  },
+  "status": {
+    "neverStand": "noch nicht abgerufen",
+    "standToday": "Stand heute",
+    "standYesterday": "Stand gestern",
+    "standDaysAgo_one": "Stand vor {{count}} Tag",
+    "standDaysAgo_other": "Stand vor {{count}} Tagen",
+    "standDate": "Stand {{date}}",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "fileOnly": "Nur Datei · {{days}}",
+    "fileOnlyEmpty": "Nur Datei · noch keine Datei importiert",
+    "offWithCopy": "Ausgeschaltet · Kopie mit {{days}}",
+    "off": "Ausgeschaltet",
+    "never": "Noch nicht abgerufen",
+    "failedWithCopy": "Abruf fehlgeschlagen · es gilt die Kopie ({{stand}})",
+    "failedNoCopy": "Abruf fehlgeschlagen · noch keine Kopie",
+    "titleUntil": "{{title}} bis {{until}}"
+  },
+  "toggle": {
+    "showName": "{{name}} im Kalender zeigen",
+    "activeName": "{{name}} aktiv, für alle"
+  },
+  "badge": {
+    "off": "Aus",
+    "error": "Fehler",
+    "offTip": "Aus: kein Abruf und keine Anzeige.",
+    "errorTip": "Der letzte Abruf ist fehlgeschlagen. Die gespeicherte Kopie gilt weiter.",
+    "conflictsTip": "Das Abo und die Feiertagsregeln weichen ab. Im Formular unter Widersprüche entscheiden.",
+    "conflicts_one": "{{count}} Widerspruch",
+    "conflicts_other": "{{count}} Widersprüche"
+  },
+  "source": {
+    "own": "– eigene Adresse –",
+    "checked": "{{note}} Adresse geprüft am {{date}}; der Betrieb bestätigt oder tauscht die Quelle."
+  },
+  "conflict": {
+    "onlySubscription": "Nur im Abo, nicht in den Feiertagsregeln",
+    "onlyRules": "Nur in den Feiertagsregeln, nicht im Abo",
+    "groupName": "Entscheidung für {{date}} {{title}}",
+    "acceptName": "Übernehmen, {{date}} {{title}}",
+    "ignoreName": "Ignorieren, {{date}} {{title}}",
+    "open_one": "{{count}} Tag ohne Entscheidung. Nichts wird überschrieben.",
+    "open_other": "{{count}} Tage ohne Entscheidung. Nichts wird überschrieben."
+  },
+  "effect": {
+    "publicHoliday": "Erscheinen im Kalender, in der Feiertagsliste und beim Assistenten; die Buchung ändert sich nicht.",
+    "schoolHoliday": "Erscheinen im Kalender und beim Assistenten; die Buchung ändert sich nicht.",
+    "onDate": "Erscheinen im Kalender am Datum; die Buchung ändert sich nicht."
+  },
+  "form": {
+    "title": "Kalender-Abos",
+    "saveFailed": "Das Abo konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.",
+    "saved": "Gespeichert",
+    "location": "Standort",
+    "statusRange": "{{status}} · {{from}} bis {{until}}"
+  },
+  "import": {
+    "pickTitle": "Datei zum Import wählen",
+    "fileType": "Kalenderdatei (ICS oder CSV)"
+  },
+  "fetch": {
+    "failed": "Abruf fehlgeschlagen: {{error}}",
+    "unknownError": "unbekannter Fehler",
+    "done": "Abgerufen: {{status}}"
+  },
+  "row": {
+    "holidayNote": "Nur zur Information, ändert keine Buchung; aktiv/inaktiv nur Leitung"
+  }
+}

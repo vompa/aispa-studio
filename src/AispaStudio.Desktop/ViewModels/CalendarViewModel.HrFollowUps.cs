@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -48,8 +49,8 @@ public partial class CalendarViewModel
         {
             var open = HrFileRequested is { } request ? () => request(followUp.EmployeeId) : (Action?)null;
             all.Add(Message(state, $"hr-follow-up:{followUp.EntryId}", MessageKind.HrFollowUp, MessageSeverity.Notice, followUp.Title,
-                $"Fällig am {followUp.FollowUpOn.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}.", followUp.Title,
-                trigger: followUp.FollowUpOn.ToString("O", CultureInfo.InvariantCulture), actionLabel: "Zur Personalakte", action: open));
+                T(TextKeys.Keys.Calendar.HrFollowUp.Due, new { date = followUp.FollowUpOn.ToString("d.M.yyyy", CultureInfo.InvariantCulture) }), followUp.Title,
+                trigger: followUp.FollowUpOn.ToString("O", CultureInfo.InvariantCulture), actionLabel: T(TextKeys.Keys.Calendar.View.Message16), action: open));
         }
     }
 }

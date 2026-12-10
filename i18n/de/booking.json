@@ -1,0 +1,53 @@
+{
+  "view": {
+    "columnScopeText": "Nur Behandlungen, die {{columnTitle}} kann.",
+    "columnScopeText2": "{{columnTitle}} kann keine der Behandlungen.",
+    "columnScopeText3": "Nur Behandlungen für den Raum {{columnTitle}}.",
+    "columnScopeText4": "Für den Raum {{columnTitle}} gibt es keine Behandlung.",
+    "preferenceHint": "{{text}}. Gebucht wird {{columnText}}.",
+    "suggestedTreatmentText": "Zuletzt gebucht: {{name}}",
+    "suggestedWishText": "Wunsch laut Kundenkarte: {{wish}}",
+    "customerError": "Bitte eine Kundin oder einen Kunden wählen.",
+    "treatmentError": "Bitte eine Behandlung wählen.",
+    "dateError": "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.",
+    "error": "Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen."
+  },
+  "suggestion": {
+    "notInRoom": "Zuletzt gebucht: {{name}}. Im Raum {{column}} nicht möglich.",
+    "notWithPerson": "Zuletzt gebucht: {{name}}. Bei {{column}} nicht möglich.",
+    "mostlyWith": "Meist bei {{name}}",
+    "lastWith": "Zuletzt bei {{name}}"
+  },
+  "fit": {
+    "exactly": "passt genau",
+    "within": "passt ({{needed}} von {{free}} Min.)",
+    "prepConflict": "Vorbereitung passt nicht davor",
+    "tooLong": "länger als die freie Zeit"
+  },
+  "form": {
+    "endText": "bis {{time}}",
+    "freeTimeLabel": "Freie Zeit suchen"
+  },
+  "column": {
+    "room": "Raum {{name}}",
+    "with": "bei {{name}}"
+  },
+  "undo": {
+    "book": "{{treatment}} buchen"
+  },
+  "group": {
+    "slotLine": "{{treatment}} bei {{employee}}, {{room}}",
+    "step": "Abschnitt {{number}}",
+    "treatments": "Behandlungen",
+    "undoTitle": "{{names}}, {{date}} ab {{time}}: {{what}} gemeinsam buchen",
+    "undoTreatments_one": "{{count}} Behandlung",
+    "undoTreatments_other": "{{count}} Behandlungen",
+    "undoAreas": "und {{number}}× Sauna oder Ruheraum",
+    "choice": {
+      "none": "– nichts –",
+      "withMinutes": "{{name}} · {{minutes}} Min."
+    },
+    "guestLabel": "Gast {{number}}",
+    "nameJoiner": " und "
+  }
+}

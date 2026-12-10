@@ -2,35 +2,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.InvoiceRecipientForm"
              x:DataType="vm:PosViewModel">
   <!-- Felder des Rechnungsempfängers (Seitenleiste der Kassa); die Knöpfe stehen fest im Fuß der Leiste, nicht hier -->
   <StackPanel Spacing="12">
-    <ui:FormField Label="Name oder Firma" IsRequired="True" Error="{Binding RecipientNameError}">
+    <ui:FormField Label="{loc:T invoice.recipientForm.formField.label}" IsRequired="True" Error="{Binding RecipientNameError}">
       <TextBox x:Name="RecipientNameBox" Text="{Binding RecipientName}" />
     </ui:FormField>
-    <ui:FormField Label="Zusatz">
-      <TextBox x:Name="RecipientAddressExtraBox" Text="{Binding RecipientAddressExtra}" PlaceholderText="z. B. Abteilung oder Stiege" />
+    <ui:FormField Label="{loc:T invoice.recipientForm.formField2.label}">
+      <TextBox x:Name="RecipientAddressExtraBox" Text="{Binding RecipientAddressExtra}" PlaceholderText="{loc:T invoice.recipientForm.recipientAddressExtraBox.placeholderText}" />
     </ui:FormField>
-    <ui:FormField Label="Straße und Nr." IsRequired="True" Error="{Binding RecipientStreetError}">
+    <ui:FormField Label="{loc:T invoice.recipientForm.formField3.label}" IsRequired="True" Error="{Binding RecipientStreetError}">
       <TextBox x:Name="RecipientStreetBox" Text="{Binding RecipientStreet}" />
     </ui:FormField>
     <Grid ColumnDefinitions="96,*" ColumnSpacing="12">
-      <ui:FormField Label="PLZ" IsRequired="True" Error="{Binding RecipientPostalCodeError}">
+      <ui:FormField Label="{loc:T invoice.recipientForm.formField4.label}" IsRequired="True" Error="{Binding RecipientPostalCodeError}">
         <TextBox x:Name="RecipientPostalCodeBox" Text="{Binding RecipientPostalCode}" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="Ort" IsRequired="True" Error="{Binding RecipientCityError}">
+      <ui:FormField Grid.Column="1" Label="{loc:T invoice.recipientForm.formField5.label}" IsRequired="True" Error="{Binding RecipientCityError}">
         <TextBox x:Name="RecipientCityBox" Text="{Binding RecipientCity}" />
       </ui:FormField>
     </Grid>
-    <ui:FormField Label="Land">
-      <TextBox x:Name="RecipientCountryBox" Text="{Binding RecipientCountry}" PlaceholderText="leer = Inland" />
+    <ui:FormField Label="{loc:T invoice.recipientForm.formField6.label}">
+      <TextBox x:Name="RecipientCountryBox" Text="{Binding RecipientCountry}" PlaceholderText="{loc:T invoice.recipientForm.recipientCountryBox.placeholderText}" />
     </ui:FormField>
-    <ui:FormField Label="UID-Nummer" Error="{Binding RecipientVatIdError}">
-      <TextBox x:Name="RecipientVatIdBox" Text="{Binding RecipientVatId}" PlaceholderText="z. B. ATU12345678" />
+    <ui:FormField Label="{loc:T invoice.recipientForm.formField7.label}" Error="{Binding RecipientVatIdError}">
+      <TextBox x:Name="RecipientVatIdBox" Text="{Binding RecipientVatId}" PlaceholderText="{loc:T invoice.recipientForm.recipientVatIdBox.placeholderText}" />
     </ui:FormField>
-    <Button x:Name="CheckVatIdButton" Content="UID prüfen" HorizontalAlignment="Left" Command="{Binding CheckVatIdCommand}"
-            ToolTip.Tip="Über VIES prüfen; eine gültige Abfrage wird als Nachweis an die Rechnung gehängt" />
+    <Button x:Name="CheckVatIdButton" Content="{loc:T invoice.recipientForm.checkVatIdButton.content}" HorizontalAlignment="Left" Command="{Binding CheckVatIdCommand}"
+            ToolTip.Tip="{loc:T invoice.recipientForm.checkVatIdButton.toolTip}" />
     <TextBlock Text="{Binding VatCheckText}" Classes="small" TextWrapping="Wrap"
                Classes.ok="{Binding VatCheckOk}" Classes.crit="{Binding VatCheckFailed}" />
     <CheckBox Content="{Binding RememberRecipientText}" IsChecked="{Binding RememberRecipient}" IsVisible="{Binding CanRememberRecipient}" />

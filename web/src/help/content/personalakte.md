@@ -13,9 +13,11 @@ In der Windows-App liegt die Personalakte im Bereich **Verwaltung** › **Team**
 
 Bei einer ausgeschiedenen Person bleibt die Akte lesbar. Die Akte ist auch als PDF speicherbar. Neue Einträge gibt es dann nicht mehr. Die Folgetermine der Person erinnern nicht.
 
+Anlegen und Ändern öffnen das Formular in einer Seitenleiste. **Verwerfen** schließt die Seitenleiste ohne zu speichern. Bei **Esc** oder Kreuz mit Eingaben fragt AISPA Studio „Änderungen speichern?“.
+
 ## Mitarbeitergespräch {#gespraech}
 
-**Gespräch anlegen** öffnet das Formular. Dort das Datum und die Notizen eintragen. Die **Art** ist Jahresgespräch, Feedback, Rückkehr oder Anlass. Unter **Teilnehmende** stehen die Namen. Jede Vereinbarung bekommt eine eigene Zeile mit dem Kästchen für erledigt.
+**Gespräch anlegen** öffnet das Formular in einer Seitenleiste. Der Hauptknopf heißt **Gespräch speichern**. Dort das Datum und die Notizen eintragen. Die **Art** ist Jahresgespräch, Feedback, Rückkehr oder Anlass. Unter **Teilnehmende** stehen die Namen. Jede Vereinbarung bekommt eine eigene Zeile mit dem Kästchen für erledigt.
 
 ### Folgetermin {#folgetermin}
 
@@ -23,11 +25,11 @@ Ab dem Tag des Folgetermins erinnert der Kalender Inhaber und Manager mit der Me
 
 ## Anmerkung {#anmerkung}
 
-**Anmerkung anlegen** hält fest, was die Leitung sich merken will, mit Datum und Text.
+**Anmerkung anlegen** hält fest, was die Leitung sich merken will, mit Datum und Text. Der Hauptknopf heißt **Anmerkung speichern**.
 
 ## Verwarnung {#verwarnung}
 
-**Verwarnung anlegen** verlangt Datum, Grund und wer sie ausgesprochen hat. **Schriftlich übergeben** anhaken, wenn die Person sie schriftlich bekommen hat.
+**Verwarnung anlegen** verlangt Datum, Grund und wer sie ausgesprochen hat. Der Hauptknopf heißt **Verwarnung speichern**. **Schriftlich übergeben** anhaken, wenn die Person sie schriftlich bekommen hat.
 
 ### Ablaufdatum {#ablaufdatum}
 

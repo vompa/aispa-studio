@@ -14,7 +14,7 @@ Der Bestellvorschlag rechnet, wie viel bis zur Höchstmenge fehlt. Dazu nimmt de
 
 1. In der Verwaltung **Lager** öffnen.
 2. Den Reiter **Bestellen** öffnen.
-3. Den **Bestellvorschlag** prüfen.
+3. Den **Bestellvorschlag** prüfen. Vor der Bezeichnung steht der Code des Materials, wenn es einen hat.
 4. Auf **Bestellung anlegen** klicken. Je Lieferant entsteht ein Entwurf.
 5. Bei Bedarf die Mengen ändern und auf **Mengen speichern** klicken.
    Eine Menge 0 nimmt die Position heraus.

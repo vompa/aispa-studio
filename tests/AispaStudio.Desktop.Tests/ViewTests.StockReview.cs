@@ -1,7 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -56,12 +55,12 @@ public sealed partial class ViewTests
         AssertHeaderAbovePlace(window, "TaskSellOffList");
         AssertHeaderAbovePlace(window, "TaskExpiredList");
         var expiringHeader = CardOf(Named<ItemsControl>(window, "TaskExpiringList")).GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("tablehead")).Select(t => t.Text);
-        Assert.Equal(["Material", "Charge", "Lagerort", "Ablauf", "Bestand"], expiringHeader);
+        Assert.Equal(["Code", "Material", "Charge", "Lagerort", "Ablauf", "Bestand"], expiringHeader);
 
         // Und die Anrede im Satz zu den abgelaufenen Chargen ist unpersönlich (texte.md T1)
         var texts = VisibleTexts(window);
         Assert.DoesNotContain(texts, t => t.Text!.Contains(" du ", StringComparison.Ordinal) || t.Text!.Contains("darfst", StringComparison.Ordinal));
-        Assert.Contains(texts, t => t.Text == "Diese Chargen nicht mehr verwenden. Nach der Entsorgung ausbuchen.");
+        Assert.Contains(texts, t => t.Text == UiText.T("stock.tasks.textBlock18.text"));
         return shell.AdminPage;
     }, StockApi());
 
@@ -122,7 +121,7 @@ public sealed partial class ViewTests
             return shell.AdminPage;
         }, StockApi());
 
-    /// <summary>Das erste Feld und die Knopfzeile: beide müssen nach dem Öffnen zugleich im Bild stehen.</summary>
+    /// <summary>Das erste Feld und der Knopf im Fuß: beide müssen nach dem Öffnen zugleich im Bild stehen.</summary>
     private static readonly string[] ItemFormEnds = ["ItemNameField", "CreateItemButton"];
 
     private static readonly string[] ItemFormFields =
@@ -131,25 +130,23 @@ public sealed partial class ViewTests
         "ItemPackUnitField", "ItemPackSizeField", "ItemCaseUnitField", "ItemPacksPerCaseField", "ItemDoseField", "ItemWarningField",
     ];
 
-    /// <summary>Nach dem Öffnen des Formulars liegt die Knopfzeile im sichtbaren Teil der Seite (masken.md R5); jeder Hilfetext unter einem Feld ist eine Zeile (R6).</summary>
+    /// <summary>Nach dem Öffnen des Formulars liegt der Knopf im sichtbaren Teil der Leiste (masken.md R5); jeder Hilfetext unter einem Feld ist eine Zeile (R6).</summary>
     private static async Task AssertItemFormButtonsVisible(Window window)
     {
         await ClickScrolled(window, "NewItemButton");
         await Pump(Settling);
-        var form = CardOf(Named<TextBox>(window, "ItemNameField"));
+        var form = Named<SidePanel>(window, "StockItemPanel");
         foreach (var field in form.GetVisualDescendants().OfType<FormField>().Where(f => !string.IsNullOrEmpty(f.Help)))
         {
             var help = field.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == field.Help);
             Assert.True(help.Bounds.Height <= 20, $"Der Hilfetext „{field.Help}“ ist {help.Bounds.Height} hoch");
         }
 
-        var scroll = Named<ScrollViewer>(window, "StockScroll");
         foreach (var name in ItemFormEnds)
         {
             var control = Named<Control>(window, name);
-            var top = control.TranslatePoint(default, scroll)!.Value.Y;
-            Assert.True(top >= 0 && top + control.Bounds.Height <= scroll.Viewport.Height + 0.5,
-                $"{name}: Oberkante {top}, Unterkante {top + control.Bounds.Height}, sichtbar bis {scroll.Viewport.Height}");
+            Assert.True(control.IsEffectivelyVisible && TopOf(window, control) >= TopOf(window, form) && BottomOf(window, control) <= BottomOf(window, form) + 0.5,
+                $"{name}: Oberkante {TopOf(window, control)}, Unterkante {BottomOf(window, control)}, Leiste von {TopOf(window, form)} bis {BottomOf(window, form)}");
         }
     }
 
@@ -161,7 +158,8 @@ public sealed partial class ViewTests
             await AssertItemFormButtonsVisible(window);
 
             var perRow = ItemFormFields.Select(n => Named<Control>(window, n)).GroupBy(c => Math.Round(TopOf(window, c))).Select(g => g.Count()).ToList();
-            Assert.True(perRow.Max() <= 3, $"Felder je Zeile: {string.Join(", ", perRow)}");
+            // In der Seitenleiste eine Spalte, Paare nur für zwei Kurzfelder (design.md 6, Punkt 3)
+            Assert.True(perRow.Max() <= 2, $"Felder je Zeile: {string.Join(", ", perRow)}");
             return shell.AdminPage;
         }, StockApi());
 

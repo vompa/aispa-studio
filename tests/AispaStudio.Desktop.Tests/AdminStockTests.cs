@@ -338,9 +338,51 @@ public sealed class AdminStockTests
         var sent = SentMovement(api);
         Assert.Equal((OilId, StockMovementKind.GoodsReceipt, 5.5m, (decimal?)11.9m, "L-2", new DateOnly(2027, 12, 31), MainId, (Guid?)null, (Guid?)null, "Lieferung"),
             (sent.ItemId, sent.Kind, sent.Quantity, sent.UnitCost, sent.Batch, sent.ExpiresOn, sent.StoragePlaceId, sent.TargetStoragePlaceId, sent.TargetLocationId, sent.Reason));
-        Assert.Equal("Gebucht", stock.Toast.Text);
+        Assert.Equal("Gebucht: 1 Flasche Massageöl, Hauptlager", stock.Toast.Text);
         Assert.Null(stock.Booking.SelectedItem);
         Assert.Equal("", stock.Booking.Amount);
+    }
+
+    [Fact]
+    public async Task Given_eine_Antwort_der_API_When_gebucht_Then_nennt_die_Meldung_Menge_Material_und_Lagerort_aus_den_gebuchten_Bewegungen()
+    {
+        var api = Api(two: true);
+        var stock = await Open(api);
+        async Task Booked(string expected, StockMovementKind kind, params StockMovementDto[] answer)
+        {
+            api.On($"POST {Route("/movements")}", answer.ToList());
+            await Chosen(stock, b =>
+            {
+                b.Kind = kind;
+                b.SelectedItem = b.Items.Single(i => i.Id == answer[0].ItemId);
+                b.SelectedPackage = b.PackageOptions.FirstOrDefault(p => p.Package.Level == StockPackageLevel.Pack) ?? b.SelectedPackage;
+                b.Amount = "3";
+                b.Reason = "Bruch";
+            });
+            Assert.True(await stock.Booking.BookMovementAsync());
+            Assert.Equal(expected, stock.Toast.Text);
+        }
+
+        static StockMovementDto AtShop(StockMovementDto movement) => movement with { StoragePlaceId = ShopId, StoragePlaceName = "Verkaufsregal" };
+
+        await Booked("Gebucht: 1.250 Flasche Massageöl, Hauptlager", StockMovementKind.GoodsReceipt, Movement(StockMovementKind.GoodsReceipt, 1250));
+
+        // In Packungen erfasst: genannt wird die gebuchte Menge in der Einheit des Materials
+        await Booked("Gebucht: 30 Stück Handtuch, Hauptlager", StockMovementKind.GoodsReceipt,
+            Movement(StockMovementKind.GoodsReceipt, 30) with { ItemId = TowelId, ItemName = "Handtuch" });
+
+        // Nachfüllen aus zwei Chargen: je Charge ein Paar, gemeldet wird die Summe
+        await Booked("Gebucht: 3 Flasche Massageöl, Hauptlager → Verkaufsregal", StockMovementKind.Refill,
+            Movement(StockMovementKind.Refill, -2), AtShop(Movement(StockMovementKind.Refill, 2)),
+            Movement(StockMovementKind.Refill, -1), AtShop(Movement(StockMovementKind.Refill, 1)));
+
+        // An einen anderen Standort: dessen Name, „Hauptlager“ allein wäre doppeldeutig
+        await Booked("Gebucht: 2,5 Flasche Massageöl, Hauptlager → Salzburg", StockMovementKind.Transfer,
+            Movement(StockMovementKind.Transfer, -2.5m), Movement(StockMovementKind.Transfer, 2.5m) with { LocationId = Salzburg.Id, StoragePlaceId = Guid.NewGuid() });
+
+        // Die Korrektur ist eine Differenz, kein neuer Bestand
+        await Booked("Gebucht: 2 Flasche Massageöl abgezogen, Hauptlager", StockMovementKind.Correction, Movement(StockMovementKind.Correction, -2));
+        await Booked("Gebucht: 3 Flasche Massageöl hinzugefügt, Verkaufsregal", StockMovementKind.Correction, AtShop(Movement(StockMovementKind.Correction, 3)));
     }
 
     [Fact]
@@ -513,6 +555,46 @@ public sealed class AdminStockTests
         Assert.Equal("3 Flasche Massageöl ausgebucht", stock.Toast.Text);
     }
 
+    private static StockBatchDto SoonBatch(int day, string? batch) =>
+        new(OilId, "Massageöl", "Flasche", batch, new DateOnly(2027, 3, day), 3, new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero), false, true, MainId, "Hauptlager");
+
+    [Fact]
+    public async Task Given_zwei_ablaufende_Chargen_When_Zu_tun_aufgebaut_Then_steht_jede_Charge_in_einer_eigenen_Zeile()
+    {
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 3, 1), 14, [SoonBatch(10, "L-1"), SoonBatch(5, "L-2")]));
+
+        var stock = await Open(api);
+
+        var item = Assert.Single(stock.Todo.Items, i => i.Title == "2 Chargen laufen bald ab");
+        Assert.Equal(["Massageöl, Charge L-2, 5.3.2027, Hauptlager", "Massageöl, Charge L-1, 10.3.2027, Hauptlager"], item.Lines);
+    }
+
+    [Fact]
+    public async Task Given_sechs_ablaufende_Chargen_When_Zu_tun_aufgebaut_Then_fuenf_Zeilen_und_und_1_weitere()
+    {
+        var batches = Enumerable.Range(1, 6).Select(d => SoonBatch(d, $"L-{d}")).ToList();
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 2, 28), 14, batches));
+
+        var stock = await Open(api);
+
+        var item = Assert.Single(stock.Todo.Items, i => i.Title == "6 Chargen laufen bald ab");
+        Assert.Equal(6, item.Lines.Count);
+        Assert.Equal("Massageöl, Charge L-5, 5.3.2027, Hauptlager", item.Lines[4]);
+        Assert.Equal("und 1 weitere", item.Lines[5]);
+    }
+
+    [Fact]
+    public async Task Given_ohne_Verwaltungsrecht_When_die_Kachel_Chargen_laufen_ab_gebaut_wird_Then_hat_sie_einen_Befehl()
+    {
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 3, 1), 14, [SoonBatch(10, "L-1")]));
+
+        var stock = await Open(api, user: WithRights(AccessRight.Book));
+
+        var tile = Assert.Single(stock.Todo.Stats, s => s.Label == "Chargen laufen ab");
+        Assert.True(tile.HasCommand);
+        Assert.False(stock.CanManage);
+    }
+
     // ── Bewegungen ──
 
     [Fact]
@@ -550,7 +632,8 @@ public sealed class AdminStockTests
     public async Task Given_Bewegungen_mehrerer_Lagerorte_When_ein_Lagerort_gefiltert_wird_Then_nur_dessen_Bewegungen()
     {
         var shopMove = Movement(StockMovementKind.Refill, 1) with { StoragePlaceId = ShopId, StoragePlaceName = "Verkaufsregal" };
-        var api = Api(movements: [Movement(StockMovementKind.GoodsReceipt, 12), shopMove]);
+        var api = Api(movements: [Movement(StockMovementKind.GoodsReceipt, 12), shopMove])
+            .On($"GET {Route($"/movements?from=2027-01-30&until=2027-03-01&storagePlaceId={ShopId}")}", new List<StockMovementDto> { shopMove });
         var stock = await Open(api);
         await stock.Movements.LoadAsync();
 
@@ -558,6 +641,18 @@ public sealed class AdminStockTests
         await Task.Delay(50, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Nachfüllen"], stock.Movements.Rows.Select(r => r.KindText));
+    }
+
+    [Fact]
+    public async Task Given_mehr_als_1000_Bewegungen_When_geladen_Then_nennt_die_Liste_die_Gesamtzahl()
+    {
+        var api = Api(movements: [.. Enumerable.Range(0, 1000).Select(_ => Movement(StockMovementKind.Refill, 1))])
+            .On($"GET {Route("/movements/count?from=2027-01-30&until=2027-03-01")}", new ListCountDto(1234));
+        var stock = await Open(api);
+
+        await stock.Movements.LoadAsync();
+
+        Assert.Equal("1.000 von 1.234 Bewegungen. Zeitraum enger wählen.", stock.Movements.TruncatedHint);
     }
 
     // ── Inventur ──

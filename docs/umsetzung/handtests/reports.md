@@ -118,7 +118,7 @@ Start: ohne Claude-Schlüssel nur Schritt 26; Schritte 27 bis 40 mit eingetragen
 
 26. Ohne Claude-Schlüssel auf **Mit KI auswerten** zeigen.
 Expected: Der Knopf mit der Pille „KI“ ist gesperrt; der Tooltip sagt „Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.“. Daneben führt das Fragezeichen zur Hilfe „Bericht mit KI auswerten“.
-Quelle: #133.1 (T-096) · Stand: nicht bestanden: Erwartung überholt? Knopf „Mit KI auswerten“ mit Pille „KI“ ist gesperrt, ein Tooltip erschien über die Computersteuerung nicht; das Fragezeichen daneben öffnet die Hilfe „Kennzahlen im Management ansehen“, nicht „Bericht mit KI auswerten“
+Quelle: #133.1 (T-096) · Stand: nicht bestanden: am gesperrten „Mit KI auswerten“ erschien kein Hinweis (08.12.2026)
 
 27. Das Management mit einem Zeitraum ab sieben Tagen öffnen und den KI-Kommentar abwarten.
 Expected: Zuerst „Die KI kommentiert den Zeitraum …“, nach ein paar Sekunden drei bis fünf Sätze mit der Pille „KI“ und dem Hinweis „Maßgeblich sind die Zahlen selbst.“; jede Zahl darin steht auch in den Kennzahlen, der Kommentar nennt keine Gästenamen.
@@ -190,7 +190,7 @@ Quelle: #127.6 (T-092), #128.6 (T-093), #132.2 (T-095) · Stand: Sonderumgebung:
 
 43. **Als PDF speichern** wählen und das PDF öffnen.
 Expected: `Management-Bericht-<Standort>-<von>-bis-<bis>.pdf` auf A4 hoch; Titel, Zeitraum, Alarme, Kennzahlen in vier Gruppen; der Verlauf folgt ohne leere halbe Seite direkt auf die Kennzahlen; Auslastung als graue Balken (100 % = ganze Breite); „Seite n von m“ im Fuß.
-Quelle: #132.3 (T-095) · Stand: Sonderumgebung: Windows-Speicherdialog, PDF-Betrachter
+Quelle: #132.3 (T-095) · Stand: nicht bestanden: „Das fällt auf“ steht am Ende des PDF statt nach Titel und Zeitraum (08.12.2026)
 
 44. **Drucken …** wählen, im Windows-Druckdialog abbrechen.
 Expected: Der Druckdialog öffnet sich mit dem Bericht; nach dem Abbrechen wird nichts gedruckt und kein Fehler gezeigt.
@@ -275,4 +275,4 @@ Quelle: #132.10 (T-095) · Stand: Sonderumgebung: Rollenwechsel
 - #010 alle Schritte (T-025): abgeschlossen ☑
 - #019 alle Schritte (T-038): abgeschlossen ☑
 
-Result: ☐
+Result: ☒ (08.12.2026: Schritte 26 und 43 nicht bestanden)

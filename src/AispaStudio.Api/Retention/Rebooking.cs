@@ -5,6 +5,7 @@ using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.MailIntake.Assistant;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Reminders;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -142,6 +143,7 @@ internal sealed class RebookPlanner(AispaDbContext db, IMessageBus bus)
         var completed = await db.Appointments.AsNoTracking()
             .Where(a => a.Status == AppointmentStatus.Completed && a.End > since && a.End <= now
                 && customerIds.Contains(a.CustomerId) && treatmentIds.Contains(a.TreatmentId))
+            .OwnVisits()
             .Select(a => new { a.Id, a.CustomerId, a.TreatmentId, a.End })
             .ToListAsync(ct);
         var due = completed

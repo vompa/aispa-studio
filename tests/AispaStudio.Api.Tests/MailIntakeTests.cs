@@ -1,9 +1,12 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Data;
 using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.MailIntake.Assistant;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -43,6 +46,43 @@ public sealed partial class MailIntakeTests(ApiFixture fixture)
         Assert.Contains("eingetragen", mail.ReplyBody, StringComparison.Ordinal);
         Assert.Contains("10:00", mail.ReplyBody, StringComparison.Ordinal);
         Assert.Contains("KI-Assistent", mail.AiDisclosure, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Offene_Nachricht_bleibt_im_Posteingang_auch_hinter_ueber_100_erledigten()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var start = DateTimeOffset.UtcNow.AddDays(-30);
+        InboundMail Stored(InboundMailStatus status, DateTimeOffset receivedAt) => new()
+        {
+            MessageId = $"m-{Guid.NewGuid():N}",
+            From = "gast@example.at",
+            To = "spa@example.at",
+            Subject = "Termin",
+            Body = "Bitte melden",
+            ReceivedAt = receivedAt,
+            Status = status,
+        };
+        var open = new[] { InboundMailStatus.Failed, InboundMailStatus.Proposed, InboundMailStatus.NeedsReview }
+            .Select((status, i) => Stored(status, start.AddMinutes(i))).ToList();
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            db.InboundMails.AddRange(open);
+            db.InboundMails.AddRange(Enumerable.Range(0, 101).Select(i => Stored(InboundMailStatus.Booked, start.AddDays(1).AddMinutes(i))));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var all = await spa.GetAsync<List<InboundMailSummary>>("/api/inbox", Ct);
+        var review = await spa.GetAsync<List<InboundMailSummary>>("/api/inbox?status=NeedsReview", Ct);
+        var booked = await spa.GetAsync<List<InboundMailSummary>>("/api/inbox?status=Booked", Ct);
+
+        Assert.Equal(103, all.Count);
+        Assert.Equal(open.Select(m => m.Id).Reverse(), all.TakeLast(3).Select(m => m.Id));
+        Assert.Equal(all.OrderByDescending(m => m.ReceivedAt).Select(m => m.Id), all.Select(m => m.Id));
+        Assert.Equal(open[2].Id, Assert.Single(review).Id);
+        Assert.Equal(100, booked.Count);
     }
 
     [Fact]

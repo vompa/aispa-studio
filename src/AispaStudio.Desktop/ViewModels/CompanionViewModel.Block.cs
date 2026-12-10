@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,7 +20,7 @@ public sealed partial class CompanionViewModel
     public AssistantTable? BlockTable => Block?.Table is { Rows.Count: > 0 } table ? table : null;
 
     /// <summary>„Quelle: Öffnungszeiten des Standorts Wien“; ohne Quelle (nichts gefunden, keine Berechtigung) leer.</summary>
-    public string? SourceText => Block is { Source: { Length: > 0 } source } ? $"Quelle: {source}" : null;
+    public string? SourceText => Block is { Source: { Length: > 0 } source } ? T(TextKeys.Keys.Companion.Block.Source, new { source }) : null;
 
     public string? LinkLabel => Block?.Link?.Label;
 
@@ -37,18 +38,20 @@ public sealed partial class CompanionViewModel
     public bool HasBlockActions => HasBlockLink || HasCopy;
 
     /// <summary>Begründung für „Warum diese Antwort?“ mit der Quelle; ohne Block der feste Text des Assistenten.</summary>
-    public string WhyText => Block is { } block ? AiLabels.WhyBlock(block.Kind is AssistantBlockKind.Answer or AssistantBlockKind.NotFound ? block.Source : null) : AiLabels.WhyAssistant;
+    public string WhyText => Block is { } block
+        ? AiLabels.WhyBlock(block.Kind is AssistantBlockKind.Answer or AssistantBlockKind.NotFound ? block.Source : null, Translator)
+        : T(TextKeys.Keys.Ai.Label.WhyAssistant);
 
-    public string WhyTitle => Block is null ? AiLabels.WhyTitle : AiLabels.WhyAnswerTitle;
+    public string WhyTitle => T(Block is null ? TextKeys.Keys.Ai.Label.WhyTitle : TextKeys.Keys.Ai.Label.WhyAnswerTitle);
 
     /// <summary>„Kopiert.“ nach dem Kopieren; die Ansicht legt den Text in die Zwischenablage und meldet es hier.</summary>
     [ObservableProperty]
     public partial string? CopiedText { get; private set; }
 
-    public void MarkCopied() => CopiedText = "Kopiert.";
+    public void MarkCopied() => CopiedText = T(TextKeys.Keys.Common.Copy.Done);
 
     /// <summary>Angaben, die dem Spa fehlen, obwohl die Antwort möglich war („Unvollständig“, mit Verweis auf das Feld oder dem Hinweis „Nur Leitung“).</summary>
-    public IReadOnlyList<CompanionGap> Gaps => Block?.Incomplete?.Select(CompanionGap.Of).ToList() ?? [];
+    public IReadOnlyList<CompanionGap> Gaps => Block?.Incomplete?.Select(gap => CompanionGap.Of(gap, Translator)).ToList() ?? [];
 
     public bool HasGaps => Gaps.Count > 0;
 
@@ -65,7 +68,7 @@ public sealed partial class CompanionViewModel
     {
         if (_awaitingSave && Asked is not null)
         {
-            SavedNotice = "Daten gespeichert. Frage wiederholen?";
+            SavedNotice = T(TextKeys.Keys.Companion.View.SavedNotice);
         }
     }
 

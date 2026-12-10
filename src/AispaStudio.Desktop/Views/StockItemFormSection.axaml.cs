@@ -1,19 +1,21 @@
-using Avalonia.Controls;
+using Avalonia;
 
 namespace AispaStudio.Desktop.Views;
 
-/// <summary>Material anlegen im Lager (R05 Slice 101).</summary>
+/// <summary>Leiste „Material anlegen“ bzw. „Material ändern“ im Lager (R05 Slice 101, T-212).</summary>
 public partial class StockItemFormSection : FocusRequestView
 {
-    public StockItemFormSection() => InitializeComponent();
-
-    /// <summary>
-    /// Das Formular steht unter der Liste im Seitentext: Nach „Material anlegen“ und „Ändern“ rollt die Seite zum Feld, die Knopfzeile am Ende würde darunter liegen
-    /// (masken.md, R5). Deshalb folgt ihr die Knopfzeile ins Bild.
-    /// </summary>
-    protected override void Reveal(Control control)
+    public StockItemFormSection()
     {
-        base.Reveal(control);
-        this.FindControl<Control>("CreateItemButton")?.BringIntoView();
+        InitializeComponent();
+        // Nach dem Einhängen kann das Modell noch folgen; die Grundlage hat dann schon zugehört.
+        DataContextChanged += (_, _) => FocusRequested();
+    }
+
+    /// <summary>Der Inhalt der Seitenleiste entsteht erst beim ersten Öffnen: ein schon verlangtes Feld gilt dann noch.</summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        FocusRequested();
     }
 }

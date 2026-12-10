@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -10,11 +11,18 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Abstand der Wiederholung in der Auswahl.</summary>
 public sealed record SeriesIntervalOption(int Weeks, string Label)
 {
+    public static IReadOnlyList<SeriesIntervalOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [.. Enumerable.Range(1, 8).Select(w => new SeriesIntervalOption(w, text.Translate(TextKeys.Keys.Appointment.Series.EveryWeeks, new { count = w })))];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Ein Termin der Serien-Vorschau; Konflikte sind zunächst abgewählt.</summary>
-public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, TimeZoneInfo zone) : ObservableObject
+public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, TimeZoneInfo zone, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(StateText))
 {
     public SeriesOccurrence Occurrence { get; } = occurrence;
 
@@ -33,11 +41,11 @@ public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, Time
     {
         Occurrence.State switch
         {
-            SeriesOccurrenceState.Free => "frei",
-            SeriesOccurrenceState.OtherTime => "andere Uhrzeit",
-            SeriesOccurrenceState.OtherEmployee => "andere Person",
-            SeriesOccurrenceState.OtherTimeAndEmployee => "andere Uhrzeit und Person",
-            _ => "nichts frei",
+            SeriesOccurrenceState.Free => T(TextKeys.Keys.Appointment.Series.State.Free),
+            SeriesOccurrenceState.OtherTime => T(TextKeys.Keys.Appointment.Series.State.OtherTime),
+            SeriesOccurrenceState.OtherEmployee => T(TextKeys.Keys.Appointment.Series.State.OtherEmployee),
+            SeriesOccurrenceState.OtherTimeAndEmployee => T(TextKeys.Keys.Appointment.Series.State.OtherTimeAndEmployee),
+            _ => T(TextKeys.Keys.Appointment.Series.State.NothingFree),
         },
         Occurrence.State == SeriesOccurrenceState.Free ? null : Occurrence.Problem,
     }.Where(p => p is not null));
@@ -49,19 +57,31 @@ public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, Time
 // ---------- Wiederholen: Serie ab diesem Termin, Vorschau mit Konflikten, ab hier stornieren ----------
 public partial class AppointmentViewModel
 {
-    public static IReadOnlyList<SeriesIntervalOption> Intervals { get; } =
-        [.. Enumerable.Range(1, 8).Select(w => new SeriesIntervalOption(w, w == 1 ? "jede Woche" : $"alle {w} Wochen"))];
+    private IReadOnlyList<SeriesIntervalOption>? _intervals;
+
+    public IReadOnlyList<SeriesIntervalOption> Intervals => CachedChoices(ref _intervals, SeriesIntervalOption.For);
+
+    private void RenewIntervals()
+    {
+        var chosen = PositionOf(_intervals, SeriesInterval, DefaultInterval);
+        _intervals = null;
+        OnPropertyChanged(nameof(Intervals));
+        SeriesInterval = Intervals[chosen];
+    }
+
+    /// <summary>Vorgabe des Abstands: alle vier Wochen.</summary>
+    private const int DefaultInterval = 3;
 
     public bool IsSeries => Appointment.SeriesId is not null;
 
-    public string? SeriesText => Series is { } s ? DayLayout.SeriesText(s, Appointment.Start, Zone) : null;
+    public string? SeriesText => Series is { } s ? DayLayout.SeriesText(s, Appointment.Start, Zone, Translator) : null;
 
     public bool CanRepeat => MayBook && SeriesChanged is not null && !IsSeries && !IsGroup
         && Appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn or AppointmentStatus.Completed;
 
     public bool CanCancelFollowing => IsSeries && CanCancel && SeriesChanged is not null;
 
-    public string CancelOneText => IsSeries ? "Nur diesen stornieren" : "Stornieren";
+    public string CancelOneText => IsSeries ? T(TextKeys.Keys.Appointment.View.CancelOneText) : T(TextKeys.Keys.Common.Action.CancelBooking);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowRepeat), nameof(IsEditingCard))]
@@ -69,9 +89,17 @@ public partial class AppointmentViewModel
 
     public bool ShowRepeat => CanRepeat && !IsEditingSeries;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SeriesRuleHint))]
-    public partial SeriesIntervalOption SeriesInterval { get; set; } = Intervals[3];
+    public SeriesIntervalOption SeriesInterval
+    {
+        get;
+        set
+        {
+            if (SetChoice(ref field, value))
+            {
+                OnPropertyChanged(nameof(SeriesRuleHint));
+            }
+        }
+    } = SeriesIntervalOption.For(translator)[DefaultInterval];
 
     /// <summary>„N Wochen nach dem letzten Besuch“ statt fester Wochentag.</summary>
     [ObservableProperty]
@@ -96,8 +124,8 @@ public partial class AppointmentViewModel
     public partial string SeriesUntil { get; set; } = "";
 
     public string SeriesRuleHint => AfterLastVisit
-        ? $"Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {SeriesInterval.Weeks} {(SeriesInterval.Weeks == 1 ? "Woche" : "Wochen")} danach."
-        : $"Jeden {DayLayout.Local(Appointment.Start, Zone).ToString("dddd", CultureInfo.GetCultureInfo("de-AT"))} um {DayLayout.Local(Appointment.Start, Zone):HH:mm}, alle Termine werden gleich gebucht.";
+        ? T(TextKeys.Keys.Appointment.Series.NextOnly, new { count = SeriesInterval.Weeks })
+        : T(TextKeys.Keys.Appointment.Series.Weekly, new { weekday = DayLayout.Local(Appointment.Start, Zone).ToString("dddd", CultureInfo.GetCultureInfo("de-AT")), time = $"{DayLayout.Local(Appointment.Start, Zone):HH:mm}" });
 
     public ObservableCollection<SeriesRowViewModel> SeriesRows { get; } = [];
 
@@ -108,7 +136,7 @@ public partial class AppointmentViewModel
         get
         {
             var count = SeriesRows.Count(r => r.Take);
-            return count == 1 ? "1 Termin buchen" : $"{count} Termine buchen";
+            return T(TextKeys.Keys.Appointment.Series.Create, new { count });
         }
     }
 
@@ -143,7 +171,7 @@ public partial class AppointmentViewModel
         {
             if (!int.TryParse(SeriesCount.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n is < 1 or > 52)
             {
-                Error = "Bitte eine Anzahl zwischen 1 und 52 eingeben.";
+                Error = T(TextKeys.Keys.Appointment.View.Error2);
                 return null;
             }
 
@@ -151,7 +179,7 @@ public partial class AppointmentViewModel
         }
         else
         {
-            var (endDate, dateError) = DateInputParser.ParseRequired(SeriesUntil, LocalToday);
+            var (endDate, dateError) = DateInputParser.ParseRequired(SeriesUntil, LocalToday, translator: Translator);
             if (endDate is not { } d)
             {
                 Error = dateError;
@@ -188,14 +216,14 @@ public partial class AppointmentViewModel
         SeriesRows.Clear();
         foreach (var occurrence in result.Value)
         {
-            var row = new SeriesRowViewModel(occurrence, Zone);
+            var row = new SeriesRowViewModel(occurrence, Zone, Translator);
             row.PropertyChanged += OnRowChanged;
             SeriesRows.Add(row);
         }
 
         if (SeriesRows.Count == 0)
         {
-            Error = "Bis zum Enddatum kommt kein weiterer Termin dazu.";
+            Error = T(TextKeys.Keys.Appointment.View.Error3);
         }
 
         OnSeriesRowsChanged();
@@ -219,7 +247,7 @@ public partial class AppointmentViewModel
 
         if (!SeriesRows.Any(r => r.Take))
         {
-            Error = "Es ist kein Termin angekreuzt. Kreuze mindestens einen Termin der Vorschau an; sie entsteht mit „Termine prüfen“.";
+            Error = T(TextKeys.Keys.Appointment.View.Error4);
             FocusRequested?.Invoke(HasSeriesRows ? SeriesTakeBox : PreviewSeriesButton);
             return;
         }

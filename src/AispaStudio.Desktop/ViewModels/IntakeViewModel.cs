@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,12 +14,33 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Art des Postfachs in der Auswahl.</summary>
 public sealed record MailboxKindOption(MailboxKind Value, string Label)
 {
+    public static IReadOnlyList<MailboxKindOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(MailboxKind.Imap, text.Translate(TextKeys.Keys.Intake.MailboxKind.Imap)),
+            new(MailboxKind.Graph, "Microsoft 365"),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Verschlüsselung der Verbindung in der Auswahl.</summary>
 public sealed record SecurityOption(MailboxSecurity Value, string Label)
 {
+    public static IReadOnlyList<SecurityOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(MailboxSecurity.SslOnConnect, "SSL/TLS"),
+            new(MailboxSecurity.StartTls, "STARTTLS"),
+            new(MailboxSecurity.None, text.Translate(TextKeys.Keys.Intake.Security.None)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -27,9 +49,8 @@ public sealed record SecurityOption(MailboxSecurity Value, string Label)
 /// „Jetzt prüfen“, „Postfach entfernen“, die Nummern des Spas (nur lesend, der Betreiber vergibt sie) und darunter die Absenderregeln (<see cref="SenderRules"/>, eigene Speicherebene).
 /// Das Passwort bzw. Client-Geheimnis wird nur geschrieben, nie angezeigt; leer heißt „unverändert“.
 /// </summary>
-public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
+public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 {
-    private const string SecretKept = "Gespeichert. Leer lassen, um es zu behalten.";
     private const int CheckAttempts = 20;
 
     private static readonly string[] Inputs =
@@ -48,29 +69,26 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     private string? _savedSignature;
     private bool _applying;
 
-    public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null)
+    public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(SecretLabel), nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText), nameof(SecretHelp))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
         _zone = zone;
         _checkInterval = checkInterval ?? TimeSpan.FromMilliseconds(750);
-        SenderRules = new SenderRulesViewModel(api, AskAsync);
+        SenderRules = new SenderRulesViewModel(api, AskAsync, Translator);
+        MailboxKinds = MailboxKindOption.For(Translator);
+        SecurityOptions = SecurityOption.For(Translator);
         Kind = MailboxKinds[0];
         Security = SecurityOptions[0];
         SmtpSecurity = SecurityOptions[1];
     }
 
-    public string Title => "Postfach & Nummern";
+    public string Title => T(TextKeys.Keys.Intake.View.Title);
 
-    public static IReadOnlyList<MailboxKindOption> MailboxKinds { get; } =
-        [new(MailboxKind.Imap, "IMAP (z. B. beim Hoster)"), new(MailboxKind.Graph, "Microsoft 365")];
+    public IReadOnlyList<MailboxKindOption> MailboxKinds { get; }
 
-    public static IReadOnlyList<SecurityOption> SecurityOptions { get; } =
-    [
-        new(MailboxSecurity.SslOnConnect, "SSL/TLS"),
-        new(MailboxSecurity.StartTls, "STARTTLS"),
-        new(MailboxSecurity.None, "Keine (nur Test)"),
-    ];
+    public IReadOnlyList<SecurityOption> SecurityOptions { get; }
 
     public SenderRulesViewModel SenderRules { get; }
 
@@ -154,28 +172,28 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
 
     public bool IsGraph => !IsImap;
 
-    public string SecretLabel => IsImap ? "Passwort" : "Client-Geheimnis";
+    public string SecretLabel => IsImap ? T(TextKeys.Keys.Intake.Secret.Password) : T(TextKeys.Keys.Intake.Secret.ClientSecret);
 
     /// <summary>Hilfetext unter dem Feld (kein Platzhalter, design.md 5.2): ein gespeichertes Geheimnis gilt nur für dieselbe Art.</summary>
-    public string SecretHelp => _box is { HasSecret: true } box && box.Kind == Kind.Value ? SecretKept : "";
+    public string SecretHelp => _box is { HasSecret: true } box && box.Kind == Kind.Value ? T(TextKeys.Keys.Intake.View.SecretKept) : "";
 
     public bool ShowSmtp => SendReplies && IsImap;
 
     public bool ShowSentFolder => ShowSmtp && SaveSentCopy;
 
     public string RepliesHint => !SendReplies
-        ? "Sonst gehen sie über den gemeinsamen Versand, mit dem Namen des Spas als Absender. Antworten der Gäste kommen trotzdem in dieses Postfach."
+        ? T(TextKeys.Keys.Intake.View.RepliesHint)
         : IsImap
-            ? "Gesendet wird über den SMTP-Server des Postfachs, mit demselben Benutzer und Passwort."
-            : "Die App in Microsoft 365 braucht dafür zusätzlich die Berechtigung Mail.Send. Gesendete Mails liegen dann unter „Gesendete Elemente“.";
+            ? T(TextKeys.Keys.Intake.View.RepliesHint2)
+            : T(TextKeys.Keys.Intake.View.RepliesHint3);
 
     /// <summary>Stand des letzten Abrufs über den Feldern; ohne gespeichertes Postfach gibt es ihn nicht.</summary>
     public string? StatusLine => _box switch
     {
         null => null,
-        { LastError: { Length: > 0 } error } => $"Letzter Abruf fehlgeschlagen: {error}",
-        { LastCheckedAt: { } at } => $"Zuletzt abgerufen {TimeZoneInfo.ConvertTime(at, _zone).ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture)}.",
-        _ => "Noch nicht abgerufen.",
+        { LastError: { Length: > 0 } error } => T(TextKeys.Keys.Intake.View.StatusLine, new { error }),
+        { LastCheckedAt: { } at } => T(TextKeys.Keys.Intake.View.LastChecked, new { time = TimeZoneInfo.ConvertTime(at, _zone).ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture) }),
+        _ => T(TextKeys.Keys.Intake.View.StatusLine2),
     };
 
     public bool HasStatusLine => StatusLine is not null;
@@ -186,14 +204,14 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     /// Stand des letzten Versands, nur wenn es etwas zu sagen gibt. Fehlt nur die Ablage unter „Gesendet“, ist die Mail trotzdem angekommen; der Server sagt das im Text selbst.
     /// </summary>
     public string? SendNotice => _box is { LastSendError: { Length: > 0 } error }
-        ? SoftSendNotice.IsMatch(error) ? error : $"Letzter Versand fehlgeschlagen: {error}"
+        ? SoftSendNotice.IsMatch(error) ? error : T(TextKeys.Keys.Intake.View.SendNotice, new { error })
         : null;
 
     public bool HasSendNotice => SendNotice is not null;
 
     public bool HasRoutes => Routes.Count > 0;
 
-    public string CheckText => IsChecking ? "Prüfe …" : "Jetzt prüfen";
+    public string CheckText => IsChecking ? T(TextKeys.Keys.Intake.View.CheckText) : T(TextKeys.Keys.Intake.View.CheckText2);
 
     /// <summary>Prüfen geht nur mit einem gespeicherten, eingeschalteten Postfach.</summary>
     public bool CanCheck => _box is { Enabled: true } && !IsChecking;
@@ -227,7 +245,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         var routes = box.Ok ? await _api.GetAsync<List<IntakeRouteDto>>("api/intake/routes").ConfigureAwait(true) : null;
         if (!box.Ok || routes is not { Ok: true })
         {
-            LoadError = box.Error ?? routes?.Error ?? "Das Postfach wurde nicht geladen.";
+            LoadError = box.Error ?? routes?.Error ?? T(TextKeys.Keys.Intake.View.LoadError);
             return;
         }
 
@@ -264,12 +282,12 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Das Postfach wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Intake.View.Error);
             return false;
         }
 
         ApplyBox(saved);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -291,7 +309,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         if (!started.Ok)
         {
             IsChecking = false;
-            Notify("Prüfen geht nur mit einem eingeschalteten Postfach.", InfoBarSeverity.Warning);
+            Notify(T(TextKeys.Keys.Intake.View.NotifyText), InfoBarSeverity.Warning);
             return;
         }
 
@@ -305,20 +323,20 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
                 IsChecking = false;
                 RefreshStatus();
                 var failed = !string.IsNullOrEmpty(data.LastError) || !string.IsNullOrEmpty(data.LastSendError);
-                Notify(failed ? "Geprüft, siehe Fehler oben." : "Geprüft: das Postfach antwortet.", failed ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
+                Notify(failed ? T(TextKeys.Keys.Intake.View.NotifyText2) : T(TextKeys.Keys.Intake.View.NotifyText3), failed ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
                 return;
             }
         }
 
         IsChecking = false;
-        Notify("Noch kein Ergebnis. Der Stand oben aktualisiert sich beim nächsten Öffnen.", InfoBarSeverity.Info);
+        Notify(T(TextKeys.Keys.Intake.View.NotifyText4), InfoBarSeverity.Info);
     }
 
     [RelayCommand]
     private async Task RemoveAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Postfach entfernen?",
-            $"Das Postfach wird nicht mehr abgerufen, das gespeicherte {SecretLabel} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Intake.View.Text),
+            T(TextKeys.Keys.Intake.View.Text2, new { secretLabel = SecretLabel }), T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -327,13 +345,13 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         var result = await _api.DeleteAsync<object>("api/intake/mailbox").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Das Postfach wurde nicht entfernt.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Intake.View.NotifyText5), InfoBarSeverity.Error);
             return;
         }
 
         ApplyBox(null);
         Error = null;
-        Notify("Postfach entfernt.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Intake.View.NotifyText6), InfoBarSeverity.Success);
     }
 
     [RelayCommand]
@@ -438,12 +456,12 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
 
     private static int Whole(decimal? value) => (int)(value ?? 0);
 
-    private static string ChannelLabel(BookingChannel channel) => channel switch
+    private string ChannelLabel(BookingChannel channel) => channel switch
     {
-        BookingChannel.Email => "Mail",
+        BookingChannel.Email => T(TextKeys.Keys.Common.Channel.Mail),
         BookingChannel.Sms => "SMS",
         BookingChannel.WhatsApp => "WhatsApp",
-        BookingChannel.Phone => "Telefon",
+        BookingChannel.Phone => T(TextKeys.Keys.Common.Channel.Phone),
         _ => channel.ToString(),
     };
 }

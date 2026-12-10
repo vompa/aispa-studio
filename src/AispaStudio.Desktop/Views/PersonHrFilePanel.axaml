@@ -1,0 +1,70 @@
+<views:CardFormView xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+                    xmlns:ui="using:AispaStudio.Desktop.Controls"
+                    xmlns:views="using:AispaStudio.Desktop.Views"
+                    xmlns:loc="using:AispaStudio.Desktop.Localization"
+                    x:Class="AispaStudio.Desktop.Views.PersonHrFilePanel"
+                    x:DataType="vm:PersonHrFileViewModel">
+  <!--
+    Eintrag der Personalakte: Mitarbeitergespräch, Anmerkung oder Verwarnung anlegen und ändern.
+    Inhalt der Seitenleiste in TeamView (T-212): Überschrift, Hilfe und Kreuz stehen im Kopf der Leiste; die Felder rollen, Fehler und die Knopfleiste stehen fest im Fuß.
+  -->
+  <Grid x:Name="HrForm" RowDefinitions="*,Auto">
+    <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Margin="20,12,20,16">
+        <ui:FormField Label="{loc:T person.hrFile.formField.label}" IsRequired="True" Error="{Binding DateError}">
+          <ui:DateField x:Name="HrDateField" Value="{Binding Date}" />
+        </ui:FormField>
+        <ui:FormField Label="{loc:T person.hrFile.formField2.label}" IsVisible="{Binding IsConversation}">
+          <ComboBox x:Name="HrConversationKindField" ItemsSource="{Binding ConversationKinds}" SelectedItem="{Binding SelectedConversation}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.hrFile.hrConversationKindField.automationName}" />
+        </ui:FormField>
+        <ui:FormField Label="{loc:T person.hrFile.formField3.label}" IsVisible="{Binding IsConversation}">
+          <TextBox x:Name="HrParticipantsField" Text="{Binding Participants}" MaxLength="200" />
+        </ui:FormField>
+        <ui:FormField Label="{Binding TextLabel}" IsRequired="True" Error="{Binding TextError}">
+          <TextBox x:Name="HrTextField" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxLength="4000" />
+        </ui:FormField>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsConversation}">
+          <TextBlock Text="{loc:T person.hrFile.textBlock3.text}" Classes="label" />
+          <ItemsControl x:Name="HrAgreements" ItemsSource="{Binding Agreements}" AutomationProperties.Name="{loc:T person.hrFile.hrAgreements.automationName}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HrAgreementRow">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                  <CheckBox IsChecked="{Binding IsDone}" AutomationProperties.Name="{loc:T person.hrFile.checkBox.automationName}" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding Text}" MaxLength="300" AutomationProperties.Name="{loc:T person.hrFile.textBox.automationName}" />
+                  <Button Grid.Column="2" Content="{loc:T person.hrFile.button.content}" Command="{Binding RemoveCommand}" MinWidth="0" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="HrAddAgreementButton" Content="{loc:T person.hrFile.hrAddAgreementButton.content}" Command="{Binding AddAgreementCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <ui:FormField Label="{loc:T person.hrFile.formField4.label}" IsVisible="{Binding IsConversation}" Help="{loc:T person.hrFile.formField.help}">
+          <ui:DateField x:Name="HrFollowUpField" Value="{Binding FollowUpOn}" />
+        </ui:FormField>
+        <CheckBox x:Name="HrFollowUpDoneField" Content="{loc:T person.hrFile.hrFollowUpDoneField.content}" IsChecked="{Binding FollowUpDone}" IsVisible="{Binding IsConversation}" />
+
+        <ui:FormField Label="{loc:T person.hrFile.formField5.label}" IsRequired="True" Error="{Binding IssuedByError}" IsVisible="{Binding IsWarning}">
+          <TextBox x:Name="HrIssuedByField" Text="{Binding IssuedBy}" MaxLength="100" />
+        </ui:FormField>
+        <CheckBox x:Name="HrHandedOverField" Content="{loc:T person.hrFile.hrHandedOverField.content}" IsChecked="{Binding HandedOverInWriting}" IsVisible="{Binding IsWarning}" />
+        <ui:FormField Label="{loc:T person.hrFile.formField6.label}" Error="{Binding ExpiresError}" IsVisible="{Binding IsWarning}" Help="{loc:T person.hrFile.formField2.help}">
+          <ui:DateField x:Name="HrExpiresField" Value="{Binding ExpiresOn}" />
+        </ui:FormField>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- 60 unten: dort liegt die runde KI-Schaltfläche der Shell -->
+    <StackPanel Grid.Row="1" Spacing="8" Margin="20,12,20,60">
+      <ui:InfoBar x:Name="HrFormError" Severity="Error" Title="{loc:T person.hrFile.hrFormError.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <Border Classes="divider" />
+      <!-- Knopfleiste wie in den Lager-Leisten (Brief 5.1): primär nennt den Gegenstand, „Verwerfen“ als Ghost daneben; passt beides nicht nebeneinander, bricht sie um -->
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button x:Name="SaveButton" Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{loc:T common.action.saveTip}" />
+        <Button x:Name="DiscardButton" Classes="ghost" Content="{loc:T common.action.discard}" Command="{Binding CancelCommand}" ToolTip.Tip="{loc:T common.action.discardTip}" />
+      </WrapPanel>
+    </StackPanel>
+  </Grid>
+</views:CardFormView>

@@ -1,12 +1,13 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
-public sealed partial class FiscalCredentialEntry(FiscalCredentialFieldDto definition, Action changed) : ObservableObject
+public sealed partial class FiscalCredentialEntry(FiscalCredentialFieldDto definition, Action changed, ITranslator? translator = null) : ObservableObject
 {
     public string Key => definition.Key;
     public string Label => definition.Label;
@@ -19,7 +20,7 @@ public sealed partial class FiscalCredentialEntry(FiscalCredentialFieldDto defin
     [NotifyPropertyChangedFor(nameof(Status))]
     public partial bool IsConfigured { get; set; }
 
-    public string? Status => IsConfigured ? "Gespeichert" : null;
+    public string? Status => IsConfigured ? (translator ?? Translations.German).Translate(TextKeys.Keys.Register.Fiscal.Saved) : null;
 
     partial void OnValueChanged(string value) => changed();
 
@@ -27,22 +28,24 @@ public sealed partial class FiscalCredentialEntry(FiscalCredentialFieldDto defin
         fields.Count == 0 ? null : fields.ToDictionary(field => field.Key, field => field.Value, StringComparer.Ordinal);
 }
 
-public sealed record RegistrationField(string Label, string Value)
+public sealed record RegistrationField(string Label, string Value, ITranslator? Translator = null)
 {
-    public string CopyName => $"{Label} kopieren";
+    public string CopyName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Register.Fiscal.Copy, new { label = Label });
 }
 
 public sealed record FiscalConfirmationItem(RegisterConfirmationKind Kind, string Label, int? Year, Guid? ReceiptId,
-    RegisterConfirmationDto? Confirmation, string Status)
+    RegisterConfirmationDto? Confirmation, string Status, ITranslator? Translator = null)
 {
+    private ITranslator Text => Translator ?? Translations.German;
+
     public bool IsConfirmed => Confirmation is not null;
     public bool HasReceipt => ReceiptId is not null;
     public bool CanToggle => Kind != RegisterConfirmationKind.YearlyReceiptCheck || HasReceipt;
-    public string ToggleText => IsConfirmed ? "Zurücknehmen" : "Bestätigen";
-    public string ToggleName => $"{Label} – Bestätigung {(IsConfirmed ? "zurücknehmen" : "setzen")}";
+    public string ToggleText => Text.Translate(IsConfirmed ? TextKeys.Keys.Register.Fiscal.Withdraw : TextKeys.Keys.Register.Fiscal.Confirm);
+    public string ToggleName => Text.Translate(IsConfirmed ? TextKeys.Keys.Register.Fiscal.WithdrawName : TextKeys.Keys.Register.Fiscal.SetName, new { label = Label });
 }
 
-public sealed partial class RegisterFiscalViewModel : ViewModelBase
+public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
@@ -54,7 +57,8 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     private int _secretVersion;
     private CashRegisterDto _register;
 
-    public RegisterFiscalViewModel(IWorkstationApi api, CashRegisterDto register, ToastState toast, TimeZoneInfo zone, bool showProvider)
+    public RegisterFiscalViewModel(IWorkstationApi api, CashRegisterDto register, ToastState toast, TimeZoneInfo zone, bool showProvider, ITranslator? translator = null)
+        : base(translator, nameof(ProviderName))
     {
         _api = api;
         _register = register;
@@ -68,7 +72,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
     public bool ShowProvider => _showProvider && !_register.OtherSite;
     public bool ShowProviderActions => ShowProvider && _register.IsActive;
-    public string ProviderName => Provider?.Name ?? _register.FiscalProvider ?? "Standard des Landes";
+    public string ProviderName => Provider?.Name ?? _register.FiscalProvider ?? T(TextKeys.Keys.Register.Fiscal.ProviderName);
     public bool ShowAustria => !_register.OtherSite && _register.Country == FiscalCountry.AT;
     public bool ShowGermany => !_register.OtherSite && _register.Country == FiscalCountry.DE;
     public bool IsPractice => _register.IsPractice;
@@ -108,7 +112,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     internal bool MayCopy(string value) => !_stopped && !_api.IsOffline && Registration.Any(field => field.Value == value);
 
     internal void ReportClipboardFailure() =>
-        _toast.Show("Zwischenablage nicht verfügbar. Wert wurde nicht kopiert");
+        _toast.Show(T(TextKeys.Keys.Register.Fiscal.Show));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowConfirmationRows))]
@@ -130,7 +134,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
         if (providers.Value is not { } catalog)
         {
-            Error = providers.Error ?? "Die Signatureinrichtung wurde nicht geladen.";
+            Error = providers.Error ?? T(TextKeys.Keys.Register.Fiscal.Error);
             return;
         }
 
@@ -138,11 +142,11 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         Provider = provider;
         if (provider is null && _register.FiscalProvider is not null)
         {
-            Error = "Diese Signatureinrichtung ist im Anbieterkatalog nicht verfügbar.";
+            Error = T(TextKeys.Keys.Register.Fiscal.Error2);
             return;
         }
 
-        Fields = [.. (provider?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, SaveCredentialsCommand.NotifyCanExecuteChanged))];
+        Fields = [.. (provider?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, SaveCredentialsCommand.NotifyCanExecuteChanged, Translator))];
         SaveCredentialsCommand.NotifyCanExecuteChanged();
         if (!HasFields || !ShowProviderActions)
         {
@@ -190,8 +194,8 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanRemoveCredentials))]
     private Task DeleteCredentialsAsync() => !CanRemoveCredentials() ? Task.CompletedTask : RunAsync(async () =>
     {
-        var answer = await AskAsync(new ConfirmRequest("Zugangsdaten löschen?",
-            "Die Signatureinrichtung verwendet danach keine gespeicherten Zugangsdaten mehr.", "Löschen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Register.Fiscal.Text),
+            T(TextKeys.Keys.Register.Fiscal.Text2), T(TextKeys.Keys.Register.Fiscal.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed || _stopped)
         {
             return;
@@ -241,20 +245,20 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
         if (result.Value is not { } registration)
         {
-            Error = result.Error ?? "Die Registrierungsdaten wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error3);
             return;
         }
 
         List<RegistrationField> fields =
         [
-            new("Kassen-ID", registration.RegisterCode),
-            new("Umsatzzählerschlüssel", registration.TurnoverKey),
-            new("Prüfwert", registration.Checksum),
-            new("Anbieterkennung", registration.FiscalProvider),
+            new(T(TextKeys.Keys.Register.Fiscal.Field.RegisterId), registration.RegisterCode, Translator),
+            new(T(TextKeys.Keys.Register.Fiscal.Field.TurnoverKey), registration.TurnoverKey, Translator),
+            new(T(TextKeys.Keys.Register.Fiscal.Field.Checksum), registration.Checksum, Translator),
+            new(T(TextKeys.Keys.Register.Fiscal.Field.Provider), registration.FiscalProvider, Translator),
         ];
         if (registration.CertificateSerial is { Length: > 0 } serial)
         {
-            fields.Add(new("Zertifikatsseriennummer", serial));
+            fields.Add(new(T(TextKeys.Keys.Register.Fiscal.Field.CertificateSerial), serial, Translator));
         }
 
         Registration = fields;
@@ -320,7 +324,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         var result = await _api.PostAsync<ReceiptDto>(Path("yearly-receipt"), null).ConfigureAwait(true);
         if (result.Value is not { } receipt)
         {
-            Error = result.Error ?? "Der Jahresbeleg wurde nicht erstellt.";
+            Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error4);
             await RefreshAfterMutationAsync(_register).ConfigureAwait(true);
             return;
         }
@@ -346,7 +350,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
             }
             else
             {
-                Error = result.Error ?? "Der Jahresbeleg wurde nicht geladen.";
+                Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error5);
             }
         });
 
@@ -354,9 +358,9 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     {
         if (!_stopped)
         {
-            YearlyReceipt = new ReceiptViewModel(receipt, _zone, _register.Country)
+            YearlyReceipt = new ReceiptViewModel(receipt, _zone, _register.Country, translator: Translator)
             {
-                Document = new DocumentActionsViewModel(PosViewModel.ReceiptDocumentSource(receipt, copy: false), _api, Dialogs)
+                Document = new DocumentActionsViewModel(PosViewModel.ReceiptDocumentSource(receipt, copy: false, Translator), _api, Dialogs, translator: Translator)
                 {
                     ShowToast = text => _toast.Show(text),
                 },
@@ -376,7 +380,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         if (!_stopped)
         {
             ShowCurrentRegister(fresh);
-            Error ??= result.Error ?? (result.CachedAt is not null ? "Der aktuelle Kassenstatus ist ohne Verbindung nicht verfügbar." : null);
+            Error ??= result.Error ?? (result.CachedAt is not null ? T(TextKeys.Keys.Register.Fiscal.StatusOffline) : null);
         }
 
         RegisterChanged?.Invoke(fresh);
@@ -390,10 +394,10 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         {
             if (!IsPractice)
             {
-                items.Add(Item(RegisterConfirmationKind.FinanzOnlineRegistration, "Registrierung in FinanzOnline"));
+                items.Add(Item(RegisterConfirmationKind.FinanzOnlineRegistration, T(TextKeys.Keys.Register.Fiscal.ItemLabel)));
             }
 
-            items.Add(Item(RegisterConfirmationKind.StartReceiptCheck, "Prüfung des Startbelegs"));
+            items.Add(Item(RegisterConfirmationKind.StartReceiptCheck, T(TextKeys.Keys.Register.Fiscal.ItemLabel2)));
             var years = (register.Confirmations ?? []).Where(value => value.Kind == RegisterConfirmationKind.YearlyReceiptCheck && value.Year.HasValue)
                 .ToDictionary(value => value.Year!.Value, value => new YearlyReceiptStatusDto(value.Year!.Value, value.ReceiptId, true, false));
             foreach (var pending in register.PendingYearlyReceipts ?? [])
@@ -406,11 +410,11 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
             }
 
             items.AddRange(years.Values.OrderByDescending(status => status.Year).Select(status =>
-                Item(RegisterConfirmationKind.YearlyReceiptCheck, $"Prüfung des Jahresbelegs {status.Year}", status)));
+                Item(RegisterConfirmationKind.YearlyReceiptCheck, T(TextKeys.Keys.Register.Fiscal.ItemLabel3, new { year = status.Year }), status)));
         }
         else if (ShowGermany && !IsPractice)
         {
-            items.Add(Item(RegisterConfirmationKind.ElsterRegistration, "Meldung über ELSTER"));
+            items.Add(Item(RegisterConfirmationKind.ElsterRegistration, T(TextKeys.Keys.Register.Fiscal.ItemLabel4)));
         }
 
         Confirmations = items;
@@ -424,9 +428,9 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
             var confirmed = year is { Confirmed: false } ? null : (register.Confirmations ?? []).FirstOrDefault(
                 value => value.Kind == kind && value.Year == year?.Year && value.ReceiptId == year?.ReceiptId);
             var status = confirmed is not null
-                ? $"Bestätigt am {DayLayout.Local(confirmed.ConfirmedAt, _zone).ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("de-AT"))} von {confirmed.ConfirmedByName ?? confirmed.ConfirmedBy}"
-                : year is { ReceiptId: null } ? "Gültiger signierter Jahresbeleg fehlt." : "Bestätigung offen";
-            return new(kind, label, year?.Year, year?.ReceiptId, confirmed, status);
+                ? T(TextKeys.Keys.Register.Fiscal.ConfirmedAt, new { date = DayLayout.Local(confirmed.ConfirmedAt, _zone).ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("de-AT")), name = confirmed.ConfirmedByName ?? confirmed.ConfirmedBy })
+                : year is { ReceiptId: null } ? T(TextKeys.Keys.Register.Fiscal.YearlyReceiptMissing) : T(TextKeys.Keys.Register.Fiscal.ConfirmationOpen);
+            return new(kind, label, year?.Year, year?.ReceiptId, confirmed, status, Translator);
         }
     }
 

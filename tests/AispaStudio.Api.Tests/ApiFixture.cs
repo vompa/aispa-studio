@@ -88,6 +88,8 @@ public sealed class ApiFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:aispadb", connectionString);
             builder.UseSetting("Database:MigrateOnStartup", "true");
             builder.UseSetting("Database:SeedDemoData", "false");
+            // Viele Spas in einer Datenbank: Die Tests registrieren neben vorhandenen weitere; TenantTests prüft den Schalter aus.
+            builder.UseSetting("Tenancy:AllowSignup", "true");
             // Die Tests spielen mit einer Woche Vorschau ein, das wäre sofort veraltet; StaleDemoDataTests ruft die Prüfung selbst auf.
             builder.UseSetting("DemoData:RefreshWhenStale", "false");
             // Abfragen mit mehreren Collection-Includes ohne AsSplitQuery() sollen in den Tests auffallen (Ä73).

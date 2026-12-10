@@ -96,6 +96,41 @@ internal sealed class StripePaymentProvider(IHttpClientFactory http, IOptions<On
     }
 
     /// <summary>
+    /// 404 heißt: unbekannt, zu beenden gibt es nichts. 400 heißt: nicht mehr offen; dann sagt die Sitzung selbst, ob sie abgeschlossen (bezahlt oder noch in
+    /// Bearbeitung) oder abgelaufen ist.
+    /// </summary>
+    public async Task<PaymentSessionState> ExpireAsync(PaymentExpiry expiry, CancellationToken ct)
+    {
+        var credentials = await CredentialsAsync(expiry.TenantId, ct);
+        var session = $"v1/checkout/sessions/{Uri.EscapeDataString(expiry.SessionReference)}";
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Options.ApiBase, $"{session}/expire"));
+        Authorize(request, credentials);
+        using var response = await http.CreateClient(HttpClientName).SendAsync(request, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return PaymentSessionState.Closed;
+        }
+
+        if (response.StatusCode != HttpStatusCode.BadRequest)
+        {
+            response.EnsureSuccessStatusCode();
+            return PaymentSessionState.Closed;
+        }
+
+        using var read = new HttpRequestMessage(HttpMethod.Get, new Uri(Options.ApiBase, session));
+        Authorize(read, credentials);
+        using var current = await http.CreateClient(HttpClientName).SendAsync(read, ct);
+        current.EnsureSuccessStatusCode();
+        using var json = await JsonDocument.ParseAsync(await current.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+        return json.RootElement.GetProperty("status").GetString() switch
+        {
+            "expired" => PaymentSessionState.Closed,
+            "complete" => json.RootElement.GetProperty("payment_status").GetString() == "paid" ? PaymentSessionState.Paid : PaymentSessionState.Processing,
+            var status => throw new HttpRequestException($"Stripe-Sitzung lässt sich nicht beenden (Stand „{status}“)."),
+        };
+    }
+
+    /// <summary>
     /// Checkout im Modus „setup“: Stripe legt eine Kundin bzw. einen Kunden an, prüft die Karte mit starker Kundenauthentifizierung
     /// und merkt sie für spätere, vom Händler ausgelöste Zahlungen vor (<c>usage = off_session</c>). Abgebucht wird nichts.
     /// </summary>

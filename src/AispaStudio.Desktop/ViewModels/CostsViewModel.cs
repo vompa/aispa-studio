@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,9 +17,10 @@ public sealed record CostMonthChoice(string Value, string Name)
 }
 
 /// <summary>Eine Behandlung in der Vollkosten-Tabelle; alle Beträge kommen fertig gerechnet von der API.</summary>
-public sealed partial class CostRow : ObservableObject
+public sealed partial class CostRow : LocalizedViewModel
 {
-    public CostRow(TreatmentCostDto cost, bool canOpenTreatment, Action<Guid> openTreatment)
+    public CostRow(TreatmentCostDto cost, bool canOpenTreatment, Action<Guid> openTreatment, ITranslator? translator = null)
+        : base(translator, nameof(ToggleName), nameof(SpokenName))
     {
         TreatmentId = cost.TreatmentId;
         Name = cost.TreatmentName;
@@ -77,9 +80,9 @@ public sealed partial class CostRow : ObservableObject
 
     public IRelayCommand OpenTreatmentCommand { get; }
 
-    public string ToggleName => $"Herleitung {Name}";
+    public string ToggleName => T(TextKeys.Keys.Costs.Row.ToggleName, new { name = Name });
 
-    public string SpokenName => $"{Name}, Preis netto {NetPrice}, Vollkosten {Total}, Marge {Margin}, {Appointments} Termine, Deckungsbeitrag {Contribution}";
+    public string SpokenName => T(TextKeys.Keys.Costs.Row.SpokenName, new { name = Name, price = NetPrice, total = Total, margin = Margin, appointments = Appointments, contribution = Contribution });
 
     /// <summary>Die Herleitung der Beträge ist aufgeklappt.</summary>
     [ObservableProperty]
@@ -87,15 +90,15 @@ public sealed partial class CostRow : ObservableObject
 }
 
 /// <summary>Miete und Pflegematerial eines Raums.</summary>
-public sealed partial class RoomCostRow(RoomCostDto room) : ObservableObject
+public sealed partial class RoomCostRow(RoomCostDto room, ITranslator? translator = null) : ObservableObject
 {
     public Guid RoomId { get; } = room.RoomId;
 
     public string Name { get; } = room.RoomName;
 
-    public string MonthlyName => $"Miete {Name}";
+    public string MonthlyName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.RentName, new { name = Name });
 
-    public string MaterialName => $"Pflegematerial {Name}";
+    public string MaterialName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.MaterialName, new { name = Name });
 
     [ObservableProperty]
     public partial decimal? MonthlyCost { get; set; } = room.MonthlyCost;
@@ -107,13 +110,13 @@ public sealed partial class RoomCostRow(RoomCostDto room) : ObservableObject
 }
 
 /// <summary>Stundensatz einer Person; leer heißt Standardsatz des Standorts.</summary>
-public sealed partial class EmployeeCostRow(EmployeeCostDto employee) : ObservableObject
+public sealed partial class EmployeeCostRow(EmployeeCostDto employee, ITranslator? translator = null) : ObservableObject
 {
     public Guid EmployeeId { get; } = employee.EmployeeId;
 
     public string Name { get; } = employee.EmployeeName;
 
-    public string HourlyName => $"Stundensatz {Name}";
+    public string HourlyName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.HourlyName, new { name = Name });
 
     [ObservableProperty]
     public partial decimal? HourlyCost { get; set; } = employee.HourlyCost;
@@ -125,7 +128,7 @@ public sealed partial class EmployeeCostRow(EmployeeCostDto employee) : Observab
 /// Kosten (R05 Slice 102), native Maske nach <c>CostsPage.tsx</c>: Vollkosten je Behandlung für Standort und Monat, darunter die Kostensätze, Räume und Stundensätze des Standorts. Alle Beträge
 /// rechnet die API. Das Web speichert jeden Raum und jede Person einzeln; hier gilt eine Leiste „Speichern“ für alle Änderungen (Brief 5.27). Ändern darf nur, wer den Katalog pflegt (ManageCatalog).
 /// </summary>
-public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget
+public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(MissingNotice)), INativeArea, IFocusTarget
 {
     public const string UtilizationField = "PlannedUtilizationField";
 
@@ -149,7 +152,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     /// <summary>„Material pflegen“: die Seite springt zur Behandlung.</summary>
     public event Action<Guid>? TreatmentRequested;
 
-    public string Title => "Kosten";
+    public string Title => T(TextKeys.Keys.Costs.Area.Title);
 
     public bool CanEdit => user.Rights.Contains(AccessRight.ManageCatalog);
 
@@ -183,6 +186,10 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     [ObservableProperty]
     public partial string CapacityText { get; private set; } = "";
 
+    /// <summary>Der Server gibt die Stundensätze je Person nicht frei (403): statt der Liste steht ein Hinweis.</summary>
+    [ObservableProperty]
+    public partial bool ShowsNoHourlyRates { get; private set; }
+
     public bool ShowEmpty => IsLoaded && Rows.Count == 0;
 
     public bool ShowTable => Rows.Count > 0;
@@ -193,8 +200,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     public string? MissingNotice => Rows.Count(r => r.HasMissing) switch
     {
         0 => null,
-        1 => "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
-        var count => $"Bei {count} Behandlungen fehlen Angaben für die Vollkosten. Die Zeilen nennen, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+        var count => T(TextKeys.Keys.Costs.View.MissingNotice, new { count }),
     };
 
     public bool HasMissingNotice => MissingNotice is not null;
@@ -259,7 +265,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var places = await api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
             if (places.Value is not { } locations)
             {
-                LoadError = places.Error ?? "Die Kosten konnten nicht geladen werden.";
+                LoadError = places.Error ?? T(TextKeys.Keys.Costs.View.LoadError);
                 return;
             }
 
@@ -320,9 +326,12 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             return false;
         }
 
-        if (analysis.Result.Value is not { } report || settings.Result.Value is not { } rates || rooms.Result.Value is not { } roomList || employees.Result.Value is not { } staff)
+        // 403 nur bei den Stundensätzen: die Rolle sieht sie nicht (z. B. Rezeption mit „Berichte mit Beträgen“), der Rest der Seite bleibt.
+        var ratesDenied = employees.Result.Status == HttpStatusCode.Forbidden;
+        var staff = ratesDenied ? [] : employees.Result.Value;
+        if (analysis.Result.Value is not { } report || settings.Result.Value is not { } rates || rooms.Result.Value is not { } roomList || staff is null)
         {
-            LoadError = analysis.Result.Error ?? settings.Result.Error ?? rooms.Result.Error ?? employees.Result.Error ?? "Die Kosten konnten nicht geladen werden.";
+            LoadError = analysis.Result.Error ?? settings.Result.Error ?? rooms.Result.Error ?? employees.Result.Error ?? T(TextKeys.Keys.Costs.View.LoadError2);
             ClearShown();
             return false;
         }
@@ -333,6 +342,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             ApplyAnalysis(report);
         }
 
+        ShowsNoHourlyRates = ratesDenied;
         ApplyRates(rates, roomList, staff);
         return true;
     }
@@ -352,11 +362,11 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
     private void ApplyAnalysis(CostAnalysisDto report)
     {
-        CapacityText = $"{Math.Round(report.CapacityMinutesPerRoom / 60, MidpointRounding.AwayFromZero).ToString("0", GermanCulture)} Öffnungsstunden je Raum im Monat. Beträge netto je Termin; Termine und Deckungsbeitrag für den gewählten Monat.";
+        CapacityText = T(TextKeys.Keys.Costs.View.Capacity, new { hours = Math.Round(report.CapacityMinutesPerRoom / 60, MidpointRounding.AwayFromZero).ToString("0", GermanCulture) });
         Rows.Clear();
         foreach (var treatment in report.Treatments)
         {
-            Rows.Add(new CostRow(treatment, CanEdit, id => TreatmentRequested?.Invoke(id)));
+            Rows.Add(new CostRow(treatment, CanEdit, id => TreatmentRequested?.Invoke(id), Translator));
         }
 
         OnPropertyChanged(nameof(ShowEmpty));
@@ -377,7 +387,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         Rooms.Clear();
         foreach (var room in rooms)
         {
-            var row = new RoomCostRow(room);
+            var row = new RoomCostRow(room, Translator);
             row.PropertyChanged += OnRowChanged;
             Rooms.Add(row);
         }
@@ -385,7 +395,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         Employees.Clear();
         foreach (var employee in staff)
         {
-            var row = new EmployeeCostRow(employee);
+            var row = new EmployeeCostRow(employee, Translator);
             row.PropertyChanged += OnRowChanged;
             Employees.Add(row);
         }
@@ -507,7 +517,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         }
         else
         {
-            LoadError = result.Error ?? "Die Kosten konnten nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Costs.View.LoadError3);
             Rows.Clear();
             OnPropertyChanged(nameof(ShowEmpty));
             OnPropertyChanged(nameof(ShowTable));
@@ -520,8 +530,8 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
     private bool Validate()
     {
-        UtilizationError = PlannedUtilization is >= 1 and <= 100 ? null : "Die Raumauslastung liegt zwischen 1 und 100 %.";
-        ProductivityError = StaffProductivity is >= 1 and <= 100 ? null : "Die produktive Arbeitszeit liegt zwischen 1 und 100 %.";
+        UtilizationError = PlannedUtilization is >= 1 and <= 100 ? null : T(TextKeys.Keys.Costs.View.UtilizationError);
+        ProductivityError = StaffProductivity is >= 1 and <= 100 ? null : T(TextKeys.Keys.Costs.View.ProductivityError);
         FocusTarget = UtilizationError is not null ? UtilizationField : ProductivityError is not null ? ProductivityField : null;
         return FocusTarget is null;
     }
@@ -550,7 +560,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         }
 
         await LoadLocationAsync().ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -562,7 +572,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<LocationCostSettingsDto>($"api/costs/locations/{location.Id}/settings", InputOf(saved)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? "Die Kostensätze wurden nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges);
             }
         }
 
@@ -571,7 +581,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<RoomCostDto>($"api/costs/rooms/{room.RoomId}", new RoomCostInput(room.MonthlyCost ?? 0, room.MaterialCost ?? 0)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? $"{room.Name} wurde nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges2, new { name = room.Name });
             }
         }
 
@@ -580,7 +590,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<EmployeeCostDto>($"api/costs/employees/{employee.EmployeeId}", new EmployeeCostInput(employee.HourlyCost)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? $"Der Stundensatz von {employee.Name} wurde nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges3, new { name = employee.Name });
             }
         }
 

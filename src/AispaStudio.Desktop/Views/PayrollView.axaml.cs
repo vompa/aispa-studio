@@ -9,12 +9,12 @@ public partial class PayrollView : UserControl
     public PayrollView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is ISavesFiles model)
             {
-                model.Files ??= new StorageFileSaver(this);
+                StorageFileSaver.BindWindow(model, window);
             }
-        };
+        });
     }
 }

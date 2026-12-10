@@ -263,7 +263,7 @@ public sealed partial class ViewTests
         Assert.False(shell.Pos.ShowPayForm);
 
         var close = PosPage(window).GetVisualDescendants().OfType<Button>()
-            .Single(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Beleg schließen");
+            .Single(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == UiText.T("pos.view.button4.automationName"));
         close.Command!.Execute(close.CommandParameter);
         await Pump(Settling);
         Assert.True(shell.Pos.ShowPayForm);
@@ -348,10 +348,10 @@ public sealed partial class ViewTests
 
         var button = Named<Button>(window, "VoidButton");
         Assert.False(button.IsEffectivelyEnabled);
-        Assert.Equal(ReceiptViewModel.DepositVoidBlocked, ToolTip.GetTip(button));
+        Assert.Equal(UiText.T("pos.receipt.depositVoidBlocked"), ToolTip.GetTip(button));
         var note = Named<TextBlock>(window, "VoidBlockedNote");
         Assert.True(note.IsEffectivelyVisible);
-        Assert.Equal(ReceiptViewModel.DepositVoidBlocked, note.Text);
+        Assert.Equal(UiText.T("pos.receipt.depositVoidBlocked"), note.Text);
         var rect = InWindow(window, button);
         Assert.True(ClientRect(window).Contains(rect.BottomRight), $"Knopf {rect}, Fenster {ClientRect(window)}");
         var noteRect = InWindow(window, note);
@@ -384,8 +384,8 @@ public sealed partial class ViewTests
         Assert.Contains("kassa-tagesabschluss#schritte", topics);
         Assert.Contains("kassa-einlage-entnahme#rechte", topics);
         string? TipOf(string text) => page.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text && t.IsEffectivelyVisible) is { } t ? ToolTip.GetTip(t) as string : null;
-        Assert.Equal("Das Bargeld, das laut Kassa in der Lade sein muss", TipOf("Soll-Bestand"));
-        Assert.Equal("Der Umsatz, aufgeteilt auf die Konten der Buchhaltung", TipOf("Erlöskonten"));
+        Assert.Equal(UiText.T("pos.view.textBlock3.toolTip"), TipOf("Soll-Bestand"));
+        Assert.Equal(UiText.T("pos.view.textBlock2.toolTip"), TipOf("Erlöskonten"));
         // „Buchen“ ist aktiv; ohne Betrag und Grund meldet der Klick die Fehler an den Feldern (T-086).
         var book = ButtonWithText(page, "Buchen");
         Assert.True(book.IsEffectivelyEnabled);
@@ -418,7 +418,7 @@ public sealed partial class ViewTests
             Assert.NotNull(ToolTip.GetTip(b));
         });
         Assert.Contains(buttons, b => AutomationProperties.GetName(b) == "Aktualisieren");
-        Assert.Contains(buttons, b => AutomationProperties.GetName(b) == "Beleg schließen");
+        Assert.Contains(buttons, b => AutomationProperties.GetName(b) == UiText.T("pos.view.button4.automationName"));
         return shell.Pos;
     });
 }

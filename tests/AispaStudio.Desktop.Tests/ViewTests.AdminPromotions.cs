@@ -19,7 +19,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, PromotionsViewModel Promotions)> OpenPromotions(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "promotions");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Promotions, shell.AdminPage.Content);
@@ -59,8 +59,8 @@ public sealed partial class ViewTests
             Cells(window).Where(c => c.IsChecked == true).Select(c => Avalonia.Automation.AutomationProperties.GetName(c)));
         Assert.Equal(21, Cells(window).Count);
         Assert.True(Named<Control>(window, "PreviewCard").IsEffectivelyVisible);
-        Assert.True(Shows(window, "So sieht es der Gast"));
-        Assert.True(Shows(window, "Schwache Zeiten"));
+        Assert.True(Shows(window, UiText.T("promotions.view.textBlock13.text")));
+        Assert.True(Shows(window, UiText.T("promotions.view.offPeakOption.content")));
         Assert.False(Named<RadioButton>(window, "ScopePackagesOption").IsEffectivelyVisible);
         return shell.AdminPage;
     }, PromotionsApi());
@@ -110,7 +110,7 @@ public sealed partial class ViewTests
                 sent.Slots!.OrderBy(s => s.Part).ThenBy(s => s.Day));
             Assert.Null(sent.LeadHours);
             Assert.Equal("Gespeichert", promotions.Toast.Text);
-            Assert.Equal("Schwache Zeiten", promotions.SelectedRow?.KindText);
+            Assert.Equal(UiText.T("promotions.view.offPeakOption.content"), promotions.SelectedRow?.KindText);
             return shell.AdminPage;
         }, api);
     }
@@ -265,7 +265,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Aktionen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "promotions");
                 return Task.CompletedTask;
             });
             var promotions = shell.AdminPage.Promotions!;
@@ -291,7 +291,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Fehler", async () => await promotions.SaveChangesAsync());
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
@@ -321,10 +321,10 @@ public sealed partial class ViewTests
         Scan("Ausgewählte Standorte und Pakete");
         promotions.SelectedRow = promotions.Rows.Single(r => r.Id == OffPeakId);
         await Pump(Settling);
-        Scan("Schwache Zeiten");
+        Scan(UiText.T("promotions.view.offPeakOption.content"));
         promotions.SelectedRow = promotions.Rows.Single(r => r.Id == LastMinuteId);
         await Pump(Settling);
-        Scan("Kurzfristig frei");
+        Scan(UiText.T("promotions.view.lastMinuteOption.content"));
         promotions.ShowArchived = true;
         promotions.SelectedRow = promotions.Rows.Single(r => r.Id == WinterId);
         await Pump(Settling);

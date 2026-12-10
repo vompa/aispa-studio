@@ -18,9 +18,9 @@ internal sealed class ArrivalAnswers(AispaDbContext db, OnlineRules rules) : IAn
     public IReadOnlyCollection<BusinessTopic> Topics { get; } = [BusinessTopic.NextArrivals, BusinessTopic.NotCheckedIn, BusinessTopic.CancelledToday];
 
     private sealed record Row(Guid Id, DateTimeOffset Start, DateTimeOffset End, DateTimeOffset UpdatedAt, string FirstName, string LastName, string? PreferredName,
-        Guid CustomerId, Guid TreatmentId, string Treatment, Guid EmployeeId, Guid LocationId, string? CancelReason)
+        Guid CustomerId, Guid TreatmentId, string Treatment, Guid EmployeeId, Guid LocationId, string? CancelReason, int? PlaceholderGuest)
     {
-        public string Guest => PersonNames.InHouse(FirstName, LastName, PreferredName);
+        public string Guest => PlaceholderGuest is { } number ? $"Gast {number} · Name folgt" : PersonNames.InHouse(FirstName, LastName, PreferredName);
     }
 
     public async Task<AssistantBlock> AnswerAsync(BusinessQuestion question, AnswerContext context, CancellationToken ct)
@@ -45,7 +45,7 @@ internal sealed class ArrivalAnswers(AispaDbContext db, OnlineRules rules) : IAn
 
     private static IQueryable<Row> Rows(IQueryable<Appointment> query) =>
         query.Select(a => new Row(a.Id, a.Start, a.End, a.UpdatedAt, a.Customer.FirstName, a.Customer.LastName, a.Customer.PreferredName, a.CustomerId, a.TreatmentId, a.Treatment.Name, a.EmployeeId, a.LocationId,
-            a.CancelReason));
+            a.PlaceholderGuest == null ? a.CancelReason : null, a.PlaceholderGuest));
 
     private static AssistantSuggestion Show(Row row, AnswerContext context) =>
         new(AssistantSuggestionKind.OpenAppointment, $"{context.Time(row.Start)} {row.Treatment}", row.LocationId, row.TreatmentId, row.EmployeeId, row.CustomerId, row.Id,

@@ -11,7 +11,7 @@ Die Seite „Sicherung“ gibt es nur im Einzelplatz-Betrieb der Windows-App. Im
 
 Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) ist das Einrichten der Sicherung Sache der Leitung oder der IT-Betreuung.
 
-Ohne zentrale Datenbank für den Abgleich ist dieser PC die einzige Kopie aller Daten. Das gilt auch für die Kassa-Daten. Kassa-Daten haben eine Aufbewahrungsfrist von sieben Jahren in Österreich oder zehn Jahren in Deutschland. Deshalb sichert die App jeden Tag in einen Ordner. Den Ordner legt die Leitung fest.
+Ohne zentrale Datenbank für den Abgleich ist dieser PC die einzige Kopie aller Daten. Das gilt auch für die Kassa-Daten. Kassa-Daten müssen mindestens sieben Jahre (Österreich) oder zehn Jahre (Deutschland, Schweiz) aufbewahrt werden. Deshalb sichert die App jeden Tag in einen Ordner. Den Ordner legt die Leitung fest.
 
 Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Standort verwalten darf. Das sind Inhaber, Manager und Standortleitung. Nur diese Personen erzeugen auch einen neuen Wiederherstellungsschlüssel.
 
@@ -20,7 +20,8 @@ Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Stando
 - Solange die App offen ist, prüft sie laufend das Alter der letzten Sicherung. Ist die letzte Sicherung 24 Stunden oder älter, sichert die App selbst. Schlägt eine Sicherung fehl, versucht die App es frühestens nach 30 Minuten wieder.
 - Unter Windows legt die App zusätzlich eine Windows-Aufgabe „AISPA Studio Sicherung“ an. Die Aufgabe startet jeden Abend um 23:00 Uhr, auch bei geschlossener App. Die Aufgabe sichert, wenn die letzte Sicherung mindestens 12 Stunden zurückliegt.
 - War der PC um 23:00 Uhr aus, holt Windows die Sicherung beim nächsten Start nach. Die Windows-Aufgabe läuft im angemeldeten Windows-Konto. Nur dieses Konto kann die geschützten Zugangsdaten der Datenbank lesen.
-- Im Ordner bleiben die letzten 14 Sicherungen. Ältere Sicherungen löscht die App. Andere Dateien im Ordner fasst die App nicht an.
+- Im Ordner bleibt je Tag die jüngste Sicherung der letzten 14 Tage. Dazu bleibt die erste Sicherung jedes Monats, ein Jahr lang. Mehrmaliges „Jetzt sichern“ am selben Tag verdrängt keinen älteren Tag. Alles andere löscht die App. Andere Dateien im Ordner fasst die App nicht an.
+- Vor jedem Update legt der Einzelplatz selbst einen Stand ab. Die letzten zwei bleiben liegen. Sie ersetzen die Sicherung im Ordner nicht.
 - Die App sichert erst mit einem gewählten Ordner und einem erzeugten Wiederherstellungsschlüssel. Beides passiert zusammen mit „Speichern und sichern“.
 
 ## Stand {#stand}
@@ -96,4 +97,4 @@ Jede Sicherung besteht aus zwei Dateien mit Datum und Uhrzeit im Namen:
 - `aispa-JJJJMMTT-HHMMSS.dump`: die ganze Datenbank des Spas.
 - `aispa-JJJJMMTT-HHMMSS.schluessel.json`: der Schlüssel für die Gesundheitsdaten, mit dem Wiederherstellungsschlüssel verschlüsselt. Ohne den Code ist diese Datei nutzlos.
 
-Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel. Mehr dazu steht unter „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.
+Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel. Gespeicherte Zugänge (TSE, Zahlung, Mailkonto, KI-Schlüssel) liegen nicht in der Sicherung. Nach dem Wiederherstellen auf einem neuen PC sind sie neu einzutragen. Mehr dazu steht unter „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.

@@ -1,5 +1,6 @@
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Mail;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -47,11 +48,13 @@ internal sealed class DepositRequests(
             .FirstOrDefaultAsync(ct);
         var card = await online.CardGuarantees.AsNoTracking().Where(g => g.AppointmentId == appointmentId).Select(g => (CardGuaranteeStatus?)g.Status)
             .FirstOrDefaultAsync(ct);
+        var hasDeposit = await AppointmentDepositQueries.HasDepositAsync(db, appointmentId, ct);
         string? reason = (percent, existing) switch
         {
             ( <= 0, _) => "Für diese Behandlung ist keine Anzahlung eingestellt, oder Zahlungskonto oder Kassa des Standorts fehlen.",
             // Eine offene oder abgebrochene Anforderung lässt sich wiederholen; alles andere ist schon bezahlt oder erledigt.
-            (_, { } status) when status is not (OnlineDepositStatus.Pending or OnlineDepositStatus.Failed) => "Für diesen Termin gibt es schon eine Anzahlung.",
+            // Ebenso, wenn an der Kassa schon eine bezahlt oder auf einer offenen Rechnung erfasst ist.
+            _ when hasDeposit || existing is not (null or OnlineDepositStatus.Pending or OnlineDepositStatus.Failed) => "Für diesen Termin gibt es schon eine Anzahlung.",
             _ when card is CardGuaranteeStatus.Saved or CardGuaranteeStatus.Pending or CardGuaranteeStatus.AwaitingConsent => "Für diesen Termin ist schon eine Karte für die Ausfallgebühr hinterlegt oder angefordert.",
             _ when appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow() => "Nur für bevorstehende, gebuchte Termine.",
             _ when !messages.CanReach(appointment.Customer) => messages.CanText

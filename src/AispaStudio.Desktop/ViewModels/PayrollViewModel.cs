@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Land der gesetzlichen Feiertage in den Einstellungen der Lohnverrechnung (wie im Web: Österreich, Deutschland).</summary>
 public sealed record PayrollCountry(FiscalCountry Country, string Label)
 {
-    public static IReadOnlyList<PayrollCountry> All { get; } = [new(FiscalCountry.AT, "Österreich"), new(FiscalCountry.DE, "Deutschland")];
+    public static IReadOnlyList<PayrollCountry> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [new(FiscalCountry.AT, text.Translate(TextKeys.Keys.Locations.Country.Austria)), new(FiscalCountry.DE, text.Translate(TextKeys.Keys.Locations.Country.Germany))];
+    }
 
     public override string ToString() => Label;
 }
@@ -21,7 +26,7 @@ public sealed record PayrollCountry(FiscalCountry Country, string Label)
 /// kommen von der API; die App schickt die Bytes unverändert in den Speicherdialog. Vorbild: <c>web/src/payroll/PayrollPage.tsx</c>. Ändern darf, wer die Organisation verwaltet;
 /// das Backoffice liest und exportiert.
 /// </summary>
-public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISavesFiles
+public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea, ISavesFiles
 {
     private static readonly string[] TimeFormats = ["H:mm", "HH:mm"];
 
@@ -36,15 +41,17 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
     private bool _applying;
 
     public PayrollViewModel(TeamContext context)
+        : base(context.Translator, nameof(Title))
     {
         _context = context;
-        Months = PayrollMonth.Last(context.Today);
-        SelectedMonth = PayrollMonth.Previous(context.Today);
-        SelectedCountry = PayrollCountry.All[0];
+        Months = PayrollMonth.Last(context.Today, translator: context.Translator);
+        SelectedMonth = PayrollMonth.Previous(context.Today, context.Translator);
+        Countries = PayrollCountry.For(context.Translator);
+        SelectedCountry = Countries[0];
     }
 
     /// <summary>Name der Maske in der Rückfrage.</summary>
-    public string Title => "Lohn";
+    public string Title => T(TextKeys.Keys.Payroll.Area.Title);
 
     public IFileSaver? Files { get; set; }
 
@@ -58,7 +65,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
 
     public IReadOnlyList<PayrollMonth> Months { get; }
 
-    public IReadOnlyList<PayrollCountry> Countries { get; } = PayrollCountry.All;
+    public IReadOnlyList<PayrollCountry> Countries { get; }
 
     [ObservableProperty]
     public partial PayrollMonth SelectedMonth { get; set; }
@@ -213,7 +220,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
         var result = await _context.Api.GetAsync<PayrollSettingsDto>("api/payroll/settings").ConfigureAwait(true);
         if (result.Value is not { } settings)
         {
-            LoadError = result.Error ?? "Die Einstellungen der Lohnverrechnung wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Payroll.View.LoadError);
             return;
         }
 
@@ -225,7 +232,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
     private void Apply(PayrollSettingsDto settings)
     {
         _applying = true;
-        SelectedCountry = PayrollCountry.All.FirstOrDefault(c => c.Country == settings.Country) ?? PayrollCountry.All[0];
+        SelectedCountry = Countries.FirstOrDefault(c => c.Country == settings.Country) ?? Countries[0];
         NightStartText = settings.NightStart.ToString("HH:mm", CultureInfo.InvariantCulture);
         NightEndText = settings.NightEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
         ConsultantNumber = settings.DatevConsultantNumber ?? "";
@@ -248,7 +255,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
         {
             _applying = true;
             var saved = _savedState;
-            SelectedCountry = PayrollCountry.All.First(c => c.Country == saved.Country);
+            SelectedCountry = Countries.First(c => c.Country == saved.Country);
             NightStartText = saved.NightStart;
             NightEndText = saved.NightEnd;
             ConsultantNumber = saved.Consultant;
@@ -277,8 +284,8 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
 
         var start = ParseTime(NightStartText);
         var end = ParseTime(NightEndText);
-        NightStartError = start is null ? "Trage die Uhrzeit wie 22:00 ein." : null;
-        NightEndError = end is null ? "Trage die Uhrzeit wie 06:00 ein." : null;
+        NightStartError = start is null ? T(TextKeys.Keys.Payroll.View.NightStartError) : null;
+        NightEndError = end is null ? T(TextKeys.Keys.Payroll.View.NightEndError) : null;
         if (start is null || end is null)
         {
             return false;
@@ -289,12 +296,12 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
         var result = await _context.Api.PutAsync<PayrollSettingsDto>("api/payroll/settings", input).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            SettingsError = result.Error ?? "Die Einstellungen wurden nicht gespeichert.";
+            SettingsError = result.Error ?? T(TextKeys.Keys.Payroll.View.SettingsError);
             return false;
         }
 
         Apply(saved);
-        Toast.Show("Einstellungen gespeichert");
+        Toast.Show(T(TextKeys.Keys.Payroll.View.Show));
         OnPropertyChanged(nameof(HasUnsavedChanges));
         return true;
     }
@@ -348,11 +355,11 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
 
         if (result.Value is not { } preview)
         {
-            Error = result.Error ?? "Die Monatswerte wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Payroll.View.Error);
             return null;
         }
 
-        Rows = [.. preview.Lines.Select(PayrollRow.From)];
+        Rows = [.. preview.Lines.Select(l => PayrollRow.From(l, Translator))];
         Warnings = preview.Warnings;
         HasPreview = true;
         OnPropertyChanged(nameof(ShowsEmpty));
@@ -397,7 +404,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
             return;
         }
 
-        if (PayrollExportCheck.Blocker(preview) is { } blocker)
+        if (PayrollExportCheck.Blocker(preview, Translator) is { } blocker)
         {
             Error = blocker;
             return;
@@ -406,23 +413,23 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
         var result = await _context.Api.GetBytesAsync($"api/payroll/export?format={format}&year={month.Year}&month={month.Month}").ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            Error = result.Error ?? "Der Export konnte nicht erstellt werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Payroll.View.Error2);
             return;
         }
 
         var fileName = $"lohn-{format}-{month.Key}.csv";
         try
         {
-            if (Files is not null && await Files.SaveAsync(fileName, "CSV-Datei", ["*.csv"], content).ConfigureAwait(true))
+            if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Common.File.Csv), ["*.csv"], content).ConfigureAwait(true))
             {
-                Message = $"{fileName} gespeichert.";
+                Message = T(TextKeys.Keys.Payroll.View.FileSaved, new { fileName = Files.SavedName(fileName) });
                 _savedPath = (Files as IReportsSavedPath)?.LastSavedPath;
-                OpenFolderText = _savedPath is null ? null : StockViewModel.OpenFolderText;
+                OpenFolderText = _savedPath is null ? null : T(TextKeys.Keys.Stock.Export.OpenFolder);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.";
+            Error = T(TextKeys.Keys.Payroll.View.Error3);
         }
     }
 }

@@ -14,17 +14,17 @@ Arbeitszeiten trägt die Leitung in den Zeiten ein. Am Handy stempelt niemand. J
 
 1. In der Windows-App **Verwaltung** › **Team** öffnen und in der Leiste über der Fläche **Zeiten** wählen.
 2. Den Standort und die Woche wählen.
-3. In der Zeile der Person auf die Zelle des Tages klicken. Unter der Tabelle öffnen sich die Zeiten des Tages.
+3. In der Zeile der Person auf die Zelle des Tages klicken. Die Seitenleiste mit den Zeiten des Tages öffnet sich.
 4. Hat der Tag noch keine Zeiten, ist **Zeit nachtragen** schon offen. Sonst auf **Zeit nachtragen** klicken.
 5. **Beginn** und **Ende** eintragen. Vorbelegt ist die Zeit von 09:00 bis 17:00 Uhr.
 6. Bei **Grund (wird protokolliert)** kurz begründen, zum Beispiel „laut Stundenzettel“. Das Feld ist Pflicht. Ohne Grund erscheint „Grund angeben.“ und AISPA Studio speichert nichts.
 7. Auf **Speichern** klicken oder Strg+S drücken.
 
-![Zeiten eines Tages in der Windows-App](images/app/verwaltung-team-zeiten.png)
+![Zeiten eines Tages in der Seitenleiste der Windows-App](images/app/verwaltung-team-zeiten.png)
 
 Für eine einzelne Person geht es auch auf der Karte der Person. Im Team die Person wählen und den Bereich **Arbeitszeit** öffnen. Die Zeiten stehen unter dem Dienstplan. Dort stehen dieselben Zellen für die Woche der Person.
 
-Danach erscheint unten kurz „Gespeichert“, und die Zelle zeigt die neuen Stunden. **Verwerfen** schließt die Eingabe, ohne etwas zu speichern.
+Danach erscheint unten kurz „Gespeichert“, und die Zelle zeigt die neuen Stunden. **Verwerfen** schließt die Eingabe, ohne etwas zu speichern. Die Seitenleiste bleibt offen. **Esc** oder das Kreuz schließt sie.
 
 ## Mit Pause {#pause}
 

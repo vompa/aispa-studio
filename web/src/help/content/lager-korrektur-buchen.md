@@ -12,17 +12,18 @@ Eine Korrektur ändert den Bestand um eine Menge mit Vorzeichen und braucht imme
 
 ## Korrektur buchen {#korrektur}
 
-![Bewegung buchen mit gewähltem Reiter Korrektur, Menge −2 und Grund](images/app/verwaltung-lager-korrektur.png)
+![Bewegung buchen mit gewählter Art Korrektur, Menge −2 und Grund](images/app/verwaltung-lager-korrektur.png)
 
 1. In der Verwaltung **Lager** öffnen und den Standort wählen.
-2. Auf **Bewegung buchen** klicken und in der Seitenleiste den Reiter **Korrektur** wählen.
+2. Auf **Bewegung buchen** klicken und in der Seitenleiste die Art **Korrektur** wählen.
 3. Bei **Material** das Material wählen.
 4. Gibt es mehrere Lagerorte, bei **Lagerort** den Ort wählen.
    Es ist der Ort, an dem die Menge fehlt oder jemand sie gefunden hat.
 5. Bei **Menge mit Vorzeichen** die Menge eintragen: negativ für Abgänge, positiv für Funde.
    Zum Beispiel −2 für Bruch.
 6. Bei **Grund** den Grund eintragen, zum Beispiel „Bruch“.
-7. Auf **Buchen** klicken. Unten erscheint kurz „Gebucht“.
+7. Auf **Buchen** klicken. Unten erscheint kurz die Bestätigung mit Menge, Material und Lagerort.
+   Ein Beispiel ist „Gebucht: 2 Stück Massageöl abgezogen, Hauptlager“. Bei Funden steht dort „hinzugefügt“.
 
 ## Abgelaufene Charge ausbuchen {#abgelaufen}
 
@@ -33,6 +34,7 @@ AISPA Studio bucht den Rest der Charge als Korrektur aus. Die Korrektur gilt am 
 
 ## Gut zu wissen {#hinweise}
 
+- Die Seitenleiste bleibt nach dem Buchen offen und leer. Schließen mit Eingaben fragt „Bewegung noch buchen?“.
 - Ohne Grund geht keine Korrektur. Die Menge darf nicht 0 sein.
 - **Ablaufende Chargen** zeigt Chargen je Lagerort. Das sind Chargen, die abgelaufen sind oder innerhalb der Ablaufwarnung des Materials ablaufen. Ohne Angabe gelten 30 Tage.
 - Es gilt „zuerst ablaufend, zuerst verbraucht“.

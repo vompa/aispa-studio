@@ -59,6 +59,12 @@ public partial class PosViewModel
     /// </summary>
     partial void OnBillChanged(BillDto? oldValue, BillDto? newValue)
     {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            // Die Gutscheinsuche (T-284) gehört zur Rechnung, an der sie geöffnet wurde.
+            VoucherSearch = null;
+        }
+
         if (oldValue is not null && oldValue.Id != newValue?.Id)
         {
             _ = LoadVoucherExpiryAsync(Register);
@@ -98,7 +104,7 @@ public partial class PosViewModel
     /// <summary>Gutscheinposition mit dem Datum aus „Einzulösen bis“; ein unlesbares Datum setzt <see cref="Error"/> und liefert null.</summary>
     private BillLineInput? WithVoucherExpiry(BillLineInput line)
     {
-        var parsed = DateInputParser.Parse(VoucherValidUntil, Today);
+        var parsed = DateInputParser.Parse(VoucherValidUntil, Today, translator: Translator);
         if (parsed.Error is { } error)
         {
             Error = error;

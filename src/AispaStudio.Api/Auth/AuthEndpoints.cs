@@ -74,6 +74,7 @@ internal static class AuthEndpoints
             })
             .RequireAuthorization()
             .AllowChannel(AccessChannel.StaffApp)
+            .DenyInQuickSwitchSession()
             .WithName("GetPasskeyCreationOptions")
             .WithSummary("Optionen für navigator.credentials.create() (neuen Passkey hinzufügen).");
 
@@ -103,6 +104,7 @@ internal static class AuthEndpoints
             })
             .RequireAuthorization()
             .AllowChannel(AccessChannel.StaffApp)
+            .DenyInQuickSwitchSession()
             .WithName("AddPasskey");
 
         group.MapPost("/logout", async (SignInManager<AispaUser> signIn) =>

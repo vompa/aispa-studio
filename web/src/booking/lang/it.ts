@@ -1,6 +1,9 @@
 import type { Texts } from '../i18n'
 
+const deadlinePassed = 'Il termine per annullare gratuitamente questo appuntamento è già scaduto.'
+
 const it: Texts = {
+  deadlinePassed,
   appName: 'Prenotazione online',
   skipToContent: 'Vai al contenuto',
   language: 'Lingua',
@@ -175,8 +178,8 @@ const it: Texts = {
   voucherRedeem: (location: string) => `Utilizzabile presso ${location}, al momento del pagamento alla reception.`,
   voucherPrint: 'Stampa',
 
-  feeTerms: (percent: number, amount: string, hours: number) =>
-    `Penale: in caso di mancata presentazione o di annullamento ${hours === 0 ? 'dopo l’inizio' : `meno di ${hours} ore prima`} addebitiamo ${amount} (${percent} % del prezzo). Dopo la prenotazione registra una carta a questo scopo; viene addebitata solo in questo caso.`,
+  feeTerms: (percent: number, amount: string, hours: number, passed?: boolean) =>
+    `Penale: ${passed ? `${deadlinePassed} Se annulla o non si presenta,` : `in caso di mancata presentazione o di annullamento ${hours === 0 ? 'dopo l’inizio' : `meno di ${hours} ore prima`}`} addebitiamo ${amount} (${percent} % del prezzo). Dopo la prenotazione registra una carta a questo scopo; viene addebitata solo in questo caso.`,
   feeAccept: (amount: string) => `Accetto la penale di ${amount}.`,
   feeRequired: 'La preghiamo di accettare la penale.',
   feeNewGuestsOnly: 'La penale vale solo per chi viene da noi per la prima volta; i clienti abituali non registrano alcuna carta.',
@@ -198,8 +201,8 @@ const it: Texts = {
   cardTestSave: 'Registrare la carta (prova)',
   cardTestCancel: 'Annulla',
 
-  depositTerms: (percent, amount, hours) =>
-    `${percent >= 100 ? 'Pagamento anticipato' : 'Acconto'}: dopo la prenotazione paghi ${amount}${percent >= 100 ? '' : ` (${percent} % del prezzo)`} online e ricevi una ricevuta${percent >= 100 ? '' : '; il resto si paga in sede'}. Se disdici ${hours === 0 ? 'prima dell’inizio' : `fino a ${hours} ore prima`}, lo rimborsiamo. Se non vieni o disdici più tardi, lo tratteniamo.`,
+  depositTerms: (percent, amount, hours, passed) =>
+    `${percent >= 100 ? 'Pagamento anticipato' : 'Acconto'}: dopo la prenotazione paghi ${amount}${percent >= 100 ? '' : ` (${percent} % del prezzo)`} online e ricevi una ricevuta${percent >= 100 ? '' : '; il resto si paga in sede'}. ${passed ? `${deadlinePassed} Se disdici o non vieni, la spa trattiene ${percent >= 100 ? 'il pagamento anticipato' : 'l’acconto'} di ${amount}. Se annulla la spa, l’importo ti viene rimborsato.` : `Se disdici ${hours === 0 ? 'prima dell’inizio' : `fino a ${hours} ore prima`}, lo rimborsiamo. Se non vieni o disdici più tardi, lo tratteniamo.`}`,
   depositAccept: (amount) => `Accetto le condizioni del pagamento di ${amount}.`,
   depositRequired: 'Accetta le condizioni dell’acconto.',
   depositNewGuestsOnly: 'L’acconto vale solo per chi viene da noi per la prima volta.',
@@ -253,6 +256,7 @@ const it: Texts = {
   attend: 'Ci sarò',
   attendDone: 'Grazie, ha confermato l’appuntamento.',
   attendConfirmed: 'Ha confermato.',
+  forGuest: (n) => `Per l’ospite ${n}`,
   lateTitle: 'Arrivo in ritardo',
   lateHint: 'L’appuntamento resta all’orario previsto; ne saremo informati. Oltre i 30 minuti la preghiamo di chiamarci.',
   lateChoice: (minutes: number) => `${minutes} minuti`,
@@ -265,6 +269,9 @@ const it: Texts = {
   moveSubmit: 'Spostare a quest’ora',
   moveDone: 'L’appuntamento è stato spostato. Riceverà una conferma via e-mail.',
   moveTaken: 'Quest’orario non è più disponibile o l’appuntamento non può più essere spostato online. Scelga un altro orario o ci chiami.',
+  termsChanged: 'Le indicazioni sul termine di annullamento sono cambiate. Rilegga le condizioni e le accetti di nuovo.',
+  moveAnyway: 'Spostare comunque',
+  depositAtSpa: 'Ha pagato un acconto in sede. Se annulla online, non viene rimborsato automaticamente.',
   moveNotOnline: 'Questo trattamento non è prenotabile online al momento. Ci chiami per spostarlo.',
   cancelDone: 'L’appuntamento è stato annullato. Riceverà una conferma via e-mail.',
   cancelUntil: (when: string) => `Annullabile online fino a ${when}`,

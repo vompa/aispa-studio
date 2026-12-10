@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,24 +14,30 @@ public sealed record FlagChoice(CustomerFlagKind Kind, string Label, bool NeedsR
 }
 
 /// <summary>Gesetztes Kennzeichen in der Kundenkarte, z. B. „Nicht bei Lena Huber · seit 3.10.2026“.</summary>
-public sealed record FlagRow(CustomerFlagDto Flag, string Title, string Effect, string? Reason, bool MayRemove)
+public sealed record FlagRow(CustomerFlagDto Flag, string Title, string Effect, string? Reason, bool MayRemove, ITranslator? Translator = null)
 {
+    private ITranslator Texts => Translator ?? Translations.German;
+
     /// <summary>Wirkung und Grund für den Tooltip am Chip; ohne Kreuz steht dort, wer es aufheben darf.</summary>
-    public string Tip => (string.IsNullOrWhiteSpace(Reason) ? Effect : $"{Effect}\nGrund: {Reason}") + (MayRemove ? "" : $"\n{RemoveHint}");
+    public string Tip => (string.IsNullOrWhiteSpace(Reason) ? Effect : Texts.Translate(TextKeys.Keys.Customers.Flag.TipReason, new { effect = Effect, reason = Reason })) + (MayRemove ? "" : $"\n{RemoveHint}");
 
     /// <summary>Warum der Chip kein Kreuz hat: „Nicht bei mir“ hebt die Person selbst oder die Leitung auf, die anderen Kennzeichen das Recht, sie zu setzen.</summary>
     public string RemoveHint => Flag.Kind switch
     {
-        CustomerFlagKind.NotWithMe => $"Aufheben kann nur {Flag.EmployeeName ?? "die Person"} selbst oder die Leitung.",
-        CustomerFlagKind.MoreTime => "Aufheben darf, wer Termine buchen darf.",
-        _ => "Aufheben darf nur die Leitung.",
+        CustomerFlagKind.NotWithMe => Flag.EmployeeName is { } name
+            ? Texts.Translate(TextKeys.Keys.Customers.Flag.RemoveByPerson, new { name })
+            : Texts.Translate(TextKeys.Keys.Customers.Flag.RemoveByUnnamed),
+        CustomerFlagKind.MoreTime => Texts.Translate(TextKeys.Keys.Customers.Flag.RemoveByBooker),
+        _ => Texts.Translate(TextKeys.Keys.Customers.Flag.RemoveByManagement),
     };
 }
 
 /// <summary>Vorschlag des Servers für ein Kennzeichen, z. B. „Vorschlag: Leitung informieren“ mit Begründung aus dem Verlauf.</summary>
 public sealed record FlagSuggestionRow(CustomerFlagSuggestion Suggestion, string Title, string Evidence)
 {
-    public string Heading => $"Vorschlag: {Title}";
+    public string Heading => (Texts ?? Translations.German).Translate(TextKeys.Keys.Customers.Flag.SuggestionHeading, new { title = Title });
+
+    public ITranslator? Texts { get; init; }
 }
 
 // ---------- Kennzeichen mit Wirkung: mehr Zeit, Leitung informieren, Nicht bei mir, Nicht mehr buchen ----------
@@ -76,28 +83,40 @@ public partial class CustomersViewModel
 
     partial void OnNewFlagReasonChanged(string value) => FlagReasonError = null;
 
-    public string? FlagReasonWarning => HealthWords.Warning(NewFlagReason);
+    public string? FlagReasonWarning => HealthWords.Warning(NewFlagReason, Translator);
 
     /// <summary>„Nicht mehr buchen“ verlangt einen Grund; das Feld trägt dann den Pflichtstern (masken.md R8).</summary>
     public bool IsReasonRequired => NewFlag?.NeedsReason == true;
 
-    public string FlagHint => NewFlag is { } choice ? Effect(choice.Kind, User?.DisplayName) : "";
+    public string FlagHint => NewFlag is { } choice ? Effect(choice.Kind, User?.DisplayName, Translator) : "";
 
-    public static string Title(CustomerFlagDto f) => f.Kind switch
+    public static string Title(CustomerFlagDto f, ITranslator? translator = null)
     {
-        CustomerFlagKind.MoreTime => "Braucht mehr Zeit",
-        CustomerFlagKind.InformManagement => "Leitung informieren",
-        CustomerFlagKind.NotWithMe => $"Nicht bei {f.EmployeeName ?? "einer Person"}",
-        _ => "Nicht mehr buchen",
-    };
+        var texts = translator ?? Translations.German;
+        return f.Kind switch
+        {
+            CustomerFlagKind.MoreTime => texts.Translate(TextKeys.Keys.Customers.Flag.MoreTime),
+            CustomerFlagKind.InformManagement => texts.Translate(TextKeys.Keys.Customers.Flag.InformManagement),
+            CustomerFlagKind.NotWithMe => f.EmployeeName is { } name
+                ? texts.Translate(TextKeys.Keys.Customers.Flag.NotWith, new { name })
+                : texts.Translate(TextKeys.Keys.Customers.Flag.NotWithUnnamed),
+            _ => texts.Translate(TextKeys.Keys.Customers.Flag.NoBooking),
+        };
+    }
 
-    public static string Effect(CustomerFlagKind kind, string? employee) => kind switch
+    public static string Effect(CustomerFlagKind kind, string? employee, ITranslator? translator = null)
     {
-        CustomerFlagKind.MoreTime => "Jeder neue Termin bekommt 10 Minuten Puffer danach.",
-        CustomerFlagKind.InformManagement => "Im Kalender steht „L“ am Termin; die Rezeption sagt der Leitung Bescheid, wenn der Gast kommt.",
-        CustomerFlagKind.NotWithMe => $"Kalender, Terminannahme und Online-Buchung schlagen {employee ?? "diese Person"} für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
-        _ => "Online-Buchung und KI-Terminannahme buchen nicht und geben an die Rezeption ab. Die Rezeption kann trotzdem buchen.",
-    };
+        var texts = translator ?? Translations.German;
+        return kind switch
+        {
+            CustomerFlagKind.MoreTime => texts.Translate(TextKeys.Keys.Customers.FlagEffect.MoreTime),
+            CustomerFlagKind.InformManagement => texts.Translate(TextKeys.Keys.Customers.FlagEffect.InformManagement),
+            CustomerFlagKind.NotWithMe => employee is null
+                ? texts.Translate(TextKeys.Keys.Customers.FlagEffect.NotWithUnnamed)
+                : texts.Translate(TextKeys.Keys.Customers.FlagEffect.NotWith, new { name = employee }),
+            _ => texts.Translate(TextKeys.Keys.Customers.FlagEffect.NoBooking),
+        };
+    }
 
     private void FillFlagChoices()
     {
@@ -105,18 +124,18 @@ public partial class CustomersViewModel
         var rights = User?.Rights ?? [];
         if (rights.Contains(AccessRight.Book))
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.MoreTime, "Braucht mehr Zeit", false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.MoreTime, T(TextKeys.Keys.Customers.View.FlagChoiceLabel), false));
         }
 
         if (User?.EmployeeId is not null)
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.NotWithMe, "Nicht bei mir", false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.NotWithMe, T(TextKeys.Keys.Customers.View.FlagChoiceLabel2), false));
         }
 
         if (rights.Contains(AccessRight.ManageLocation))
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.InformManagement, "Leitung informieren", false));
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.DoNotBook, "Nicht mehr buchen", true));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.InformManagement, T(TextKeys.Keys.Customers.View.FlagChoiceLabel3), false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.DoNotBook, T(TextKeys.Keys.Customers.View.FlagChoiceLabel4), true));
         }
 
         OnPropertyChanged(nameof(CanAddFlag));
@@ -140,7 +159,7 @@ public partial class CustomersViewModel
         FlagSuggestions.Clear();
         foreach (var s in suggestions)
         {
-            FlagSuggestions.Add(new FlagSuggestionRow(s, Title(new CustomerFlagDto(Guid.Empty, s.Kind, null, null, null, default, false)), s.Evidence));
+            FlagSuggestions.Add(new FlagSuggestionRow(s, Title(new CustomerFlagDto(Guid.Empty, s.Kind, null, null, null, default, false)), s.Evidence) { Texts = Translator });
         }
     }
 
@@ -192,10 +211,11 @@ public partial class CustomersViewModel
         Flags.Clear();
         foreach (var f in flags)
         {
-            Flags.Add(new FlagRow(f, Title(f), Effect(f.Kind, f.EmployeeName),
-                f.Reason is { } reason ? $"Grund: {reason} · seit {f.Since.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}"
-                    : $"seit {f.Since.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}",
-                f.MayRemove));
+            var since = f.Since.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
+            Flags.Add(new FlagRow(f, Title(f, Translator), Effect(f.Kind, f.EmployeeName, Translator),
+                f.Reason is { } reason ? T(TextKeys.Keys.Customers.Flag.ReasonSince, new { reason, date = since })
+                    : T(TextKeys.Keys.Customers.Flag.Since, new { date = since }),
+                f.MayRemove, Translator));
         }
 
         RaiseSections();
@@ -219,8 +239,8 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task SaveFlagAsync()
     {
-        FlagError = NewFlag is null ? "Bitte ein Kennzeichen wählen." : null;
-        FlagReasonError = NewFlag is { NeedsReason: true } && NewFlagReason.Trim().Length == 0 ? "Bitte einen Grund eintragen." : null;
+        FlagError = NewFlag is null ? T(TextKeys.Keys.Customers.View.FlagError) : null;
+        FlagReasonError = NewFlag is { NeedsReason: true } && NewFlagReason.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.FlagReasonError) : null;
         if (FlagError is not null || FlagReasonError is not null)
         {
             FocusTarget = FlagError is not null ? FlagField : FlagReasonField;

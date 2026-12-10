@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -85,8 +86,8 @@ public sealed class SearchField : TextBox
         _clear.Classes.Add("ghost");
         _clear.Classes.Add("icon");
         _clear.Classes.Add("searchclear");
-        ToolTip.SetTip(_clear, "Suche leeren");
-        AutomationProperties.SetName(_clear, "Suche leeren");
+        _clear.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.SearchField.Clear).ProvideValue());
+        _clear.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.SearchField.Clear).ProvideValue());
         _clear.Click += (_, _) =>
         {
             Text = "";

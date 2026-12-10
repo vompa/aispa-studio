@@ -39,7 +39,7 @@ Darunter steht, wenn eingetragen, der Text aus [Anreise und Parkplätze](hilfe:s
 ![Kundenbereich: Termin mit Anschrift, Route planen und Anreise](images/web/kundenbereich-route.png)
 
 - Ohne Anschrift gibt es keinen Knopf. Ohne Anreise-Text gibt es keine Zeile „Anreise“.
-- Beides pflegen: bei **Stammdaten › Standorte & Räume**. Die Angabe steht je nach Art unter **Anschrift und Kontakt** oder unter **Anreise und Parkplätze**.
+- Beides pflegen: bei **Verwaltung › Betrieb › Standorte & Räume**. Die Angabe steht je nach Art unter **Anschrift und Kontakt** oder unter **Anreise und Parkplätze**.
 
 ## Gut zu wissen {#hinweise}
 

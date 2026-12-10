@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -54,7 +55,7 @@ public sealed partial class StockViewModel
         if (result.Value is { } item)
         {
             Error = null;
-            ApplyScanned(item);
+            await ApplyScannedAsync(item).ConfigureAwait(true);
         }
         else if (result.Status == System.Net.HttpStatusCode.NotFound && typedName)
         {
@@ -68,23 +69,40 @@ public sealed partial class StockViewModel
         }
         else
         {
-            ShowError(result.Error ?? "Der Code wurde nicht gesucht.");
+            ShowError(result.Error ?? T(TextKeys.Keys.Stock.View.ShowError));
         }
     }
 
-    private void ApplyScanned(StockItemDto item)
+    private async Task ApplyScannedAsync(StockItemDto item)
     {
         if (Tab == StockTab.Count)
         {
             if (Count.FocusRow(item.Id))
             {
-                Message = $"{item.Name} gefunden. Trage den gezählten Bestand ein.";
+                Message = T(TextKeys.Keys.Stock.View.Message, new { name = item.Name });
             }
             else
             {
-                ShowError(Count.IsCounting ? $"{item.Name} steht nicht in der Zählliste dieses Lagerorts." : "Starte zuerst die Inventur, dann scanne die Artikel.");
+                ShowError(Count.IsCounting ? T(TextKeys.Keys.Stock.View.ShowError2, new { name = item.Name }) : T(TextKeys.Keys.Stock.View.ShowError3));
             }
 
+            return;
+        }
+
+        // Der Scan belegt die Buchung neu: eigene Eingaben darin werden vorher gefragt.
+        if (Booking.HasUnsavedChanges)
+        {
+            if (!await LeaveBookingAsync().ConfigureAwait(true))
+            {
+                return;
+            }
+
+            Booking.Close();
+        }
+
+        // Ebenso ein angefangenes Material: Buchung oder Details nehmen gleich seinen Platz.
+        if (!await LeaveItemFormAsync().ConfigureAwait(true))
+        {
             return;
         }
 
@@ -93,45 +111,46 @@ public sealed partial class StockViewModel
             SetTab(StockTab.Stock);
         }
 
-        Overview.Select(item.Id);
+        // Mit dem Recht zu buchen belegt gleich „Bewegung buchen“ den Platz rechts.
+        Overview.Select(item.Id, openDetail: !CanBook);
         if (!CanBook)
         {
-            Message = $"{item.Name} gefunden.";
+            Message = T(TextKeys.Keys.Stock.View.Found, new { name = item.Name });
             return;
         }
 
         OpenBooking(new MovementPreset(StockMovementKind.GoodsReceipt, item.Id, PlaceFilterId ?? MainPlace?.Id));
         Booking.FocusTarget = MovementBookingViewModel.AmountField;
-        Message = $"{item.Name} gefunden. Trage die gelieferte Menge ein.";
+        Message = T(TextKeys.Keys.Stock.View.Message2, new { name = item.Name });
     }
 
     private async Task AskUnknownCodeAsync(string code)
     {
         if (!CanCatalog)
         {
-            ShowError($"Der Code {code} gehört zu keinem Material. Material anlegen darf nur, wer den Katalog pflegt.");
+            ShowError(T(TextKeys.Keys.Stock.View.ShowError4, new { code }));
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Material anlegen oder zuordnen?", $"Der Code {code} gehört zu keinem Material.", "Material anlegen",
-            IsDestructive: false, AlternativeText: "Einem Material zuordnen")).ConfigureAwait(true);
-        if (answer.Choice == ConfirmChoice.Cancelled || !await UnsavedChanges.ConfirmLeaveAsync(Dialogs, ItemForm).ConfigureAwait(true))
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Stock.View.Text), T(TextKeys.Keys.Stock.View.Text2, new { code }), T(TextKeys.Keys.Stock.View.Text3),
+            IsDestructive: false, AlternativeText: T(TextKeys.Keys.Stock.View.Text4))).ConfigureAwait(true);
+        // „Anlegen“ belegt die rechte Seite neu; „Zuordnen“ braucht nur ein freies Formular, eine Buchung bleibt bis zur Wahl der Zeile.
+        var create = answer.Choice == ConfirmChoice.Confirmed;
+        if (answer.Choice == ConfirmChoice.Cancelled || !await (create ? LeaveSidePanelAsync() : LeaveItemFormAsync()).ConfigureAwait(true))
         {
             return;
         }
 
         SetTab(StockTab.Stock);
-        if (answer.Choice == ConfirmChoice.Confirmed)
+        if (create)
         {
-            ItemForm.Clear();
-            ItemForm.Barcode = code;
-            ItemForm.FocusTarget = StockItemFormViewModel.NameField;
+            ItemForm.StartNew(code);
             return;
         }
 
         _barcodeToAssign = code;
         Error = null;
-        Message = $"Wähle das Material, das den Code {code} bekommen soll: dann „Ändern“ im Seitenpanel.";
+        Message = T(TextKeys.Keys.Stock.View.Message3, new { code });
     }
 
     /// <summary>Der Code, den das nächste „Material ändern“ übernimmt (nach „Einem Material zuordnen“); danach ist er verbraucht.</summary>

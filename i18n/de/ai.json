@@ -1,0 +1,142 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Stand der KI nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Stand der KI …"
+    },
+    "textBlock2": {
+      "text": "Claude"
+    },
+    "textBlock3": {
+      "text": "Claude schreibt Antworten an Gäste, übersetzt, fasst zusammen und liest Anamnesebögen. Das braucht Internet."
+    },
+    "textBlock4": {
+      "text": "API-Schlüssel"
+    },
+    "formField": {
+      "label": "Neuer Schlüssel",
+      "help": "Beginnt mit „sk-ant-“. Sie finden ihn in der Claude Console unter „API Keys“."
+    },
+    "apiKeyField": {
+      "automationName": "Neuer Claude-Schlüssel"
+    },
+    "saveKeyButton": {
+      "content": "Speichern"
+    },
+    "checkKeyButton": {
+      "content": "Prüfen"
+    },
+    "removeKeyButton": {
+      "content": "Entfernen"
+    },
+    "textBlock5": {
+      "text": "Lokales Modell"
+    },
+    "downloadProgress": {
+      "automationName": "Fortschritt des Downloads"
+    },
+    "downloadButton": {
+      "content": "Modell herunterladen"
+    },
+    "textBlock6": {
+      "text": "Verbrauch (letzte 30 Tage)"
+    },
+    "textBlock7": {
+      "text": "Aufrufe von Claude und Tokens je Aufgabe. Tokens sind die Einheit, nach der Anthropic abrechnet."
+    },
+    "noUsage": {
+      "text": "Noch keine Aufrufe gemessen."
+    },
+    "textBlock8": {
+      "text": "Aufgabe"
+    },
+    "textBlock9": {
+      "text": "Modell"
+    },
+    "textBlock10": {
+      "text": "Aufrufe"
+    },
+    "textBlock11": {
+      "text": "Tokens Eingang"
+    },
+    "textBlock12": {
+      "text": "Tokens Ausgang"
+    },
+    "textBlock13": {
+      "text": "Cache gelesen"
+    },
+    "usageList": {
+      "automationName": "Verbrauch von Claude"
+    },
+    "claudeText": "Aus: es ist kein API-Schlüssel gesetzt.",
+    "claudeModelsText": "Modelle: {{model}} für Texte, {{extract}} zum Auslesen von Mails, Lieferscheinen und Bögen.",
+    "keyDisabledHint": "Der Schlüssel ist in der Konfiguration des Servers gesetzt und gilt vor einem Eintrag hier. Ändern lässt er sich nur dort.",
+    "keyStatusText": "Aus der Konfiguration gesetzt: {{mask}}",
+    "keyStatusText2": "Kein Schlüssel eingetragen.",
+    "localText": "Eingerichtet, aber der Dienst für das lokale Modell antwortet nicht.",
+    "localText2": "Der Dienst läuft, das Modell ist noch nicht geladen.",
+    "localText3": "Das Modell wird heruntergeladen.",
+    "localText4": "Bereit. Ohne Internet liest das lokale Modell Terminwünsche und Fragen ans Team.",
+    "localText5": "Nicht eingerichtet. Ohne Internet arbeitet die Terminannahme dann nach festen Regeln.",
+    "loadError": "Der Stand der KI wurde nicht geladen.",
+    "showKeyMessage": "Der Stand des Claude-Schlüssels wurde nicht geladen.",
+    "message": "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite.",
+    "message2": "Der Download wurde nicht gestartet.",
+    "showKeyMessage2": "Der Schlüssel wurde nicht gespeichert.",
+    "showKeyMessage3": "Schlüssel gespeichert. Claude ist ab sofort eingeschaltet; „Prüfen“ zeigt, ob er funktioniert.",
+    "showKeyMessage4": "Der Schlüssel wurde nicht geprüft.",
+    "text": "Claude-Schlüssel entfernen?",
+    "text2": "Claude ist danach für diesen Betrieb aus: keine Antworten an Gäste, Übersetzungen und Zusammenfassungen durch die KI mehr, bis wieder ein Schlüssel eingetragen ist.",
+    "showKeyMessage5": "Der Schlüssel wurde nicht entfernt.",
+    "showKeyMessage6": "Schlüssel entfernt. Claude ist aus.",
+    "usageError": "Der Verbrauch wurde nicht geladen.",
+    "claudeOn": "Eingeschaltet.",
+    "keyEntered": "Eingetragen: {{mask}}"
+  },
+  "usage": {
+    "line": "{{task}}, {{model}}: {{calls}} Aufrufe, {{input}} Tokens Eingang, {{output}} Tokens Ausgang, {{cache}} aus dem Cache gelesen",
+    "model": "Modell: {{model}}",
+    "modelDownloading": "Modell: {{model}} · {{percent}} %"
+  },
+  "task": {
+    "bookingRequest": "Terminwunsch lesen",
+    "replyDraft": "Antwortentwurf",
+    "replyRevision": "Antwort überarbeiten",
+    "translation": "Übersetzung",
+    "guestQuestion": "Frage eines Gastes",
+    "treatwell": "Treatwell-Mail lesen",
+    "deliveryNote": "Lieferschein lesen",
+    "anamnesis": "Anamnesebogen lesen",
+    "assistantIntent": "Assistent: Frage verstehen",
+    "assistantAnswer": "Assistent: Antwort formulieren",
+    "briefingSummary": "Tagesbriefing",
+    "managementSummary": "Management-Bericht",
+    "managementAnalysis": "Management-Auswertung",
+    "rebookText": "Wiederbuchen"
+  },
+  "label": {
+    "pill": "KI",
+    "pillName": "Von der KI erstellt",
+    "disclaimer": "KI-Vorschlag. Bitte prüfen, bevor Sie ihn übernehmen.",
+    "draftNotice": "KI-Entwurf, noch nicht gesendet",
+    "revisedNotice": "Die KI hat den Text umformuliert. Die Nachricht trägt beim Senden den Hinweis darauf.",
+    "whyTitle": "Warum?",
+    "whyAnswerTitle": "Warum diese Antwort?",
+    "whyAssistant": "Der Assistent hat nur Ihre Frage verstanden. Zahlen und Zeiten stammen aus Kalender und Kassa, die Anleitungen aus dem Handbuch. Gebucht wird nichts, bevor Sie einen Vorschlag wählen.",
+    "whyRequest": "Die KI liest nur den Wunschtext und zerlegt ihn in die Bausteine. Freie Zeiten, Person, Raum und Preis rechnet der Kalender; die Begründung steht bei jedem Vorschlag. Gebucht wird erst auf Ihren Klick.",
+    "whyInboxRead": "Die KI liest die Nachricht und erkennt Absicht, Behandlung und Wunschzeit. Die vorgeschlagenen Zeiten rechnet der Kalender, nicht die KI. Eingetragen wird erst, wenn Sie eine Zeit wählen; der Absender wird erst nach Ihrem Klick einem Gast zugeordnet.",
+    "whyInboxDraft": "Die KI schreibt den Entwurf aus der erkannten Absicht und den vorgeschlagenen Zeiten, in der Sprache des Gastes. Zahlen übernimmt sie nur aus dem Entwurf; erfindet sie eine, bleibt der Entwurf, wie er ist. Gesendet wird erst, wenn Sie auf Senden klicken.",
+    "whyManagementAnalysis": "Die KI liest nur die Kennzahlen und Tabellen dieses Berichts, ohne Gästenamen und Gesundheitsdaten. Sie rechnet nichts; nennt sie eine Zahl, die nicht im Bericht steht, scheitert die Auswertung. In PDF, Word und Excel steht sie erst, wenn Sie sie übernehmen.",
+    "whyWhatToDo": "Der Assistent hat die Meldung gelesen und fasst sie in wenigen Sätzen zusammen. Zahlen stammen aus Kalender und Kassa. Ausgeführt wird nur, was Sie anklicken.",
+    "assistantScope": "Der Assistent antwortet aus den Daten des Spas und dem Handbuch. Er bucht und ändert nichts; gebucht wird erst auf Ihren Klick.",
+    "questionPlaceholder": "Frage eingeben",
+    "wayOutHelp": "Ohne KI weiter: das Handbuch öffnen und dort nachlesen.",
+    "wayOutFreeTime": "Ohne KI weiter: die freie Zeit selbst suchen.",
+    "wayOutHelpTopic": "Ohne KI weiter: das Handbuch zur Meldung steht unten.",
+    "whyBlock": "Der Assistent hat nur Ihre Frage verstanden. Die KI rechnet nichts und erfindet nichts; gebucht oder geändert wird nichts.",
+    "whyBlockWithSource": "Der Assistent hat nur Ihre Frage verstanden. Die Angaben stehen fest und stammen aus: {{source}}. Die KI rechnet nichts und erfindet nichts; gebucht oder geändert wird nichts."
+  }
+}

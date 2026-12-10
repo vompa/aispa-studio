@@ -59,6 +59,24 @@ public sealed class PosSubstituteTests
     }
 
     [Fact]
+    public async Task Anzahlung_kassieren_lehnt_ab_solange_eine_Ersatzrechnung_offen_ist_und_verwirft_nichts()
+    {
+        var (pos, stub, api, _) = await OfflinePosAsync();
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        stub.Down = false;
+        await api.GetAsync<List<LocationDto>>("api/locations", Ct);
+        Assert.False(api.IsOffline);
+        var bill = pos.Bill;
+
+        await pos.AddDepositAsync(SpaSample.Paying);
+
+        Assert.True(pos.IsSubstitute);
+        Assert.Same(bill, pos.Bill);
+        Assert.Equal("Erst den Ersatzbeleg kassieren oder verwerfen, dann die Anzahlung kassieren.", pos.Error);
+        Assert.DoesNotContain(stub.Calls, c => c.Route.Contains("/deposit/register", StringComparison.Ordinal) || c.Route == "POST /api/pos/bills");
+    }
+
+    [Fact]
     public async Task Given_keine_Verbindung_When_Termin_und_Artikel_bar_bezahlt_Then_entsteht_ein_Ersatzbeleg_und_er_ist_zur_Nacherfassung_vorgemerkt()
     {
         // Given die Kassa ohne Verbindung, ein abgeschlossener Termin über 89,00 und ein Artikel
@@ -177,7 +195,7 @@ public sealed class PosSubstituteTests
         // Then stehen beide in der Liste, der älteste zuerst, mit Nummer, Betrag und Stand
         Assert.True(pos.HasSubstitutes);
         Assert.Equal("Ersatzbelege, noch nicht nacherfasst (2)", pos.SubstitutesTitle);
-        Assert.All(pos.Substitutes, s => Assert.Equal(PosViewModel.SubstituteWaiting, s.State));
+        Assert.All(pos.Substitutes, s => Assert.Equal(UiText.T("pos.offline.waiting"), s.State));
         Assert.All(pos.Substitutes, s => Assert.StartsWith("E-WIEN-1-", s.Number, StringComparison.Ordinal));
         Assert.Equal("89,00 €", pos.Substitutes[0].Total);
 
@@ -258,7 +276,7 @@ public sealed class PosSubstituteTests
         voucher.VoucherCode = "K7M3-Q9XA-B2CD";
         await pos.PayCommand.ExecuteAsync(null);
 
-        Assert.Equal(PosViewModel.SubstitutePaymentsOnly, pos.Error);
+        Assert.Equal(UiText.T("pos.offline.paymentsOnly"), pos.Error);
         Assert.Empty(cache.Pending);
         Assert.NotNull(pos.Bill);
 

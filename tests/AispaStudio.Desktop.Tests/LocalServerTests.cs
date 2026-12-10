@@ -71,6 +71,72 @@ public sealed class LocalServerTests : IDisposable
         Assert.Equal(first.ApiEnvironment[$"HealthData__Keys__{keyId}"], again.ApiEnvironment[$"HealthData__Keys__{keyId}"]);
     }
 
+    private async Task<FakeRunner> StartWithVersionAsync(string version, bool dumpFails = false)
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true, DumpFails = dumpFails };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), appVersion: version);
+        await server.StartAsync(ct: Ct);
+        return runner;
+    }
+
+    private string Marker => Path.Combine(Paths.DataDirectory, "app-version.txt");
+
+    [Fact]
+    public async Task Neue_Fassung_legt_vor_der_API_einen_Stand_ab_gleiche_Fassung_nicht()
+    {
+        // Ohne Marke und ohne Spa: nichts zu sichern, nur die Marke.
+        var first = await StartWithVersionAsync("1.0.1");
+        Assert.Equal(["pg_ctl status", "psql", "psql", "api"], first.Calls);
+        Assert.Equal("1.0.1", File.ReadAllText(Marker));
+
+        var update = await StartWithVersionAsync("1.0.2");
+        Assert.Equal(["pg_ctl status", "psql", "pg_dump", "api"], update.Calls);
+        Assert.Equal("PGDMP", File.ReadAllText(Path.Combine(Paths.DataDirectory, "vor-update-1.0.1.dump")));
+        Assert.Equal("1.0.2", File.ReadAllText(Marker));
+
+        var same = await StartWithVersionAsync("1.0.2");
+        Assert.DoesNotContain("pg_dump", same.Calls);
+    }
+
+    [Fact]
+    public async Task Scheitert_der_Stand_vor_dem_Update_laeuft_der_Start_trotzdem_weiter()
+    {
+        Directory.CreateDirectory(Paths.DataDirectory);
+        File.WriteAllText(Marker, "1.0.1");
+
+        var runner = await StartWithVersionAsync("1.0.2", dumpFails: true);
+
+        Assert.Contains("api", runner.Calls);
+        Assert.Empty(Directory.GetFiles(Paths.DataDirectory, "vor-update-*"));
+        Assert.Contains("Platte voll", File.ReadAllText(Path.Combine(Paths.Logs, "vor-update.log")), StringComparison.Ordinal);
+        Assert.Equal("1.0.2", File.ReadAllText(Marker));
+    }
+
+    [Fact]
+    public async Task Vom_Stand_vor_dem_Update_bleiben_die_letzten_zwei_fremde_Dateien_bleiben_unberuehrt()
+    {
+        Directory.CreateDirectory(Paths.DataDirectory);
+        File.WriteAllText(Marker, "1.0.3");
+        var oldest = Path.Combine(Paths.DataDirectory, "vor-update-1.0.1.dump");
+        var middle = Path.Combine(Paths.DataDirectory, "vor-update-1.0.2.dump");
+        var other = Path.Combine(Paths.DataDirectory, "aispa-20261201-080000.dump");
+        File.WriteAllText(oldest, "a");
+        File.WriteAllText(middle, "b");
+        File.WriteAllText(other, "c");
+        File.SetLastWriteTimeUtc(oldest, DateTime.UtcNow.AddDays(-20));
+        File.SetLastWriteTimeUtc(middle, DateTime.UtcNow.AddDays(-10));
+
+        await StartWithVersionAsync("1.0.4");
+
+        Assert.False(File.Exists(oldest));
+        Assert.True(File.Exists(middle));
+        Assert.True(File.Exists(Path.Combine(Paths.DataDirectory, "vor-update-1.0.3.dump")));
+        Assert.True(File.Exists(other));
+    }
+
     [Fact]
     public async Task Laeuft_die_API_schon_wird_sie_nicht_doppelt_gestartet()
     {
@@ -83,6 +149,36 @@ public sealed class LocalServerTests : IDisposable
         await server.StartAsync(ct: Ct);
 
         Assert.Equal(["pg_ctl status", "psql"], runner.Calls);
+    }
+
+    [Fact]
+    public async Task Abweichende_PostgreSQL_Hauptversion_startet_die_Datenbank_nicht_und_erklaert_warum()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { BundledVersion = "18.1" };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17\n");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
+
+        Assert.Contains("PostgreSQL 17", error.Message, StringComparison.Ordinal);
+        Assert.Contains("PostgreSQL 18", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("pg_ctl start", runner.Calls);
+    }
+
+    [Fact]
+    public async Task Laesst_sich_die_Version_des_Servers_nicht_lesen_startet_die_Datenbank_wie_bisher()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { BundledVersion = "" };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+
+        await server.StartAsync(ct: Ct);
+
+        Assert.Contains("pg_ctl start", runner.Calls);
     }
 
     [Fact]
@@ -291,6 +387,44 @@ public sealed class LocalServerTests : IDisposable
         Assert.Single(runner.Calls, c => c == "api");
     }
 
+    private static string[] BackupNames(params string[] days) => [.. days.Select(day => $"aispa-{day}-080000.dump")];
+
+    [Fact]
+    public void Sicherungen_zwei_am_selben_Tag_zaehlen_als_ein_Tagesstand()
+    {
+        // 14 Tage 23.10. bis 05.11. (der 05.11. doppelt), dazu der 22.10. und die erste Sicherung des Oktobers (01.10.).
+        var days = Enumerable.Range(23, 9).Select(d => $"202610{d}").Concat(Enumerable.Range(1, 5).Select(d => $"2026110{d}"));
+        var names = BackupNames(["20261001", "20261022", .. days]).Append("aispa-20261105-230000.dump");
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(["aispa-20261022-080000.dump", "aispa-20261105-080000.dump"], delete.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Sicherungen_behalten_14_Tage_und_den_ersten_jedes_Monats()
+    {
+        var november = Enumerable.Range(1, 20).Select(d => $"202611{d:00}");
+        var names = BackupNames(["20260901", "20260915", "20261003", "20261020", .. november]);
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(
+            ["aispa-20260915-080000.dump", "aispa-20261020-080000.dump", .. Enumerable.Range(2, 5).Select(d => $"aispa-202611{d:00}-080000.dump")],
+            delete.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Sicherungen_Monatserste_aelter_als_12_Monate_fallen_weg_und_fremde_Dateien_bleiben()
+    {
+        var names = BackupNames(["20251201", "20260101", "20260115", .. Enumerable.Range(23, 8).Select(d => $"202611{d}"), .. Enumerable.Range(1, 6).Select(d => $"2026120{d}")])
+            .Concat(["notiz.txt", "aispa-20200101-000000.dump.teil", "aispa-abc.dump", "aispa-20200101.dump"]);
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(["aispa-20251201-080000.dump", "aispa-20260115-080000.dump"], delete.Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task Sicherung_mit_Schluessel_daneben_und_nur_die_letzten_14()
     {
@@ -321,9 +455,11 @@ public sealed class LocalServerTests : IDisposable
         }
 
         var dumps = Directory.GetFiles(folder, "*.dump").Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(LocalServer.BackupsKept, dumps.Count);
-        Assert.Equal("aispa-20261021-080000.dump", dumps[0]);
-        Assert.Equal(LocalServer.BackupsKept, Directory.GetFiles(folder, "*.schluessel.json").Length);
+        // 14 Tage (21.10. bis 03.11.) plus die erste Sicherung des Oktobers (19.10.).
+        Assert.Equal(LocalServer.BackupsKept + 1, dumps.Count);
+        Assert.Equal("aispa-20261019-080000.dump", dumps[0]);
+        Assert.Equal("aispa-20261021-080000.dump", dumps[1]);
+        Assert.Equal(LocalServer.BackupsKept + 1, Directory.GetFiles(folder, "*.schluessel.json").Length);
         Assert.Contains("-Fc", runner.DumpArgs, StringComparison.Ordinal);
         Assert.Equal(runner.InitPassword, runner.DumpPassword);
 
@@ -515,6 +651,24 @@ public sealed class LocalServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Startet_die_vorhandene_Datenbank_nicht_wird_beiseitegelegt_und_die_Sicherung_eingespielt()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 1 };
+        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+        File.WriteAllText(Path.Combine(NewPc.Cluster, "PG_VERSION"), "16");
+        runner.TenantCount = 0;
+
+        await server.RestoreAsync(dump, code, ct: Ct);
+
+        Assert.NotEqual("", runner.RestoreArgs);
+        Assert.Single(Directory.GetDirectories(NewPc.DataDirectory, "pg-vor-wiederherstellung-*"));
+        Assert.Equal("17", File.ReadAllText(Path.Combine(NewPc.Cluster, "PG_VERSION")));
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
     public async Task Falscher_Code_oder_kaputte_Sicherung_aendern_nichts_Bleibendes()
     {
         var (_, dump, _) = await BackedUpAsync();
@@ -595,6 +749,9 @@ public sealed class LocalServerTests : IDisposable
 
         public bool DatabaseExists { get; set; }
 
+        /// <summary>Ausgabe von <c>postgres --version</c> hinter „(PostgreSQL) “; leer, wenn sich die Version nicht lesen lässt.</summary>
+        public string BundledVersion { get; set; } = "17.2";
+
         public bool ApiExitsImmediately { get; set; }
 
         public bool ApiStarted { get; set; }
@@ -640,6 +797,11 @@ public sealed class LocalServerTests : IDisposable
             CancellationToken ct = default)
         {
             var tool = Path.GetFileNameWithoutExtension(file);
+            if (tool == "postgres")
+            {
+                return Done(BundledVersion.Length == 0 ? 1 : 0, BundledVersion.Length == 0 ? "" : $"postgres (PostgreSQL) {BundledVersion}\n");
+            }
+
             var call = tool == "pg_ctl" ? $"pg_ctl {args[0]}" : tool;
             Calls.Add(call);
             LastArgs = args;

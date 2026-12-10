@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Neuer Termin von einer freien Stelle im Kalender: Behandlung, Kundin (suchen oder neu anlegen), Uhrzeit.
 /// Person bzw. Raum der angeklickten Spalte stehen fest (Auftraggeber, 27.10.2026); die Auswahl bietet nur Behandlungen an, die dort möglich sind.
 /// </summary>
-public partial class BookingViewModel : ViewModelBase
+public partial class BookingViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly LocationResources _resources;
@@ -26,7 +27,8 @@ public partial class BookingViewModel : ViewModelBase
 
     public BookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, DateTimeOffset start, TimeZoneInfo zone,
         CalendarColumn column, bool columnIsRoom, Func<AppointmentDto, Task> booked, Action close, FreeGap? gap = null, string? dayNotice = null,
-        TimeProvider? time = null, CalendarDay? day = null)
+        TimeProvider? time = null, CalendarDay? day = null, ITranslator? translator = null)
+        : base(translator, nameof(ColumnText), nameof(PanelSubtitle), nameof(ColumnScopeText), nameof(PreferenceHint), nameof(SuggestedTreatmentText), nameof(SuggestedWishText), nameof(EndText), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         DayNotice = dayNotice;
         _api = api;
@@ -104,7 +106,7 @@ public partial class BookingViewModel : ViewModelBase
 
     /// <summary>Ende des Termins neben dem Beginn („bis 15:50“, nur Anzeige): Beginn plus Dauer der gewählten Behandlung; leer, solange Beginn oder Behandlung fehlen.</summary>
     public string? EndText => Treatment is { } treatment && TryStart(out var start)
-        ? $"bis {DayLayout.Local(start.AddMinutes(treatment.DurationMinutes), _zone).ToString("HH:mm", CultureInfo.InvariantCulture)}"
+        ? T(TextKeys.Keys.Booking.Form.EndText, new { time = DayLayout.Local(start.AddMinutes(treatment.DurationMinutes), _zone).ToString("HH:mm", CultureInfo.InvariantCulture) })
         : null;
 
     partial void OnDateChanged(DateOnly value) => RefreshClosedHint();
@@ -173,15 +175,15 @@ public partial class BookingViewModel : ViewModelBase
     public partial IReadOnlyList<TreatmentOption> Options { get; private set; }
 
     private IReadOnlyList<TreatmentOption> OptionsFor(Guid columnId, bool columnIsRoom, FreeGap? gap, DateTimeOffset start) =>
-        TreatmentFits.Rank(_resources.Treatments.Where(TreatmentFits.Suits(_resources, columnId, columnIsRoom)), gap, start);
+        TreatmentFits.Rank(_resources.Treatments.Where(TreatmentFits.Suits(_resources, columnId, columnIsRoom)), gap, start, Translator);
 
     /// <summary>Unter der Auswahl: warum nicht alle Behandlungen dastehen, z. B. „Nur Behandlungen, die Lena Huber kann.“.</summary>
     public string ColumnScopeText => (ColumnIsRoom, Options.Count > 0) switch
     {
-        (false, true) => $"Nur Behandlungen, die {ColumnTitle} kann.",
-        (false, false) => $"{ColumnTitle} kann keine der Behandlungen.",
-        (true, true) => $"Nur Behandlungen für den Raum {ColumnTitle}.",
-        (true, false) => $"Für den Raum {ColumnTitle} gibt es keine Behandlung.",
+        (false, true) => T(TextKeys.Keys.Booking.View.ColumnScopeText, new { columnTitle = ColumnTitle }),
+        (false, false) => T(TextKeys.Keys.Booking.View.ColumnScopeText2, new { columnTitle = ColumnTitle }),
+        (true, true) => T(TextKeys.Keys.Booking.View.ColumnScopeText3, new { columnTitle = ColumnTitle }),
+        (true, false) => T(TextKeys.Keys.Booking.View.ColumnScopeText4, new { columnTitle = ColumnTitle }),
     };
 
     /// <summary>Der Tag, an dem gebucht wird (Vorschau im Kalender); folgt dem Datumsfeld.</summary>
@@ -259,7 +261,7 @@ public partial class BookingViewModel : ViewModelBase
         }
     }
 
-    public string ColumnText => ColumnIsRoom ? $"Raum {ColumnTitle}" : $"bei {ColumnTitle}";
+    public string ColumnText => ColumnIsRoom ? T(TextKeys.Keys.Booking.Column.Room, new { name = ColumnTitle }) : T(TextKeys.Keys.Booking.Column.With, new { name = ColumnTitle });
 
     public ObservableCollection<CustomerDto> Customers { get; } = [];
 
@@ -305,8 +307,8 @@ public partial class BookingViewModel : ViewModelBase
 
     /// <summary>Vorlieben der gewählten Kundin, z. B. „Feste Therapeut:in: Lena Huber · lieber Do.“.</summary>
     public string? PreferenceHint => DayLayout.BookingPreferenceText(Customer?.Booking,
-        id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName()) is { } text
-        ? PreferenceIsWarning ? $"{text}. Gebucht wird {ColumnText}." : text
+        id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName(), Translator) is { } text
+        ? PreferenceIsWarning ? T(TextKeys.Keys.Booking.View.PreferenceHint, new { text, columnText = ColumnText }) : text
         : null;
 
     public bool HasPreferenceHint => PreferenceHint is not null;
@@ -388,8 +390,9 @@ public partial class BookingViewModel : ViewModelBase
     public bool SuggestionIsDoable => SuggestedTreatment is { } treatment && Treatments.Any(t => t.Id == treatment.Id);
 
     public string SuggestedTreatmentText => SuggestedTreatment is not { } treatment ? ""
-        : SuggestionIsDoable ? $"Zuletzt gebucht: {treatment.Name}"
-        : $"Zuletzt gebucht: {treatment.Name}. {(ColumnIsRoom ? $"Im Raum {ColumnTitle}" : $"Bei {ColumnTitle}")} nicht möglich.";
+        : SuggestionIsDoable ? T(TextKeys.Keys.Booking.View.SuggestedTreatmentText, new { name = treatment.Name })
+        : ColumnIsRoom ? T(TextKeys.Keys.Booking.Suggestion.NotInRoom, new { name = treatment.Name, column = ColumnTitle })
+        : T(TextKeys.Keys.Booking.Suggestion.NotWithPerson, new { name = treatment.Name, column = ColumnTitle });
 
     /// <summary>„Meist bei Lena Huber“: nur ein Hinweis, die Person ergibt sich aus der Spalte.</summary>
     [ObservableProperty]
@@ -405,7 +408,7 @@ public partial class BookingViewModel : ViewModelBase
 
     public bool HasWishSuggestion => SuggestedWish is not null && Note?.Contains(SuggestedWish, StringComparison.Ordinal) != true;
 
-    public string SuggestedWishText => SuggestedWish is { } wish ? $"Wunsch laut Kundenkarte: {wish}" : "";
+    public string SuggestedWishText => SuggestedWish is { } wish ? T(TextKeys.Keys.Booking.View.SuggestedWishText, new { wish }) : "";
 
     public bool HasSuggestions => SuggestedTreatment is not null || HabitualPersonText is not null || SuggestedWish is not null;
 
@@ -455,7 +458,7 @@ public partial class BookingViewModel : ViewModelBase
             : _resources.Treatments.FirstOrDefault(t => string.Equals(t.Name, recent[0].TreatmentName, StringComparison.OrdinalIgnoreCase));
         if (recent.GroupBy(v => v.EmployeeName).OrderByDescending(g => g.Count()).FirstOrDefault() is { } habitual)
         {
-            HabitualPersonText = $"{(habitual.Count() >= 2 ? "Meist" : "Zuletzt")} bei {habitual.Key}";
+            HabitualPersonText = T(habitual.Count() >= 2 ? TextKeys.Keys.Booking.Suggestion.MostlyWith : TextKeys.Keys.Booking.Suggestion.LastWith, new { name = habitual.Key });
         }
 
         SuggestedWish = wishes.Result.Value is { } preferences ? CustomerOverviewViewModel.WishLine(preferences) : null;
@@ -490,9 +493,6 @@ public partial class BookingViewModel : ViewModelBase
     public Func<FreeTimePrefill, DateOnly, Task>? FreeTimeSearch { get; init; }
 
     public bool CanSearchFreeTime => FreeTimeSearch is not null;
-
-    /// <summary>Beschriftung des Wegs aus der Maske zur freien Zeit.</summary>
-    public const string FreeTimeLabel = "Freie Zeit suchen";
 
     /// <summary>
     /// „Freie Zeit suchen“ mit Behandlung (sonst der gewählten) und Gast: zeigt nur Zeiten, in denen jemand mit der Qualifikation und ein Raum frei sind.
@@ -608,13 +608,13 @@ public partial class BookingViewModel : ViewModelBase
     /// <summary>Prüft Gast, Behandlung, Tag (nicht vor heute) und Beginn; setzt die Fehler am Feld und nennt das erste ungültige Feld in der Reihenfolge der Maske, sonst <c>null</c>.</summary>
     private string? Validate()
     {
-        CustomerError = Customer is null ? "Bitte eine Kundin oder einen Kunden wählen." : null;
-        TreatmentError = Treatment is null ? "Bitte eine Behandlung wählen." : null;
-        var day = DateInputParser.Parse(DateText, _today);
-        DateError = day.Error ?? (day.Value is not { } date ? DateInputParser.MissingError
-            : date < _today ? "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen." : null);
-        var time = TimeInputParser.Parse(StartText);
-        StartError = time.Error ?? (time.Value is null ? TimeInputParser.MissingError : null);
+        CustomerError = Customer is null ? T(TextKeys.Keys.Booking.View.CustomerError) : null;
+        TreatmentError = Treatment is null ? T(TextKeys.Keys.Booking.View.TreatmentError) : null;
+        var day = DateInputParser.Parse(DateText, _today, translator: Translator);
+        DateError = day.Error ?? (day.Value is not { } date ? T(DateInputParser.MissingErrorKey)
+            : date < _today ? T(TextKeys.Keys.Booking.View.DateError) : null);
+        var time = TimeInputParser.Parse(StartText, Translator);
+        StartError = time.Error ?? (time.Value is null ? T(TimeInputParser.MissingErrorKey) : null);
         return CustomerError is not null ? CustomerSearchName
             : TreatmentError is not null ? TreatmentField
             : DateError is not null ? DateField
@@ -648,7 +648,7 @@ public partial class BookingViewModel : ViewModelBase
         _outsideConfirmed = confirmed;
         if (Validate() is { } invalid)
         {
-            Error = "Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.";
+            Error = T(TextKeys.Keys.Booking.View.Error);
             FocusRequested?.Invoke(invalid);
             return;
         }
@@ -671,7 +671,7 @@ public partial class BookingViewModel : ViewModelBase
         var request = new AppointmentRequest(_resources.Location.Id, Treatment!.Id, Customer!.Id, start, employee, room, null, note,
             ClientId: Guid.CreateVersion7(), OutsideHoursConfirmed: confirmed, RulesConfirmed: rulesConfirmed);
         var result = await _api.PostOrQueueAsync("api/appointments", request,
-            $"{Customer.InHouseName}, {DayLayout.DateText(Date)} {DayLayout.Local(start, _zone):HH:mm}: {Treatment.Name} buchen",
+            $"{Customer.InHouseName}, {DayLayout.DateText(Date)} {DayLayout.Local(start, _zone):HH:mm}: {T(TextKeys.Keys.Booking.Undo.Book, new { treatment = Treatment.Name })}",
             Preview(request, Treatment, Customer),
             // Beim Abgleich fragt niemand mehr nach: Eine Sonderregelung darf den vorgemerkten Termin nicht sperren (E10, Ä256).
             queuedBody: request with { RulesConfirmed = true }).ConfigureAwait(true);
@@ -695,8 +695,8 @@ public partial class BookingViewModel : ViewModelBase
             // Statt „Zum Konflikt“ (führte in eine Woche, in der niemand den Termin übernehmen kann) die freie Zeit: sie ist immer buchbar.
             var links = Links ?? new ConflictLinks(null);
             Conflict = FreeTimeSearch is null
-                ? ConflictNotice.From(result.Rejection, _zone, Date, links)
-                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (FreeTimeLabel, SearchFreeTimeCommand));
+                ? ConflictNotice.From(result.Rejection, _zone, Date, links, translator: Translator)
+                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (T(TextKeys.Keys.Booking.Form.FreeTimeLabel), SearchFreeTimeCommand), Translator);
             Error = Conflict is null ? result.Error : null;
             return;
         }

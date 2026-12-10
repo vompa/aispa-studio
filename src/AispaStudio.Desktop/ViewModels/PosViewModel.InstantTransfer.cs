@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -30,7 +31,7 @@ public partial class PosViewModel
         if (result.Value is not { } transfer)
         {
             entry.Transfer = null;
-            Error = result.Error ?? "Die Zahlungsdaten ließen sich nicht abrufen.";
+            Error = result.Error ?? T(TextKeys.Keys.Pos.View.Error);
             return;
         }
 

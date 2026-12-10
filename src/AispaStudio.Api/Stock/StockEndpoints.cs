@@ -17,6 +17,11 @@ namespace AispaStudio.Api.Stock;
 /// <summary>Lager: Materialien und Verkaufsprodukte, Bestand je Standort mit Bestellvorschlag, Bestellungen, Wareneingang, Inventur und Umbuchung.</summary>
 internal static class StockEndpoints
 {
+    private static ValidationProblem? PeriodProblem(DateOnly from, DateOnly until) =>
+        from > until || until.DayNumber - from.DayNumber > 366
+            ? TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["until"] = ["Zeitraum von höchstens einem Jahr, Ende nach Beginn."] })
+            : null;
+
     public static IEndpointRouteBuilder MapStockEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/stock").WithTags("Lager");
@@ -139,25 +144,33 @@ internal static class StockEndpoints
             .RequirePermission(AccessRight.Book);
 
         group.MapGet("/locations/{locationId:guid}/movements", async Task<Results<Ok<List<StockMovementDto>>, NotFound, ValidationProblem>> (
-                Guid locationId, DateOnly from, DateOnly until, AispaDbContext db, StockService stock, CancellationToken ct) =>
+                Guid locationId, DateOnly from, DateOnly until, Guid? storagePlaceId, IStockMovementListQuery movements, CancellationToken ct) =>
             {
-                if (from > until || until.DayNumber - from.DayNumber > 366)
+                if (PeriodProblem(from, until) is { } problem)
                 {
-                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["until"] = ["Zeitraum von höchstens einem Jahr, Ende nach Beginn."] });
+                    return problem;
                 }
 
-                if (await db.Locations.Where(l => l.Id == locationId).Select(l => l.TimeZone).FirstOrDefaultAsync(ct) is not { } timeZone)
-                {
-                    return TypedResults.NotFound();
-                }
-
-                var zone = LocalTime.Zone(timeZone);
-                var (start, _) = LocalTime.Day(from, zone);
-                var (_, end) = LocalTime.Day(until, zone);
-                return TypedResults.Ok(await stock.MovementsAsync(locationId, start, end, ct));
+                return await movements.ListAsync(locationId, from, until, storagePlaceId, ct) is { } list ? TypedResults.Ok(list) : TypedResults.NotFound();
             })
             .WithName("ListStockMovements")
-            .WithSummary("Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000.")
+            .WithSummary("Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000; mit storagePlaceId nur die eines Lagerorts.")
+            .RequirePermission(AccessRight.Book);
+
+        group.MapGet("/locations/{locationId:guid}/movements/count", async Task<Results<Ok<ListCountDto>, NotFound, ValidationProblem>> (
+                Guid locationId, DateOnly from, DateOnly until, Guid? storagePlaceId, IStockMovementListQuery movements, CancellationToken ct) =>
+            {
+                if (PeriodProblem(from, until) is { } problem)
+                {
+                    return problem;
+                }
+
+                return await movements.CountAsync(locationId, from, until, storagePlaceId, ct) is { } total
+                    ? TypedResults.Ok(new ListCountDto(total))
+                    : TypedResults.NotFound();
+            })
+            .WithName("CountStockMovements")
+            .WithSummary("Zahl der Lagerbewegungen mit denselben Filtern wie die Liste, ohne deren Grenze.")
             .RequirePermission(AccessRight.Book);
 
         group.MapPost("/locations/{locationId:guid}/movements", async Task<Results<Ok<List<StockMovementDto>>, ValidationProblem, ForbidHttpResult>> (

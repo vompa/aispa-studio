@@ -52,8 +52,8 @@ public sealed class StockSubtabsTests
         var reorder = Assert.Single(stock.Todo.Items, i => i.Title == "4 Positionen nachbestellen");
         Assert.Equal("Bestellen öffnen", reorder.LinkText);
         var expiring = Assert.Single(stock.Todo.Items, i => i.Title == "1 Charge läuft bald ab");
-        Assert.Contains("Massageöl", expiring.Detail, StringComparison.Ordinal);
-        Assert.Contains("10.3.2027", expiring.Detail, StringComparison.Ordinal);
+        Assert.Contains("Massageöl", expiring.Lines[0], StringComparison.Ordinal);
+        Assert.Contains("10.3.2027", expiring.Lines[0], StringComparison.Ordinal);
         Assert.Equal("Chargen öffnen", expiring.LinkText);
 
         reorder.LinkCommand!.Execute(null);
@@ -146,6 +146,151 @@ public sealed class StockSubtabsTests
     }
 
     [Fact]
+    public async Task Given_ein_Material_mit_Bestand_an_zwei_Lagerorten_When_das_Seitenpanel_zeigt_Then_stehen_die_Lagerorte_als_Zeilen_mit_Name_und_Menge_bereit()
+    {
+        var stock = await Open(Api());
+
+        stock.Overview.Select(OilId);
+
+        var row = stock.Overview.SelectedRow!;
+        Assert.Equal([("Hauptlager", "9 Flasche"), ("Verkaufsregal", "1 Flasche")], row.PlaceLines.Select(l => (l.Name, l.Quantity)));
+        Assert.True(row.HasPlaceLines);
+        Assert.DoesNotContain(row.Details, d => d.Label == "Lagerorte");
+        Assert.Equal("Gesamtbestand", row.StockLabel);
+        Assert.Equal("10 Flasche", row.StockValue);
+    }
+
+    [Fact]
+    public async Task Given_ein_Lagerort_ist_gewaehlt_When_das_Seitenpanel_zeigt_Then_gibt_es_keine_Lagerortzeilen_und_die_Beschriftung_nennt_den_Lagerort()
+    {
+        var stock = await Open(Api());
+        stock.SetTab(StockTab.Stock);
+        stock.SelectedPlace = stock.PlaceFilter.Single(p => p.Id == ShopId);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+
+        stock.Overview.Select(OilId);
+
+        var row = stock.Overview.SelectedRow!;
+        Assert.False(row.HasPlaceLines);
+        Assert.Equal("Bestand am Lagerort", row.StockLabel);
+    }
+
+    [Fact]
+    public async Task Given_die_Detailleiste_ist_offen_When_Buchung_Ansicht_oder_Standort_wechseln_Then_schliesst_sie_und_rechts_steht_hoechstens_eine_Leiste()
+    {
+        var stock = await Open(Api(two: true));
+        stock.SetTab(StockTab.Stock);
+
+        stock.Overview.Select(OilId);
+        Assert.True(stock.IsDetailOpen);
+        stock.Overview.Book(OilId);
+        Assert.Equal(StockSidePanel.Booking, stock.RightPanel);
+        stock.Overview.Select(TowelId);
+        Assert.True(stock.IsDetailOpen);
+        Assert.False(stock.Booking.IsOpen);
+        stock.SetTab(StockTab.Movements);
+        Assert.Equal(StockSidePanel.None, stock.RightPanel);
+        stock.SetTab(StockTab.Stock);
+        stock.Overview.Select(TowelId);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.False(stock.IsDetailOpen);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_mit_Eingaben_When_etwas_die_Leiste_ersetzen_wuerde_Then_fragt_das_Lager_und_Reiter_und_Standort_lassen_es_offen()
+    {
+        var stock = await Open(Api(two: true));
+        var dialogs = new FakeDialogs();
+        stock.Dialogs = dialogs;
+        stock.SetTab(StockTab.Stock);
+        await stock.Overview.NewItemCommand.ExecuteAsync(null);
+        stock.ItemForm.ItemName = "Kerze";
+
+        // Reiter, Ansicht und Standort fragen nicht und lassen Leiste und Eingaben stehen
+        stock.SetTab(StockTab.Count);
+        stock.SetTab(StockTab.Stock);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Empty(dialogs.Asked);
+        Assert.Equal((StockSidePanel.Item, true, "Kerze"), (stock.RightPanel, stock.ItemForm.IsOpen, stock.ItemForm.ItemName));
+
+        // Abbrechen: Details, „Bewegung buchen“, „Material anlegen“ und „Ändern“ lassen das Formular unverändert, nie stehen zwei Leisten offen
+        stock.Overview.Select(TowelId);
+        stock.OpenBookingPanelCommand.Execute(null);
+        await stock.Overview.NewItemCommand.ExecuteAsync(null);
+        await stock.Overview.ChangeAsync(TowelId);
+        Assert.Equal(4, dialogs.AssertRules().Asked.Count);
+        Assert.Equal((StockSidePanel.Item, false, "Kerze"), (stock.RightPanel, stock.Booking.IsOpen, stock.ItemForm.ItemName));
+
+        // Verwerfen: die Buchung ersetzt das Formular
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.OpenBookingPanelCommand.Execute(null);
+        Assert.Equal((StockSidePanel.Booking, false, ""), (stock.RightPanel, stock.ItemForm.IsOpen, stock.ItemForm.ItemName));
+
+        // Eine unveränderte Leiste „Material ändern“ weicht ohne Rückfrage
+        await stock.Overview.ChangeAsync(TowelId);
+        Assert.Equal((StockSidePanel.Item, false), (stock.RightPanel, stock.Booking.IsOpen));
+        stock.Overview.Select(OilId);
+        Assert.Equal((5, StockSidePanel.Detail, false), (dialogs.Asked.Count, stock.RightPanel, stock.ItemForm.IsEditing));
+    }
+
+    [Fact]
+    public async Task Given_eine_Buchung_mit_Eingaben_When_etwas_sie_ersetzen_wuerde_Then_fragt_das_Lager_und_nach_dem_Buchen_oder_nur_vorbelegt_nicht()
+    {
+        var stock = await Open(Api(two: true));
+        var dialogs = new FakeDialogs();
+        stock.Dialogs = dialogs;
+        stock.SetTab(StockTab.Stock);
+
+        // Nur vorbelegt (aus der Zeile) und bloß die Art gewechselt ist keine Eingabe; Reiter und Ansicht lassen die Buchung offen
+        stock.Overview.Book(OilId);
+        stock.Booking.IsCorrection = true;
+        Assert.False(stock.Booking.HasUnsavedChanges);
+        stock.SetTab(StockTab.Movements);
+        Assert.Equal(StockSidePanel.Booking, stock.RightPanel);
+
+        // Mit Eingaben ebenso; ein Artwechsel danach lässt sie ungespeichert
+        stock.Booking.Amount = "2";
+        stock.Booking.IsReceipt = true;
+        Assert.True(stock.Booking.HasUnsavedChanges);
+        stock.SetTab(StockTab.Count);
+        stock.SetTab(StockTab.Stock);
+        Assert.Empty(dialogs.Asked);
+
+        // Abbrechen: Details, neue Vorbelegung und Standort lassen die Buchung unverändert
+        stock.Overview.Select(TowelId);
+        stock.Overview.Book(TowelId);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Equal(3, dialogs.AssertRules().Asked.Count);
+        Assert.Equal((StockSidePanel.Booking, StockTab.Stock, stock.Locations[0]), (stock.RightPanel, stock.Tab, stock.SelectedLocation));
+        Assert.Equal((OilId, "2"), (stock.Booking.SelectedItem?.Id, stock.Booking.Amount));
+
+        // Verwerfen: die Details ersetzen die Buchung
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.Overview.Select(TowelId);
+        Assert.Equal(StockSidePanel.Detail, stock.RightPanel);
+        Assert.False(stock.Booking.IsOpen);
+
+        // Ein Sprung ohne Material fragt nicht, die Buchung bleibt
+        stock.OpenBookingPanelCommand.Execute(null);
+        stock.Booking.Amount = "2";
+        stock.Open(null, null, null);
+        Assert.Equal((4, StockTab.Overview, StockSidePanel.Booking), (dialogs.Asked.Count, stock.Tab, stock.RightPanel));
+
+        // Ein Sprung auf ein Material fragt genau einmal und öffnet dann dessen Details
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.Open(OilId, null, null);
+        Assert.Equal((5, StockTab.Stock, StockSidePanel.Detail), (dialogs.Asked.Count, stock.Tab, stock.RightPanel));
+
+        // Nach dem Buchen ist nichts mehr offen, was eine Rückfrage verlangt; ein Standortwechsel schließt die Leiste
+        stock.Overview.Book(OilId);
+        stock.Booking.Amount = "2";
+        Assert.True(await stock.Booking.BookMovementAsync());
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Equal(5, dialogs.Asked.Count);
+        Assert.False(stock.Booking.IsOpen);
+    }
+
+    [Fact]
     public async Task Given_man_tippt_in_das_Feld_Material_suchen_oder_scannen_When_kein_Enter_kommt_Then_filtert_der_Bestand()
     {
         var stock = await Open(Api());
@@ -222,12 +367,34 @@ public sealed class StockSubtabsTests
     }
 
     [Fact]
-    public async Task Given_die_Bedarfspruefung_meldet_Hinweise_When_Bestellen_offen_ist_Then_zeigt_sie_eine_Zeile_mit_der_Zahl_statt_der_Textwand()
+    public async Task Given_die_Bedarfspruefung_meldet_einen_Mangel_When_Bestellen_offen_ist_Then_traegt_die_Zeile_einen_kurzen_Hinweis_mit_Datum_und_den_vollen_Satz_als_Name()
     {
         var stock = await Open(Api());
 
         Assert.Equal("1 Hinweis zur Bedarfsprüfung", stock.Demand.WarningTitle);
-        Assert.Contains("Massageöl: Bestand 10 Flasche reicht nicht", stock.Demand.WarningText, StringComparison.Ordinal);
+        var oil = Assert.Single(stock.Demand.Rows, r => r.Material == "Massageöl");
+        Assert.StartsWith("Fehlt ab 02.03.", oil.Hint, StringComparison.Ordinal);
+        Assert.True(oil.HasHint);
+        Assert.Contains("Massageöl: Bestand 10 Flasche reicht nicht", oil.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_faellt_unter_die_Mindestmenge_When_Bestellen_offen_ist_Then_nennt_der_Hinweis_die_Mindestmenge()
+    {
+        var below = new StockDemandLine(OilId, "Massageöl", "Stk", 30m, 20m, 10m, 2, 3, StockWarningKind.BelowMinimum, null, "Massageöl: nach den gebuchten Terminen bleiben 10 Stk, unter der Mindestmenge.");
+        var stock = await Open(Api().On($"GET {Route("/demand?from=2027-03-01&until=2027-03-07")}", Demand with { Lines = [below], Warnings = [below] }));
+
+        Assert.Equal("Unter Mindestmenge (10 Stk)", Assert.Single(stock.Demand.Rows).Hint);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_ohne_Hinweis_When_Bestellen_offen_ist_Then_bleibt_der_Hinweis_der_Zeile_leer()
+    {
+        var stock = await Open(Api());
+
+        var towel = Assert.Single(stock.Demand.Rows, r => r.Material == "Handtuch");
+        Assert.Equal("", towel.Hint);
+        Assert.False(towel.HasHint);
     }
 
     [Fact]
@@ -242,6 +409,54 @@ public sealed class StockSubtabsTests
         Assert.Equal("hand", stock.ScanText);
         Assert.Equal(TowelId, Assert.Single(stock.Overview.Rows).ItemId);
         Assert.Null(stock.Error);
+    }
+
+    /// <summary>Massageöl hat einen Code, das Handtuch nicht (T-242).</summary>
+    private static StubApi CodedApi() => Api().On("GET /api/stock/items", new List<StockItemDto> { Oil with { Barcode = Ean }, Towel });
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_Bestand_oeffnet_Then_steht_der_Code_vor_der_Bezeichnung_und_im_Namen_der_Zeile_und_das_Handtuch_hat_keinen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = stock.Overview.Rows.Single(r => r.ItemId == OilId);
+        var towel = stock.Overview.Rows.Single(r => r.ItemId == TowelId);
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+        Assert.Equal("", towel.Code);
+        Assert.StartsWith("Handtuch", towel.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_die_Bedarfspruefung_laedt_Then_traegt_die_Zeile_den_Code_und_nennt_ihn_im_Namen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = Assert.Single(stock.Demand.Rows, r => r.Material == "Massageöl");
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+        Assert.Equal("", Assert.Single(stock.Demand.Rows, r => r.Material == "Handtuch").Code);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_der_Bestellvorschlag_laedt_Then_traegt_die_Zeile_den_Code_und_nennt_ihn_im_Namen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = Assert.Single(stock.Orders.Suggestions);
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_die_Chargen_Aufgaben_laden_Then_traegt_die_bald_ablaufende_Charge_den_Code_und_die_abgelaufene_des_Handtuchs_keinen()
+    {
+        var stock = await Open(CodedApi());
+
+        var soon = Assert.Single(stock.Tasks.Expiring);
+        Assert.Equal(Ean, soon.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", soon.Summary, StringComparison.Ordinal);
+        Assert.Equal("", Assert.Single(stock.Tasks.Expired).Code);
     }
 
     [Fact]

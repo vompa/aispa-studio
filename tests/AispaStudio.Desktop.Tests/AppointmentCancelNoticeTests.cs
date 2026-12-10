@@ -19,10 +19,10 @@ public sealed class AppointmentCancelNoticeTests
         public override TimeZoneInfo LocalTimeZone => Vienna;
     }
 
-    private static async Task<(AppointmentViewModel Panel, FakeDialogs Dialogs)> OpenAsync(CardRequestOffer offer, CurrentUser? user = null, DepositStaffDto? deposit = null)
+    private static async Task<(AppointmentViewModel Panel, FakeDialogs Dialogs)> OpenAsync(CardRequestOffer offer, CurrentUser? user = null, DepositStaffDto? deposit = null, StubApi? stub = null)
     {
         var appointment = TestData.Appointment(10, TestData.Anna);
-        var api = new StubApi()
+        var api = (stub ?? new StubApi())
             .On("GET /api/locations", new List<LocationDto> { TestData.Location })
             .On($"GET /api/locations/{TestData.LocationId}/resources", TestData.Resources)
             .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", TestData.Day(appointment))
@@ -98,13 +98,13 @@ public sealed class AppointmentCancelNoticeTests
     [Theory]
     [InlineData(OnlineDepositStatus.Paid)]
     [InlineData(OnlineDepositStatus.Receipted)]
-    public async Task Mit_bezahlter_Anzahlung_sagt_die_Rueckfrage_dass_sie_bestehen_bleibt(OnlineDepositStatus status)
+    public async Task Mit_bezahlter_Anzahlung_kuendigt_die_Rueckfrage_die_Frage_an_wer_absagt(OnlineDepositStatus status)
     {
         var (panel, dialogs) = await OpenAsync(Offer(50, deadlineHoursBefore: 1), deposit: Deposit(status));
 
         await panel.AskCancelCommand.ExecuteAsync(null);
 
-        Assert.Equal("Die Anzahlung von 30,00 € bleibt bestehen; zurückgeben unter „Anzahlung retournieren“.", Assert.Single(dialogs.Asked).Notice);
+        Assert.Equal("Die Anzahlung von 30,00 € ist bezahlt. Als Nächstes fragt AISPA Studio, wer absagt.", Assert.Single(dialogs.Asked).Notice);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class AppointmentCancelNoticeTests
 
         await panel.AskCancelCommand.ExecuteAsync(null);
 
-        Assert.Equal("Absage innerhalb der Stornofrist (bis 28.02. 10:00).\nDie Anzahlung von 30,00 € bleibt bestehen; zurückgeben unter „Anzahlung retournieren“.", Assert.Single(dialogs.Asked).Notice);
+        Assert.Equal("Absage innerhalb der Stornofrist (bis 28.02. 10:00).\nDie Anzahlung von 30,00 € ist bezahlt. Als Nächstes fragt AISPA Studio, wer absagt.", Assert.Single(dialogs.Asked).Notice);
     }
 
     [Theory]
@@ -132,6 +132,24 @@ public sealed class AppointmentCancelNoticeTests
     }
 
     [Fact]
+    public async Task Bei_bezahlter_Anzahlung_fragt_die_App_wer_absagt_und_sendet_die_Wahl_Spa()
+    {
+        var stub = new StubApi();
+        var (panel, dialogs) = await OpenAsync(Offer(50, deadlineHoursBefore: 1), deposit: Deposit(OnlineDepositStatus.Receipted), stub: stub);
+        dialogs.Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Alternative);
+
+        await panel.AskCancelCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, dialogs.Asked.Count);
+        var who = dialogs.Asked[1];
+        Assert.Equal(("Wer sagt ab?", "Gast sagt ab", "Spa sagt ab"), (who.Title, who.ConfirmText, who.AlternativeText));
+        Assert.Contains("Sie geht selbst an den Gast zurück, ohne Gebühr.", who.Message, StringComparison.Ordinal);
+        var sent = Assert.Single(stub.Calls, c => c.Route.EndsWith("/cancel", StringComparison.Ordinal));
+        Assert.Contains("\"byBusiness\":true", sent.Body, StringComparison.Ordinal);
+        dialogs.AssertRules();
+    }
+
+    [Fact]
     public async Task Ganz_ohne_Anzahlung_bleibt_die_Rueckfrage_wie_sie_war()
     {
         var (panel, dialogs) = await OpenAsync(Offer(50, deadlineHoursBefore: 1));
@@ -139,5 +157,47 @@ public sealed class AppointmentCancelNoticeTests
         await panel.AskCancelCommand.ExecuteAsync(null);
 
         Assert.Null(Assert.Single(dialogs.Asked).Notice);
+    }
+
+    private static AppointmentViewModel BarePanel(StubApi stub, AppointmentDto appointment, FakeDialogs dialogs, Func<Guid?> shown) =>
+        new AppointmentViewModel(stub.Client(), appointment, "Anna", "Lotus", Vienna, true, true, _ => Task.CompletedTask, () => { })
+        {
+            Dialogs = dialogs,
+            ShownAppointment = shown,
+        };
+
+    [Fact]
+    public async Task Die_Rueckfrage_wartet_nicht_auf_das_Nachfragen_der_Anzahlung()
+    {
+        var appointment = TestData.Appointment(10, TestData.Anna);
+        var stub = new StubApi().On($"GET /api/appointments/{appointment.Id}/deposit", Deposit(OnlineDepositStatus.Paid));
+        var dialogs = new FakeDialogs();
+        var panel = BarePanel(stub, appointment, dialogs, () => appointment.Id);
+        panel.Loads = panel.LoadDepositAsync();
+
+        var ask = panel.AskCancelAsync();
+
+        Assert.Same(ask, await Task.WhenAny(ask, Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)));
+        Assert.Single(dialogs.Asked);
+    }
+
+    [Fact]
+    public async Task Zeigt_das_Panel_inzwischen_einen_anderen_Termin_fragt_die_App_nicht_und_sagt_nicht_ab()
+    {
+        var appointment = TestData.Appointment(10, TestData.Anna);
+        var gate = new TaskCompletionSource();
+        var stub = new StubApi().Hold($"GET /api/appointments/{appointment.Id}/deposit", gate.Task);
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        Guid? shown = appointment.Id;
+        var panel = BarePanel(stub, appointment, dialogs, () => shown);
+        panel.Loads = panel.LoadDepositAsync();
+
+        var ask = panel.AskCancelAsync();
+        shown = Guid.NewGuid();
+        gate.SetResult();
+        await ask;
+
+        Assert.Empty(dialogs.Asked);
+        Assert.DoesNotContain(stub.Calls, c => c.Route.EndsWith("/cancel", StringComparison.Ordinal));
     }
 }

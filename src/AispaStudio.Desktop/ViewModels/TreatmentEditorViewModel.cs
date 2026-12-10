@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,11 +24,12 @@ public sealed record TreatmentCatalog(
     bool ShowsMaterial = true);
 
 /// <summary>Bereich der Behandlung in der Reiterschiene; höchstens vier (masken.md R15).</summary>
-public sealed partial class TreatmentSection(string id, string label, Action<string> select) : ObservableObject
+public sealed partial class TreatmentSection(string id, string labelKey, Action<string> select, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(Label))
 {
     public string Id => id;
 
-    public string Label => label;
+    public string Label => T(labelKey);
 
     [ObservableProperty]
     public partial bool IsOn { get; set; }
@@ -44,7 +46,7 @@ public sealed partial class TreatmentSection(string id, string label, Action<str
 /// Anders als im Web speichert ein „Speichern“ alles gemeinsam: die Behandlung und danach jede geänderte Teil-Liste. Prüfen und Rechnen macht die API; hier
 /// stehen nur die Pflichtfelder vorab am Feld und der Hinweis auf eine fehlende Qualifikation.
 /// </summary>
-public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableArea
+public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEditableArea
 {
     public const string NameField = "name";
     public const string PriceField = "treatment.price";
@@ -73,9 +75,9 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     /// <summary>Mehr Vorschläge liest an der Rezeption niemand; die API lehnt mehr ab.</summary>
     public const int MaxRecommendedArticles = 5;
 
-    private static readonly (string Id, string Label)[] AllSections =
+    private static readonly (string Id, string LabelKey)[] AllSections =
     [
-        (Basics, "Grunddaten und Preis"), (Execution, "Durchführung"), (Resources, "Qualifikationen und Räume"),
+        (Basics, TextKeys.Keys.Treatment.Section.Basics), (Execution, TextKeys.Keys.Treatment.Section.Execution), (Resources, TextKeys.Keys.Treatment.Section.Resources),
     ];
 
     private static readonly string[] Inputs =
@@ -107,14 +109,15 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     /// <summary>Der Hinweis auf die fehlende Qualifikation wurde gezeigt; das nächste Speichern speichert ohne.</summary>
     private bool _qualificationNoticed;
 
-    public TreatmentEditorViewModel(IWorkstationApi api, TreatmentCatalog catalog, TreatmentDto? treatment, TimeZoneInfo zone, ToastState toast)
+    public TreatmentEditorViewModel(IWorkstationApi api, TreatmentCatalog catalog, TreatmentDto? treatment, TimeZoneInfo zone, ToastState toast, ITranslator? translator = null)
+        : base(translator, nameof(Title))
     {
         _api = api;
         Toast = toast;
         _catalog = catalog;
         _zone = zone;
-        _stock = [new Choice(null, "Ohne Material"), .. catalog.StockItems.Select(s => new Choice(s.Id, s.Name))];
-        _ruleLocations = [new Choice(null, "Alle Standorte"), .. catalog.Locations.Select(l => new Choice(l.Id, l.Name))];
+        _stock = [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel)), .. catalog.StockItems.Select(s => new Choice(s.Id, s.Name))];
+        _ruleLocations = [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel2)), .. catalog.Locations.Select(l => new Choice(l.Id, l.Name))];
         Apply(treatment);
         ApplyLists([], [], [], []);
         ApplyRecommended([]);
@@ -155,7 +158,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     private void Reactivate() => ReactivateAction?.Invoke();
 
     /// <summary>Name in der Rückfrage und Überschrift: wie gespeichert, für eine neue „Neue Behandlung“.</summary>
-    public string Title => _saved?.Name ?? "Neue Behandlung";
+    public string Title => _saved?.Name ?? T(TextKeys.Keys.Treatment.Editor.Title);
 
     /// <summary>Mehrere Standorte: dann gibt es Preise je Standort und die Standort-Auswahl der Preisregeln.</summary>
     public bool HasSeveralLocations => _catalog.Locations.Count > 1;
@@ -297,7 +300,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         if (ArticleToAdd is not { } article)
         {
-            ArticleToAddError = "Bitte einen Artikel wählen.";
+            ArticleToAddError = T(TextKeys.Keys.Treatment.Editor.ArticleToAddError);
             FocusTarget = RecommendedArticleField;
             return;
         }
@@ -409,7 +412,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         var extras = await _api.GetAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras").ConfigureAwait(true);
         if (rules.Value is null || steps.Value is null || materials.Value is null || extras.Value is null)
         {
-            LoadError = rules.Error ?? steps.Error ?? materials.Error ?? extras.Error ?? "Die Behandlung wurde nicht vollständig geladen.";
+            LoadError = rules.Error ?? steps.Error ?? materials.Error ?? extras.Error ?? T(TextKeys.Keys.Treatment.Editor.LoadError);
             return;
         }
 
@@ -518,7 +521,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
                     : await _api.PutAsync<TreatmentDto>($"api/treatments/{_saved!.Id}", Input()).ConfigureAwait(true);
                 if (result.Value is not { } saved)
                 {
-                    Error = result.Error ?? "Die Behandlung wurde nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Treatment.Editor.Error);
                     return false;
                 }
 
@@ -536,7 +539,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
                 await after(this).ConfigureAwait(true);
             }
 
-            Toast.Show("Gespeichert");
+            Toast.Show(T(TextKeys.Keys.Common.State.Saved));
             if (IsHistoryOpen && History is not null)
             {
                 await History.LoadAsync().ConfigureAwait(true);
@@ -573,14 +576,14 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         var rule = new TreatmentPriceRuleDto("", [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday],
             new TimeOnly(9, 0), new TimeOnly(12, 0), Price ?? 0);
-        PriceRules.Add(new PriceRuleRow(rule, _ruleLocations, Changed, Remove));
+        PriceRules.Add(new PriceRuleRow(rule, _ruleLocations, Changed, Remove, Translator));
         Changed();
     }
 
     [RelayCommand]
     private void AddStep()
     {
-        PreparationSteps.Add(new PreparationStepRow(new PreparationStepDto(Guid.Empty, "", null), _stock, Changed, Remove));
+        PreparationSteps.Add(new PreparationStepRow(new PreparationStepDto(Guid.Empty, "", null), _stock, Changed, Remove, Translator));
         Changed();
     }
 
@@ -594,7 +597,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     [RelayCommand]
     private void AddExtra()
     {
-        Extras.Add(new ExtraRow(new TreatmentExtraDto(Guid.Empty, "", ExtraTiming.OnArrival, null, null, null, null, 0), ExtraChoices(), Changed, Remove));
+        Extras.Add(new ExtraRow(new TreatmentExtraDto(Guid.Empty, "", ExtraTiming.OnArrival, null, null, null, null, 0), ExtraChoices(), Changed, Remove, Translator));
         Changed();
     }
 
@@ -623,7 +626,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         if (Name.Trim().Length == 0)
         {
-            NameError = "Der Name der Behandlung fehlt. Trage ihn ein, wie Gäste ihn bei der Buchung sehen.";
+            NameError = T(TextKeys.Keys.Treatment.Editor.NameError);
             SelectSection(Basics);
             FocusTarget = NameField;
             return false;
@@ -631,7 +634,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
 
         if (Price is null)
         {
-            PriceError = "Der Preis fehlt. Trage ihn ein, z. B. 89,00.";
+            PriceError = T(TextKeys.Keys.Treatment.Editor.PriceError);
             SelectSection(Basics);
             FocusTarget = PriceField;
             return false;
@@ -640,7 +643,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         if (!Qualifications.Any(q => q.IsChecked) && (IsNew || _saved!.RequiredQualificationIds.Count > 0) && !_qualificationNoticed)
         {
             QualificationNotice =
-                "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen.";
+                T(TextKeys.Keys.Treatment.Editor.QualificationNotice);
             _qualificationNoticed = true;
             SelectSection(Resources);
             FocusTarget = QualificationsField;
@@ -649,7 +652,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
 
         if (PriceRules.Any(r => !r.IsComplete))
         {
-            Error = "Jede Preisregel braucht Beginn, Ende und Preis.";
+            Error = T(TextKeys.Keys.Treatment.Editor.Error2);
             SelectSection(Prices);
             return false;
         }
@@ -665,7 +668,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             var result = await _api.PutAsync<List<TreatmentPriceRuleDto>>($"api/treatments/{id}/price-rules", Rules()).ConfigureAwait(true);
             if (result.Value is not { } rules)
             {
-                return Failed(result.Error, "Die Preisregeln wurden nicht gespeichert.", Prices);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback), Prices);
             }
 
             ApplyLists(rules, null, null, null);
@@ -676,7 +679,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             var result = await _api.PutAsync<List<PreparationStepDto>>($"api/reports/treatments/{id}/preparation", Steps()).ConfigureAwait(true);
             if (result.Value is not { } steps)
             {
-                return Failed(result.Error, "Die Vorbereitung wurde nicht gespeichert.", Process);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback2), Process);
             }
 
             ApplyLists(null, steps, null, null);
@@ -687,7 +690,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             var result = await _api.PutAsync<List<MaterialLine>>($"api/costs/treatments/{id}/materials", Lines()).ConfigureAwait(true);
             if (result.Value is not { } lines)
             {
-                return Failed(result.Error, "Das Material wurde nicht gespeichert.", Material);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback3), Material);
             }
 
             ApplyLists(null, null, lines, null);
@@ -698,7 +701,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             var result = await _api.PutAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras", ExtraInputs()).ConfigureAwait(true);
             if (result.Value is not { } extras)
             {
-                return Failed(result.Error, "„Zum Termin bereitstellen“ wurde nicht gespeichert.", Provide);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback4), Provide);
             }
 
             ApplyLists(null, null, null, extras);
@@ -709,7 +712,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             var result = await _api.PutAsync<List<Guid>>($"api/treatments/{id}/recommended-articles", RecommendedIds()).ConfigureAwait(true);
             if (result.Value is not { } recommended)
             {
-                return Failed(result.Error, "„Passt dazu“ wurde nicht gespeichert.", Sales);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback5), Sales);
             }
 
             ApplyRecommended(recommended);
@@ -778,7 +781,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         var required = Qualifications.Where(q => q.IsChecked).Select(q => q.Id).ToList();
         WhoCanDo = [.. _catalog.Employees.Where(e => required.All(e.QualificationIds.Contains)).OrderBy(e => e.DisplayName, StringComparer.CurrentCulture)
-            .Select(e => new PersonEntry(e.Id, e.DisplayName, new RelayCommand(() => PersonRequested?.Invoke(e.Id))))];
+            .Select(e => new PersonEntry(e.Id, e.DisplayName, new RelayCommand(() => PersonRequested?.Invoke(e.Id)), Translator))];
     }
 
     /// <summary>Setzt alle Felder der Behandlung auf <paramref name="treatment"/> (leer: Vorgaben einer neuen wie im Web).</summary>
@@ -815,13 +818,13 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         if (treatment is not null && History is null)
         {
             // Wie auf der Kundenkarte heißt der Abschnitt „Änderungen“: die Leiste darüber heißt schon „Verlauf“.
-            History = new HistorySectionViewModel(_api, $"api/treatments/{treatment.Id}/history", _zone, "Wer die Behandlung und ihre Preise wann geändert hat",
-                "Änderungen", "Die Änderungen wurden nicht geladen.");
+            History = new HistorySectionViewModel(_api, $"api/treatments/{treatment.Id}/history", _zone, T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelTip),
+                T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelTitle), T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelNotLoadedMessage), translator: Translator);
         }
 
         if (sectionsChange)
         {
-            Sections = [.. AllSections.Select(s => new TreatmentSection(s.Id, s.Label, SelectSection))];
+            Sections = [.. AllSections.Select(s => new TreatmentSection(s.Id, s.LabelKey, SelectSection, Translator))];
             SelectSection(SelectedSection);
         }
 
@@ -854,28 +857,29 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         var priceHints = new List<string>();
         if (LocationPrices.Count(p => p.Price is not null) is > 0 and var different)
         {
-            priceHints.Add(different == 1 ? "Abweichend an 1 Standort" : $"Abweichend an {different} Standorten");
+            priceHints.Add(T(TextKeys.Keys.Treatment.Editor.DifferentPrices, new { count = different }));
         }
 
         if (PriceRules.Count > 0)
         {
-            priceHints.Add(PriceRules.Count == 1 ? "1 Preisregel nach Zeit" : $"{PriceRules.Count} Preisregeln nach Zeit");
+            priceHints.Add(T(TextKeys.Keys.Treatment.Editor.PriceRules, new { count = PriceRules.Count }));
         }
 
         Tiles =
         [
-            new OverviewTile("Preis", PriceText(Price ?? 0), priceHints.Count == 0 ? "Grundpreis" : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
-            new OverviewTile("Dauer", $"{(int)(Duration ?? 0)} Min.", $"Davor {(int)(PreparationMinutes ?? 0)}, danach {(int)(FollowUpMinutes ?? 0)} Min.", StatTileState.None,
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.PriceTile), PriceText(Price ?? 0), priceHints.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.BasePrice) : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.DurationTile), T(TextKeys.Keys.Treatment.Editor.DurationValue, new { minutes = (int)(Duration ?? 0) }),
+                T(TextKeys.Keys.Treatment.Editor.BeforeAfter, new { before = (int)(PreparationMinutes ?? 0), after = (int)(FollowUpMinutes ?? 0) }), StatTileState.None,
                 new RelayCommand(() => FocusField(DurationField))),
-            new OverviewTile("Dürfen behandeln", WhoCanDo.Count switch { 0 => "Niemand", 1 => "1 Person", var n => $"{n} Personen" },
-                chosen.Count == 0 ? "Keine Qualifikation nötig" : string.Join(", ", chosen), WhoCanDo.Count == 0 ? StatTileState.Warn : StatTileState.None,
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel), WhoCanDo.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.Nobody) : T(TextKeys.Keys.Treatment.Editor.Persons, new { count = WhoCanDo.Count }),
+                chosen.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint) : string.Join(", ", chosen), WhoCanDo.Count == 0 ? StatTileState.Warn : StatTileState.None,
                 new RelayCommand(() =>
                 {
                     SelectSection(Resources);
                     FocusTarget = QualificationsField;
                 })),
-            new OverviewTile("Räume", rooms == 1 ? "1 Raum" : $"{rooms} Räume",
-                rooms == 0 ? "Ohne Raum nicht buchbar" : locationsWithRoom == 1 ? "An 1 Standort" : $"An {locationsWithRoom} Standorten",
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel2), T(TextKeys.Keys.Treatment.Editor.Rooms, new { count = rooms }),
+                rooms == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint2) : locationsWithRoom == 1 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint3) : T(TextKeys.Keys.Treatment.Editor.OverviewTileHint4, new { locationsWithRoom }),
                 rooms == 0 ? StatTileState.Warn : StatTileState.None, new RelayCommand(() => SelectSection(Resources))),
         ];
     }
@@ -890,14 +894,14 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         if (rules is not null)
         {
             _savedRules = rules;
-            Fill(PriceRules, rules.Select(r => new PriceRuleRow(r, _ruleLocations, Changed, Remove)));
+            Fill(PriceRules, rules.Select(r => new PriceRuleRow(r, _ruleLocations, Changed, Remove, Translator)));
             _rulesState = RulesState();
         }
 
         if (steps is not null)
         {
             _savedSteps = steps;
-            Fill(PreparationSteps, steps.Select(s => new PreparationStepRow(s, _stock, Changed, Remove)));
+            Fill(PreparationSteps, steps.Select(s => new PreparationStepRow(s, _stock, Changed, Remove, Translator)));
             _stepsState = StepsState();
         }
 
@@ -911,7 +915,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         if (extras is not null)
         {
             _savedExtras = extras;
-            Fill(Extras, extras.Select(e => new ExtraRow(e, ExtraChoices(), Changed, Remove)));
+            Fill(Extras, extras.Select(e => new ExtraRow(e, ExtraChoices(), Changed, Remove, Translator)));
             _extrasState = ExtrasState();
         }
 
@@ -924,7 +928,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         _applying = true;
         _savedRecommended = ids;
         Fill(RecommendedArticles, ids.Select(id => new RecommendedArticleRow(id,
-            _articles.FirstOrDefault(a => a.Id == id)?.Name ?? "Artikel nicht mehr an der Kassa", Changed, Remove)));
+            _articles.FirstOrDefault(a => a.Id == id)?.Name ?? T(TextKeys.Keys.Treatment.Editor.ArticleGone), Changed, Remove)));
         _recommendedState = RecommendedState();
         _applying = false;
         UpdateArticleChoices();
@@ -951,10 +955,10 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         }
     }
 
-    private IReadOnlyList<Choice> MaterialChoices() => [new Choice(null, "frei erfasst"), .. _stock.Skip(1)];
+    private IReadOnlyList<Choice> MaterialChoices() => [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel3)), .. _stock.Skip(1)];
 
     private IReadOnlyList<Choice> ExtraChoices() =>
-        [new Choice(null, "Ohne Lager"), .. _catalog.StockItems.Select(s => new Choice(s.Id, $"{s.Name} ({s.Unit})"))];
+        [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel4)), .. _catalog.StockItems.Select(s => new Choice(s.Id, $"{s.Name} ({s.Unit})"))];
 
     /// <summary>Was gespeichert würde; leere Felder heißen „Regel des Standorts“ bzw. „keine Angabe“ wie im Web.</summary>
     private TreatmentInput Input() => new(

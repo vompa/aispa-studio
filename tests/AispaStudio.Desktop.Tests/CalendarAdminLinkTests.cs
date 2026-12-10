@@ -44,7 +44,7 @@ public sealed class CalendarAdminLinkTests
         var stripe = calendar.Columns[0].Stripes[0];
 
         var stripeMenu = calendar.ActionsForStripe(stripe);
-        Assert.Equal(["Zeiten dieses Termins ändern …", "Behandlungszeiten bearbeiten …"], stripeMenu.Select(a => a.Header));
+        Assert.Equal([UiText.T("calendar.view.textBlock14.text"), "Behandlungszeiten bearbeiten …"], stripeMenu.Select(a => a.Header));
         var menu = stripeMenu[1];
         Assert.Contains(calendar.ActionsFor(item), a => a.Header == "Behandlungszeiten bearbeiten …");
 
@@ -57,11 +57,11 @@ public sealed class CalendarAdminLinkTests
     {
         var (reception, _) = await OpenAsync(TestData.Reception());
         // „ändern“ gilt nur für diesen Termin und braucht das Buchungsrecht, nicht die Verwaltung.
-        Assert.Equal(["Zeiten dieses Termins ändern …"], reception.ActionsForStripe(reception.Columns[0].Stripes[0]).Select(a => a.Header));
+        Assert.Equal([UiText.T("calendar.view.textBlock14.text")], reception.ActionsForStripe(reception.Columns[0].Stripes[0]).Select(a => a.Header));
         Assert.DoesNotContain(reception.ActionsFor(reception.Columns[0].Items.Single()), a => a.Header == "Behandlungszeiten bearbeiten …");
 
         var (withoutAdmin, _) = await OpenAsync(Manager(), withAdmin: false);
-        Assert.Equal(["Zeiten dieses Termins ändern …"], withoutAdmin.ActionsForStripe(withoutAdmin.Columns[0].Stripes[0]).Select(a => a.Header));
+        Assert.Equal([UiText.T("calendar.view.textBlock14.text")], withoutAdmin.ActionsForStripe(withoutAdmin.Columns[0].Stripes[0]).Select(a => a.Header));
     }
 
     [Fact]

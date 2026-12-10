@@ -40,6 +40,7 @@ Manchmal stehen mehrere Termine mit derselben Behandlung auf der Rechnung. Dann 
 
 ## Gut zu wissen {#hinweise}
 
+- Liegt auf dem Termin eine Anzahlung, zieht die Kassa trotzdem den vollen Preis ab. Ist das mehr als offen, bleibt **Bezahlen und Beleg erstellen** gesperrt. Dann retournieren Inhaber oder Manager zuerst die [Anzahlung](hilfe:kassa-anzahlung-retournieren).
 - Steuerlich ist ein Paket ein Einzweckgutschein. Die Umsatzsteuer fällt beim Kauf an. Das Abziehen ist kein neuer Umsatz.
 - Nach einem Storno des Belegs mit dem Abzug bekommt das Paket die Behandlungen zurück.
 - Ein Storno des Paketkaufs geht nur, solange noch nichts vom Paket abgezogen ist.

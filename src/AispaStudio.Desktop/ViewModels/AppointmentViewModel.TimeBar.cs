@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -25,7 +26,9 @@ public sealed record TimeBarSegment(TimeBarKind Kind, int Minutes, double Fracti
     public bool IsEditable => Kind is TimeBarKind.Preparation or TimeBarKind.FollowUp;
 
     /// <summary>Hinweis am Abschnitt: „Vorbereitung 10 Min.“.</summary>
-    public string Tip => $"{Label} {Minutes} Min.";
+    public string Tip => (Texts ?? Translations.German).Translate(TextKeys.Keys.Appointment.TimeBar.Tip, new { label = Label, minutes = Minutes });
+
+    public ITranslator? Texts { get; init; }
 }
 
 /// <summary>Zeitbalken unter der Zeit-Karte des Termin-Panels (Design-Brief 5.12, Punkt 5): Vorbereitung, Behandlung, Nachbereitung, Puffer, in der Raumansicht die Raumpflege.</summary>
@@ -43,21 +46,21 @@ public partial class AppointmentViewModel
             var (handsOn, processing) = DayLayout.ProcessingOf(Appointment);
             var minutes = (int)(Appointment.End - Appointment.Start).TotalMinutes;
             var (cleaning, care) = RoomCare?.Invoke() ?? (0, null);
-            List<(TimeBarKind Kind, int Minutes, string Label, string? Tone)> parts = [(TimeBarKind.Preparation, preparation, "Vorbereitung", null)];
+            List<(TimeBarKind Kind, int Minutes, string Label, string? Tone)> parts = [(TimeBarKind.Preparation, preparation, T(TextKeys.Keys.Appointment.TimeBar.Preparation), null)];
             if (processing > 0)
             {
-                parts.Add((TimeBarKind.HandsOn, handsOn, "Hände", null));
-                parts.Add((TimeBarKind.Processing, processing, "Einwirken", null));
-                parts.Add((TimeBarKind.Finishing, minutes - handsOn - processing, "Ausarbeiten", null));
+                parts.Add((TimeBarKind.HandsOn, handsOn, T(TextKeys.Keys.Appointment.TimeBar.HandsOn), null));
+                parts.Add((TimeBarKind.Processing, processing, T(TextKeys.Keys.Appointment.TimeBar.Processing), null));
+                parts.Add((TimeBarKind.Finishing, minutes - handsOn - processing, T(TextKeys.Keys.Appointment.TimeBar.Finishing), null));
             }
             else
             {
-                parts.Add((TimeBarKind.Treatment, minutes, "Behandlung", null));
+                parts.Add((TimeBarKind.Treatment, minutes, T(TextKeys.Keys.Appointment.TimeBar.Treatment), null));
             }
 
-            parts.Add((TimeBarKind.FollowUp, followUp, "Nachbereitung", null));
-            parts.Add((TimeBarKind.Buffer, buffer, "Puffer", null));
-            parts.Add((TimeBarKind.RoomCare, cleaning, "Raumpflege", care?.State switch
+            parts.Add((TimeBarKind.FollowUp, followUp, T(TextKeys.Keys.Appointment.TimeBar.FollowUp), null));
+            parts.Add((TimeBarKind.Buffer, buffer, T(TextKeys.Keys.Appointment.TimeBar.Buffer), null));
+            parts.Add((TimeBarKind.RoomCare, cleaning, T(TextKeys.Keys.Appointment.TimeBar.RoomCare), care?.State switch
             {
                 RoomCareState.Done => "ok",
                 RoomCareState.Overdue => "warn",
@@ -66,7 +69,7 @@ public partial class AppointmentViewModel
 
             var shown = parts.Where(p => p.Minutes > 0).ToList();
             var total = shown.Sum(p => p.Minutes);
-            return [.. shown.Select(p => new TimeBarSegment(p.Kind, p.Minutes, (double)p.Minutes / total, p.Label, p.Tone))];
+            return [.. shown.Select(p => new TimeBarSegment(p.Kind, p.Minutes, (double)p.Minutes / total, p.Label, p.Tone) { Texts = Translator })];
         }
     }
 

@@ -1,7 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Stock;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -387,6 +392,37 @@ public sealed class StoragePlaceTests(ApiFixture fixture)
         Assert.Equal((60m, 100m, true), (level.Quantity, level.MinimumQuantity, level.BelowMinimum));
         Assert.Equal(100m, Assert.Single(places.Single(p => p.Id == cabinet.Id).Minimums).MinimumQuantity);
         Assert.Empty(cleared.Minimums);
+    }
+
+    [Fact]
+    public async Task Der_Lagerort_wirkt_vor_der_Grenze_der_Bewegungen_und_die_Zahl_zaehlt_alle()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var main = await MainAsync(spa);
+        var cellar = await CreateAsync(spa, "Keller");
+        var oil = await ItemAsync(spa, "Massageöl");
+        var now = DateTimeOffset.UtcNow;
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var item = await db.StockItems.SingleAsync(i => i.Id == oil.Id, Ct);
+            StockMovement At(Guid place, DateTimeOffset at) => StockService.Movement(item, spa.Location.Id, place, StockMovementKind.Correction, 1m, at, null, "Test");
+            db.StockMovements.AddRange(Enumerable.Range(0, 1001).Select(i => At(main.Id, now.AddSeconds(-i))));
+            db.StockMovements.Add(At(cellar.Id, now.AddHours(-1)));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var period = $"from={today.AddDays(-2):yyyy-MM-dd}&until={today.AddDays(1):yyyy-MM-dd}";
+        var all = await spa.GetAsync<List<StockMovementDto>>($"{Url(spa)}/movements?{period}", Ct);
+        var ofCellar = await spa.GetAsync<List<StockMovementDto>>($"{Url(spa)}/movements?{period}&storagePlaceId={cellar.Id}", Ct);
+
+        Assert.Equal(1000, all.Count);
+        Assert.DoesNotContain(all, m => m.StoragePlaceId == cellar.Id);
+        Assert.Equal(cellar.Id, Assert.Single(ofCellar).StoragePlaceId);
+        Assert.Equal(1002, (await spa.GetAsync<ListCountDto>($"{Url(spa)}/movements/count?{period}", Ct)).Total);
+        Assert.Equal(1, (await spa.GetAsync<ListCountDto>($"{Url(spa)}/movements/count?{period}&storagePlaceId={cellar.Id}", Ct)).Total);
     }
 
     private static async Task<ReceiptDto> SellAsync(TestSpa spa, CashRegisterDto register, ArticleDto article, int quantity)

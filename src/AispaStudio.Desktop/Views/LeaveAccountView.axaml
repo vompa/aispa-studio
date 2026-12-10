@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.LeaveAccountView"
              x:DataType="vm:LeaveAccountViewModel">
   <!--
@@ -11,41 +12,42 @@
   <StackPanel x:Name="LeaveAccountSection" Spacing="8">
     <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
       <TextBlock x:Name="LeaveHeading" Text="{Binding Heading}" Classes="h3" VerticalAlignment="Center" />
-      <Button x:Name="LeavePreviousYearButton" Grid.Column="1" Content="‹" Command="{Binding PreviousYearCommand}" Classes="icon" AutomationProperties.Name="Vorheriges Jahr" ToolTip.Tip="Vorheriges Jahr" />
-      <Button x:Name="LeaveNextYearButton" Grid.Column="2" Content="›" Command="{Binding NextYearCommand}" Classes="icon" AutomationProperties.Name="Nächstes Jahr" ToolTip.Tip="Nächstes Jahr" />
+      <Button x:Name="LeavePreviousYearButton" Grid.Column="1" Content="‹" Command="{Binding PreviousYearCommand}" Classes="icon" IsVisible="{Binding !ShowsNoAccess}" AutomationProperties.Name="{loc:T leave.account.leavePreviousYearButton.automationName}" ToolTip.Tip="{loc:T leave.account.leavePreviousYearButton.toolTip}" />
+      <Button x:Name="LeaveNextYearButton" Grid.Column="2" Content="›" Command="{Binding NextYearCommand}" Classes="icon" IsVisible="{Binding !ShowsNoAccess}" AutomationProperties.Name="{loc:T leave.account.leaveNextYearButton.automationName}" ToolTip.Tip="{loc:T leave.account.leaveNextYearButton.toolTip}" />
       <ui:HelpButton Topic="urlaubskonto" Grid.Column="4" />
     </Grid>
 
-    <ui:InfoBar Severity="Error" Title="Urlaubskonto" Message="{Binding Error}" IsVisible="{Binding HasError}" />
-    <TextBlock Text="Lade Urlaubskonto …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T leave.account.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+    <TextBlock Text="{loc:T leave.account.textBlock.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
 
     <StackPanel Spacing="8" IsVisible="{Binding IsLoaded}">
       <StackPanel Orientation="Horizontal" Spacing="24">
-        <ui:FormField Label="Anspruch (Tage)" IsEnabled="{Binding IsEditable}">
-          <TextBox x:Name="LeaveEntitlementField" Text="{Binding EntitlementText}" MaxLength="6" Width="120" HorizontalAlignment="Left" PlaceholderText="nicht eingetragen" />
+        <ui:FormField Label="{loc:T leave.account.formField.label}" IsEnabled="{Binding IsEditable}">
+          <TextBox x:Name="LeaveEntitlementField" Text="{Binding EntitlementText}" MaxLength="6" Width="120" HorizontalAlignment="Left" PlaceholderText="{loc:T leave.account.leaveEntitlementField.placeholderText}" />
         </ui:FormField>
-        <ui:FormField Label="Übertrag aus dem Vorjahr" IsEnabled="{Binding IsEditable}">
+        <ui:FormField Label="{loc:T leave.account.formField2.label}" IsEnabled="{Binding IsEditable}">
           <TextBox x:Name="LeaveCarriedOverField" Text="{Binding CarriedOverText}" MaxLength="6" Width="120" HorizontalAlignment="Left" PlaceholderText="0" />
         </ui:FormField>
         <StackPanel Spacing="4" VerticalAlignment="Top">
-          <TextBlock Text="Genommen" Classes="group" />
+          <TextBlock Text="{loc:T leave.account.textBlock2.text}" Classes="group" />
           <TextBlock x:Name="LeaveTakenText" Text="{Binding TakenText}" Classes="num" />
         </StackPanel>
         <StackPanel Spacing="4" VerticalAlignment="Top">
-          <TextBlock Text="Geplant" Classes="group" />
+          <TextBlock Text="{loc:T leave.account.textBlock3.text}" Classes="group" />
           <TextBlock x:Name="LeavePlannedText" Text="{Binding PlannedText}" Classes="num" />
         </StackPanel>
         <StackPanel Spacing="4" VerticalAlignment="Top">
-          <TextBlock Text="Rest" Classes="group" />
+          <TextBlock Text="{loc:T leave.account.textBlock4.text}" Classes="group" />
           <TextBlock x:Name="LeaveRemainingText" Text="{Binding RemainingText}" Classes="num" FontWeight="SemiBold" IsVisible="{Binding !IsOverdrawn}" />
           <TextBlock x:Name="LeaveOverdrawnText" Text="{Binding RemainingText}" Classes="num" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsOverdrawn}" />
         </StackPanel>
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsEditable}">
-        <Button x:Name="LeaveSaveButton" Content="Urlaubskonto speichern" Command="{Binding SaveCommand}" />
+        <Button x:Name="LeaveSaveButton" Content="{loc:T leave.account.leaveSaveButton.content}" Command="{Binding SaveCommand}" />
       </StackPanel>
       <TextBlock x:Name="LeaveHint" Text="{Binding Hint}" Classes="muted small" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" />
-      <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Nur lesen: Anspruch und Übertrag ändern Inhaberin und Manager." IsVisible="{Binding IsReadOnly}" />
+      <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T leave.account.textBlock5.text}" IsVisible="{Binding IsReadOnly}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

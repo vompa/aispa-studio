@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type OnlineAppointment, type OnlineLocation, type OnlineTreatment } from './api'
-import { Alert, Status } from './components'
+import { Alert, CallUs, Status } from './components'
 import { localDate, useT } from './i18n'
 import { TimeStep } from './BookPage'
 
@@ -22,6 +22,8 @@ export function MoveBox({
   const [offer, setOffer] = useState<{ location: OnlineLocation; treatment: OnlineTreatment } | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Neue Zeit, für die die Frist schon abgelaufen ist: erst nach Bestätigung verschieben.
+  const [confirm, setConfirm] = useState<string | null>(null)
 
   useEffect(() => {
     let current = true
@@ -54,21 +56,51 @@ export function MoveBox({
       setError(t.errorOffline)
     } finally {
       setBusy(false)
+      setConfirm(null)
     }
   }
 
   if (offer === undefined) return <Status>{t.loading}</Status>
-  if (offer === null) return <Alert>{t.moveNotOnline}</Alert>
+  const phone = appointment.locationContact?.phone
+  if (offer === null)
+    return (
+      <Alert>
+        {t.moveNotOnline}
+        <CallUs phone={phone} />
+      </Alert>
+    )
+  if (confirm !== null)
+    return (
+      <section className="card" aria-label={t.moveTitle}>
+        <Alert>{t.deadlinePassed}</Alert>
+        <div className="actions">
+          <button type="button" ref={(el) => el?.focus()} onClick={() => void choose(confirm)} aria-disabled={busy}>
+            {t.moveAnyway}
+          </button>
+          <button type="button" className="secondary" onClick={() => setConfirm(null)}>
+            {t.back}
+          </button>
+        </div>
+      </section>
+    )
   return (
     <section className="card" aria-label={t.moveTitle}>
-      {error && <Alert>{error}</Alert>}
+      {error && (
+        <Alert>
+          {error}
+          {error === t.moveTaken && <CallUs phone={phone} />}
+        </Alert>
+      )}
       <TimeStep
         focus
         location={offer.location}
         treatment={offer.treatment}
         value={null}
         initialDay={localDate(appointment.start, appointment.timeZone)}
-        onNext={(start) => void choose(start)}
+        onNext={(start, _price, shortNoticeBefore) => {
+          if (shortNoticeBefore !== null && Date.parse(start) < Date.parse(shortNoticeBefore)) setConfirm(start)
+          else void choose(start)
+        }}
         onBack={onClose}
         nextLabel={t.moveSubmit}
       />

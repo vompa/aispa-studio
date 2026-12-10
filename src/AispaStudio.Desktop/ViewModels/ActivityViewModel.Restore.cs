@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -24,7 +25,7 @@ public sealed partial class ActivityViewModel
         var appointment = await _api.GetAsync<AppointmentDto>($"api/appointments/{id}").ConfigureAwait(true);
         if (appointment.Value is not { } found)
         {
-            PanelError = appointment.Error ?? "Der Termin konnte nicht geladen werden.";
+            PanelError = appointment.Error ?? T(TextKeys.Keys.Activity.View.PanelError2);
             return;
         }
 
@@ -36,14 +37,14 @@ public sealed partial class ActivityViewModel
         {
             case RestoreStep.Restored:
                 var restored = outcome.Restored!;
-                Toast.Show($"Termin wiederhergestellt: {restored.CustomerName}, {DayLayout.WhenText(restored.Start, zone, Today())}");
+                Toast.Show(T(TextKeys.Keys.Activity.Restore.Done, new { guest = restored.CustomerName, when = DayLayout.WhenText(restored.Start, zone, Today()) }));
                 await ReloadAsync().ConfigureAwait(true);
                 break;
             case RestoreStep.NewTimeWanted when NewTimeRequested is { } request:
                 await request(new NewTimeRequest(found, outcome.SendCorrection, outcome.Rejection)).ConfigureAwait(true);
                 break;
             case RestoreStep.Failed:
-                PanelError = outcome.Error ?? "Die Stornierung ließ sich nicht zurücknehmen.";
+                PanelError = outcome.Error ?? T(TextKeys.Keys.Activity.View.PanelError3);
                 break;
         }
     }

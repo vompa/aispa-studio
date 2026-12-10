@@ -29,7 +29,7 @@ public sealed partial class ViewTests
         var button = window.GetVisualDescendants().OfType<ExportButton>().Single();
         Assert.True(button.IsVisible);
         Assert.Equal("Exportieren", AutomationProperties.GetName(button));
-        Assert.Equal(ExportButton.Hint, ToolTip.GetTip(button));
+        Assert.Equal("Die Liste als Datei speichern", ToolTip.GetTip(button));
         Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Exportieren");
         Assert.Single(button.GetVisualDescendants().OfType<Icon>());
         Assert.InRange(button.Bounds.Height, 34, 34.5);
@@ -68,12 +68,12 @@ public sealed partial class ViewTests
         var running = model.ExportCommand.ExecuteAsync(model.Options[0]);
         await Pump();
         Assert.False(button.IsEnabled);
-        Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == ExportButton.BusyLabel);
+        Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Wird erstellt …");
 
         gate.SetResult();
         await running;
         await Pump();
         Assert.True(button.IsEnabled);
-        Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == ExportButton.Label);
+        Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Exportieren");
     });
 }

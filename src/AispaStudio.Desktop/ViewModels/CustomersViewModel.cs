@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,6 +10,17 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Auswahl, wofür der Kundenrabatt gilt.</summary>
 public sealed record DiscountScopeOption(CustomerDiscountScope Scope, string Label)
 {
+    public static IReadOnlyList<DiscountScopeOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(CustomerDiscountScope.All, text.Translate(TextKeys.Keys.Customers.DiscountScope.All)),
+            new(CustomerDiscountScope.Treatments, text.Translate(TextKeys.Keys.Customers.DiscountScope.Treatments)),
+            new(CustomerDiscountScope.Products, text.Translate(TextKeys.Keys.Customers.DiscountScope.Products)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -19,7 +31,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null) : ViewModelBase
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(SelectedLanguage), nameof(SelectedSymbolText), nameof(SelectedGreeting), nameof(BirthdayInfo), nameof(AnonymizedNotice), nameof(BookingText), nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText), nameof(CreatedFromText), nameof(BillingText), nameof(VisitsCutHint))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -79,7 +91,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         : null;
 
     /// <summary>„Spricht Italienisch“; bei Deutsch nichts.</summary>
-    public string? SelectedLanguage => GuestLanguages.Name(Selected?.Language) is { } name ? $"Spricht {name}" : null;
+    public string? SelectedLanguage => GuestLanguages.Name(Selected?.Language) is { } name ? T(TextKeys.Keys.Customers.View.Speaks, new { name }) : null;
 
     private Task? _initialization;
 
@@ -104,15 +116,15 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         ResetCard();
         HistorySection = value is null
             ? null
-            : new HistorySectionViewModel(api, $"api/customers/{value.Id}/history", time.LocalTimeZone, "Wer die Kundendaten wann geändert hat",
-                "Änderungen", "Die Änderungen wurden nicht geladen.");
+            : new HistorySectionViewModel(api, $"api/customers/{value.Id}/history", time.LocalTimeZone, T(TextKeys.Keys.Customers.View.HistorySectionViewModelTip),
+                T(TextKeys.Keys.Customers.View.HistorySectionViewModelTitle), T(TextKeys.Keys.Customers.View.HistorySectionViewModelNotLoadedMessage), translator: Translator);
         _ = LoadVisitsAsync(value);
         _ = LoadEmailsAsync(value);
         _ = LoadConsentAsync(value);
     }
 
     /// <summary>„Schon vorhanden?“ beim Anlegen einer neuen Kundin: Treffer der Kundensuche zu Nachname, Telefon und Mailadresse.</summary>
-    public NewCustomerMatchesViewModel Matches => _matches ??= new NewCustomerMatchesViewModel(api, TakeMatch);
+    public NewCustomerMatchesViewModel Matches => _matches ??= new NewCustomerMatchesViewModel(api, TakeMatch, Translator);
 
     private NewCustomerMatchesViewModel? _matches;
 
@@ -260,13 +272,13 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
                 Replace(customer, updated);
                 return Task.CompletedTask;
             },
-            () => Contact = null);
+            () => Contact = null, Translator);
     }
 
     // ---------- Rechnungsempfänger (z. B. Firma der Kundin), belegt die Rechnung an der Kassa vor ----------
 
     public string BillingText => Selected?.Billing is { } b
-        ? string.Join('\n', new[] { b.Name, b.Address, b.VatId is { } vat ? $"UID {vat}" : null }.Where(l => l is not null))
+        ? string.Join('\n', new[] { b.Name, b.Address, b.VatId is { } vat ? T(TextKeys.Keys.Customers.Billing.VatId, new { vat }) : null }.Where(l => l is not null))
         : "";
 
     [ObservableProperty]
@@ -315,8 +327,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private Task SaveBillingAsync()
     {
-        BillingNameError = BillingName.Trim().Length == 0 ? "Bitte den Empfänger (Name oder Firma) eintragen." : null;
-        BillingAddressError = BillingAddress.Trim().Length == 0 ? "Bitte die Anschrift eintragen." : null;
+        BillingNameError = BillingName.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.BillingNameError) : null;
+        BillingAddressError = BillingAddress.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.BillingAddressError) : null;
         if (BillingNameError is not null || BillingAddressError is not null)
         {
             FocusTarget = BillingNameError is not null ? BillingNameField : BillingAddressField;
@@ -330,8 +342,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private async Task AskRemoveBillingAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Rechnungsanschrift entfernen?",
-            "Name, Anschrift und UID stehen danach nicht mehr auf Rechnungen dieses Gastes.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text7),
+            T(TextKeys.Keys.Customers.View.Text8), T(TextKeys.Keys.Customers.View.RemoveConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveBillingAsync().ConfigureAwait(true);
@@ -361,20 +373,26 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
     // ---------- Kundenrabatt: die Kassa zieht ihn bei neuen Positionen selbst ab und weist ihn auf dem Beleg aus ----------
 
-    public static IReadOnlyList<DiscountScopeOption> DiscountScopes { get; } =
-    [
-        new(CustomerDiscountScope.All, "Auf alles außer Gutscheine"),
-        new(CustomerDiscountScope.Treatments, "Nur auf Behandlungen"),
-        new(CustomerDiscountScope.Products, "Nur auf Produkte"),
-    ];
+    private IReadOnlyList<DiscountScopeOption>? _discountScopes;
+
+    public IReadOnlyList<DiscountScopeOption> DiscountScopes => CachedChoices(ref _discountScopes, DiscountScopeOption.For);
+
+    protected override void RenewChoiceLists()
+    {
+        var scope = PositionOf(_discountScopes, DiscountScope);
+        _discountScopes = null;
+        OnPropertyChanged(nameof(DiscountScopes));
+        DiscountScope = DiscountScopes[scope];
+        RenewSalutations();
+    }
 
     public string DiscountText => Selected?.Discount is { } d
-        ? $"{d.Percent.ToString("0.##", German)} % {d.Scope switch
+        ? T(d.Scope switch
         {
-            CustomerDiscountScope.Treatments => "nur auf Behandlungen",
-            CustomerDiscountScope.Products => "nur auf Produkte",
-            _ => "auf alles außer Gutscheine",
-        }}. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus."
+            CustomerDiscountScope.Treatments => TextKeys.Keys.Customers.Discount.TextTreatments,
+            CustomerDiscountScope.Products => TextKeys.Keys.Customers.Discount.TextProducts,
+            _ => TextKeys.Keys.Customers.Discount.TextAll,
+        }, new { percent = d.Percent.ToString("0.##", German) })
         : "";
 
     [ObservableProperty]
@@ -421,8 +439,11 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [ObservableProperty]
     public partial string ApprovalPin { get; set; } = "";
 
-    [ObservableProperty]
-    public partial DiscountScopeOption DiscountScope { get; set; } = DiscountScopes[0];
+    public DiscountScopeOption DiscountScope
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = DiscountScopeOption.For(translator)[0];
 
     /// <summary>Rabattgrenze des Spas: bis dahin darf die Rezeption, darüber nur die Standortleitung.</summary>
     [ObservableProperty]
@@ -436,7 +457,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         _settings = (await api.GetAsync<PosSettingsDto>("api/pos/settings").ConfigureAwait(true)).Value;
         if (_settings is { MayExceedLimit: false } settings)
         {
-            DiscountLimitHint = $"Bis {settings.DiscountLimitPercent.ToString("0.##", German)} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei.";
+            DiscountLimitHint = T(TextKeys.Keys.Customers.Discount.LimitHint, new { percent = settings.DiscountLimitPercent.ToString("0.##", German) });
             Approvers.Clear();
             foreach (var person in (await api.GetAsync<List<QuickSwitchPerson>>("api/pos/approvers").ConfigureAwait(true)).Value ?? [])
             {
@@ -470,9 +491,9 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     private Task SaveDiscountAsync()
     {
         var needsApproval = NeedsApproval;
-        DiscountPercentError = ParsedPercent is null ? "Bitte einen Rabatt zwischen 0,01 und 99,99 % eintragen." : null;
-        ApproverError = needsApproval && Approver is null ? "Bitte die Person wählen, die den Rabatt freigibt." : null;
-        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? "Bitte die PIN mit mindestens 4 Ziffern eintragen." : null;
+        DiscountPercentError = ParsedPercent is null ? T(TextKeys.Keys.Customers.View.DiscountPercentError) : null;
+        ApproverError = needsApproval && Approver is null ? T(TextKeys.Keys.Customers.View.ApproverError) : null;
+        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? T(TextKeys.Keys.Customers.View.ApprovalPinError) : null;
         if (DiscountPercentError is not null || ApproverError is not null || ApprovalPinError is not null)
         {
             FocusTarget = DiscountPercentError is not null ? DiscountPercentField : ApproverError is not null ? ApproverField : ApprovalPinField;
@@ -487,7 +508,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private async Task AskRemoveDiscountAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Stammrabatt entfernen?", "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text9), T(TextKeys.Keys.Customers.View.Text10), T(TextKeys.Keys.Customers.View.RemoveConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveDiscountAsync().ConfigureAwait(true);
@@ -632,13 +653,16 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
             Visits.Add(new CustomerVisit(
                 local.ToString("ddd d.M.yyyy", System.Globalization.CultureInfo.GetCultureInfo("de-AT")),
                 DayLayout.TimeText(a.Start, a.End, zone),
-                a.TreatmentName,
+                CustomerOverviewViewModel.TreatmentText(a, Translator),
                 StatusText(a.Status),
                 a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn,
                 a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled,
                 Money.Format(a.Price, _currencies?.GetValueOrDefault(a.LocationId))));
         }
 
+        // Die Kennzahlen sind vor der Liste da; Zahl und Hinweis hängen an beiden.
+        OnPropertyChanged(nameof(AppointmentTotal));
+        OnPropertyChanged(nameof(VisitsCutHint));
         ShowTimeline(appointments, now, zone);
     }
 
@@ -695,7 +719,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         }
 
         Notice = result.Queued
-            ? $"Ohne Verbindung vorgemerkt: {result.Value.InHouseName} wird beim Abgleich angelegt und ist schon jetzt buchbar."
+            ? T(TextKeys.Keys.Customers.View.Notice, new { inHouseName = result.Value.InHouseName })
             : null;
 
         ShowNew = false;
@@ -709,12 +733,12 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         }
     }
 
-    private static string StatusText(AppointmentStatus status) => status switch
+    private string StatusText(AppointmentStatus status) => T(status switch
     {
-        AppointmentStatus.Booked => "Gebucht",
-        AppointmentStatus.CheckedIn => "Eingecheckt",
-        AppointmentStatus.Completed => "Erledigt",
-        AppointmentStatus.NoShow => "Nicht erschienen",
-        _ => "Storniert",
-    };
+        AppointmentStatus.Booked => TextKeys.Keys.Customers.VisitStatus.Booked,
+        AppointmentStatus.CheckedIn => TextKeys.Keys.Customers.VisitStatus.CheckedIn,
+        AppointmentStatus.Completed => TextKeys.Keys.Customers.VisitStatus.Completed,
+        AppointmentStatus.NoShow => TextKeys.Keys.Customers.VisitStatus.NoShow,
+        _ => TextKeys.Keys.Customers.VisitStatus.Cancelled,
+    });
 }

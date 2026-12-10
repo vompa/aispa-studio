@@ -43,6 +43,13 @@ internal sealed class OnlinePortal(
     private OnlineBookingOptions Options => options.Value;
 
     /// <summary>
+    /// Beginnt ein Termin davor, ist die Frist für eine kostenlose Absage schon abgelaufen (Beginn minus Frist liegt vor jetzt; bei Gleichstand
+    /// ist sie noch kostenlos). Die Oberfläche vergleicht nur.
+    /// </summary>
+    public async Task<DateTimeOffset> ShortNoticeBeforeAsync(Guid locationId, CancellationToken ct) =>
+        time.GetUtcNow().AddHours((await rules.ForAsync(locationId, ct)).CancellationDeadlineHours);
+
+    /// <summary>
     /// Erster und letzter online buchbarer Kalendertag am Standort nach seinen Regeln (Vorlauf, Buchungshorizont).
     /// Ist die Online-Buchung am Standort ausgeschaltet, liegt der letzte Tag vor dem ersten.
     /// </summary>
@@ -98,9 +105,10 @@ internal sealed class OnlinePortal(
         var ids = appointments.Select(a => a.Id).ToList();
         var cards = await guarantees.ForAppointmentsAsync(ids, ct);
         var paid = await deposits.ForAppointmentsAsync(ids, ct);
+        var atSpa = await deposits.PaidAtRegisterAsync(ids, ct);
 
         return [.. appointments.Select(a => ToOnline(a, locations[a.LocationId], deadlines[a.LocationId].CancellationDeadlineHours,
-            withAnamnesis.Contains(a.CustomerId), cards.GetValueOrDefault(a.Id), paid.GetValueOrDefault(a.Id)))];
+            withAnamnesis.Contains(a.CustomerId), cards.GetValueOrDefault(a.Id), paid.GetValueOrDefault(a.Id), atSpa.Contains(a.Id)))];
     }
 
     public async Task<OnlineAppointment> ToOnlineAsync(Appointment appointment, CancellationToken ct) =>
@@ -140,7 +148,7 @@ internal sealed class OnlinePortal(
         : string.Join(" ", new[] { hint, "Zahlt die buchende Person der Gruppe." }.Where(t => !string.IsNullOrEmpty(t)));
 
     private OnlineAppointment ToOnline(Appointment a, Location location, int cancellationDeadlineHours, bool anamnesis, OnlineCardGuarantee? card,
-        OnlineDeposit? deposit)
+        OnlineDeposit? deposit, bool depositPaidAtSpa)
     {
         var now = time.GetUtcNow();
         var state = a.Status switch
@@ -156,14 +164,14 @@ internal sealed class OnlinePortal(
         // Nach der Frist darf der Gast nur selbst absagen, wenn eine hinterlegte Karte die Gebühr deckt; sonst bleibt der Anruf.
         // Auch mit bezahlter Anzahlung: Sie bliebe beim Spa, und die Gebühr käme dazu.
         var lateFee = savedCard && card!.FeeAmount > 0 ? card.FeeAmount : (decimal?)null;
-        var depositPaid = deposit is { Status: OnlineDepositStatus.Paid or OnlineDepositStatus.Receipted };
+        var depositPaid = depositPaidAtSpa || deposit is { Status: OnlineDepositStatus.Paid or OnlineDepositStatus.Receipted };
         var canCancelLate = state == OnlineAppointmentState.Booked && !canCancel && now < a.Start && lateFee is not null && !depositPaid;
         return new OnlineAppointment(
             a.Id, a.LocationId, location.Name, location.TimeZone, a.Treatment.Name, a.Start, a.End, a.Price, location.Currency,
             state, cancellableUntil, canCancel, anamnesis,
             MasterDataEndpoints.ContactOf(location), card, deposit, a.ConfirmedAt, a.Treatment.GuestHint, a.TreatmentId,
             canCancel && a.GroupId is null && a.GuestMoves < Options.MaxGuestMoves, lateFee, canCancelLate,
-            a.LateMinutes, CanReportLate(a, now));
+            a.LateMinutes, CanReportLate(a, now), now > cancellableUntil, depositPaidAtSpa, a.PlaceholderGuest);
     }
 
     public Task<Appointment?> LoadAppointmentAsync(Guid appointmentId, CancellationToken ct) =>

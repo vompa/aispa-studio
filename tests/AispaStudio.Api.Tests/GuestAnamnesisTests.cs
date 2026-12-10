@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using AispaStudio.Api.MailIntake.Assistant;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Tests;
@@ -56,5 +58,31 @@ public sealed class GuestAnamnesisTests(ApiFixture fixture)
 
         Assert.Equal((kind, allergy), (block.Kind, block.Text.Contains("Allergie", StringComparison.Ordinal)));
         Assert.DoesNotContain("Lavendel", block.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Antworten_zur_Anamnese_gehen_nie_zum_Umformulieren_an_das_Modell()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var steiner = await SteinerAsync(spa);
+        await SubmitWithAllergyAsync(spa, steiner);
+        var model = new RephrasingModel();
+
+        var answer = await _kit.StaffAsync(spa, new AssistantQuestion("hat herr steiner die anamnese ausgefüllt", null), model, StaffRole.Reception);
+
+        Assert.Empty(model.Prompts);
+        Assert.EndsWith("Hinweis: Allergie angegeben.", answer.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>Ein Sprachmodell, das jeden Satz durch „Erfunden.“ ersetzen würde und sich merkt, was es gefragt wurde.</summary>
+    private sealed class RephrasingModel : IAiJson
+    {
+        public List<string> Prompts { get; } = [];
+
+        public Task<T> AskAsync<T>(AiUsageTask task, string system, string prompt, Dictionary<string, JsonElement> schema, CancellationToken ct)
+        {
+            Prompts.Add(prompt);
+            return Task.FromResult(JsonSerializer.Deserialize<T>("""{"text":"Erfunden."}""", JsonSerializerOptions.Web)!);
+        }
     }
 }

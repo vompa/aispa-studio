@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -38,7 +39,7 @@ public partial class CustomersViewModel
     ];
 
     public string BookingText =>
-        DayLayout.BookingPreferenceText(Selected?.Booking, id => _employeeNames?.GetValueOrDefault(id))
+        DayLayout.BookingPreferenceText(Selected?.Booking, id => _employeeNames?.GetValueOrDefault(id), Translator)
         ?? "";
 
     [ObservableProperty]
@@ -62,7 +63,9 @@ public partial class CustomersViewModel
 
     /// <summary>Wunsch „Therapeutin“ oder „Therapeut“.</summary>
     [ObservableProperty]
-    public partial GenderChoice BookingGender { get; set; } = GenderChoice.All[0];
+    public partial GenderChoice BookingGender { get; set; } = GenderChoice.For(translator)[0];
+
+    public IReadOnlyList<GenderChoice> BookingGenders => field ??= GenderChoice.For(Translator);
 
     [ObservableProperty]
     public partial string BookingFrom { get; set; } = "";
@@ -94,28 +97,42 @@ public partial class CustomersViewModel
         }
     }
 
-    private async Task LoadEmployeesAsync()
+    private Task<string?> _employeeLoad = Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Lädt die Therapeut:innen beim ersten Mal und mit <paramref name="refresh"/> erneut; wer währenddessen kommt, wartet auf denselben
+    /// Abruf. Ein zweiter Abruf würde die Auswahl später neu aufbauen und dabei die Wahl in der offenen Karte leeren; neu geladen wird
+    /// deshalb nur, bevor das Formular aufgeht. Scheitert der Abruf, bleibt die alte Liste. Liefert die Fehlermeldung eines gescheiterten Abrufs.
+    /// </summary>
+    private Task<string?> LoadEmployeesAsync(bool refresh = false)
     {
-        if (_employeeNames is not null)
+        if ((refresh || _employeeNames is null) && _employeeLoad.IsCompleted)
         {
-            return;
+            _employeeLoad = FetchEmployeesAsync();
         }
 
-        var employees = (await api.GetAsync<List<EmployeeDto>>("api/employees").ConfigureAwait(true)).Value;
-        if (employees is null)
+        return _employeeLoad;
+    }
+
+    private async Task<string?> FetchEmployeesAsync()
+    {
+        var result = await api.GetAsync<List<EmployeeDto>>("api/employees").ConfigureAwait(true);
+        if (result.Value is not { } employees)
         {
-            return;
+            return result.Error;
         }
 
-        _employeeNames = employees.ToDictionary(e => e.Id, e => e.InHouseName());
         EmployeeChoices.Clear();
-        EmployeeChoices.Add(new EmployeeChoice(null, "Keine Vorliebe"));
+        EmployeeChoices.Add(new EmployeeChoice(null, T(TextKeys.Keys.Customers.View.EmployeeChoiceLabel)));
         foreach (var e in employees.OrderBy(e => e.InHouseName(), StringComparer.CurrentCulture))
         {
             EmployeeChoices.Add(new EmployeeChoice(e.Id, e.InHouseName()));
         }
 
+        // Erst jetzt gilt die Liste als geladen: Scheitert das Füllen, versucht es der nächste Aufruf erneut.
+        _employeeNames = employees.ToDictionary(e => e.Id, e => e.InHouseName());
         OnPropertyChanged(nameof(BookingText));
+        return null;
     }
 
     /// <summary>Vorschlag aus den bisherigen Besuchen, z. B. „4 von 5 Besuchen bei Lena · meist Dienstag“.</summary>
@@ -132,10 +149,7 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task EditBookingAsync()
     {
-        CloseEditors();
-        var generation = _editorGeneration;
-        await LoadEmployeesAsync().ConfigureAwait(true);
-        if (generation != _editorGeneration)
+        if (!await PrepareBookingFormAsync().ConfigureAwait(true))
         {
             return;
         }
@@ -148,21 +162,15 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task TakeSuggestionAsync()
     {
-        if (Suggestion is not { } s)
+        if (Suggestion is not { } s || !await PrepareBookingFormAsync().ConfigureAwait(true))
         {
             return;
         }
 
-        CloseEditors();
-        var generation = _editorGeneration;
-        await LoadEmployeesAsync().ConfigureAwait(true);
-        if (generation != _editorGeneration)
-        {
-            return;
-        }
-
+        // Zwischen Vorschlag und Übernahme kann die Person ausgeschieden sein; nur eine wählbare ersetzt die gespeicherte.
+        var suggested = s.EmployeeId is { } id && _employeeNames!.ContainsKey(id) ? s.EmployeeId : null;
         Fill(new CustomerBookingPreferences(
-            s.EmployeeId ?? Selected?.Booking?.EmployeeId,
+            suggested ?? Selected?.Booking?.EmployeeId,
             Selected?.Booking?.EmployeeFixed ?? false,
             s.Weekday is { } day ? [day] : Selected?.Booking?.Weekdays,
             s.From ?? Selected?.Booking?.From,
@@ -171,11 +179,59 @@ public partial class CustomersViewModel
         IsEditingBooking = true;
     }
 
+    /// <summary>
+    /// Schließt die anderen Karten und lädt die Auswahl; false, wenn inzwischen eine andere Karte geöffnet wurde oder die Auswahl fehlt.
+    /// Ohne Auswahl stünde im Formular keine Person, und „Speichern“ würde die gespeicherte löschen.
+    /// </summary>
+    private async Task<bool> PrepareBookingFormAsync()
+    {
+        CloseEditors();
+        var generation = _editorGeneration;
+        var error = await LoadEmployeesAsync(refresh: true).ConfigureAwait(true);
+        if (generation != _editorGeneration)
+        {
+            return false;
+        }
+
+        // Eine schon stehende Meldung bleibt; nur ein gescheiterter Abruf ersetzt sie.
+        if (error is not null)
+        {
+            Error = error;
+        }
+
+        return _employeeNames is not null;
+    }
+
+    /// <summary>Ersatzeintrag für eine gespeicherte Person, die nicht in der Auswahl steht; gilt nur für das zuletzt gefüllte Formular.</summary>
+    private EmployeeChoice? _keptChoice;
+
+    /// <summary>
+    /// Der Eintrag zur gespeicherten Person. Fehlt sie in der Auswahl (z. B. nicht mehr aktiv), kommt sie als Ersatzeintrag dazu,
+    /// damit „Speichern“ sie behält.
+    /// </summary>
+    private EmployeeChoice ChoiceFor(Guid? employeeId)
+    {
+        if (_keptChoice is not null)
+        {
+            EmployeeChoices.Remove(_keptChoice);
+            _keptChoice = null;
+        }
+
+        if (EmployeeChoices.FirstOrDefault(c => c.Id == employeeId) is { } choice)
+        {
+            return choice;
+        }
+
+        _keptChoice = new EmployeeChoice(employeeId, T(TextKeys.Keys.Customers.View.EmployeeChoiceKept));
+        EmployeeChoices.Add(_keptChoice);
+        return _keptChoice;
+    }
+
     private void Fill(CustomerBookingPreferences? p)
     {
-        BookingEmployee = EmployeeChoices.FirstOrDefault(c => c.Id == p?.EmployeeId) ?? EmployeeChoices.FirstOrDefault();
+        BookingEmployee = ChoiceFor(p?.EmployeeId);
         BookingFixed = p?.EmployeeFixed == true && p.EmployeeId is not null;
-        BookingGender = GenderChoice.All.First(g => g.Value == p?.Gender);
+        BookingGender = BookingGenders.First(g => g.Value == p?.Gender);
         foreach (var day in Weekdays)
         {
             day.IsChecked = p?.Weekdays?.Contains(day.Day) == true;
@@ -220,8 +276,8 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task AskRemoveBookingAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Buchungsvorlieben entfernen?",
-            "Wunschperson, Tage, Zeiten und Geschlecht der Behandelnden gelten danach nicht mehr.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text3),
+            T(TextKeys.Keys.Customers.View.Text4), "Entfernen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveBookingAsync().ConfigureAwait(true);

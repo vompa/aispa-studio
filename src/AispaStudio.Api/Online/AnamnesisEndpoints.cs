@@ -29,7 +29,7 @@ internal static class AnamnesisEndpoints
                 string token, AccessLinks links, AispaDbContext db, OnlineDbContext store, CancellationToken ct) =>
             {
                 var link = await links.FindAsync(token, LinkPurposes, ct);
-                return link is null
+                return link is null || !await AppliesAsync(link, db, ct)
                     ? TypedResults.NotFound()
                     : TypedResults.Ok(await InfoAsync(link.CustomerId, link.AppointmentId, Channel(link), db, store, ct));
             })
@@ -37,10 +37,10 @@ internal static class AnamnesisEndpoints
             .WithSummary("Für wen und welchen Termin ein Anamnese-Link gilt.");
 
         online.MapPost("/{token}", async Task<Results<NoContent, NotFound, ValidationProblem>> (
-                string token, AnamnesisSubmission submission, AccessLinks links, AnamnesisStore anamnesis, CancellationToken ct) =>
+                string token, AnamnesisSubmission submission, AccessLinks links, AispaDbContext db, AnamnesisStore anamnesis, CancellationToken ct) =>
             {
                 var link = await links.FindAsync(token, LinkPurposes, ct);
-                if (link is null)
+                if (link is null || !await AppliesAsync(link, db, ct))
                 {
                     return TypedResults.NotFound();
                 }
@@ -79,6 +79,13 @@ internal static class AnamnesisEndpoints
 
         return routes;
     }
+
+    /// <summary>
+    /// Ein Link zu einem Termin gilt nur, solange der Termin eine Person hat und noch die des Links ist: „Namen nachtragen“ hängt den Termin um, nicht den Link.
+    /// </summary>
+    private static async Task<bool> AppliesAsync(AccessLink link, AispaDbContext db, CancellationToken ct) =>
+        link.AppointmentId is not { } id
+        || await db.Appointments.AnyAsync(a => a.Id == id && a.CustomerId == link.CustomerId && a.PlaceholderGuest == null, ct);
 
     private static string Channel(AccessLink link) =>
         link.Purpose == AccessLinkPurpose.AnamnesisTablet ? AnamnesisStore.ChannelTablet : AnamnesisStore.ChannelLink;

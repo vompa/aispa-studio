@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -18,13 +19,16 @@ public sealed record MovementRow(Guid Id, string AtText, string KindText, string
 /// Bewegungen (R05 Slice 101) nach <c>StockMovements.tsx</c>: die Bewegungen eines Standorts im gewählten Zeitraum (vorbelegt die letzten 30 Tage), auf Wunsch nur eines Lagerorts.
 /// Verbrauch und Verkauf bucht das System selbst; hier stehen sie neben den Buchungen von Hand.
 /// </summary>
-public sealed partial class StockMovementsViewModel : ViewModelBase
+public sealed partial class StockMovementsViewModel : LocalizedViewModel
 {
+    private const int ListedMaximum = 1000;
+
     private readonly StockViewModel _owner;
     private List<StockMovementDto>? _movements;
     private int _version;
+    private int? _total;
 
-    internal StockMovementsViewModel(StockViewModel owner, TimeProvider time)
+    internal StockMovementsViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator, nameof(TruncatedHint))
     {
         _owner = owner;
         var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
@@ -57,7 +61,10 @@ public sealed partial class StockMovementsViewModel : ViewModelBase
 
     public bool ShowEmpty => IsLoaded && !HasLoadError && Rows.Count == 0;
 
-    /// <summary>Lädt die Bewegungen des Zeitraums neu; bei Ende vor Beginn meldet das Feld den Fehler und es geht nichts an die API.</summary>
+    /// <summary>Der Server liefert höchstens 1000 Bewegungen; fehlen welche, nennt die Liste die Gesamtzahl.</summary>
+    public string? TruncatedHint => _total is { } total ? T(TextKeys.Keys.Stock.Movements.Truncated, new { total = total.ToString("N0", CultureInfo.GetCultureInfo("de-DE")) }) : null;
+
+    /// <summary>Lädt die Bewegungen des Zeitraums und des gewählten Lagerorts neu; bei Ende vor Beginn meldet das Feld den Fehler und es geht nichts an die API.</summary>
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -66,7 +73,7 @@ public sealed partial class StockMovementsViewModel : ViewModelBase
             return;
         }
 
-        PeriodError = from > until ? "Das Ende liegt vor dem Beginn. Wähle ein Ende am oder nach dem Beginn." : null;
+        PeriodError = from > until ? T(TextKeys.Keys.Stock.Movements.PeriodError) : null;
         if (PeriodError is not null)
         {
             return;
@@ -74,28 +81,50 @@ public sealed partial class StockMovementsViewModel : ViewModelBase
 
         var version = ++_version;
         var query = string.Create(CultureInfo.InvariantCulture, $"from={from:yyyy-MM-dd}&until={until:yyyy-MM-dd}");
-        var result = await _owner.Api.GetAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements?{query}").ConfigureAwait(true);
-        if (version != _version)
+        if (_owner.PlaceFilterId is { } placeId)
         {
-            return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
+            query += $"&storagePlaceId={placeId}";
         }
 
-        LoadError = result.Value is null ? result.Error ?? "Die Bewegungen konnten nicht geladen werden." : null;
+        var path = $"api/stock/locations/{location.Id}/movements";
+        var result = await _owner.Api.GetAsync<List<StockMovementDto>>($"{path}?{query}").ConfigureAwait(true);
+        if (version != _version)
+        {
+            return; // Zeitraum, Standort oder Lagerort wurden inzwischen gewechselt; die neuere Antwort gilt.
+        }
+
+        LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Movements.LoadError) : null;
         _movements = result.Value;
         IsLoaded = true;
+        ShowTotal(null);
         Refresh();
+        if (result.Value is not { Count: >= ListedMaximum })
+        {
+            return;
+        }
+
+        var count = await _owner.Api.GetAsync<ListCountDto>($"{path}/count?{query}").ConfigureAwait(true);
+        if (version == _version && count.Value is { Total: > ListedMaximum } listed)
+        {
+            ShowTotal(listed.Total);
+        }
     }
 
-    /// <summary>Zeigt die Bewegungen neu, etwa nach dem Wechsel des Lagerort-Filters.</summary>
-    internal void Refresh()
+    private void ShowTotal(int? total)
     {
-        var placeId = _owner.PlaceFilterId;
+        _total = total;
+        OnPropertyChanged(nameof(TruncatedHint));
+    }
+
+    private void Refresh()
+    {
         Rows.Clear();
-        foreach (var m in (_movements ?? []).Where(m => placeId is null || m.StoragePlaceId == placeId))
+        // Der Server filtert vor der Grenze; ein älterer Server kennt den Parameter nicht und liefert alle Lagerorte.
+        foreach (var m in (_movements ?? []).Where(m => _owner.PlaceFilterId is not { } placeId || m.StoragePlaceId == placeId))
         {
-            var detail = new[] { m.Reason, m.Batch is null ? null : $"Charge {m.Batch}", m.ExpiresOn is { } expires ? $"ablaufend {StockFormat.Date(expires)}" : null,
-                m.AppointmentId is null ? null : "Termin", m.ReceiptId is null ? null : "Beleg", m.PurchaseOrderId is null ? null : "Bestellung" };
-            Rows.Add(new MovementRow(m.Id, m.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), StockFormat.Kind(m.Kind), m.ItemName, m.StoragePlaceName,
+            var detail = new[] { m.Reason, m.Batch is null ? null : T(TextKeys.Keys.Stock.Movements.Batch, new { batch = m.Batch }), m.ExpiresOn is { } expires ? T(TextKeys.Keys.Stock.Movements.Expiring, new { date = StockFormat.Date(expires) }) : null,
+                m.AppointmentId is null ? null : T(TextKeys.Keys.Stock.Movements.Appointment), m.ReceiptId is null ? null : T(TextKeys.Keys.Stock.Movements.Receipt), m.PurchaseOrderId is null ? null : T(TextKeys.Keys.Stock.Movements.Order) };
+            Rows.Add(new MovementRow(m.Id, m.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), StockFormat.Kind(m.Kind, Translator), m.ItemName, m.StoragePlaceName,
                 StockFormat.Quantity(m.Quantity), m.Quantity < 0, Money.Format(m.UnitCost), string.Join(", ", detail.Where(d => !string.IsNullOrEmpty(d)))));
         }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { address, byCategory, isAppleDevice, routeUrl } from './offer'
+import { address, byCategory, isAppleDevice, routeUrl, telUrl } from './offer'
 
 describe('Route zum Standort', () => {
   it('nimmt das Ziel URL-kodiert und gibt keinen Startpunkt an', () => {
@@ -57,5 +57,13 @@ describe('Angebot im Kundenbereich', () => {
         email: null,
       }),
     ).toBe('')
+  })
+})
+
+describe('Link zum Anrufen', () => {
+  it('lässt die „(0)“ auch bei führendem 00 weg', () => {
+    expect(telUrl('0043 (0)1 234 56')).toBe('tel:0043123456')
+    expect(telUrl('+43 (0)1 234 56')).toBe('tel:+43123456')
+    expect(telUrl('01 234 56')).toBe('tel:0123456')
   })
 })

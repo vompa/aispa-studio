@@ -1,6 +1,7 @@
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Mail;
 using AispaStudio.Api.MailIntake;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -184,6 +185,11 @@ public static class RemindUnsecuredBookingHandler
 
         var tenants = services.GetRequiredService<TenantContext>();
         tenants.Use(tenantId);
+        if (message.Deposit && await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct))
+        {
+            return;
+        }
+
         var portal = services.GetRequiredService<OnlinePortal>();
         var appointment = await portal.LoadAppointmentAsync(appointmentId, ct);
         if (appointment is null || appointment.Status != AppointmentStatus.Booked || appointment.Start <= message.At)
@@ -238,7 +244,7 @@ public static class ReleaseUnsecuredBookingHandler
         }
 
         var booking = services.GetRequiredService<BookingService>();
-        if (await booking.CancelAsync(appointment.Id, "Freigegeben: keine Karte für die Ausfallgebühr hinterlegt", ct) is not BookingOutcome.Success)
+        if (await booking.CancelAsync(appointment.Id, SystemCancelReasons.CardMissing, ct) is not BookingOutcome.Success)
         {
             // Termin wurde gerade geändert: Hinterlegung zurücksetzen, der nächste Lauf versucht es erneut.
             await online.CardGuarantees.Where(g => g.Id == guarantee.Id && g.Status == CardGuaranteeStatus.Released)

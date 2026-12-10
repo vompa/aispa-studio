@@ -271,7 +271,7 @@ internal sealed class AbsenceAssistant(AispaDbContext db, BookingService booking
     public async Task<AbsenceApplyResult> ApplyAsync(Guid locationId, AbsenceApplyRequest request, UserAccess? access, CancellationToken ct)
     {
         var locations = await db.Locations.AsNoTracking()
-            .ToDictionaryAsync(l => l.Id, l => new { l.Name, ZoneId = l.TimeZone, Zone = LocalTime.Zone(l.TimeZone) }, ct);
+            .ToDictionaryAsync(l => l.Id, l => new { l.Name, l.Phone, ZoneId = l.TimeZone, Zone = LocalTime.Zone(l.TimeZone) }, ct);
         var moved = new List<AppointmentDto>();
         var failed = new List<AbsenceMoveFailure>();
         var notified = 0;
@@ -306,7 +306,7 @@ internal sealed class AbsenceAssistant(AispaDbContext db, BookingService booking
                         var employee = await db.Employees.Where(e => e.Id == success.Appointment.EmployeeId).Select(e => e.DisplayName).FirstAsync(ct);
                         var place = locations[target];
                         await bus.PublishGuestMailAsync(tenants, ChangedMail(email, GuestName.Of(before.Customer, place.ZoneId), success.Appointment, before.Start, employee,
-                            place.Name, place.Zone, target == locationId ? null : locations[locationId].Name));
+                            place.Name, place.Zone, target == locationId ? null : locations[locationId].Name, place.Phone));
                         notified++;
                     }
 
@@ -407,7 +407,7 @@ internal sealed class AbsenceAssistant(AispaDbContext db, BookingService booking
     /// <param name="previousLocation">Bisheriger Standort, wenn der Termin dorthin verlegt wurde (wie mit dem Gast besprochen).</param>
     internal static OutgoingMail ChangedMail(
         string to, GuestName guest, AppointmentDto appointment, DateTimeOffset previousStart, string employee, string location, TimeZoneInfo zone,
-        string? previousLocation = null)
+        string? previousLocation = null, string? phone = null)
     {
         var when = Date(appointment.Start, zone);
         var change = previousLocation is not null
@@ -425,7 +425,7 @@ internal sealed class AbsenceAssistant(AispaDbContext db, BookingService booking
             Behandlung: {appointment.TreatmentName}
             Ort: {location}
 
-            Passt Ihnen das nicht, antworten Sie einfach auf diese Mail oder rufen Sie uns an. Wir finden gemeinsam eine andere Zeit.
+            Passt Ihnen das nicht, antworten Sie einfach auf diese Mail{(string.IsNullOrWhiteSpace(phone) ? "" : $" oder rufen Sie uns unter {phone} an")}. Wir finden gemeinsam eine andere Zeit.
 
             Herzliche Grüße
             Ihr Team in {location}

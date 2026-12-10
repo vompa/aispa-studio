@@ -54,7 +54,7 @@ public sealed class DemoDataTests(ApiFixture fixture)
         var costs = scope.ServiceProvider.GetRequiredService<CostAnalysis>();
         foreach (var location in locations)
         {
-            var analysis = await costs.AnalyzeAsync(location.Id, 2027, 3, Ct);
+            var analysis = await costs.AnalyzeAsync(location.Id, 2027, 3, withStaffRate: false, Ct);
             Assert.NotNull(analysis);
             Assert.All(analysis.Treatments, t =>
             {

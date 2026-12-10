@@ -96,6 +96,7 @@ Die Spalte „Bezahlen“ zeigt:
 - je Zahlungsart der Kassa ein Betragsfeld mit **Rest**. Ein Klick in ein leeres Feld trägt den offenen Betrag ein.
 - bei angebundenem Kartenterminal **Am Terminal zahlen**
 - beim Gutschein das Feld „Gutschein-Code“. Es zeigt beim Verlassen Restwert und Gültigkeit.
+- daneben **Gutschein suchen**, wenn der Code fehlt, siehe [Gutschein suchen](hilfe:kassa-gutschein-einloesen#suchen)
 
 Darunter stehen „Noch offen“ oder „Alles gedeckt“ und das Rückgeld. Am Ende steht der Knopf **Bezahlen und Beleg erstellen**.
 

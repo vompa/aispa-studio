@@ -2,13 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ComplianceReportView"
              x:DataType="vm:ComplianceReportViewModel">
   <!-- Reiter „Pflichtberichte“ nach web/src/reports/ComplianceView.tsx. Exporte werden unverändert gespeichert. -->
   <StackPanel Spacing="16">
-    <ui:InfoBar Severity="Error" Title="Pflichtberichte nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding RetryCommand}" />
-    <ui:InfoBar Severity="Info" Message="{x:Static vm:ManagementReportViewModel.AmountsHint}" IsVisible="{Binding ShowAmountsHint}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T compliance.report.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T compliance.report.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
+    <ui:InfoBar Severity="Info" Message="{loc:T management.report.amountsPermissionHint}" IsVisible="{Binding ShowAmountsHint}" />
     <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
     <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
     <ItemsControl ItemsSource="{Binding Reminders}">
@@ -20,8 +21,8 @@
     </ItemsControl>
 
     <StackPanel Spacing="8">
-      <TextBlock Text="Kassen" Classes="h2" />
-      <TextBlock Text="Keine Kassa an diesem Standort." Classes="muted" IsVisible="{Binding NoRegisters}" />
+      <TextBlock Text="{loc:T compliance.report.textBlock.text}" Classes="h2" />
+      <TextBlock Text="{loc:T compliance.report.textBlock2.text}" Classes="muted" IsVisible="{Binding NoRegisters}" />
       <ItemsControl ItemsSource="{Binding Registers}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:RegisterComplianceRow">
@@ -38,7 +39,7 @@
                 </ItemsControl>
                 <Button Content="{Binding ExportText}" Command="{Binding ExportCommand}" IsVisible="{Binding ShowExport}" HorizontalAlignment="Left" />
                 <StackPanel Spacing="8" IsVisible="{Binding ShowTse}">
-                  <Button Content="TSE-Export anfordern" Classes="primary" Command="{Binding RequestTseCommand}" HorizontalAlignment="Left" />
+                  <Button Content="{loc:T compliance.report.button.content}" Classes="primary" Command="{Binding RequestTseCommand}" HorizontalAlignment="Left" />
                   <ItemsControl ItemsSource="{Binding TseExports}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:TseExportRow">
@@ -58,13 +59,13 @@
     </StackPanel>
 
     <StackPanel Spacing="4">
-      <TextBlock Text="Gutscheine" Classes="h2" />
+      <TextBlock Text="{loc:T compliance.report.textBlock3.text}" Classes="h2" />
       <TextBlock Text="{Binding Vouchers}" TextWrapping="Wrap" />
     </StackPanel>
 
     <StackPanel Spacing="4">
-      <TextBlock Text="Arbeitszeitaufzeichnung laut Dienstplan" Classes="h2" />
-      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" />
+      <TextBlock Text="{loc:T compliance.report.textBlock4.text}" Classes="h2" />
+      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" ShowsSickDays="{Binding ShowsSickDays}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

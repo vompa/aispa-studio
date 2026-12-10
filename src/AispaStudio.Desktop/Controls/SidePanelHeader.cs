@@ -21,7 +21,7 @@ public sealed class SidePanelHeader : Grid
 
     public static readonly StyledProperty<ICommand?> CloseCommandProperty = AvaloniaProperty.Register<SidePanelHeader, ICommand?>(nameof(CloseCommand));
 
-    public static readonly StyledProperty<string> CloseTipProperty = AvaloniaProperty.Register<SidePanelHeader, string>(nameof(CloseTip), "Schließen (Esc)");
+    public static readonly StyledProperty<string> CloseTipProperty = AvaloniaProperty.Register<SidePanelHeader, string>(nameof(CloseTip), "");
 
     public static readonly StyledProperty<Control?> LeadingProperty = AvaloniaProperty.Register<SidePanelHeader, Control?>(nameof(Leading));
 
@@ -34,7 +34,7 @@ public sealed class SidePanelHeader : Grid
     private readonly ContentControl _leading = new() { VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
     private readonly ContentControl _titleContent = new() { IsVisible = false, Padding = new Thickness(0) };
     private readonly Button _close = new() { VerticalAlignment = VerticalAlignment.Top };
-    private readonly ContentControl _action = new() { VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
+    private readonly ContentControl _action = new() { VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
 
     static SidePanelHeader()
     {
@@ -89,7 +89,7 @@ public sealed class SidePanelHeader : Grid
         set => SetValue(CloseCommandProperty, value);
     }
 
-    /// <summary>Hinweis am Kreuz, z. B. „Schließen (Esc)“.</summary>
+    /// <summary>Hinweis am Kreuz; ohne eigenen Wert setzt der Stil den Katalogtext <c>shell.panel.closeTip</c>.</summary>
     public string CloseTip
     {
         get => GetValue(CloseTipProperty);

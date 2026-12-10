@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -11,8 +12,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// </summary>
 public sealed record RecommendationHint(RecommendedArticleDto Article, string Title, string Detail)
 {
+    public ITranslator Translator { get; init; } = Translations.German;
+
     /// <summary>Name des Knopfes für Screenreader, damit nicht nur „Dazugeben“ vorgelesen wird.</summary>
-    public string AddName => $"{Article.Name} dazugeben";
+    public string AddName => Translator.Translate(TextKeys.Keys.Pos.Offer.AddName, new { name = Article.Name });
 }
 
 // ---------- „Passt dazu“ (Slice 115): die API schlägt Artikel zu den Behandlungen der Rechnung vor, der Klick legt eine Artikelzeile an ----------
@@ -41,8 +44,11 @@ public partial class PosViewModel
     }
 
     private RecommendationHint Hint(RecommendedArticleDto article) =>
-        new(article, $"Passt dazu: {article.Name}",
-            $"{Format(article.Price)} · {article.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT"))} {article.Unit} am Regal");
+        new(article, T(TextKeys.Keys.Pos.Offer.GoesWith, new { name = article.Name }),
+            T(TextKeys.Keys.Pos.Offer.OnShelf, new { price = Format(article.Price), quantity = article.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT")), unit = article.Unit }))
+        {
+            Translator = Translator,
+        };
 
     private void ShowRecommendations(List<RecommendationHint> hints)
     {

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -43,7 +44,7 @@ public partial class CustomersViewModel
     {
         NewNameError = NewFirstName.Trim().Length > 0 || NewLastName.Trim().Length > 0
             ? null
-            : "Bitte einen Vor- oder Nachnamen eintragen.";
+            : T(TextKeys.Keys.Customers.View.NewNameError);
         if (NewNameError is not null && focusOnError)
         {
             FocusTarget = NewFirstNameField;
@@ -61,7 +62,7 @@ public partial class CustomersViewModel
         var email = NewEmail.Trim();
         NewEmailError = email.Length == 0 || email.Contains('@', StringComparison.Ordinal)
             ? null
-            : "Keine gültige E-Mail-Adresse. Mit @ angeben, z. B. name@beispiel.at.";
+            : T(TextKeys.Keys.Customers.View.NewEmailError);
         if (NewEmailError is not null && focusOnError)
         {
             FocusTarget = NewEmailField;
@@ -76,6 +77,6 @@ public partial class CustomersViewModel
     {
         var text = Query.Trim();
         ShowCreateFromSearch = !ShowNew && Results.Count == 0 && text.Length >= 2;
-        CreateFromSearchText = $"Neue Kundin „{text}“ anlegen";
+        CreateFromSearchText = T(TextKeys.Keys.Customers.View.CreateFromSearchText, new { text });
     }
 }

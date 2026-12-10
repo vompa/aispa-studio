@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -45,7 +46,7 @@ public partial class CalendarViewModel
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         DayOperationsViewModel? operations = null;
         operations = new DayOperationsViewModel(_api, location.Id, date, _zone, date > today, CanCheckCare, _user.Rights.Contains(AccessRight.ManageLocation),
-            _user.Rights.Contains(AccessRight.Book))
+            _user.Rights.Contains(AccessRight.Book), Translator)
         {
             FocusRequested = RequestPanelFocus,
             Changed = () =>
@@ -110,7 +111,7 @@ public partial class CalendarViewModel
             .ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Raumpflege nicht abgehakt", result.Error, action: () => _ = CheckCareAsync(task));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle17), result.Error, action: () => _ = CheckCareAsync(task));
             return;
         }
 
@@ -125,7 +126,7 @@ public partial class CalendarViewModel
             {
                 RoomCarePanel = null;
                 Rebuild();
-            })
+            }, translator: Translator)
         {
             FocusRequested = RequestPanelFocus,
         };

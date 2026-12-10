@@ -108,7 +108,7 @@ public sealed class CalendarAllStaffTests
         vm.StartBooking(vm.Columns[3], 100);
         Assert.Null(vm.NewEntry);
         var ask = vm.OffDuty!;
-        Assert.Equal("Trotzdem buchen", ask.ActionText);
+        Assert.Equal(UiText.T("calendar.view.infoBar3.actionText"), ask.ActionText);
         Assert.Contains("Dora hat an diesem Tag keinen Dienst hier (Graz 10:00–18:00)", ask.Message, StringComparison.Ordinal);
         Assert.Empty(vm.Messages);
 

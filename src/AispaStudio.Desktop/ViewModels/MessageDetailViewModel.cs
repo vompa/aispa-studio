@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -27,7 +28,7 @@ public sealed record DetailSuggestion(AssistantSuggestion Suggestion, string Act
 /// steht der Abschnitt des Handbuchs zur Art der Meldung da. Bei einer Tagesstart-Meldung gehört die Checkliste des Raums mit der Abnahme dazu.
 /// </summary>
 [AiOutput(AiFunctions.WhatToDo)]
-public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
+public sealed partial class MessageDetailViewModel : LocalizedViewModel, ISidePanel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid? _locationId;
@@ -37,7 +38,8 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     private readonly Action _close;
 
     public MessageDetailViewModel(MessageItem item, IWorkstationApi api, Guid? locationId, bool canAsk, Action<MessageSubject> openSubject,
-        Func<AssistantSuggestion, DetailSuggestion?> resolve, DayOperationsViewModel? operations, Action close)
+        Func<AssistantSuggestion, DetailSuggestion?> resolve, DayOperationsViewModel? operations, Action close, ITranslator? translator = null)
+        : base(translator, nameof(PanelSubtitle), nameof(PanelCloseTip))
     {
         _api = api;
         _locationId = locationId;
@@ -57,7 +59,9 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     /// <summary>Der Titel der Meldung steht als Titel der Leiste (Durchsicht, Befund 18b); darunter, dass es eine Meldung ist.</summary>
     public string PanelTitle => Item.Title;
 
-    public string? PanelSubtitle => "Meldung";
+    public string? PanelSubtitle => T(TextKeys.Keys.Messages.Detail.Subtitle);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     public PanelKind PanelKind => PanelKind.MessageDetail;
 
@@ -68,7 +72,7 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
 
     /// <summary>Die Meldung; wechselt, wenn der Kalender sie neu aufbaut (z. B. nach dem Laden).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PanelTitle), nameof(PanelTabText), nameof(HasLines), nameof(IsResolved), nameof(CanAct))]
+    [NotifyPropertyChangedFor(nameof(PanelTitle), nameof(PanelTabText), nameof(HasLines), nameof(IsResolved), nameof(CanAct), nameof(CanActSecondary))]
     public partial MessageItem Item { get; private set; }
 
     public IReadOnlyList<SubjectLink> Links { get; }
@@ -79,13 +83,15 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
 
     /// <summary>Die Meldung gibt es nicht mehr: sie ist erledigt oder ausgeblendet.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsResolved), nameof(CanAct))]
+    [NotifyPropertyChangedFor(nameof(IsResolved), nameof(CanAct), nameof(CanActSecondary))]
     public partial bool Gone { get; private set; }
 
     public bool IsResolved => Gone || Item.IsDone;
 
     /// <summary>Die Aktion als Hauptknopf; bei „Tagesstart offen“ steht die Checkliste selbst darunter, ein Knopf dafür wäre doppelt.</summary>
     public bool CanAct => !IsResolved && Item.HasAction && Item.Kind != MessageKind.DayStart;
+
+    public bool CanActSecondary => !IsResolved && Item.HasSecondaryAction;
 
     /// <summary>Tagesstart-Kontrolle des Raums mit Haken und Abnahme; nur bei einer Tagesstart-Meldung.</summary>
     public RoomStartRow? StartRoom => _startRoom?.Invoke();
@@ -158,7 +164,7 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
         try
         {
             var result = await _api.PostAsync<AssistantAnswer>("api/assistant",
-                new AssistantQuestion($"Was tun bei: {Item.Title}. {Item.Text}", _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
+                new AssistantQuestion(T(TextKeys.Keys.Messages.Detail.HelpQuestion, new { title = Item.Title, text = Item.Text }), _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
             if (result is { Ok: true, Value: { } answer })
             {
                 Answer = answer;

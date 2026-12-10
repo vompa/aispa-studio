@@ -30,7 +30,7 @@ Das Backoffice liest nur. Es sieht die Zeiten, die Abschnitte und ihren Verlauf.
 - Darunter steht der Hinweis „Soll / Ist in Stunden · Hinweise nach …“. Er nennt das Land, nach dessen Arbeitszeitregeln AISPA Studio prüft.
 - **Die Tabelle**: eine Zeile je Person, eine Spalte je Tag, ganz rechts die **Woche**. In jeder Zelle steht „Soll / Ist“, zum Beispiel „8 / 7,5“. **▶** heißt, dass bei der Person gerade ein Abschnitt ohne Ende läuft.
 - Eine Warnung in der Zelle weist auf Arbeitszeitgrenzen hin. Beispiele sind eine zu kurze Pause, eine zu kurze Ruhezeit oder „Seit über 12 Stunden eingestempelt: Gehen vergessen?“.
-- Ein Klick auf eine Zelle öffnet unter der Tabelle die Zeiten des Tages. Dort stehen Soll, Ist, Pause, die einzelnen Abschnitte und **Zeit nachtragen**.
+- Ein Klick auf eine Zelle öffnet die Seitenleiste mit den Zeiten des Tages. Dort stehen Soll, Ist, Pause, die einzelnen Abschnitte und **Zeit nachtragen**.
 - Ein Klick auf den Namen einer Person wechselt zu **Personen**. Dort öffnet AISPA Studio ihre Karte im Bereich **Arbeitszeit**, bei den Zeiten.
 - Im Menü **Ausgabe** am rechten Rand der Kopfzeile stehen zwei Gruppen.
 - Die Gruppe „Liste · Monat der Woche“ speichert die Stundenliste und die Abwesenheiten des Monats als Excel oder CSV (Textdatei mit einer Tabelle). Die Stundenliste zeigt Soll, Ist, Pause und Differenz je Person und Tag. Der Monat ist der, in dem die angezeigte Woche beginnt.

@@ -37,7 +37,7 @@ internal sealed partial class ManagementReports
         var unitCosts = new Dictionary<(int Year, int Month), Dictionary<Guid, TreatmentCostDto>>();
         foreach (var (year, month) in days.Select(d => (d.Year, d.Month)).Distinct())
         {
-            unitCosts[(year, month)] = (await costs.AnalyzeAsync(locationId, year, month, ct))?.Treatments.ToDictionary(t => t.TreatmentId) ?? [];
+            unitCosts[(year, month)] = (await costs.AnalyzeAsync(locationId, year, month, withStaffRate: false, ct))?.Treatments.ToDictionary(t => t.TreatmentId) ?? [];
         }
 
         return unitCosts;

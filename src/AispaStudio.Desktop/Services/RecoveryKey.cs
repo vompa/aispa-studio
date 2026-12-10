@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -15,8 +16,8 @@ public static class RecoveryKey
     public static string Seal(string keyId, string healthKey, string code) => KeySeal.Seal(keyId, healthKey, code);
 
     /// <summary>Kennung und Schlüssel für Gesundheitsdaten; wirft, wenn der Code nicht passt oder die Datei beschädigt ist.</summary>
-    public static (string KeyId, string Key) Open(string sealedJson, string code) =>
+    public static (string KeyId, string Key) Open(string sealedJson, string code, ITranslator? translator = null) =>
         KeySeal.TryOpen(sealedJson, code, out var keyId, out var key)
             ? (keyId, key)
-            : throw new LocalServerException("Der Wiederherstellungsschlüssel passt nicht zu dieser Sicherung.");
+            : throw new LocalServerException((translator ?? Translations.German).Translate(TextKeys.Keys.Backup.Restore.WrongRecoveryKey));
 }

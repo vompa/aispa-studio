@@ -43,6 +43,8 @@ services:
       # Beispiel-Spa in der eigenen Datenbank aispademo (ADR 0100); aispadb bleibt unberührt. Demo__Enabled schaltet das Einspielen selbst ein.
       Database__SeedDemoData: "false"
       Demo__Enabled: ${AISPA_DEMO:-true}
+      # Weitere Spas registrieren (Seite /anmelden/): hier in der Entwicklung an, im Server sonst aus (nur das erste Spa).
+      Tenancy__AllowSignup: ${AISPA_ALLOW_SIGNUP:-true}
       Mail__Smtp__Host: mailpit
       Mail__Smtp__Port: "1025"
       Mail__Smtp__Security: None

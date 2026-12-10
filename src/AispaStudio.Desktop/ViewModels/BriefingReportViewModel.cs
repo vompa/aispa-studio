@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Reiter „Tagesstart“ nach web/src/reports/BriefingView.tsx, als Übersicht (R07 Slice 144, Ä352): oben der Status, eine Zeile Werte, das Personal als Zeitleiste von Öffnung bis Schluss,
 /// die Kassa mit Anfangsbestand. Die KI-Zusammenfassung schreibt der Server im Hintergrund; solange sie aussteht, fragt der Reiter nach.
 /// </summary>
-public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
+public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     private const int AiAttempts = 15;
 
@@ -84,7 +85,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
 
             if (result.Value is not { } briefing)
             {
-                LoadError = result.Error ?? "Der Tagesstart konnte nicht geladen werden.";
+                LoadError = result.Error ?? T(TextKeys.Keys.Briefing.Report.LoadError);
                 Sections = [];
                 StaffBars = [];
                 RegisterValues = [];
@@ -121,21 +122,21 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         [
             .. new[]
             {
-                ("Gäste", briefing.Guests),
-                ("Räume und Geräte", briefing.Rooms),
+                (T(TextKeys.Keys.Briefing.Report.Section.Guests), briefing.Guests),
+                (T(TextKeys.Keys.Briefing.Report.Section.Rooms), briefing.Rooms),
             }.Where(s => s.Item2.Count > 0).Select(s => new ReportSection(s.Item1, [.. s.Item2.Select(i => i.Text)])),
         ];
         var points = briefing.ActionNeeded.Select(i => i.Text).ToList();
         var onDuty = briefing.Staff.Count(IsOnDuty);
         SetOverview(
-            points.Count == 0 ? "Nichts Dringendes offen" : Plural(points.Count, "Punkt braucht Aufmerksamkeit", "Punkte brauchen Aufmerksamkeit"),
+            points.Count == 0 ? T(TextKeys.Keys.Briefing.Report.NothingUrgent) : T(TextKeys.Keys.Briefing.Report.ActionNeeded, new { count = points.Count }),
             points.Count == 0,
             points,
             [
-                new("Behandlungen", briefing.Appointments.ToString(CultureInfo.InvariantCulture)),
-                new("Auslastung", $"{briefing.Utilization} %"),
-                new("Im Dienst", onDuty.ToString(CultureInfo.InvariantCulture)),
-                new("Abwesend", (briefing.Staff.Count - onDuty).ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Treatments), briefing.Appointments.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Utilization), $"{briefing.Utilization} %"),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.OnDuty), onDuty.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Absent), (briefing.Staff.Count - onDuty).ToString(CultureInfo.InvariantCulture)),
             ]);
         ApplyStaff(briefing.Staff);
         ApplyRegister(briefing);
@@ -160,7 +161,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         if (starts.Count == 0 || ends.Count == 0 || starts.Min() >= ends.Max())
         {
             OpensText = ClosesText = "";
-            StaffBars = [.. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State, []))];
+            StaffBars = [.. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State, []) { Texts = Translator })];
             return;
         }
 
@@ -171,7 +172,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         StaffBars =
         [
             .. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State,
-                [.. shifts[p.EmployeeId].Select(s => new StaffSpan((s.From - from) / length, (s.To - from) / length))])),
+                [.. shifts[p.EmployeeId].Select(s => new StaffSpan((s.From - from) / length, (s.To - from) / length))]) { Texts = Translator }),
         ];
     }
 
@@ -194,8 +195,8 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
             return;
         }
 
-        RegisterValues = [.. registers.Select(r => new ReportValue($"Kassa {r.Code}: Anfangsbestand", r.OpeningCash is { } cash ? Money.Format(cash, r.Currency) : "kein Abschluss"))];
-        RegisterWarnings = [.. registers.SelectMany(r => r.Warnings.Select(w => $"Kassa {r.Code}: {w}"))];
+        RegisterValues = [.. registers.Select(r => new ReportValue(T(TextKeys.Keys.Briefing.Report.ReportValueLabel, new { code = r.Code }), r.OpeningCash is { } cash ? Money.Format(cash, r.Currency) : T(TextKeys.Keys.Briefing.Report.ReportValueText)))];
+        RegisterWarnings = [.. registers.SelectMany(r => r.Warnings.Select(w => T(TextKeys.Keys.Briefing.Report.RegisterWarning, new { code = r.Code, warning = w })))];
     }
 
     private async Task LoadServingsAsync(int version)
@@ -220,11 +221,11 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         row.Text = string.Join(" · ", new[]
         {
             $"{Clock(item.DueAt)} {item.Text}: {item.CustomerName}, {item.RoomName}",
-            item.Wishes is { } wishes ? $"Wunsch: {wishes}" : null,
-            item.AnamnesisOnFile ? "Anamnese beachten" : null,
+            item.Wishes is { } wishes ? T(TextKeys.Keys.Briefing.Report.Wish, new { wishes }) : null,
+            item.AnamnesisOnFile ? T(TextKeys.Keys.Briefing.Report.Anamnesis) : null,
         }.Where(part => part is not null));
         row.Done = item.Done;
-        row.Detail = item.Done && item.DoneAt is { } doneAt ? $"({(item.DoneBy is { } by ? $"{by}, " : "")}{Clock(doneAt)})" : null;
+        row.Detail = item.Done && item.DoneAt is { } doneAt ? item.DoneBy is { } by ? $"({by}, {Clock(doneAt)})" : $"({Clock(doneAt)})" : null;
     }
 
     private async Task ToggleServingAsync(ReportCheckRow row, Guid appointmentId)
@@ -248,5 +249,7 @@ public sealed record StaffBarRow(string Name, string State, string? Times, bool 
 {
     public bool HasTimes => Times is not null;
 
-    public string SpokenName => IsAbsent ? $"{Name}: {State}" : $"{Name}, Dienst {Times}";
+    public string SpokenName => IsAbsent ? $"{Name}: {State}" : (Texts ?? Translations.German).Translate(TextKeys.Keys.Briefing.StaffBar.SpokenName, new { name = Name, times = Times });
+
+    public ITranslator? Texts { get; init; }
 }

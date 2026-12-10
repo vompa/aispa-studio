@@ -1,0 +1,23 @@
+{
+  "section": {
+    "stackPanel": {
+      "automationName": "Tagesstart-Kontrolle"
+    },
+    "textBlock": {
+      "text": "Tagesstart-Kontrolle"
+    },
+    "textBlock2": {
+      "text": "Was das Team vor dem ersten Termin im Raum abhakt, z. B. „Sauna aufheizen“. Ohne Punkte gibt es keine Kontrolle."
+    },
+    "formField": {
+      "label": "Raum",
+      "help": "Einer je Zeile."
+    },
+    "formField2": {
+      "label": "Punkte"
+    },
+    "button": {
+      "content": "Checkliste speichern"
+    }
+  }
+}

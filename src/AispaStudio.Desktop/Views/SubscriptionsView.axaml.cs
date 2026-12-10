@@ -21,6 +21,13 @@ public partial class SubscriptionsView : UserControl
     public SubscriptionsView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is SubscriptionsViewModel model)
+            {
+                StorageFilePicker.BindWindow(model.Files, model, window, picker => model.Files = picker);
+            }
+        });
         DataContextChanged += (_, _) =>
         {
             Detach();
@@ -51,7 +58,6 @@ public partial class SubscriptionsView : UserControl
         _model = DataContext as SubscriptionsViewModel;
         if (_model is not null)
         {
-            _model.Files ??= new StorageFilePicker(this);
             _model.PropertyChanged += OnModelChanged;
         }
     }

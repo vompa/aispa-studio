@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -42,14 +43,16 @@ public partial class App : Application
             var showStartChoice = StartChoice.IsDue(args, FileSettingsStore.Default.Load(), apiUrl);
             var local = StandaloneMode.Resolve(args, FileSettingsStore.Default)
                 ? new LocalServer(LocalServerPaths.Default, new SystemProcessRunner(),
-                    OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector(), demo: StandaloneMode.IsDemo(args))
+                    OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector(), demo: StandaloneMode.IsDemo(args),
+                    translator: Translations.Current, appVersion: LocalServer.CurrentAppVersion)
                 : null;
             // Adresse der API im Server-Betrieb: Umgebungsvariable AISPA_API_URL, sonst der eingetragene Server oder Haupt-PC, sonst localhost.
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);
             // Im Einzelplatz bleiben Personendaten in der lokalen Datenbank. Nur die Gerätebindung braucht den geschützten Bestand.
             var api = local is null
-                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code)
-                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline));
+                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline, translator: Translations.Current), deviceStore: device, certificateCode: server.Code, translator: Translations.Current)
+                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline, translator: Translations.Current),
+                    translator: Translations.Current);
             // Die Oberfläche nennt nur Problem und Weg; der Systemtext mit Host und Port steht im Protokoll der App.
             api.TransportFailed += error => CrashLog.Default.Write("Server nicht erreichbar", error);
             api.LocalStateFailed += error => CrashLog.Default.Write("Lokaler Sitzungs- oder Gerätestand", error);
@@ -62,14 +65,15 @@ public partial class App : Application
             var connection = new ConnectionSettings(FileSettingsStore.Default, () => Restart(desktop), apiUrl,
                 () => viewModel!.EndConnectionContextAsync(api.ForgetSignIn),
                 (title, message) => viewModel!.ShowLocalSessionFailure(title, message),
-                error => CrashLog.Default.Write("Serverwechsel", error));
-            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale)
+                error => CrashLog.Default.Write("Serverwechsel", error), Translations.Current);
+            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale,
+                translator: Translations.Current)
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                 LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),
-                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
-                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
-                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop)) { Connection = connection } : null,
+                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
+                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
+                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
                 StartChoice = local is null && showStartChoice ? new StartChoiceViewModel(FileSettingsStore.Default, demo => Restart(desktop, demo)) : null,
             };
             if (local is not null)

@@ -1,0 +1,158 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Lohn nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Export für die Lohnverrechnung"
+    },
+    "textBlock2": {
+      "text": "Aus dem Dienstplan (Soll-Zeiten) mit den gesetzlichen Feiertagen des Landes. Übergeben werden Mengen; die Zuschläge rechnet die Lohnverrechnung über die Lohnart."
+    },
+    "formField": {
+      "label": "Monat"
+    },
+    "payrollMonthField": {
+      "automationName": "Monat"
+    },
+    "payrollPreviewButton": {
+      "content": "Monatswerte anzeigen"
+    },
+    "payrollExportBmdButton": {
+      "content": "BMD Lohn"
+    },
+    "payrollExportLodasButton": {
+      "content": "DATEV Lodas"
+    },
+    "payrollExportLohnButton": {
+      "content": "DATEV Lohn und Gehalt"
+    },
+    "infoBar2": {
+      "title": "Kein Export"
+    },
+    "itemsControl": {
+      "automationName": "Hinweise zum Monat"
+    },
+    "payrollTable": {
+      "automationName": "Monatswerte"
+    },
+    "textBlock3": {
+      "text": "Keine Dienste oder Abwesenheiten im Monat."
+    },
+    "textBlock4": {
+      "text": "Person"
+    },
+    "textBlock5": {
+      "text": "Personalnummer"
+    },
+    "textBlock6": {
+      "text": "Position"
+    },
+    "textBlock7": {
+      "text": "Menge"
+    },
+    "textBlock8": {
+      "text": "Lohnart"
+    },
+    "textBlock9": {
+      "text": "Eine Zeile ohne Personalnummer oder Lohnart wird nicht übergeben."
+    },
+    "textBlock10": {
+      "text": "Einstellungen der Lohnverrechnung"
+    },
+    "textBlock11": {
+      "text": "Lohnarten bitte mit der Lohnverrechnung oder Steuerberatung abstimmen. Leer heißt: nicht übergeben."
+    },
+    "textBlock12": {
+      "text": "Nur lesen: Die Einstellungen ändern Inhaberin und Manager."
+    },
+    "formField2": {
+      "label": "Feiertage"
+    },
+    "payrollCountryField": {
+      "automationName": "Feiertage"
+    },
+    "formField3": {
+      "label": "Nacht ab"
+    },
+    "formField4": {
+      "label": "Nacht bis"
+    },
+    "formField5": {
+      "label": "DATEV-Beraternummer"
+    },
+    "formField6": {
+      "label": "DATEV-Mandantennummer"
+    },
+    "formField7": {
+      "label": "Lohnart Stunden"
+    },
+    "formField8": {
+      "label": "Lohnart Sonntag"
+    },
+    "formField9": {
+      "label": "Lohnart Feiertag"
+    },
+    "formField10": {
+      "label": "Lohnart Nacht"
+    },
+    "formField11": {
+      "label": "Lohnart Urlaub"
+    },
+    "formField12": {
+      "label": "Lohnart Krankenstand"
+    },
+    "formField13": {
+      "label": "Lohnart Schulung"
+    },
+    "infoBar3": {
+      "title": "Nicht gespeichert"
+    },
+    "loadError": "Die Einstellungen der Lohnverrechnung wurden nicht geladen.",
+    "nightStartError": "Trage die Uhrzeit wie 22:00 ein.",
+    "nightEndError": "Trage die Uhrzeit wie 06:00 ein.",
+    "settingsError": "Die Einstellungen wurden nicht gespeichert.",
+    "show": "Einstellungen gespeichert",
+    "error": "Die Monatswerte wurden nicht geladen.",
+    "error2": "Der Export konnte nicht erstellt werden.",
+    "error3": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.",
+    "fileSaved": "{{fileName}} gespeichert."
+  },
+  "month": {
+    "january": "Jänner",
+    "february": "Februar",
+    "march": "März",
+    "april": "April",
+    "may": "Mai",
+    "june": "Juni",
+    "july": "Juli",
+    "august": "August",
+    "september": "September",
+    "october": "Oktober",
+    "november": "November",
+    "december": "Dezember"
+  },
+  "item": {
+    "hours": "Stunden gesamt",
+    "sundayHours": "davon Sonntag",
+    "holidayHours": "davon Feiertag",
+    "nightHours": "davon Nacht",
+    "vacationDays": "Urlaub",
+    "sickDays": "Krankenstand",
+    "trainingDays": "Schulung"
+  },
+  "row": {
+    "withWageType": "{{person}}, {{item}}: {{quantity}}, Lohnart {{wageType}}",
+    "withoutWageType": "{{person}}, {{item}}: {{quantity}}, ohne Lohnart"
+  },
+  "export": {
+    "noLines": "Der Export wurde nicht erstellt: Im Monat gibt es keine Dienste oder Abwesenheiten zum Übergeben. Wähle einen anderen Monat.",
+    "missingNumber": "Es fehlt die Personalnummer von {{names}}. Sie steht auf der Karte der Person im Reiter „Lohn“.",
+    "missingWageTypes": "Es fehlen Lohnarten. Sie stehen in den Einstellungen der Lohnverrechnung.",
+    "blocked": "Der Export wurde nicht erstellt, weil keine Zeile übergeben werden könnte. {{reasons}} Danach den Export erneut starten."
+  },
+  "area": {
+    "title": "Lohn"
+  }
+}

@@ -1,4 +1,6 @@
 using System.Windows.Input;
+using AispaStudio.Desktop.Localization;
+using AispaStudio.Desktop.Views;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -13,7 +15,7 @@ namespace AispaStudio.Desktop.Controls;
 /// <summary>
 /// Rechte Seitenleiste einer Verwaltungsmaske (Design-Brief 5.12, ADR 0098): Breite 360, Kopf wie alle Leisten (<see cref="SidePanelHeader"/>) mit Trenner, darunter
 /// der Inhalt (<see cref="Body"/>), F6-Bereich. Esc und das Kreuz schließen (<see cref="IsOpen"/> wird falsch, dazu läuft <see cref="CloseCommand"/>);
-/// beim Öffnen geht der Fokus in die Leiste, beim Schließen zurück auf das Element, das ihn vorher hatte. Grundlage von <see cref="HistoryPanel"/> und der Leiste „Anträge“ im Wochenplan.
+/// beim Öffnen geht der Fokus in die Leiste, beim Schließen zurück auf das Element, das ihn vorher hatte, außer er steht dann schon woanders. Grundlage von <see cref="HistoryPanel"/> und der Leiste „Anträge“ im Wochenplan.
 /// </summary>
 public class SidePanel : Border
 {
@@ -29,9 +31,10 @@ public class SidePanel : Border
 
     public static readonly StyledProperty<Control?> HeaderActionProperty = AvaloniaProperty.Register<SidePanel, Control?>(nameof(HeaderAction));
 
-    private readonly SidePanelHeader _header = new() { Margin = new Thickness(20, 16, 12, 12), CloseTip = "Schließen (Esc)" };
+    private readonly SidePanelHeader _header = new() { Margin = new Thickness(20, 16, 12, 12) };
     private readonly ContentControl _body = new() { Padding = new Thickness(0) };
     private IInputElement? _before;
+    private InputElement? _focusAtClose;
     private SidePanelLayer? _layer;
 
     static SidePanel()
@@ -55,6 +58,7 @@ public class SidePanel : Border
         IsVisible = false;
         RegionNavigation.SetIsRegion(this, true);
         _header.CloseCommand = new RelayCommand(Close);
+        _header.Bind(SidePanelHeader.CloseTipProperty, new TExtension(TextKeys.Keys.Shell.Panel.CloseTip).ProvideValue());
         var divider = new Border();
         divider.Classes.Add("divider");
         Grid.SetRow(divider, 1);
@@ -98,6 +102,12 @@ public class SidePanel : Border
         get => GetValue(BodyProperty);
         set => SetValue(BodyProperty, value);
     }
+
+    /// <summary>
+    /// Für eine Leiste, die nach dem Schließen (Esc, Kreuz oder „Abbrechen“ im Inhalt) gleich wieder aufgeht, um vor dem Verwerfen zu fragen: Der Fokus kehrt dabei auf das Element
+    /// in der Leiste zurück, das ihn beim Schließen hatte. So findet ihn die Rückfrage als Auslöser und gibt ihn nach „Abbrechen“ dorthin zurück.
+    /// </summary>
+    public bool RestoresFocusOnReopen { get; set; }
 
     /// <summary>Knopf links vom Kreuz, z. B. das Fragezeichen der Hilfe.</summary>
     public Control? HeaderAction
@@ -152,6 +162,14 @@ public class SidePanel : Border
 
     private void OnIsOpenChanged(bool open)
     {
+        // Vor dem Ausblenden merken, denn danach hat die Leiste den Fokus verloren; gilt auch, wenn das Modell sie schließt.
+        if (!open)
+        {
+            _focusAtClose = RestoresFocusOnReopen && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is InputElement focused && this.IsVisualAncestorOf(focused)
+                ? focused
+                : null;
+        }
+
         // Wie bei der Seitenleiste im Kalender: sichtbar und „open“ zugleich, die Bewegung kommt aus den Stilen. Steht die Hilfe, macht sie Platz (nur eine Leiste rechts).
         if (open)
         {
@@ -163,8 +181,28 @@ public class SidePanel : Border
         if (open)
         {
             _before = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+            if (_focusAtClose is { } asked)
+            {
+                _focusAtClose = null;
+                ToolTipBehavior.FocusWithoutTip(asked);
+            }
+
             // Zuerst das erste Bedienelement des Inhalts (bei „Anträge“ der erste Antrag), nicht das Fragezeichen im Kopf; ohne eines wie bisher das Ziel des Bereichs.
-            Dispatcher.UIThread.Post(() => (FirstInBody() ?? RegionNavigation.Target(this))?.Focus(NavigationMethod.Tab), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() =>
+            {
+                // Hat ein Formular den Fokus inzwischen selbst in die Leiste gesetzt (z. B. auf ein bestimmtes Feld), bleibt er dort. Steht er in einer Rückfrage (die Leiste öffnet nach
+                // Esc oder Kreuz wieder, während gefragt wird), bleibt er im Dialog.
+                if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused
+                    && (this.IsVisualAncestorOf(focused) || focused.FindAncestorOfType<ConfirmDialogView>() is not null))
+                {
+                    return;
+                }
+
+                if ((FirstInBody() ?? RegionNavigation.Target(this)) is { } target)
+                {
+                    ToolTipBehavior.FocusWithoutTip(target);
+                }
+            }, DispatcherPriority.Background);
         }
         else
         {
@@ -172,6 +210,14 @@ public class SidePanel : Border
             _before = null;
             Dispatcher.UIThread.Post(() =>
             {
+                // Die Leiste ist wirklich zu: Beim nächsten Öffnen gilt der gemerkte Platz nicht mehr.
+                _focusAtClose = IsOpen ? _focusAtClose : null;
+                // Hat inzwischen etwas außerhalb den Fokus (Suchfeld, ein Formular, die nachfolgende Leiste), bleibt er dort.
+                if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual { IsEffectivelyVisible: true } focused && !this.IsVisualAncestorOf(focused))
+                {
+                    return;
+                }
+
                 if (back is InputElement { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } element && !this.IsVisualAncestorOf(element))
                 {
                     element.Focus(NavigationMethod.Tab);

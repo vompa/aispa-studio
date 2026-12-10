@@ -15,6 +15,6 @@ public partial class PosViewModel
     [RelayCommand]
     private void ToggleVoucherList() =>
         VoucherList = VoucherList is null && Register is { } register
-            ? new VoucherListPrintViewModel(register.LocationId, MayPrintVoucherList, _api, Dialogs, ShowToast, () => VoucherList = null)
+            ? new VoucherListPrintViewModel(register.LocationId, MayPrintVoucherList, _api, Dialogs, ShowToast, () => VoucherList = null, Translator)
             : null;
 }
