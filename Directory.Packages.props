@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <AspireVersion>17.0.0</AspireVersion>
-    <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
+    <AspNetCoreVersion>11.0.1</AspNetCoreVersion>
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
     <WolverineVersion>6.64.1</WolverineVersion>
