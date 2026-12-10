@@ -153,7 +153,7 @@ Expected: Die Besuche zählen den Termin des Gastes nicht mit; der Umsatz bleibt
 4. Den Tagesstart öffnen.
 Expected: Beim Gast steht „Name fehlt, Bogen erst danach“, nicht der Name der buchenden Person.
 Closes: Aufgaben T-259, T-260, T-261, T-262, T-264
-Result: ☐ nicht geprüft
+Result: ☑ teils (10.12.2026, .NET 11) — Schritte 1 bis 3 gesehen; Schritt 4 nicht geprüft (der Tagesstart zeigt nur den laufenden Tag, der Gast-Termin lag in der Zukunft)
 
 ### T-265 – Anzahlung kassieren, Absage fragt
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein gebuchter Termin in der Zukunft mit Behandlung zu einem Preis über 50 €.
@@ -205,7 +205,7 @@ Expected: „Erst den Namen nachtragen.“, kein Vorschlag mit dem Namen der buc
 5. Den Namen nachtragen.
 Expected: Die Karten für Einwilligung und Anamnese erscheinen für den nachgetragenen Gast.
 Closes: K1 (Arbeitsanweisung 08.12.2026)
-Result: ☐
+Result: ☒ (10.12.2026, .NET 11) — Schritte 1 und 3 bestanden; Schritt 4 fällt durch: Der Assistent fragt „Welcher Gast ist gemeint?“, weil das Öffnen des Assistenten im Kalender die Terminauswahl aufhebt (`ShowAssistant` → `ClosePanels`); den Namen der buchenden Person nennt er nicht. Schritte 2 und 5 nicht geprüft
 
 ### T-258 – Aushang ohne Gründe, Auskunft ohne Angaben zu Gästen
 Start: Windows-App mit Beispieldaten, als Inhaberin; **Dienstplan**, Wochenansicht, Woche mit Urlaub oder Krankenstand und einer Tagesnotiz, veröffentlicht.
@@ -216,7 +216,7 @@ Expected: Die Notiz steht im PDF, die Abwesenheit heißt weiter „abwesend“.
 3. Einen Termin von „Gast 2 · Name folgt“ mit Grund absagen, dann die Auskunft der buchenden Person als PDF öffnen.
 Expected: Der Termin steht mit „für Gast 2“ dort, ohne den Stornogrund.
 Closes: A6, T2 (Arbeitsanweisung 08.12.2026)
-Result: ☐
+Result: ☑ teils (10.12.2026, .NET 11) — Schritt 3 gesehen (Auskunft als PDF: „für Gast 2“, ohne Stornogrund und Notiz); Schritte 1 und 2 (Aushang) nicht geprüft
 
 ### T-227 – Abrufe von Gesundheitsdaten vollständig protokollieren
 Start: Windows-App mit Beispieldaten, als Inhaberin; Kalender, Termin eines Gastes mit ausgefülltem Anamnesebogen.
@@ -242,7 +242,7 @@ Expected: Bei **Bald ablaufend** und **Abgelaufen** steht **Code** als erste Spa
 4. Mit dem Screenreader (Erzähler) eine Zeile mit Code und eine ohne wählen; Mindestfenster (1100 × 680).
 Expected: Der Name der Zeile beginnt bei vorhandenem Code mit „Code …“, sonst ohne; im Mindestfenster wird nichts abgeschnitten (die Bedarfsprüfung rollt seitwärts).
 Closes: Aufgabe T-242
-Result: ☐
+Result: ☑ teils (10.12.2026, .NET 11) — Schritte 1 bis 3 gesehen, Mindestfenster ohne Abschnitt; Screenreader (Erzähler) nicht geprüft. Befunde: Ein 13-stelliger EAN wird in der Ansicht „Material“ und im Bestellvorschlag gekürzt; eine neu gebuchte, früher ablaufende Charge fehlt in der Ablaufliste, wenn am Lagerort ältere Eingänge mit späterem Ablauf liegen
 
 ### T-241 – Lagerdetail wie das Seitenpanel eines Termins
 Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Verwaltung › Lager › Bestand, Ansicht „Material“, „Alle Lagerorte“.
@@ -255,7 +255,7 @@ Expected: Die Beschriftung heißt „Bestand am Lagerort“, die Karte „Lagero
 4. **Buchen**, **Nachfüllen** (nur bei Lagerort außer Hauptlager) und **Ändern** im Fuß; Mindestfenster (1100 × 680) und Schrift „Sehr groß“.
 Expected: Die Knöpfe tun wie bisher; die Karten rollen, der Fuß bleibt stehen, nichts wird abgeschnitten.
 Closes: Aufgabe T-241
-Result: ☐
+Result: ☑ (10.12.2026, .NET 11) — Schritte 1 bis 4 gesehen, an „Aromaöl“ und „Einweg-Kosmetiktücher“; Mindestfenster mit Schrift „Sehr groß“: Karten rollen, Fuß bleibt stehen
 
 ### T-179 – Weitere Spas registrieren nur mit Schalter (Server-Betrieb)
 Start: Server aus dem Repository mit `docker compose up -d --build`, in `.env` die Zeile `AISPA_ALLOW_SIGNUP=false` (das Beispiel-Spa ist eingespielt); Browser, nicht angemeldet, Seite http://localhost:5173/anmelden/.
@@ -312,7 +312,7 @@ Expected: Keine der drei Tabellen steht da.
 6. Als Backoffice den Bericht öffnen.
 Expected: Alle drei Tabellen stehen da.
 Closes: – (T-148; ADR 0107 „Offen“)
-Result: ☐
+Result: ☑ teils (10.12.2026, .NET 11) — Schritte 1 und 2 gesehen, Zeitraum „Dieser Monat“ (6.996,30 € + 550,00 € Wertgutscheine = 7.546,30 €); Schritte 3 bis 6 nicht geprüft
 
 ### T-147 – Grenzwerte von „Das fällt auf“ je Standort
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
@@ -333,7 +333,7 @@ Expected: Die Felder lassen sich rollen, der Fuß bleibt sichtbar.
 8. Als Backoffice den Bericht öffnen.
 Expected: Bei **Das fällt auf** fehlt **Grenzwerte**.
 Closes: Auftrag T-147
-Result: ☐
+Result: ☑ teils (10.12.2026, .NET 11) — Schritte 1 bis 4 und 6 gesehen; Schritte 5 (KI-Schlüssel), 7 (Mindestfenster) und 8 (Backoffice) nicht geprüft. In Graz steht die Untergrenze der Auslastung Personal jetzt auf 40
 
 ### T-176 – Azure: Infrastruktur als Code (nur mit echtem Azure-Abonnement, kostet Geld)
 Start: Azure CLI mit Bicep angemeldet, eine leere Ressourcengruppe, die Images `ghcr.io/vompa/aispa-studio-api` und `-web` liegen mit einer Versionsnummer vor (siehe T-175), zwei Passwörter nur aus Buchstaben und Ziffern in `AISPA_POSTGRES_PASSWORD` und `AISPA_REDIS_PASSWORD`. Ablauf nach [docs/installation/azure.md](../installation/azure.md); `imageVersion` in `infra/azure/main.bicepparam` anpassen. Zeitaufwand rund 30 Minuten; die Ressourcen kosten, danach die Gruppe löschen.
