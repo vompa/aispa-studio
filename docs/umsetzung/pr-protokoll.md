@@ -449,10 +449,13 @@ Nicht enthalten: PR #2 („Bump the web group across 1 directory with 3 updates�
   - Der Checkout lehnt Zahlungsarten ab, die an der Kasse nicht verfügbar sind.
   - Migration `DigitalerEuro` mit einer Spalte; bestehende Zeilen bekommen 1362.
   - Ein Echtbetrieb ist noch nicht möglich, weil die EU-Verordnung (Stand Oktober 2026) im Trilog ist, die EZB die Ausgabe frühestens 2029 plant und das Parlament eine Einführung über mindestens 24 Monate verlangt. Vorbereitet sind deshalb nur Modell, Konto, Schalter und Oberfläche.
+    - *Stand 12/2026:* Rat und Parlament haben sich vorläufig geeinigt; der Trilog ist damit abgeschlossen, die formelle Annahme durch Rat und Parlament und der Beschluss der EZB zur Ausgabe stehen aus. Der stationäre Handel muss den digitalen Euro spätestens 18 Monate nach der allgemeinen Einführung annehmen (statt der genannten mindestens 24 Monate). Pilot 2027, Start durch die EZB voraussichtlich 2029. Ein Echtbetrieb ist weiter nicht möglich ([ADR 0028](../entscheidungen/0028-digitaler-euro-vorbereitet.md), Nachtrag 10.12.2026).
   - Gebucht wird über ein Transitkonto wie bei der Karte, weil Betriebe, die schon unbar kassieren, den digitalen Euro annehmen müssen und Händler keinen Bestand halten dürfen; Eingänge gehen an das Bankkonto.
+    - *Stand 12/2026:* Nach der vorläufigen Einigung müssen Händler den digitalen Euro annehmen; Kleinstunternehmen sind unter bestimmten Umständen ausgenommen (Kriterien noch nicht bekannt). Das Transitkonto bleibt richtig. Ob der Schalter je Betrieb gebraucht wird, prüft [ADR 0117](../entscheidungen/0117-digitaler-euro-schalter-je-betrieb.md) (vorgeschlagen).
   - RKSV und Signatur bleiben unverändert, weil die Zahlungsart für die Signatur keine Rolle spielt.
 - **Bewusst offen / später:**
   - Die Abwicklung läuft voraussichtlich über den Acquirer bzw. das Terminal (NFC/QR) wie bei der Karte. Sie kommt mit der Terminalanbindung (ZVT/OPI) und dem Regelwerk der EZB, nicht jetzt.
+    - *Stand 12/2026:* Offline-Zahlungen sind vorgesehen; ob und wie sie über das Terminal (ZVT/OPI) laufen, ist offen. Für Verbraucher sind die Grunddienste gratis, Händler- und Bankgebühren sind noch offen ([Stand und offene Punkte](../stand-und-offene-punkte.md)).
 
 ## PR #22: Gutscheine online kaufen: bezahlt, an der Kassa mit Beleg ausgestellt (gemergt 2026-10-18)
 - **Was:** Im Kundenbereich gibt es den Menüpunkt „Gutscheine“. Gäste wählen einen Wertgutschein (Vorschläge 25/50/100/150 Euro oder eigener Betrag 10 bis 500 Euro) oder einen Behandlungsgutschein, tragen Empfänger und Widmung ein und bezahlen. Danach stellt die Kassa des Standorts den Gutschein mit echtem Beleg aus, der Gast bekommt Code und Beleg per Mail und kann ihn ausdrucken; das Team sieht alle Online-Bestellungen je Standort.
@@ -9934,7 +9937,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 ## Auskunft für den Gast vollständig: alle Standorte, Angaben je Land, Nachweis, Export (Aufgabe T-189, 02.12.2026)
 
 - **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: die Lücken der Datenschutz-Auskunft schließen. Umfang nach Rückfrage: alle vier Lücken (Angaben zur Verarbeitung je Land, fehlende Inhalte, Nachweis, Export nach Art. 20 DSGVO); die Auskunft enthält immer alle Standorte. Hinweis des Auftraggebers: Die Auskunft hängt vom Land ab.
-- **Was:** [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md).
+- **Was:** [ADR 0117](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md).
   - Auskunft als PDF ohne Standortfilter, dazu Notiz und Stornogrund am Termin, Notiz am Eintritt, Nachsorge, Terminserien, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“ je Land (`DisclosureNotice`).
   - Jedes Erzeugen schreibt einen Vermerk (`SentDocuments`, Art `customer-disclosure`, Weg `created`); der Verlauf des Gastes zeigt „Datenschutz-Auskunft erstellt von …“.
   - Neuer Endpunkt `GET /api/customers/{id}/export` (`CustomerDataExport`, JSON) und Menüeintrag **Daten als Datei (JSON)** in der Kundenkarte.
@@ -9997,7 +10000,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 ## Keine Auskunft als PDF für anonymisierte Gäste (Aufgabe T-190, 02.12.2026)
 
 - **Auftrag:** Der Auftraggeber hat entschieden: „Ja, 404 einbauen“ (Befund „Beim Schreiben festgestellt“ aus T-189).
-- **Was:** `GET /api/customers/{id}/history/pdf` liefert für einen anonymisierten Gast 404 und schreibt keinen Vermerk, wie `/export`. Die Beschreibung des Endpunkts und [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) Punkt 5 sagen das. Die Windows-App ist unverändert.
+- **Was:** `GET /api/customers/{id}/history/pdf` liefert für einen anonymisierten Gast 404 und schreibt keinen Vermerk, wie `/export`. Die Beschreibung des Endpunkts und [ADR 0117](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) Punkt 5 sagen das. Die Windows-App ist unverändert.
 - **Geprüft:** Test `Ein_anonymisierter_Gast_bekommt_keine_Auskunft_mehr_und_keinen_neuen_Vermerk` vorher rot (404 erwartet, 200 bekommen), nachher grün in `CustomerDisclosureTests`.
 - **Nicht geprüft:** das Verhalten der Windows-App bei einem anonymisierten Gast im echten Fenster.
 
