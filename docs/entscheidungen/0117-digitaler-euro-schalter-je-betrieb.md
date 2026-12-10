@@ -36,6 +36,7 @@ Für die spätere Umsetzung:
 
 - `Payments:DigitalEuro` bleibt der Schalter des Betreibers (Freigabe). Ohne Freigabe ist der digitale Euro nirgends wählbar, wie heute.
 - Neu am Mandanten: „Digitalen Euro annehmen“, Vorgabe **an**. Wegen der Annahmepflicht ist Abschalten die Ausnahme: Die Maske nennt den Grund (Ausnahme für Kleinstunternehmen) und verlangt eine Bestätigung. Ändern darf die Rolle, die auch den Barzahlungsrabatt ändert.
+- Abschalten ist nur für die gesetzliche Ausnahme vorgesehen, nicht aus Kostengründen, etwa wegen Händlergebühren. Die Maske und die Hilfe sagen das so. Der Schalter ist kein Sparschalter.
 - Wählbar ist der digitale Euro nur, wenn Freigabe, Einstellung des Spas und Land der Kassa (nicht CH) zusammen passen. Die Regel bleibt in `PaymentMethods.Available`.
 - Die Änderung der Einstellung wird mit Person und Zeit protokolliert, weil sie eine gesetzliche Pflicht berührt.
 - Option C (je Standort) nur, wenn ein Spa mit mehreren Gesellschaften sie braucht. Dann übersteuert der Standort den Mandanten.
@@ -49,6 +50,7 @@ Die Ausnahme ist eine Eigenschaft des Unternehmens, nicht des Servers. Option B 
 - Kein Code geändert. Die Umsetzung braucht: Spalte am `Tenant`, Migration, Feld in `PosSettingsDto` und den Masken „Stammdaten“ › „Kassa“ (Web und Windows-App), Prüfung in `PaymentMethods.Available` (auch in `MemoryDemoOps` für das Beispiel-Spa), Hilfe `server.md` und Kassa-Einstellungen, Tests für die drei Bedingungen.
 - Der Kommentar an `PaymentOptions.DigitalEuro` („Pflicht für alle Betriebe, die schon unbar kassieren“) wird dabei an den Stand 12/2026 angepasst.
 - Offen: Kriterien der Ausnahme, Händlergebühren, Offline-Zahlung über das Terminal ([Stand und offene Punkte](../stand-und-offene-punkte.md), Kassa).
+  - Der Entwurf der EU-Kommission (2023) sah eine Obergrenze für die Händlergebühr vor, nicht höher als bei vergleichbaren Kartenzahlungen. Ob die vorläufige Einigung das übernimmt, ist nicht bestätigt. Die Quelle vom 10.12.2026 nennt die Händler- und Bankgebühren nur „noch offen“. Für die Logik der Kassa ändert die Höhe nichts. Sie betrifft die Buchung (siehe Stand und offene Punkte).
 
 ## Quellen
 
