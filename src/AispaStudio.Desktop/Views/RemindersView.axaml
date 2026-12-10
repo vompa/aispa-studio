@@ -228,6 +228,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <TextBlock x:Name="LogTruncatedHint" Text="{Binding Log.TruncatedHint}" Classes="muted small" TextWrapping="Wrap" Margin="0,8,0,0"
+                         IsVisible="{Binding Log.TruncatedHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </ScrollViewer>
         </Grid>

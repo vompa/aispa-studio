@@ -73,6 +73,8 @@
 
         </StackPanel>
       </ScrollViewer>
+      <TextBlock x:Name="MovementsTruncatedHint" Text="{Binding TruncatedHint}" Classes="muted small" TextWrapping="Wrap"
+                 IsVisible="{Binding TruncatedHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </Border>
 </UserControl>

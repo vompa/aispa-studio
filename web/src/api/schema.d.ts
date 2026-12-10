@@ -5541,7 +5541,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Bezahlte Online-Gutscheine eines Standorts, neueste zuerst; „Failed“ heißt bezahlt, aber nicht ausgestellt. */
+        /** Bezahlte Online-Gutscheine eines Standorts: alle offenen (bezahlt, nicht ausgestellt) zuerst, danach die neuesten 100 übrigen; „Paid“ mit Fehlertext und „Failed“ heißen bezahlt, aber nicht ausgestellt. */
         get: operations["ListOnlineVoucherOrders"];
         put?: never;
         post?: never;
@@ -5627,7 +5627,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Erstattungen online bezahlter Belege eines Standorts, neueste zuerst (höchstens 100), mit Beleg, Stornobeleg und Stand. */
+        /** Erstattungen online bezahlter Belege eines Standorts mit Beleg, Stornobeleg und Stand: alle offenen (läuft oder fehlgeschlagen) zuerst, danach die neuesten 100 erstatteten. */
         get: operations["ListOnlineRefunds"];
         put?: never;
         post?: never;
@@ -6330,7 +6330,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Eingegangene Mails der eigenen Standorte, neueste zuerst (höchstens 100), optional nach Bearbeitungsstand gefiltert. */
+        /** Eingegangene Mails der eigenen Standorte, neueste zuerst: alle offenen (prüfen, Vorschlag, Fehler) und die neuesten 100 übrigen, optional nach Bearbeitungsstand gefiltert. */
         get: operations["ListInboundMails"];
         put?: never;
         post?: never;
@@ -7283,11 +7283,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000. */
+        /** Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000; mit storagePlaceId nur die eines Lagerorts. */
         get: operations["ListStockMovements"];
         put?: never;
         /** Wareneingang (ins Hauptlager), Inventur (gezählter Bestand eines Lagerorts), Korrektur mit Grund, Nachfüllen oder Umbuchen an einen anderen Lagerort oder Standort. Inventur nur mit dem Recht für den Standort, die übrigen mit Buchen. */
         post: operations["AddStockMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/locations/{locationId}/movements/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zahl der Lagerbewegungen mit denselben Filtern wie die Liste, ohne deren Grenze. */
+        get: operations["CountStockMovements"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9002,6 +9019,23 @@ export interface paths {
         };
         /** Versandprotokoll: Terminerinnerungen und Wiederbuchungs-Hinweise der letzten Tage (Vorgabe 30, höchstens 366), neueste zuerst. Filter: kind (reminder, rebook), channel (email, sms, whatsapp), result (sent, failed, skipped, queued). */
         get: operations["ListDispatchLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dispatch-log/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zahl der Einträge des Versandprotokolls mit denselben Filtern wie die Liste, ohne deren Grenze. */
+        get: operations["CountDispatchLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11280,6 +11314,8 @@ export interface components {
             birthday?: null | components["schemas"]["GuestBirthday"];
             vouchers?: null | components["schemas"]["GuestVoucher"][];
             purchases?: null | components["schemas"]["GuestPurchase"][];
+            /** Format: int32 */
+            appointmentCount?: null | number;
         };
         CustomerNameChange: {
             /** Format: date-time */
@@ -12612,6 +12648,10 @@ export interface components {
             /** Format: double */
             percent?: null | number;
             approval?: null | components["schemas"]["SupervisorApproval"];
+        };
+        ListCountDto: {
+            /** Format: int32 */
+            total: number;
         };
         /** @enum {unknown} */
         LocalAiState: "Off" | "Unreachable" | "Missing" | "Downloading" | "Ready";
@@ -35934,6 +35974,7 @@ export interface operations {
             query: {
                 from: string;
                 until: string;
+                storagePlaceId?: string;
             };
             header?: never;
             path: {
@@ -36020,6 +36061,57 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    CountStockMovements: {
+        parameters: {
+            query: {
+                from: string;
+                until: string;
+                storagePlaceId?: string;
+            };
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCountDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -41736,6 +41828,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DispatchLogEntryDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CountDispatchLog: {
+        parameters: {
+            query?: {
+                kind?: string;
+                channel?: string;
+                result?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCountDto"];
                 };
             };
             /** @description Bad Request */

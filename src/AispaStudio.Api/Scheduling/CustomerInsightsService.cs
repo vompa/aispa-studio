@@ -92,7 +92,7 @@ internal static class CustomerInsightsService
 
         return new CustomerInsights(done.Count, lastYear, done.Count == 0 ? null : DateOnly.FromDateTime(done[^1].Start.UtcDateTime),
             IntervalDays(done.Select(a => a.Start).ToList()), stars, starsText, noShows, late, employees, finance ? revenue : null, packages,
-            mayNote, note, nameChanges, await BirthdayAsync(db, customerId, home, now, ct), cash.Vouchers, cash.Purchases);
+            mayNote, note, nameChanges, await BirthdayAsync(db, customerId, home, now, ct), cash.Vouchers, cash.Purchases, appointments.Count);
     }
 
     /// <summary>Höchstens so viele letzte Käufe zeigt die Kundenkarte.</summary>

@@ -90,7 +90,7 @@ Im Stammblatt erscheinen Termine und Besuche nur an Standorten, die die angemeld
 
 ## Gut zu wissen {#hinweise}
 
-- Die Liste zeigt höchstens die letzten 100 Termine. Die Liste zeigt nur Termine an Standorten, die die angemeldete Person sehen darf. Preise stehen in der Währung des jeweiligen Standorts.
+- **Alle Termine** nennt die Zahl aller Termine des Gastes. Die Liste zeigt höchstens die letzten 100 Termine. Hat der Gast mehr, sagt die App das bei der Liste. Die Liste zeigt nur Termine an Standorten, die die angemeldete Person sehen darf. Preise stehen in der Währung des jeweiligen Standorts.
 - Rechnungsempfänger und dauerhaften Rabatt einrichten geht über das Menü **…**. Mehr dazu: [Kundendaten und Rechnungsempfänger ändern](hilfe:kunden-bearbeiten), [Dauerhafter Rabatt](hilfe:kunden-rabatt).
 - Anamnese und Gesundheitsdaten zeigt die Kundenkarte der Windows-App nicht.
 - **Werbung per Mail** zeigt, ob der Gast zugestimmt hat, seit wann und wie. Die Anzeige lautet zum Beispiel „Ja, am Empfang erfasst am 9.11.2026 von Lena“, „Ja, per Mail bestätigt am 9.11.2026 (Adresse)“ oder „Ja, aus dem Import übernommen am …“.

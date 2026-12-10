@@ -337,7 +337,8 @@ public sealed record CustomerPreferenceSuggestion(
 /// dem Recht „Zahlen sehen“, <c>ReceptionNote</c> nur mit dem Recht zu buchen (<c>MaySeeReceptionNote</c>). <c>Stars</c> 0 bis 3, Grund in
 /// <c>StarsText</c>. Späte Absage: innerhalb von 24 Stunden vor Beginn storniert. <c>Birthday</c>: der nächste Geburtstag (Ä45), ohne Geburtsdatum leer.
 /// <c>Vouchers</c> (offene Wertgutscheine) und <c>Purchases</c> (letzte Käufe ohne Termin) sind Auskunft der Kassa und kommen wie im Assistenten nur mit dem
-/// Recht zu buchen, sonst leer (null).
+/// Recht zu buchen, sonst leer (null). <c>AppointmentCount</c>: alle Termine an den sichtbaren Standorten, auch die, die die auf 100 begrenzte Terminliste nicht
+/// mehr enthält; leer (null) in einer älteren gespeicherten Antwort.
 /// </summary>
 public sealed record CustomerInsights(
     int Visits,
@@ -356,7 +357,8 @@ public sealed record CustomerInsights(
     IReadOnlyList<CustomerNameChange>? NameChanges = null,
     GuestBirthday? Birthday = null,
     IReadOnlyList<GuestVoucher>? Vouchers = null,
-    IReadOnlyList<GuestPurchase>? Purchases = null);
+    IReadOnlyList<GuestPurchase>? Purchases = null,
+    int? AppointmentCount = null);
 
 /// <summary>
 /// Kundenüberblick im Termin-Panel (Runde 5, Ä34): wenige Kennzahlen, die Kundennotiz, die letzten Behandlungen und der Kontakt, in einem Aufruf.

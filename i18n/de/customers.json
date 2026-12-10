@@ -505,7 +505,8 @@
     "fromVisits": "Aus den Besuchen: {{value}}",
     "removeAddressName": "Adresse {{value}} entfernen",
     "nextVisit": "Nächster Termin · {{value}}",
-    "allVisits": "Alle Termine ({{value}})"
+    "allVisits": "Alle Termine ({{value}})",
+    "visitsCut": "Gezeigt werden die letzten {{shown}}."
   },
   "import": {
     "field": {

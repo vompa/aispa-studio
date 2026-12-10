@@ -174,10 +174,19 @@ public partial class CustomersViewModel
 
     /// <summary>Alle Termine (höchstens die letzten 100) unter dem Verlauf, aufgeklappt mit „Alle Termine“.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisitsCutHint))]
     public partial bool ShowAllVisits { get; set; }
 
     [RelayCommand]
     private void ToggleAllVisits() => ShowAllVisits = !ShowAllVisits;
+
+    /// <summary>Zahl bei „Alle Termine“; nie kleiner als die Liste (ältere gespeicherte Antwort, ohne Verbindung vorgemerkte Termine).</summary>
+    public int AppointmentTotal => Math.Max(Insights?.AppointmentCount ?? 0, Visits.Count);
+
+    /// <summary>Nur bei aufgeklappter Liste und nur, wenn der Server mehr Termine zählt, als die Liste enthält.</summary>
+    public string? VisitsCutHint => ShowAllVisits && Visits.Count > 0 && AppointmentTotal > Visits.Count
+        ? T(TextKeys.Keys.Customers.View.VisitsCut, new { shown = Visits.Count })
+        : null;
 
     private string? EmployeeName(Guid id) =>
         _employeeNames?.GetValueOrDefault(id) ?? Insights?.Employees.FirstOrDefault(e => e.EmployeeId == id)?.Name;

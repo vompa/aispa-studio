@@ -26,6 +26,9 @@
     "textBlock5": {
       "text": "Eine Nachricht aus der Liste wählen."
     },
+    "olderDoneHint": {
+      "text": "Von den erledigten Nachrichten erscheinen höchstens die 100 neuesten."
+    },
     "senderAvatar": {
       "toolTip": "Kundenübersicht",
       "automationName": "Kundenübersicht"

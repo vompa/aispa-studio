@@ -16,7 +16,7 @@ public sealed record OnlinePaymentLine(string Title, string Detail, bool IsProbl
 }
 
 /// <summary>
-/// „Online-Zahlungen …“ in der Kopfzeile der Kassa: bezahlte Online-Gutscheine und Erstattungen online bezahlter Belege des Standorts, je die neuesten 100.
+/// „Online-Zahlungen …“ in der Kopfzeile der Kassa: bezahlte Online-Gutscheine und Erstattungen online bezahlter Belege des Standorts, je alle offenen Fälle oben und darunter die neuesten 100.
 /// Nur zum Nachsehen; erstattet wird weiter über das Storno des Belegs, erneut angestoßen im Beleg selbst.
 /// </summary>
 public sealed partial class OnlinePaymentsViewModel : LocalizedViewModel
@@ -88,8 +88,11 @@ public sealed partial class OnlinePaymentsViewModel : LocalizedViewModel
     private OnlinePaymentLine OrderLine(VoucherOrderStaffEntry order)
     {
         var kind = order.Kind == VoucherKind.SinglePurpose ? T(TextKeys.Keys.Online.Payments.Kind.TreatmentVoucher) : T(TextKeys.Keys.Online.Payments.Kind.ValueVoucher);
+        // Scheitert das Ausstellen, bleibt die Bestellung „Paid“ und trägt den Fehlertext.
+        var notIssued = order.Status == VoucherOrderStatus.Paid && order.Error is { Length: > 0 };
         var state = order.Status switch
         {
+            VoucherOrderStatus.Paid when notIssued => T(TextKeys.Keys.Online.Payments.Order.PaidNotIssued),
             VoucherOrderStatus.Paid => T(TextKeys.Keys.Online.Payments.Order.Paid),
             VoucherOrderStatus.Issued => T(TextKeys.Keys.Online.Payments.Order.Issued),
             VoucherOrderStatus.Failed => T(TextKeys.Keys.Online.Payments.Order.Failed),
@@ -113,7 +116,7 @@ public sealed partial class OnlinePaymentsViewModel : LocalizedViewModel
         }
 
         var title = $"{kind} {Money.Format(order.Amount, order.Currency)} · {Stamp(order.CreatedAt)}";
-        return order.Status == VoucherOrderStatus.Failed
+        return notIssued || order.Status == VoucherOrderStatus.Failed
             ? new(title, state, true, string.Join(" · ", parts.Skip(1)))
             : new(title, string.Join(" · ", parts), false);
     }

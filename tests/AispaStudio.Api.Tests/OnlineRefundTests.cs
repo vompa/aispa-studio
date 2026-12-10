@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Online;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -164,5 +167,46 @@ public sealed class OnlineRefundTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
         Assert.Empty(await spa.GetAsync<List<OnlineRefundStaffEntry>>($"/api/locations/{spa.Location.Id}/online-refunds", Ct));
         Assert.Equal(HttpStatusCode.NotFound, (await other.Client.GetAsync($"/api/locations/{spa.Location.Id}/online-refunds", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Offene_Erstattungen_stehen_oben_auch_wenn_ueber_100_neuere_erledigt_sind()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var other = await spa.CreateLocationAsync("Graz", [DayOfWeek.Monday], Ct);
+        var start = DateTimeOffset.UtcNow.AddDays(-30);
+        OnlineRefund Refund(Guid locationId, OnlineRefundStatus status, DateTimeOffset requestedAt) => new()
+        {
+            ReceiptId = Guid.NewGuid(),
+            SourceId = Guid.NewGuid(),
+            LocationId = locationId,
+            Provider = "Test",
+            PaymentReference = $"ref-{Guid.NewGuid():N}",
+            Amount = 50m,
+            Currency = "EUR",
+            Email = "kauf@example.at",
+            Language = "de",
+            RequestedAt = requestedAt,
+            Status = status,
+        };
+        var running = Refund(spa.Location.Id, OnlineRefundStatus.Pending, start.AddHours(1));
+        var failed = Refund(spa.Location.Id, OnlineRefundStatus.Failed, start);
+        var elsewhere = Refund(other.Id, OnlineRefundStatus.Failed, start);
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+            online.Refunds.AddRange(running, failed, elsewhere);
+            online.Refunds.AddRange(Enumerable.Range(0, 101)
+                .Select(i => Refund(spa.Location.Id, OnlineRefundStatus.Refunded, start.AddDays(1).AddMinutes(i))));
+            await online.SaveChangesAsync(Ct);
+        }
+
+        var listed = await spa.GetAsync<List<OnlineRefundStaffEntry>>($"/api/locations/{spa.Location.Id}/online-refunds", Ct);
+
+        Assert.Equal([running.ReceiptId, failed.ReceiptId], listed.Take(2).Select(r => r.ReceiptId));
+        Assert.Equal(102, listed.Count);
+        Assert.All(listed.Skip(2), r => Assert.Equal(OnlineRefundStatus.Refunded, r.Status));
+        Assert.DoesNotContain(listed, r => r.ReceiptId == elsewhere.ReceiptId);
     }
 }

@@ -94,6 +94,23 @@ public sealed class DispatchLogTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Die_Zahl_gilt_mit_denselben_Filtern_wie_die_Liste_ohne_deren_Grenze()
+    {
+        var (spa, _) = await SpaWithBothAsync();
+
+        async Task<int> CountAsync(string query) => (await spa.GetAsync<ListCountDto>($"/api/dispatch-log/count?{query}", Ct)).Total;
+
+        Assert.Equal(2, await CountAsync("limit=1"));
+        Assert.Equal(1, await CountAsync("kind=rebook"));
+        Assert.Equal(1, await CountAsync("kind=reminder"));
+        Assert.Equal(2, await CountAsync("channel=email"));
+        Assert.Equal(0, await CountAsync("channel=sms"));
+        Assert.Equal(0, await CountAsync("result=failed&days=366"));
+        Assert.Equal(HttpStatusCode.BadRequest, (await spa.Client.GetAsync("/api/dispatch-log/count?kind=post", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await fixture.CreateClient().GetAsync("/api/dispatch-log/count", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Die_Zusammenfassung_zaehlt_je_Art_und_ein_anderes_Spa_sieht_nichts()
     {
         var (spa, _) = await SpaWithBothAsync();

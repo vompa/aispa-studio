@@ -137,6 +137,8 @@
       "all": "Im Zeitraum wurde noch nichts verschickt."
     },
     "notLoaded": "Das Versandprotokoll wurde nicht geladen.",
+    "truncated": "500 von {{total}} Einträgen. Filter oder Zeitraum enger wählen.",
+    "exportHasAll": "Der Export enthält alle.",
     "reason": "Grund: {{error}}",
     "detailRebook": "Wiederbuchung · {{subject}}",
     "detailReminder": "Erinnerung · {{subject}}",

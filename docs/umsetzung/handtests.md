@@ -14,6 +14,15 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
+### T-286 – Listen schneiden nichts mehr still ab
+Start: Windows-App mit Beispieldaten, als Inhaberin; Verwaltung, Lager, Standort Wien, Bewegungen, Zeitraum 30 Tage.
+1. Den Zeitraum unverändert lassen.
+Expected: Unter der Liste steht „1.000 von … Bewegungen. Zeitraum enger wählen.“
+2. Als Lagerort „Schrank Raum Lavendel“ wählen.
+Expected: Die Bewegungen dieses Lagerorts erscheinen; die Liste ist nicht leer.
+Closes: Aufgabe T-286
+Result: ☐
+
 ### T-284 – Gutschein suchen an der Kassa
 Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa, eine offene Rechnung eines Gastes mit Gutscheinen, Zahlungszeile „Gutschein“.
 1. In der Zahlungszeile **Gutschein suchen** wählen.

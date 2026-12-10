@@ -82,6 +82,7 @@
     },
     "order": {
       "paid": "Bezahlt, wird ausgestellt …",
+      "paidNotIssued": "Bezahlt, nicht ausgestellt",
       "issued": "Ausgestellt",
       "failed": "Bezahlt, aber nicht ausgestellt",
       "refunded": "Storniert und erstattet",

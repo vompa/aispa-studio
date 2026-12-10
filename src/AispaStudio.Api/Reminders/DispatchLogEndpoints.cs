@@ -30,7 +30,7 @@ internal static class DispatchLogEndpoints
         var group = routes.MapGroup("/api/dispatch-log").WithTags("Versandprotokoll").RequirePermission(AccessRight.ManageOrganization);
 
         group.MapGet("", async Task<Results<Ok<List<DispatchLogEntryDto>>, ValidationProblem>> (
-                string? kind, string? channel, string? result, int? days, int? limit, AispaDbContext db, TimeProvider time, CancellationToken ct) =>
+                string? kind, string? channel, string? result, int? days, int? limit, IDispatchLogQuery dispatches, TimeProvider time, CancellationToken ct) =>
             {
                 if (Parse(kind, channel, result, days) is not { } filter)
                 {
@@ -38,11 +38,24 @@ internal static class DispatchLogEndpoints
                 }
 
                 var size = Math.Clamp(limit ?? DefaultLimit, 1, MaxLimit);
-                return TypedResults.Ok((await EntriesAsync(db, filter, time.GetUtcNow(), size, ct)).ToList());
+                return TypedResults.Ok(await dispatches.ListAsync(filter, time.GetUtcNow(), size, ct));
             })
             .WithName("ListDispatchLog")
             .WithSummary("Versandprotokoll: Terminerinnerungen und Wiederbuchungs-Hinweise der letzten Tage (Vorgabe 30, höchstens 366), neueste zuerst. "
                 + "Filter: kind (reminder, rebook), channel (email, sms, whatsapp), result (sent, failed, skipped, queued).");
+
+        group.MapGet("/count", async Task<Results<Ok<ListCountDto>, ValidationProblem>> (
+                string? kind, string? channel, string? result, int? days, IDispatchLogQuery dispatches, TimeProvider time, CancellationToken ct) =>
+            {
+                if (Parse(kind, channel, result, days) is not { } filter)
+                {
+                    return Problem("filter", FilterMessage);
+                }
+
+                return TypedResults.Ok(new ListCountDto(await dispatches.CountAsync(filter, time.GetUtcNow(), ct)));
+            })
+            .WithName("CountDispatchLog")
+            .WithSummary("Zahl der Einträge des Versandprotokolls mit denselben Filtern wie die Liste, ohne deren Grenze.");
 
         group.MapGet("/summary", async Task<Results<Ok<DispatchSummaryDto>, ValidationProblem>> (int? days, AispaDbContext db, TimeProvider time, CancellationToken ct) =>
             {
@@ -63,7 +76,7 @@ internal static class DispatchLogEndpoints
             .WithSummary("Zahlen des Versandprotokolls der letzten Tage (Vorgabe 30), je Art: verschickt, fehlgeschlagen, entfallen.");
 
         group.MapGet("/export", async Task<Results<FileContentHttpResult, ValidationProblem>> (
-                string? kind, string? channel, string? result, int? days, string? format, AispaDbContext db, ExportLog log, TimeProvider time, CancellationToken ct) =>
+                string? kind, string? channel, string? result, int? days, string? format, AispaDbContext db, IDispatchLogQuery dispatches, ExportLog log, TimeProvider time, CancellationToken ct) =>
             {
                 if (TableFormat(format) is not { } fileFormat)
                 {
@@ -76,7 +89,7 @@ internal static class DispatchLogEndpoints
                 }
 
                 var now = time.GetUtcNow();
-                var entries = (await EntriesAsync(db, filter, now, TableExport.MaxRows + 1, ct)).ToList();
+                var entries = await dispatches.ListAsync(filter, now, TableExport.MaxRows + 1, ct);
                 if (entries.Count > TableExport.MaxRows)
                 {
                     return Problem("days", TableExport.TooLargeMessage);
@@ -102,9 +115,7 @@ internal static class DispatchLogEndpoints
 
     private const string FilterMessage = "Filter unbekannt. kind: reminder oder rebook; channel: email, sms oder whatsapp; result: sent, failed, skipped oder queued; days: 1 bis 366.";
 
-    private sealed record Filter(DispatchKind? Kind, ReminderChannel? Channel, ReminderState? Result, int Days);
-
-    private static Filter? Parse(string? kind, string? channel, string? result, int? days)
+    private static DispatchLogFilter? Parse(string? kind, string? channel, string? result, int? days)
     {
         if (days is < 1 or > MaxDays)
         {
@@ -144,80 +155,11 @@ internal static class DispatchLogEndpoints
             parsedResult = r;
         }
 
-        return new Filter(parsedKind, parsedChannel, parsedResult, days ?? DefaultDays);
+        return new DispatchLogFilter(parsedKind, parsedChannel, parsedResult, days ?? DefaultDays);
     }
 
     private static DispatchKindSummaryDto Summary(Dictionary<ReminderState, int> counts) =>
         new(counts.GetValueOrDefault(ReminderState.Sent), counts.GetValueOrDefault(ReminderState.Failed), counts.GetValueOrDefault(ReminderState.Skipped));
-
-    /// <summary>Beide Quellen im Zeitraum mit den Filtern, neueste zuerst; je Quelle höchstens <paramref name="size"/> Zeilen, dann gemeinsam gekürzt.</summary>
-    private static async Task<IEnumerable<DispatchLogEntryDto>> EntriesAsync(AispaDbContext db, Filter filter, DateTimeOffset now, int size, CancellationToken ct)
-    {
-        var since = now.AddDays(-filter.Days);
-        var entries = new List<DispatchLogEntryDto>();
-        if (filter.Kind is null or DispatchKind.Reminder)
-        {
-            entries.AddRange(await RemindersAsync(db, filter, since, size, ct));
-        }
-
-        // Wiederbuchungs-Hinweise gehen immer per Mail.
-        if (filter.Kind is null or DispatchKind.Rebook && filter.Channel is null or ReminderChannel.Email)
-        {
-            entries.AddRange(await RebooksAsync(db, filter, since, size, ct));
-        }
-
-        return entries.OrderByDescending(e => e.At).Take(size);
-    }
-
-    private static async Task<List<DispatchLogEntryDto>> RemindersAsync(AispaDbContext db, Filter filter, DateTimeOffset since, int size, CancellationToken ct)
-    {
-        var query = db.AppointmentReminders.AsNoTracking().Where(r => r.BundledWithId == null && (r.SentAt ?? r.CreatedAt) >= since);
-        if (filter.Channel is { } channel)
-        {
-            query = query.Where(r => r.Channel == channel);
-        }
-
-        if (filter.Result is { } state)
-        {
-            query = query.Where(r => r.State == state);
-        }
-
-        var rows = await query.OrderByDescending(r => r.SentAt ?? r.CreatedAt).Take(size).ToListAsync(ct);
-        var appointmentIds = rows.Select(r => r.AppointmentId).Distinct().ToList();
-        var appointments = await db.Appointments.AsNoTracking().Where(a => appointmentIds.Contains(a.Id))
-            .Select(a => new { a.Id, a.CustomerId, a.TreatmentId }).ToDictionaryAsync(a => a.Id, ct);
-        var names = await NamesAsync(db, appointments.Values.Select(a => a.CustomerId).Distinct().ToList(), ct);
-        var treatments = await TreatmentNamesAsync(db, appointments.Values.Select(a => a.TreatmentId).Distinct().ToList(), ct);
-        return rows.Select(r =>
-        {
-            var appointment = appointments.GetValueOrDefault(r.AppointmentId);
-            return new DispatchLogEntryDto(r.Id, DispatchKind.Reminder, appointment?.CustomerId ?? Guid.Empty,
-                appointment is null ? "" : names.GetValueOrDefault(appointment.CustomerId, ""),
-                appointment is null ? "" : treatments.GetValueOrDefault(appointment.TreatmentId, ""),
-                r.Channel, r.State.ToString(), r.SentAt ?? r.CreatedAt, r.AppointmentStart, null, r.Error);
-        }).ToList();
-    }
-
-    private static async Task<List<DispatchLogEntryDto>> RebooksAsync(AispaDbContext db, Filter filter, DateTimeOffset since, int size, CancellationToken ct)
-    {
-        var query = db.RebookReminders.AsNoTracking().Where(r => (r.SentAt ?? r.CreatedAt) >= since);
-        if (filter.Result is { } state)
-        {
-            query = query.Where(r => r.State == state);
-        }
-
-        var rows = await query.OrderByDescending(r => r.SentAt ?? r.CreatedAt).Take(size).ToListAsync(ct);
-        var names = await NamesAsync(db, rows.Select(r => r.CustomerId).Distinct().ToList(), ct);
-        var treatments = await TreatmentNamesAsync(db, rows.Select(r => r.TreatmentId).Distinct().ToList(), ct);
-        return rows.Select(r => new DispatchLogEntryDto(r.Id, DispatchKind.Rebook, r.CustomerId, names.GetValueOrDefault(r.CustomerId, ""),
-            treatments.GetValueOrDefault(r.TreatmentId, ""), ReminderChannel.Email, r.State.ToString(), r.SentAt ?? r.CreatedAt, null, r.Text, r.Error)).ToList();
-    }
-
-    private static Task<Dictionary<Guid, string>> NamesAsync(AispaDbContext db, List<Guid> ids, CancellationToken ct) =>
-        db.Customers.AsNoTracking().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.InHouseName, ct);
-
-    private static Task<Dictionary<Guid, string>> TreatmentNamesAsync(AispaDbContext db, List<Guid> ids, CancellationToken ct) =>
-        db.Treatments.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Name, ct);
 
     private static ExportTable ToTable(IReadOnlyList<DispatchLogEntryDto> entries, TimeZoneInfo zone) => new("Versandprotokoll",
         [

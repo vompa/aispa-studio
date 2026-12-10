@@ -35,7 +35,7 @@
 
     <!-- Liste -->
     <Border Grid.Row="1" Classes="card" Padding="8" Margin="0,0,16,0">
-      <Grid RowDefinitions="Auto,*">
+      <Grid RowDefinitions="Auto,*,Auto">
         <StackPanel Margin="8">
           <TextBlock Text="{loc:T inbox.view.textBlock3.text}" Classes="muted" IsVisible="{Binding !Loaded}" />
           <TextBlock Text="{loc:T inbox.view.textBlock4.text}" Classes="muted" IsVisible="{Binding IsEmpty}" />
@@ -73,6 +73,8 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <TextBlock x:Name="OlderDoneHint" Grid.Row="2" Text="{loc:T inbox.view.olderDoneHint.text}" Classes="muted small" TextWrapping="Wrap" Margin="8,8,8,0"
+                   IsVisible="{Binding OlderDoneHidden}" />
       </Grid>
     </Border>
 

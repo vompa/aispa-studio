@@ -10,6 +10,8 @@ Nachtrag 09.12.2026: Behoben sind auch P9, P5, H7, H10, K2, P10 und H9 (T-278). 
 
 Nachtrag 09.12.2026: Behoben sind auch P6, K5, B9, V7, H8 und B8 (T-279). Offen für den Auftraggeber: A2, L5, V5, V8; Hilfebilder zu V7 und P6 nicht neu erzeugt.
 
+Nachtrag 10.12.2026: Online-Zahlungen, Eingang, Lagerbewegungen, Versandprotokoll und Kundenkarte schneiden nichts mehr still ab (T-286). Offen: eine bezahlte, nicht ausgestellte Gutscheinbestellung lässt sich in der App nicht abschließen.
+
 Nachtrag 09.12.2026: Die Kassa sucht Gutscheine nach Code-Teil, Käufer, Empfänger und Restwert (T-284).
 
 Nachtrag 09.12.2026: Das Allergie-Kennzeichen im eigenen Tagesplan wird protokolliert (V9, ADR 0013). Offen: ältere Windows-Apps laden die Abrufliste mit dem neuen Zweck nicht.

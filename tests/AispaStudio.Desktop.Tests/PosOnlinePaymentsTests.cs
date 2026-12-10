@@ -34,17 +34,17 @@ public sealed class PosOnlinePaymentsTests
     internal static StubApi WithPayments(StubApi api) => api
         .On(OrdersRoute, new List<VoucherOrderStaffEntry>
         {
+            new(Guid.NewGuid(), SpaSample.At(8), VoucherOrderStatus.Paid, VoucherKind.SinglePurpose, 89m, "EUR", "gast@example.at", null, null,
+                "Die Kassa war nicht eingerichtet."),
             new(Guid.NewGuid(), SpaSample.At(9, 12), VoucherOrderStatus.Issued, VoucherKind.MultiPurpose, 50m, "EUR", "gast@example.at", "Maria", Guid.NewGuid(), null,
                 "K1 Nr. 12, 19.10.2026"),
-            new(Guid.NewGuid(), SpaSample.At(8), VoucherOrderStatus.Failed, VoucherKind.SinglePurpose, 89m, "EUR", "gast@example.at", null, null,
-                "Die Kassa war nicht eingerichtet."),
         })
         .On(RefundsRoute, new List<OnlineRefundStaffEntry>
         {
-            new(Guid.NewGuid(), "K1 Nr. 9, 18.10.2026", "K1 Nr. 13, 19.10.2026", OnlinePaymentSource.Voucher, 50m, "EUR", OnlineRefundStatus.Refunded,
-                SpaSample.At(10), SpaSample.At(10, 1), null),
             new(Guid.NewGuid(), "K1 Nr. 7, 17.10.2026", "K1 Nr. 14, 19.10.2026", OnlinePaymentSource.NoShowFee, 27m, "EUR", OnlineRefundStatus.Failed,
                 SpaSample.At(11), null, "Der Anbieter hat abgelehnt."),
+            new(Guid.NewGuid(), "K1 Nr. 9, 18.10.2026", "K1 Nr. 13, 19.10.2026", OnlinePaymentSource.Voucher, 50m, "EUR", OnlineRefundStatus.Refunded,
+                SpaSample.At(10), SpaSample.At(10, 1), null),
         });
 
     [Fact]
@@ -56,18 +56,36 @@ public sealed class PosOnlinePaymentsTests
         await pos.ToggleOnlinePaymentsCommand.ExecuteAsync(null);
         var card = pos.OnlinePayments!;
 
-        Assert.Equal(new OnlinePaymentLine("Wertgutschein 50,00 € · 19.10.2026 09:12", "Ausgestellt · Beleg K1 Nr. 12, 19.10.2026 · für Maria", false), card.Orders[0]);
-        Assert.Equal(new OnlinePaymentLine("Behandlungsgutschein 89,00 € · 19.10.2026 08:00", "Bezahlt, aber nicht ausgestellt", true, "Die Kassa war nicht eingerichtet."),
-            card.Orders[1]);
+        Assert.Equal(new OnlinePaymentLine("Wertgutschein 50,00 € · 19.10.2026 09:12", "Ausgestellt · Beleg K1 Nr. 12, 19.10.2026 · für Maria", false), card.Orders[1]);
+        Assert.Equal(new OnlinePaymentLine("Behandlungsgutschein 89,00 € · 19.10.2026 08:00", "Bezahlt, nicht ausgestellt", true, "Die Kassa war nicht eingerichtet."),
+            card.Orders[0]);
         Assert.Equal(new OnlinePaymentLine("Online-Gutschein 50,00 € · 19.10.2026 10:00",
-            "Erstattet am 19.10.2026 10:01 · Beleg K1 Nr. 9, 18.10.2026 · Stornobeleg K1 Nr. 13, 19.10.2026", false), card.Refunds[0]);
-        Assert.True(card.Refunds[1].IsProblem);
+            "Erstattet am 19.10.2026 10:01 · Beleg K1 Nr. 9, 18.10.2026 · Stornobeleg K1 Nr. 13, 19.10.2026", false), card.Refunds[1]);
+        Assert.True(card.Refunds[0].IsProblem);
         // Zustand und nächster Schritt stehen getrennt: der Zustand kurz, der Weg samt Fehlertext darunter.
-        Assert.Equal("Erstattung fehlgeschlagen", card.Refunds[1].Detail);
-        Assert.StartsWith("Im Beleg erneut anstoßen (Kassenaufsicht)", card.Refunds[1].Next, StringComparison.Ordinal);
-        Assert.EndsWith("Der Anbieter hat abgelehnt.", card.Refunds[1].Next, StringComparison.Ordinal);
+        Assert.Equal("Erstattung fehlgeschlagen", card.Refunds[0].Detail);
+        Assert.StartsWith("Im Beleg erneut anstoßen (Kassenaufsicht)", card.Refunds[0].Next, StringComparison.Ordinal);
+        Assert.EndsWith("Der Anbieter hat abgelehnt.", card.Refunds[0].Next, StringComparison.Ordinal);
         Assert.False(card.NoOrders);
         Assert.Null(card.Error);
+    }
+
+    [Fact]
+    public async Task Bezahlt_mit_Fehler_ist_ein_Problem_und_sagt_nicht_wird_ausgestellt()
+    {
+        var api = PosApi()
+            .On(OrdersRoute, new List<VoucherOrderStaffEntry>
+            {
+                new(Guid.NewGuid(), SpaSample.At(8), VoucherOrderStatus.Paid, VoucherKind.SinglePurpose, 89m, "EUR", "gast@example.at", null, null,
+                    "Die Kassa war nicht eingerichtet."),
+            })
+            .On(RefundsRoute, new List<OnlineRefundStaffEntry>());
+        var pos = await PosAsync(api);
+
+        await pos.ToggleOnlinePaymentsCommand.ExecuteAsync(null);
+
+        Assert.Equal(new OnlinePaymentLine("Behandlungsgutschein 89,00 € · 19.10.2026 08:00", "Bezahlt, nicht ausgestellt", true, "Die Kassa war nicht eingerichtet."),
+            Assert.Single(pos.OnlinePayments!.Orders));
     }
 
     [Fact]

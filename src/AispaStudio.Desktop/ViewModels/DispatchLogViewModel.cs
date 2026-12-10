@@ -124,14 +124,20 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
 /// </summary>
 public sealed partial class DispatchLogViewModel : LocalizedViewModel
 {
+    private const int ListedMaximum = 500;
+
+    /// <summary>Mehr Zeilen lehnt der Export der API ab.</summary>
+    private const int ExportMaximum = 50_000;
+
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
     private readonly TimeProvider _time;
     private int _loadId;
     private bool _opening;
+    private int? _total;
 
     public DispatchLogViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, ITranslator? translator = null)
-        : base(translator, nameof(EmptyText))
+        : base(translator, nameof(EmptyText), nameof(TruncatedHint))
     {
         _api = api;
         _zone = zone;
@@ -196,6 +202,21 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         _ => T(TextKeys.Keys.Reminders.DispatchLog.Empty.All),
     };
 
+    /// <summary>Die Liste zeigt höchstens 500 Einträge; fehlen welche, nennt die Leiste die Gesamtzahl.</summary>
+    public string? TruncatedHint
+    {
+        get
+        {
+            if (_total is not { } total)
+            {
+                return null;
+            }
+
+            var hint = T(TextKeys.Keys.Reminders.DispatchLog.Truncated, new { total = total.ToString("N0", CultureInfo.GetCultureInfo("de-DE")) });
+            return total <= ExportMaximum ? $"{hint} {T(TextKeys.Keys.Reminders.DispatchLog.ExportHasAll)}" : hint;
+        }
+    }
+
     /// <summary>Öffnet die Leiste mit dem Filter, den der Abschnitt der Maske vorgibt, und lädt die Liste.</summary>
     public async Task OpenAsync(DispatchFilter filter)
     {
@@ -222,6 +243,7 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         }
 
         Rows.Clear();
+        ShowTotal(null);
         if (result.Value is not { } entries)
         {
             Error = result.Error ?? T(TextKeys.Keys.Reminders.DispatchLog.NotLoaded);
@@ -238,6 +260,22 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
 
         IsLoaded = true;
         OnPropertyChanged(nameof(ShowEmpty));
+        if (entries.Count < ListedMaximum)
+        {
+            return;
+        }
+
+        var count = await _api.GetAsync<ListCountDto>($"api/dispatch-log/count?{Query()}").ConfigureAwait(true);
+        if (id == _loadId && count.Value is { Total: > ListedMaximum } listed)
+        {
+            ShowTotal(listed.Total);
+        }
+    }
+
+    private void ShowTotal(int? total)
+    {
+        _total = total;
+        OnPropertyChanged(nameof(TruncatedHint));
     }
 
     partial void OnPeriodChanged(DispatchPeriod value)
@@ -267,7 +305,7 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         _ => $"days={Period.Days}",
     };
 
-    private string ListPath() => $"api/dispatch-log?{Query()}";
+    private string ListPath() => $"api/dispatch-log?{Query()}&limit={ListedMaximum}";
 
     private string ExportPath(string format) => $"api/dispatch-log/export?{Query()}&format={format}";
 

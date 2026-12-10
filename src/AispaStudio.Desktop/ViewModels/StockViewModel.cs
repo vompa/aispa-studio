@@ -890,7 +890,10 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
 
         Overview.Refresh();
-        Movements.Refresh();
+        if (Tab == StockTab.Movements || Movements.IsLoaded)
+        {
+            await Movements.LoadAsync().ConfigureAwait(true);
+        }
     }
 
     internal void Revert(Action restore)

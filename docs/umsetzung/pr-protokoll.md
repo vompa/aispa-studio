@@ -10812,3 +10812,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Offen:** Ob „Gutscheine des Gastes“ auch vom Gast geschenkt bekommene meinen soll; heute zählt der Käufer.
 - **Nachbesserung nach Handtest und zwei Maskenreviews:** Leerzustand nennt den Gast; nach dem Übernehmen stehen Käufer und Empfänger unter dem Code-Feld; eine Zahl sucht den Restwert schon ab zwei Ziffern; Treffer zeigen das Kaufdatum; Namen auch als „Nachname Vorname“; Tooltip am gesperrten „Übernehmen“; Zählerzeile und Hinweistext gekürzt. Das Hilfebild der Kassa ist neu.
 - **Bewusst offen:** Neben der offenen Suche rückt „Bezahlen“ bei 1440 Pixeln unter die Rechnung, wie bei der schmalen Kassa. Die gewählte Zeile hat keinen Balken links (gemeinsamer Listenstil). Enter im Suchfeld wählt nicht den einzigen Treffer.
+
+## Listen schneiden nichts mehr still ab (Aufgabe T-286, 10.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): die Listen beheben, die still abschneiden.
+- **Was:** Online-Zahlungen zeigen alle offenen Fälle zuerst, danach die neuesten 100. Der Eingang zeigt alle offenen Nachrichten, dazu die neuesten 100 übrigen. Lagerbewegungen und Versandprotokoll nennen bei gekürzter Liste die Gesamtzahl. Der Lagerort-Filter greift vor der Grenze. Die Kundenkarte nennt die Zahl aller Termine.
+- **Detailentscheidungen:** Antworten bleiben Arrays, neu sind nur optionale Parameter, Zähl-Endpunkte und ein Feld (ADR 0085). Offene Fälle und offene Nachrichten haben bewusst keine Obergrenze. Die App filtert Lagerorte zusätzlich selbst, falls der Server älter ist. Eine bezahlte Bestellung mit Fehler gilt als Problem, weil der Stand „Failed“ nicht mehr gesetzt wird.
+- **Geprüft:** gezielte Klassen in API und Windows-App, Hilfe-Tests, `dotnet format`, Release-Build; kalter Plan-Review und kalter Diff-Review.
+- **Nicht geprüft:** volle Suite, Web-Lint und Typecheck.
+- **Beim Schreiben festgestellt:** Eine bezahlte, nicht ausgestellte Bestellung kann das Team in der App nicht abschließen; sie bleibt dauerhaft oben stehen. Warteliste (200) und Wiederbuchung (100) kappen weiter.

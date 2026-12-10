@@ -56,6 +56,7 @@ public partial class CustomersViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StarsGlyph), nameof(StarsChipText), nameof(StarsName), nameof(HasStars), nameof(MaySeeReceptionNote), nameof(ReceptionNoteText), nameof(BirthdayInfo))]
     [NotifyPropertyChangedFor(nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(HasAttention))]
+    [NotifyPropertyChangedFor(nameof(AppointmentTotal), nameof(VisitsCutHint))]
     public partial CustomerInsights? Insights { get; private set; }
 
     /// <summary>„★★“; berechnet aus Besuchen und Umsatz, keine Bewertung durch das Team.</summary>

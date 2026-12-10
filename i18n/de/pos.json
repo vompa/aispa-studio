@@ -79,7 +79,7 @@
       "toolTip": "Der Umsatz, aufgeteilt auf die Konten der Buchhaltung"
     },
     "textBlock3": {
-      "text": "Die neuesten 100 je Liste. Erstattet wird über das Storno des Belegs; eine fehlgeschlagene Erstattung stößt die Kassenaufsicht (Inhaber, Manager, Standortleitung) im Beleg erneut an.",
+      "text": "Zuerst die offenen Fälle, danach die neuesten 100. Erstattet wird über das Storno des Belegs; eine fehlgeschlagene Erstattung stößt die Kassenaufsicht (Inhaber, Manager, Standortleitung) im Beleg erneut an.",
       "toolTip": "Das Bargeld, das laut Kassa in der Lade sein muss"
     },
     "button2": {

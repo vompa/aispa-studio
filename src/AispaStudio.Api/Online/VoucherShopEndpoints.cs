@@ -118,27 +118,19 @@ internal static class VoucherShopEndpoints
 
         // Der Standort wird über das Fachmodell geprüft, damit der Mandantenfilter auch hier greift.
         routes.MapGet("/api/locations/{locationId:guid}/voucher-orders", async Task<Results<Ok<List<VoucherOrderStaffEntry>>, NotFound>> (
-                Guid locationId, AispaDbContext db, OnlineDbContext online, CancellationToken ct) =>
+                Guid locationId, AispaDbContext db, IVoucherOrderListQuery orders, CancellationToken ct) =>
             {
                 if (!await db.Locations.AnyAsync(l => l.Id == locationId, ct))
                 {
                     return TypedResults.NotFound();
                 }
 
-                var orders = await online.VoucherOrders.AsNoTracking()
-                    .Where(o => o.LocationId == locationId && o.Status != VoucherOrderStatus.Pending && o.Status != VoucherOrderStatus.Cancelled)
-                    .OrderByDescending(o => o.CreatedAt)
-                    .Take(100)
-                    .Select(o => new VoucherOrderStaffEntry(o.Id, o.CreatedAt, o.Status, o.Kind, o.Amount, o.Currency, o.BuyerEmail,
-                        o.RecipientName, o.ReceiptId, o.Error, null))
-                    .ToListAsync(ct);
-                var receipts = await ReceiptTexts.LoadAsync(db, orders.Select(o => o.ReceiptId), ct);
-                return TypedResults.Ok(orders.Select(o => o with { Receipt = o.ReceiptId is { } id ? receipts.GetValueOrDefault(id) : null }).ToList());
+                return TypedResults.Ok(await orders.ForLocationAsync(locationId, ct));
             })
             .RequirePermission(AccessRight.Book)
             .WithTags("Kassa")
             .WithName("ListOnlineVoucherOrders")
-            .WithSummary("Bezahlte Online-Gutscheine eines Standorts, neueste zuerst; „Failed“ heißt bezahlt, aber nicht ausgestellt.");
+            .WithSummary("Bezahlte Online-Gutscheine eines Standorts: alle offenen (bezahlt, nicht ausgestellt) zuerst, danach die neuesten 100 übrigen; „Paid“ mit Fehlertext und „Failed“ heißen bezahlt, aber nicht ausgestellt.");
 
         return routes;
     }

@@ -632,7 +632,8 @@ public sealed class AdminStockTests
     public async Task Given_Bewegungen_mehrerer_Lagerorte_When_ein_Lagerort_gefiltert_wird_Then_nur_dessen_Bewegungen()
     {
         var shopMove = Movement(StockMovementKind.Refill, 1) with { StoragePlaceId = ShopId, StoragePlaceName = "Verkaufsregal" };
-        var api = Api(movements: [Movement(StockMovementKind.GoodsReceipt, 12), shopMove]);
+        var api = Api(movements: [Movement(StockMovementKind.GoodsReceipt, 12), shopMove])
+            .On($"GET {Route($"/movements?from=2027-01-30&until=2027-03-01&storagePlaceId={ShopId}")}", new List<StockMovementDto> { shopMove });
         var stock = await Open(api);
         await stock.Movements.LoadAsync();
 
@@ -640,6 +641,18 @@ public sealed class AdminStockTests
         await Task.Delay(50, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Nachfüllen"], stock.Movements.Rows.Select(r => r.KindText));
+    }
+
+    [Fact]
+    public async Task Given_mehr_als_1000_Bewegungen_When_geladen_Then_nennt_die_Liste_die_Gesamtzahl()
+    {
+        var api = Api(movements: [.. Enumerable.Range(0, 1000).Select(_ => Movement(StockMovementKind.Refill, 1))])
+            .On($"GET {Route("/movements/count?from=2027-01-30&until=2027-03-01")}", new ListCountDto(1234));
+        var stock = await Open(api);
+
+        await stock.Movements.LoadAsync();
+
+        Assert.Equal("1.000 von 1.234 Bewegungen. Zeitraum enger wählen.", stock.Movements.TruncatedHint);
     }
 
     // ── Inventur ──

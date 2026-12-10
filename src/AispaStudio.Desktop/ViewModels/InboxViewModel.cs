@@ -60,6 +60,8 @@ public sealed record InboxRow(InboundMailSummary Mail, string TimeText, ITransla
 /// </summary>
 public partial class InboxViewModel : LocalizedViewModel
 {
+    private const int ListedDoneMaximum = 100;
+
     private readonly IWorkstationApi _api;
     private readonly ILiveUpdates? _live;
     private readonly TimeProvider _time;
@@ -115,6 +117,10 @@ public partial class InboxViewModel : LocalizedViewModel
     public partial bool Loaded { get; private set; }
 
     public bool IsEmpty => Loaded && Mails.Count == 0;
+
+    /// <summary>Der Server liefert alle offenen Nachrichten, von den übrigen nur die neuesten 100.</summary>
+    [ObservableProperty]
+    public partial bool OlderDoneHidden { get; private set; }
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -176,6 +182,7 @@ public partial class InboxViewModel : LocalizedViewModel
             OpenCount = rows.Count(r => r.IsOpen);
         }
 
+        OlderDoneHidden = rows.Count(r => !r.IsOpen) >= ListedDoneMaximum;
         Loaded = true;
         OnPropertyChanged(nameof(IsEmpty));
     }

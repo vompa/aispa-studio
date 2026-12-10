@@ -349,6 +349,7 @@
     },
     "periodError": "Das Ende liegt vor dem Beginn. Wähle ein Ende am oder nach dem Beginn.",
     "loadError": "Die Bewegungen konnten nicht geladen werden.",
+    "truncated": "1.000 von {{total}} Bewegungen. Zeitraum enger wählen.",
     "batch": "Charge {{batch}}",
     "appointment": "Termin",
     "receipt": "Beleg",

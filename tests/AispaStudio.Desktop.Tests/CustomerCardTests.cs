@@ -380,6 +380,32 @@ public sealed class CustomerCardTests
         Assert.Equal("45 Jahre · Nächster Geburtstag in 12 Tagen", customers.BirthdayInfo);
     }
 
+    [Theory]
+    [InlineData(250, 250, true)]
+    [InlineData(null, 3, false)] // ältere gespeicherte Antwort ohne das Feld
+    [InlineData(0, 3, false)] // offline: der Server kennt die vorgemerkten Termine noch nicht
+    public async Task Alle_Termine_nennt_die_wahre_Zahl_und_sagt_wenn_die_Liste_gekuerzt_ist(int? onServer, int total, bool cut)
+    {
+        var customer = SpaSample.Customers[0];
+        var start = new DateTimeOffset(2026, 3, 2, 10, 0, 0, TimeSpan.Zero);
+        var appointments = Enumerable.Range(0, 3).Select(i => new AppointmentDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Massage", customer.Id,
+            customer.InHouseName, Guid.NewGuid(), Guid.NewGuid(), null, start.AddDays(-i), start.AddDays(-i).AddHours(1), start.AddDays(-i), start.AddDays(-i).AddHours(1),
+            AppointmentStatus.Completed, 79m, null, start)).ToList();
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", appointments)
+            .On($"GET /api/customers/{customer.Id}/insights", new CustomerInsights(3, 3, null, null, 0, "", [], [], [], null, [], false, null, AppointmentCount: onServer));
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.LoadVisitsAsync(customers.Selected);
+
+        Assert.Equal(total, customers.AppointmentTotal);
+        Assert.Null(customers.VisitsCutHint);
+        customers.ToggleAllVisitsCommand.Execute(null);
+        Assert.Equal(cut ? "Gezeigt werden die letzten 3." : null, customers.VisitsCutHint);
+    }
+
     [Fact]
     public void Kennzeichen_stehen_im_Kalender_und_in_der_Hover_Karte()
     {

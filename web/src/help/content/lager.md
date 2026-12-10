@@ -46,7 +46,7 @@ Unter „Was ist zu tun“ folgt der Abschnitt **Verbrauch**. Mehr dazu: [Verbra
 
 Der Reiter **Bestand** hat oben die Auswahl **Ansicht**. Zur Auswahl stehen **Material**, **Chargen** und **Bewegungen**. Die Ansicht **Chargen** zeigt die Zahl offener Chargen (Lieferpartien mit eigener Nummer), zum Beispiel „Chargen (2)“. Die Ansicht **Chargen** gibt es nur mit dem Recht für den Standort.
 
-Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt fünf Spalten:
+Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Bewegungen** zeigt höchstens 1.000 Einträge im gewählten Zeitraum. Gibt es mehr, nennt sie die Gesamtzahl. Dann den Zeitraum enger wählen. Die Ansicht **Material** zeigt fünf Spalten:
 
 - **Code**: der Barcode des Materials, links vor der Bezeichnung. Die Spalte ist leer, wenn das Material keinen Code hat. Den Code legt das Feld **Barcode** im Formular fest. Dieselbe Spalte steht in der Bedarfsprüfung und im Bestellvorschlag. Auch die Listen **Bald ablaufend** und **Abgelaufen** der Ansicht **Chargen** haben sie.
 - **Material**

@@ -20,34 +20,26 @@ internal static class ReceiptTexts
     }
 }
 
-/// <summary>Liste „Online-Zahlungen“ in der Kassa: Erstattungen online bezahlter Belege eines Standorts, neueste zuerst.</summary>
+/// <summary>Liste „Online-Zahlungen“ in der Kassa: Erstattungen online bezahlter Belege eines Standorts, offene zuerst.</summary>
 internal static class OnlinePaymentEndpoints
 {
     public static IEndpointRouteBuilder MapOnlinePaymentEndpoints(this IEndpointRouteBuilder routes)
     {
         // Der Standort wird über das Fachmodell geprüft, damit der Mandantenfilter auch hier greift.
         routes.MapGet("/api/locations/{locationId:guid}/online-refunds", async Task<Results<Ok<List<OnlineRefundStaffEntry>>, NotFound>> (
-                Guid locationId, AispaDbContext db, OnlineDbContext online, CancellationToken ct) =>
+                Guid locationId, AispaDbContext db, IOnlineRefundListQuery refunds, CancellationToken ct) =>
             {
                 if (!await db.Locations.AnyAsync(l => l.Id == locationId, ct))
                 {
                     return TypedResults.NotFound();
                 }
 
-                var refunds = await online.Refunds.AsNoTracking()
-                    .Where(r => r.LocationId == locationId)
-                    .OrderByDescending(r => r.RequestedAt)
-                    .Take(100)
-                    .ToListAsync(ct);
-                var receipts = await ReceiptTexts.LoadAsync(db, refunds.Select(r => (Guid?)r.ReceiptId).Concat(refunds.Select(r => r.VoidReceiptId)), ct);
-                return TypedResults.Ok(refunds.Select(r => new OnlineRefundStaffEntry(r.ReceiptId, receipts.GetValueOrDefault(r.ReceiptId),
-                    r.VoidReceiptId is { } voidId ? receipts.GetValueOrDefault(voidId) : null, r.Source, r.Amount, r.Currency, r.Status, r.RequestedAt,
-                    r.RefundedAt, r.Error)).ToList());
+                return TypedResults.Ok(await refunds.ForLocationAsync(locationId, ct));
             })
             .RequirePermission(AccessRight.Book)
             .WithTags("Kassa")
             .WithName("ListOnlineRefunds")
-            .WithSummary("Erstattungen online bezahlter Belege eines Standorts, neueste zuerst (höchstens 100), mit Beleg, Stornobeleg und Stand.");
+            .WithSummary("Erstattungen online bezahlter Belege eines Standorts mit Beleg, Stornobeleg und Stand: alle offenen (läuft oder fehlgeschlagen) zuerst, danach die neuesten 100 erstatteten.");
 
         return routes;
     }

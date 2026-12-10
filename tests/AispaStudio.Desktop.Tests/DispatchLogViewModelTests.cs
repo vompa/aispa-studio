@@ -20,13 +20,27 @@ public sealed class DispatchLogViewModelTests
     private static readonly TimeProvider Now = new FixedTime(new DateTimeOffset(2026, 11, 17, 12, 0, 0, TimeSpan.Zero));
 
     internal static StubApi Api() => new StubApi()
-        .On("GET /api/dispatch-log?days=30", new[] { Rebook, Failed, Reminder })
-        .On("GET /api/dispatch-log?kind=reminder&days=30", new[] { Reminder })
-        .On("GET /api/dispatch-log?kind=rebook&days=30", new[] { Rebook, Failed })
-        .On("GET /api/dispatch-log?result=failed&days=30", new[] { Failed })
-        .On("GET /api/dispatch-log?days=366", new[] { Rebook, Failed, Reminder });
+        .On("GET /api/dispatch-log?days=30&limit=500", new[] { Rebook, Failed, Reminder })
+        .On("GET /api/dispatch-log?kind=reminder&days=30&limit=500", new[] { Reminder })
+        .On("GET /api/dispatch-log?kind=rebook&days=30&limit=500", new[] { Rebook, Failed })
+        .On("GET /api/dispatch-log?result=failed&days=30&limit=500", new[] { Failed })
+        .On("GET /api/dispatch-log?days=366&limit=500", new[] { Rebook, Failed, Reminder });
 
     private static DispatchLogViewModel Log(StubApi api) => new(api.Client(), TimeZoneInfo.Utc, Now);
+
+    [Theory]
+    [InlineData(1234, "500 von 1.234 Einträgen. Filter oder Zeitraum enger wählen. Der Export enthält alle.")]
+    [InlineData(60_000, "500 von 60.000 Einträgen. Filter oder Zeitraum enger wählen.")]
+    public async Task Given_mehr_als_500_Eintraege_When_geoeffnet_Then_nennt_die_Leiste_die_Gesamtzahl(int total, string expected)
+    {
+        var log = Log(new StubApi()
+            .On("GET /api/dispatch-log?days=30&limit=500", Enumerable.Repeat(Rebook, 500).ToArray())
+            .On("GET /api/dispatch-log/count?days=30", new ListCountDto(total)));
+
+        await log.OpenAsync(DispatchFilter.All);
+
+        Assert.Equal(expected, log.TruncatedHint);
+    }
 
     [Fact]
     public async Task Given_Erinnerungen_When_Versandprotokoll_geoeffnet_Then_nur_Terminerinnerungen_mit_Termin_und_Kanal()
@@ -44,7 +58,7 @@ public sealed class DispatchLogViewModelTests
         Assert.Equal("Erinnerung · Massage · Termin 31.10., 09:00 · SMS", row.Detail);
         Assert.Equal("Gesendet", row.StateText);
         Assert.False(row.HasDetail);
-        Assert.Contains(api.Calls, c => c.Route == "GET /api/dispatch-log?kind=reminder&days=30");
+        Assert.Contains(api.Calls, c => c.Route == "GET /api/dispatch-log?kind=reminder&days=30&limit=500");
     }
 
     [Fact]
@@ -82,7 +96,7 @@ public sealed class DispatchLogViewModelTests
 
         log.SelectedFilter = log.Filters[0];
         log.Period = log.Periods.Single(p => p.Days == 366);
-        await Settled(() => api.Calls.Any(c => c.Route == "GET /api/dispatch-log?days=366"));
+        await Settled(() => api.Calls.Any(c => c.Route == "GET /api/dispatch-log?days=366&limit=500"));
         Assert.Equal(3, log.Rows.Count);
     }
 
@@ -101,7 +115,7 @@ public sealed class DispatchLogViewModelTests
     [Fact]
     public async Task Given_nichts_verschickt_When_geoeffnet_Then_sagt_die_Leiste_das_in_einem_Satz()
     {
-        var log = Log(Api().On("GET /api/dispatch-log?result=failed&days=30", Array.Empty<DispatchLogEntryDto>()));
+        var log = Log(Api().On("GET /api/dispatch-log?result=failed&days=30&limit=500", Array.Empty<DispatchLogEntryDto>()));
 
         await log.OpenAsync(DispatchFilter.Failed);
 
@@ -112,7 +126,7 @@ public sealed class DispatchLogViewModelTests
     [Fact]
     public async Task Given_API_Fehler_When_geoeffnet_Then_Fehlermeldung_statt_leerer_Liste()
     {
-        var log = Log(Api().On("GET /api/dispatch-log?days=30", new { title = "Fehler" }, System.Net.HttpStatusCode.InternalServerError));
+        var log = Log(Api().On("GET /api/dispatch-log?days=30&limit=500", new { title = "Fehler" }, System.Net.HttpStatusCode.InternalServerError));
 
         await log.OpenAsync(DispatchFilter.All);
 
@@ -125,7 +139,7 @@ public sealed class DispatchLogViewModelTests
     public async Task Given_Eintrag_aus_dem_Vorjahr_When_geladen_Then_steht_das_Jahr_in_der_Zeit()
     {
         var old = Rebook with { At = new DateTimeOffset(2025, 12, 24, 8, 5, 0, TimeSpan.Zero) };
-        var log = Log(Api().On("GET /api/dispatch-log?days=30", new[] { old }));
+        var log = Log(Api().On("GET /api/dispatch-log?days=30&limit=500", new[] { old }));
 
         await log.OpenAsync(DispatchFilter.All);
 

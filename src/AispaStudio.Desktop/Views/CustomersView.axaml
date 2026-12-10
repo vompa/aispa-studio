@@ -800,10 +800,12 @@
                   </Style>
                 </Button.Styles>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Visits.Count, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
+                  <TextBlock Text="{Binding AppointmentTotal, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
                   <ui:Icon Classes="chevron" Classes.open="{Binding ShowAllVisits}" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
+              <TextBlock x:Name="VisitsCutHint" Text="{Binding VisitsCutHint}" Classes="muted small" TextWrapping="Wrap"
+                         IsVisible="{Binding VisitsCutHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ItemsControl ItemsSource="{Binding Visits}" IsVisible="{Binding ShowAllVisits}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CustomerVisit">

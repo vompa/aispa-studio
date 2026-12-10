@@ -19576,7 +19576,7 @@
         "tags": [
           "Kassa"
         ],
-        "summary": "Bezahlte Online-Gutscheine eines Standorts, neueste zuerst; „Failed“ heißt bezahlt, aber nicht ausgestellt.",
+        "summary": "Bezahlte Online-Gutscheine eines Standorts: alle offenen (bezahlt, nicht ausgestellt) zuerst, danach die neuesten 100 übrigen; „Paid“ mit Fehlertext und „Failed“ heißen bezahlt, aber nicht ausgestellt.",
         "operationId": "ListOnlineVoucherOrders",
         "parameters": [
           {
@@ -19873,7 +19873,7 @@
         "tags": [
           "Kassa"
         ],
-        "summary": "Erstattungen online bezahlter Belege eines Standorts, neueste zuerst (höchstens 100), mit Beleg, Stornobeleg und Stand.",
+        "summary": "Erstattungen online bezahlter Belege eines Standorts mit Beleg, Stornobeleg und Stand: alle offenen (läuft oder fehlgeschlagen) zuerst, danach die neuesten 100 erstatteten.",
         "operationId": "ListOnlineRefunds",
         "parameters": [
           {
@@ -21991,7 +21991,7 @@
         "tags": [
           "Terminannahme"
         ],
-        "summary": "Eingegangene Mails der eigenen Standorte, neueste zuerst (höchstens 100), optional nach Bearbeitungsstand gefiltert.",
+        "summary": "Eingegangene Mails der eigenen Standorte, neueste zuerst: alle offenen (prüfen, Vorschlag, Fehler) und die neuesten 100 übrigen, optional nach Bearbeitungsstand gefiltert.",
         "operationId": "ListInboundMails",
         "parameters": [
           {
@@ -25455,7 +25455,7 @@
         "tags": [
           "Lager"
         ],
-        "summary": "Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000.",
+        "summary": "Lagerbewegungen eines Zeitraums (Ortszeit, beide Tage eingeschlossen), neueste zuerst, höchstens 1000; mit storagePlaceId nur die eines Lagerorts.",
         "operationId": "ListStockMovements",
         "parameters": [
           {
@@ -25483,6 +25483,14 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "storagePlaceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -25565,6 +25573,87 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock/locations/{locationId}/movements/count": {
+      "get": {
+        "tags": [
+          "Lager"
+        ],
+        "summary": "Zahl der Lagerbewegungen mit denselben Filtern wie die Liste, ohne deren Grenze.",
+        "operationId": "CountStockMovements",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "storagePlaceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCountDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
           },
           "400": {
             "description": "Bad Request",
@@ -33115,6 +33204,78 @@
                   "items": {
                     "$ref": "#/components/schemas/DispatchLogEntryDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dispatch-log/count": {
+      "get": {
+        "tags": [
+          "Versandprotokoll"
+        ],
+        "summary": "Zahl der Einträge des Versandprotokolls mit denselben Filtern wie die Liste, ohne deren Grenze.",
+        "operationId": "CountDispatchLog",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCountDto"
                 }
               }
             }
@@ -41858,6 +42019,13 @@
             "items": {
               "$ref": "#/components/schemas/GuestPurchase"
             }
+          },
+          "appointmentCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -46750,6 +46918,18 @@
                 "$ref": "#/components/schemas/SupervisorApproval"
               }
             ]
+          }
+        }
+      },
+      "ListCountDto": {
+        "required": [
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
