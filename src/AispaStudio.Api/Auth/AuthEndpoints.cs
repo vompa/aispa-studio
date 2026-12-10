@@ -75,6 +75,8 @@ internal static class AuthEndpoints
             .RequireAuthorization()
             .AllowChannel(AccessChannel.StaffApp)
             .DenyInQuickSwitchSession()
+            // Ab .NET 11 fehlt die 200-Antwort sonst in der API-Beschreibung.
+            .Produces(StatusCodes.Status200OK)
             .WithName("GetPasskeyCreationOptions")
             .WithSummary("Optionen für navigator.credentials.create() (neuen Passkey hinzufügen).");
 

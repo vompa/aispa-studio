@@ -115,7 +115,7 @@ So entsteht AISPA Studio:
 
 ## Entwicklung
 
-Voraussetzungen: .NET SDK 10, Node.js 22, Docker.
+Voraussetzungen: .NET SDK 11, Node.js 22, Docker.
 
 ```bash
 cd web && npm install && cd ..

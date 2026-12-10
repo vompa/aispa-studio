@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Tests;
@@ -74,6 +73,24 @@ public sealed class StaffRegulationTests(ApiFixture fixture)
         Assert.DoesNotContain("Kinderbetreuung", rejected.Message, StringComparison.Ordinal);
         Assert.True(confirmed.IsSuccessStatusCode);
         Assert.True(inside.IsSuccessStatusCode);
+    }
+
+    [Fact]
+    public async Task Given_hoechstens_8_Stunden_When_ein_geteilter_Dienst_genau_8_Stunden_hat_Then_warnt_die_API_nicht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await spa.PostAsync<StaffRuleDto>($"{Regulations(spa.Ben.Id)}/rules", new StaffRuleInput(StaffRuleKind.MaxHoursPerDay, TestSpa.Monday.AddDays(-30), MaxHours: 8m), Ct);
+        using var manager = await StaffAsync(spa, StaffRole.GeneralManager);
+        // 3:20 und 4:40: Als einzeln umgewandelte Kommazahlen ergäbe die Summe etwas mehr als 8.
+        var split = new RosterDayInput(
+            [
+                new RosterEntry(RosterKind.Work, spa.Location.Id, new TimeOnly(9, 0), new TimeOnly(12, 20)),
+                new RosterEntry(RosterKind.Work, spa.Location.Id, new TimeOnly(13, 0), new TimeOnly(17, 40)),
+            ], null);
+
+        var saved = await manager.PutAsJsonAsync(RosterPath(spa, spa.Ben.Id, Tuesday), split, TestSpa.Json, Ct);
+
+        Assert.True(saved.IsSuccessStatusCode, await saved.Content.ReadAsStringAsync(Ct));
     }
 
     [Fact]

@@ -10822,3 +10822,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, Web-Lint und Typecheck.
 - **Handtest** (10.12.2026): Beide Schritte bestanden. Dabei gefunden und behoben: In den Lagerbewegungen standen Zeilen und Spaltenköpfe versetzt, weil die Materialspalte je Zeile eine eigene Breite hatte. Außerdem ragte „Grund und Bezug“ rechts hinaus; Material, Lagerort und diese Spalte brechen jetzt um.
 - **Beim Schreiben festgestellt:** Eine bezahlte, nicht ausgestellte Bestellung kann das Team in der App nicht abschließen; sie bleibt dauerhaft oben stehen. Warteliste (200) und Wiederbuchung (100) kappen weiter.
+
+## Umstieg auf .NET 11 und aktuelle Pakete (Aufgabe T-201, 11.12.2026)
+
+- **Auftrag:** Der Auftraggeber, 10.12.2026: „Sicherheitslücken beheben“, „Update auf alle NuGets durchführen“, „auch die .NET-Version auf 11 anheben“.
+- **Was:** SDK 11 und `net11.0` für alle Projekte, alle Pakete auf dem neuesten stabilen Stand ([ADR 0118](../entscheidungen/0118-umstieg-auf-net-11-und-aktuelle-pakete.md)). Behoben sind dabei Folgen, die man in der Anwendung bemerkt hätte: Ein geteilter Dienst mit genau 8 Stunden (3:20 und 4:40) löste die Warnung „höchstens 8 Stunden“ aus; eine falsch eingetippte Adresse des Bondruckers ergab keine verständliche Meldung; das OpenAPI-Dokument wäre still auf 3.2 gewechselt und hätte zwei 200-Antworten verloren.
+- **Detailentscheidungen:**
+  - OpenAPI bleibt bei 3.1, weil das Dokument der veröffentlichte Vertrag ist.
+  - Die übrigen Umwandlungen von `double` zu `decimal` bleiben: Sie runden oder formatieren danach, oder die Eingabe ist ganzzahlig.
+  - Die Tests zur Rappenrundung und zu den Betragsschritten schreiben ihre Werte als Zeichenketten, damit sie keine Kommazahl umwandeln.
+  - Der Testserver der Anmelde-Tests liest jetzt den Anfragerumpf, sonst reißt das Schließen die Antwort ab.
+- **Geprüft:** Release-Build ohne Warnungen, Formatprüfung, Prüfung auf Sicherheitslücken, Web-Kette. Voller Testlauf (7733, davon 27 rot), danach die betroffenen Klassen: API 235 und 47, Windows-App 186, alle grün; Web-Tests grün. Der neue Test zur Stundengrenze war vorher rot. Das Docker-Abbild baut, die App läuft damit.
+- **Nicht geprüft:** zweiter voller Testlauf nach den Korrekturen; CI; Live-Tests; ein kalter Diff-Review.
+- **Beim Schreiben festgestellt:** 15 API-Tests brachen im vollen Lauf mit abgebrochener Verbindung ab und liefen allein grün. Vermutlich Last, weil gleichzeitig die Windows-App-Tests und der Handtest-Stand liefen.

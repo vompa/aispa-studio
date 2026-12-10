@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.CalendarSubscriptions;
 using AispaStudio.Api.Data;

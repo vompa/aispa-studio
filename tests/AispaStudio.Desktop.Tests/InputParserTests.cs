@@ -237,11 +237,11 @@ public sealed class InputParserTests
         Assert.Equal("Der Betrag liegt zwischen 0,00 und 100,00.", MoneyInputParser.Parse("100,01", new MoneyRules(Minimum: 0m, Maximum: 100m)).Error);
 
     [Theory]
-    [InlineData("10", 1, "11")]
-    [InlineData("10", -20, "0")]
-    [InlineData("10,5", -0.1, "10,4")]
-    public void Betrag_Schritte_begrenzen_bei_null(string start, double delta, string expected) =>
-        Assert.Equal(decimal.Parse(expected, GermanNumbersForTests), MoneyInputParser.Step(MoneyInputParser.TryParse(start), (decimal)delta));
+    [InlineData("10", "1", "11")]
+    [InlineData("10", "-20", "0")]
+    [InlineData("10,5", "-0,1", "10,4")]
+    public void Betrag_Schritte_begrenzen_bei_null(string start, string delta, string expected) =>
+        Assert.Equal(decimal.Parse(expected, GermanNumbersForTests), MoneyInputParser.Step(MoneyInputParser.TryParse(start), decimal.Parse(delta, GermanNumbersForTests)));
 
     // Zahl
 

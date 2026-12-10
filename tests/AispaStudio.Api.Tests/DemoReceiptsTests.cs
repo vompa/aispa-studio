@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
 using AispaStudio.Api.Scheduling;

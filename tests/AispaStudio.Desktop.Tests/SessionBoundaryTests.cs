@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -490,7 +491,32 @@ public sealed class SessionBoundaryTests
             headers.AppendLine(line);
         }
 
+        await DrainBodyAsync(reader, headers.ToString());
         return headers.ToString();
+    }
+
+    // Bleibt der Rumpf ungelesen, bricht das Schließen die Verbindung ab, und die Antwort geht beim Client verloren.
+    private static async Task DrainBodyAsync(StreamReader reader, string headers)
+    {
+        if (headers.Contains("Transfer-Encoding: chunked", StringComparison.OrdinalIgnoreCase))
+        {
+            while (await reader.ReadLineAsync(Ct) is { } size && int.Parse(size, NumberStyles.HexNumber, CultureInfo.InvariantCulture) is > 0 and var length)
+            {
+                await reader.ReadBlockAsync(new char[length], Ct);
+                await reader.ReadLineAsync(Ct);
+            }
+
+            await reader.ReadLineAsync(Ct);
+            return;
+        }
+
+        const string ContentLength = "Content-Length:";
+        // Bei Länge 0 darf nicht gelesen werden: StreamReader wartete sonst auf Daten, die nie kommen.
+        if (headers.Split('\n').FirstOrDefault(l => l.StartsWith(ContentLength, StringComparison.OrdinalIgnoreCase)) is { } declared
+            && int.Parse(declared[ContentLength.Length..].Trim(), CultureInfo.InvariantCulture) is > 0 and var total)
+        {
+            await reader.ReadBlockAsync(new char[total], Ct);
+        }
     }
 
     [Fact]

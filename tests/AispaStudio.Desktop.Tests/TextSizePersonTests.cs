@@ -68,7 +68,7 @@ public sealed class TextSizePersonTests
         await shell.SetTextSizeCommand.ExecuteAsync(new TextSizeOption(TextSize.Large, "Groß", false));
 
         var body = Assert.Single(api.Calls, c => c.Route == SaveRoute).Body;
-        Assert.Equal("Large", JsonDocument.Parse(body!).RootElement.GetProperty("textSize").GetString());
+        Assert.Equal("Large", JsonElement.Parse(body!).GetProperty("textSize").GetString());
         Assert.Equal(TextSize.Large, typeScale.Choice);
         Assert.Equal(Translations.German.Translate(TextKeys.Keys.Shell.TextSize.NotSaved), shell.Toast);
     }

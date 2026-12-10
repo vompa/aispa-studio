@@ -170,13 +170,18 @@ builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
         problem.Detail = "Die Anfrage ist unvollständig, oder ein Wert hat das falsche Format.";
     }
 });
-builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+builder.Services.AddOpenApi(options =>
 {
-    document.Info.Title = "AISPA Studio API";
-    document.Info.Version = "v1";
-    ApiVersion.VersionPaths(document);
-    return Task.CompletedTask;
-}));
+    // Ab .NET 11 wäre 3.2 die Vorgabe; der veröffentlichte Vertrag bleibt bei 3.1 (ADR 0085).
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "AISPA Studio API";
+        document.Info.Version = "v1";
+        ApiVersion.VersionPaths(document);
+        return Task.CompletedTask;
+    });
+});
 // ADR 0085: /api/v1/… auf die Endpunkte unter /api/… umschreiben, bevor das Routing und jede Pfadprüfung laufen.
 builder.Services.AddApiVersion();
 var signalR = builder.Services.AddSignalR()

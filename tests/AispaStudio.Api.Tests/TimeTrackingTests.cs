@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using AispaStudio.Api.Roster;
 using AispaStudio.Contracts;
 

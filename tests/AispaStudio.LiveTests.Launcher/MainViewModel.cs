@@ -67,7 +67,7 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         _appArea = appArea;
         var root = FindRepositoryRoot();
-        _appPath = root is null ? null : Path.Combine(root, "src", "AispaStudio.Desktop", "bin", "Release", "net10.0", "AispaStudio.Desktop.exe");
+        _appPath = root is null ? null : Path.Combine(root, "src", "AispaStudio.Desktop", "bin", "Release", "net11.0", "AispaStudio.Desktop.exe");
         _outputRoot = Path.Combine(root ?? AppContext.BaseDirectory, ".test-logs", "live");
         AppMissing = _appPath is null || !File.Exists(_appPath);
         SelectedRole = Roles[0];

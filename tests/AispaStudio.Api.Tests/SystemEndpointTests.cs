@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Live;
@@ -61,8 +60,8 @@ public sealed class SystemEndpointTests(ApiFixture fixture)
             .Where(e => e.RoutePattern.RawText is "/health" or "/alive").ToList();
 
         Assert.Equal(2, endpoints.Count);
-        // ShortCircuitMetadata ist intern; ShortCircuit() hängt sie an.
-        Assert.All(endpoints, e => Assert.Contains(e.Metadata, m => m.GetType().Name == "ShortCircuitMetadata"));
+        // ShortCircuit() hängt ab .NET 11 das öffentliche ShortCircuitAttribute an.
+        Assert.All(endpoints, e => Assert.NotNull(e.Metadata.GetMetadata<ShortCircuitAttribute>()));
     }
 
     [Fact]

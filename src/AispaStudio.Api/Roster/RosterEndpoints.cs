@@ -113,7 +113,8 @@ internal static class RosterEndpoints
                 if (!input.RulesConfirmed)
                 {
                     var spans = entries.Where(e => e.Kind == RosterKind.Work).Select(e => (e.Start!.Value, e.End!.Value)).ToList();
-                    var hours = spans.Sum(s => (decimal)(s.Item2 - s.Item1).TotalHours);
+                    // Erst die Minuten addieren, dann teilen: Einzeln umgewandelte Stunden ergeben bei 3:20 + 4:40 mehr als 8.
+                    var hours = (decimal)spans.Sum(s => (s.Item2 - s.Item1).TotalMinutes) / 60;
                     var rule = await StaffRuleCheck.WarningAsync(db, employeeId, employee.PreferredName ?? employee.DisplayName, date, spans, hours, ct);
                     var firstAid = await FirstAidCheck.WarningAsync(db, roster, locationId, employee, date, entries, ct);
                     if (FirstAidCheck.Combine(rule, firstAid) is { } warning)

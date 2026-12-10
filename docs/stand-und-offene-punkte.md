@@ -1,5 +1,7 @@
 # Stand und offene Punkte
 
+Nachtrag 11.12.2026: Die Anwendung läuft auf .NET 11 mit aktuellen Paketen (ADR 0118, T-201). Offen: zweiter voller Testlauf, CI, Live-Tests.
+
 Nachtrag 05.12.2026: Offene Punkte, offene Pull Requests und die Entscheidungen des Auftraggebers sind nachgezogen.
 
 Nachtrag 08.12.2026: Der Handtest-Lauf hat offene Fehler ergeben. Befunde, sieben Pakete und offene Entscheidungen (Abschnitt 5) stehen in der [Arbeitsanweisung](umsetzung/arbeitsanweisung-handtest-2026-12.md). Behoben sind davon K1 (T-249) und A6b (T-250): Ein Gast ohne Namen zeigt und beschreibt keine Daten der buchenden Person, ein Krankenstand geht nicht an die KI. Danach erledigt (T-263, T-258): Die Auskunft lässt bei Gast-Terminen auch Stornogrund und Eintrittsnotiz weg, der Tagesstart gibt der KI keine Gastnamen, der Dienstplan-Aushang nennt nur „abwesend“. Danach erledigt (T-251, T-253): Nach einer Anzahlung an der Kassa wird keine zweite verlangt, eine kurzfristige Buchung nennt die abgelaufene Stornofrist, und wo zum Anrufen aufgefordert wird, steht die Nummer. Neu bekannt: Keine Oberfläche erfasst eine Anzahlung an der Kassa, obwohl ADR 0047 das vorsieht (T-265, nach Paket 4). Offen dazu T-266 bis T-271. Noch offen aus dem Umfeld von K1: Assistent zu Besuchen und nächstem Termin, Kennzahlen und Zusammenfassung der Kundenkarte, No-Show-Zählung, Kundenbereich „Meine Termine“, Wiederbuchungs-Mail, Folgetermin.

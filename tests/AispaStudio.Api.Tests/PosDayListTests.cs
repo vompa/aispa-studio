@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using AispaStudio.Api.Pos;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Mvc.Testing;

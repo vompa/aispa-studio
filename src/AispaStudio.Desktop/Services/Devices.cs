@@ -130,7 +130,8 @@ public sealed class EposReceiptPrinter(string address, HttpMessageHandler? handl
             // Die Zeit der App ist um; der Auftrag kann trotzdem schon beim Drucker liegen.
             return _translator.Translate(TextKeys.Keys.Devices.Printer.Timeout, new { address = host });
         }
-        catch (UriFormatException)
+        // UriBuilder meldet einen unlesbaren Rechnernamen seit .NET 11 als ArgumentException.
+        catch (Exception ex) when (ex is UriFormatException or ArgumentException)
         {
             return _translator.Translate(TextKeys.Keys.Devices.Printer.InvalidAddress, new { address = address.Trim() });
         }

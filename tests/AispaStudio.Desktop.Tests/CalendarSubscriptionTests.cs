@@ -65,7 +65,7 @@ public sealed class CalendarSubscriptionTests
         Assert.True(condition());
     }
 
-    private static JsonElement BodyOf(StubApi api, string route) => JsonDocument.Parse(api.Calls.Last(c => c.Route == route).Body!).RootElement;
+    private static JsonElement BodyOf(StubApi api, string route) => JsonElement.Parse(api.Calls.Last(c => c.Route == route).Body!);
 
     // ---------- Datumstitel, Hinweis, Tagesüberblick ----------
 

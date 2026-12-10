@@ -1,7 +1,6 @@
 using System.Data.Common;
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -1322,13 +1321,14 @@ public sealed class PosTests(ApiFixture fixture)
     }
 
     [Theory]
-    [InlineData(12.47, -0.02)]
-    [InlineData(12.48, 0.02)]
-    [InlineData(12.42, -0.02)]
-    [InlineData(12.43, 0.02)]
-    [InlineData(12.45, 0)]
-    [InlineData(0, 0)]
-    public void Fuenf_Rappen_Rundung(double due, double rounding) => Assert.Equal((decimal)rounding, PosService.CashRounding((decimal)due));
+    [InlineData("12.47", "-0.02")]
+    [InlineData("12.48", "0.02")]
+    [InlineData("12.42", "-0.02")]
+    [InlineData("12.43", "0.02")]
+    [InlineData("12.45", "0")]
+    [InlineData("0", "0")]
+    public void Fuenf_Rappen_Rundung(string due, string rounding) =>
+        Assert.Equal(decimal.Parse(rounding, CultureInfo.InvariantCulture), PosService.CashRounding(decimal.Parse(due, CultureInfo.InvariantCulture)));
 
     [Fact]
     public async Task Schweizer_Kasse_rundet_Barzahlung_auf_5_Rappen_Karte_nicht()

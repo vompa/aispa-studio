@@ -43,7 +43,7 @@ public sealed class BookingOutsideHoursTests
     private static List<string?> Posts(StubApi api) => [.. api.Calls.Where(c => c.Route == "POST /api/appointments").Select(c => c.Body)];
 
     private static bool Confirmed(string? body) =>
-        JsonDocument.Parse(body!).RootElement.EnumerateObject()
+        JsonElement.Parse(body!).EnumerateObject()
             .Any(p => p.Name.Equals(nameof(AppointmentRequest.OutsideHoursConfirmed), StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.True);
 
     [Fact]

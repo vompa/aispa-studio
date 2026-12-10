@@ -12,7 +12,7 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 ## MIT
 
 - @microsoft/signalr 10.0.11 (npm): Microsoft; https://github.com/dotnet/aspnetcore/tree/main/src/SignalR#readme
-- Aspire.Npgsql.EntityFrameworkCore.PostgreSQL 13.6.5 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/microsoft/aspire
+- Aspire.Npgsql.EntityFrameworkCore.PostgreSQL 17.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/microsoft/aspire
 - Avalonia 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
 - Avalonia.BuildServices 12.0.0 (NuGet): Copyright 2023-2026 © The AvaloniaUI Project; https://avaloniaui.net/
 - Avalonia.Controls.WebView 12.1.2 (NuGet): Copyright 2019-2026 © AvaloniaUI OÜ; https://avaloniaui.net/
@@ -40,7 +40,7 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 - HarfBuzzSharp.NativeAssets.macOS 8.3.1.3 (NuGet): © Microsoft Corporation. All rights reserved.; https://go.microsoft.com/fwlink/?linkid=868515
 - HarfBuzzSharp.NativeAssets.WebAssembly 8.3.1.3 (NuGet): © Microsoft Corporation. All rights reserved.; https://go.microsoft.com/fwlink/?linkid=868515
 - HarfBuzzSharp.NativeAssets.Win32 8.3.1.3 (NuGet): © Microsoft Corporation. All rights reserved.; https://go.microsoft.com/fwlink/?linkid=868515
-- Humanizer.Core 2.14.1 (NuGet): Copyright (c) .NET Foundation and Contributors; https://github.com/Humanizr/Humanizer
+- Humanizer.Core 3.0.10 (NuGet): Copyright (c) .NET Foundation and Contributors; https://github.com/Humanizr/Humanizer
 - ImTools 4.0.0 (NuGet): Copyright © 2016-2022 Maksim Volkau; https://github.com/dadhi/ImTools
 - JasperFx 2.102.0 (NuGet): Jeremy D. Miller,Jaedyn Tonee; http://github.com/jasperfx/jasperfx
 - JasperFx.Events 2.102.0 (NuGet): Jeremy D. Miller,Jaedyn Tonee; http://github.com/jasperfx/jasperfx
@@ -48,85 +48,78 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 - JasperFx.SourceGenerator 2.102.0 (NuGet): Jeremy D. Miller,Jaedyn Tonee; http://github.com/jasperfx/jasperfx
 - libxml2 EDB-Build (PostgreSQL-Paket): Copyright (C) Daniel Veillard; https://gitlab.gnome.org/GNOME/libxml2
 - libxslt EDB-Build (PostgreSQL-Paket): Copyright (C) Daniel Veillard; https://gitlab.gnome.org/GNOME/libxslt
-- MailKit 5.0.0 (NuGet): .NET Foundation and Contributors; http://www.mimekit.net/
+- MailKit 5.1.0 (NuGet): .NET Foundation and Contributors; http://www.mimekit.net/
 - MessagePack 2.5.303 (NuGet): © Yoshifumi Kawai and contributors. All rights reserved.; https://github.com/MessagePack-CSharp/MessagePack-CSharp
 - MessagePack.Annotations 2.5.303 (NuGet): © Yoshifumi Kawai and contributors. All rights reserved.; https://github.com/MessagePack-CSharp/MessagePack-CSharp
 - MicroCom.Runtime 0.11.7 (NuGet): Copyright 2021 © Nikita Tsukanov; https://licenses.nuget.org/MIT
-- Microsoft.AspNetCore.Authentication.Google 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.Connections.Abstractions 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.DataProtection.EntityFrameworkCore 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.Http.Connections.Client 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.Http.Connections.Common 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.OpenApi 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.SignalR.Client 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.SignalR.Client.Core 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.SignalR.Common 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.SignalR.Protocols.Json 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.AspNetCore.SignalR.StackExchangeRedis 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.Bcl.AsyncInterfaces 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.AspNetCore.Authentication.Google 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.Connections.Abstractions 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.DataProtection.EntityFrameworkCore 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.Http.Connections.Client 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.Http.Connections.Common 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.Identity.EntityFrameworkCore 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.OpenApi 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.SignalR.Client 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.SignalR.Client.Core 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.SignalR.Common 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.SignalR.Protocols.Json 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.AspNetCore.SignalR.StackExchangeRedis 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.Bcl.AsyncInterfaces 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Bcl.Cryptography 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
 - Microsoft.Bcl.TimeProvider 10.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Build.Framework 18.0.2 (NuGet): © Microsoft Corporation. All rights reserved.; http://go.microsoft.com/fwlink/?LinkId=624683
-- Microsoft.CodeAnalysis 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.Analyzers 3.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn-analyzers
-- Microsoft.CodeAnalysis.Common 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.CSharp 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.CSharp.Scripting 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.CSharp.Workspaces 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.Build.Framework 18.9.6 (NuGet): © Microsoft Corporation. All rights reserved.; http://go.microsoft.com/fwlink/?LinkId=624683
+- Microsoft.CodeAnalysis 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.Analyzers 5.9.0-1.26328.17 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.Common 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.CSharp 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.CSharp.Workspaces 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
 - Microsoft.CodeAnalysis.Scripting 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.Scripting.Common 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.VisualBasic 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.VisualBasic.Workspaces 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.Workspaces.Common 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.CodeAnalysis.Workspaces.MSBuild 5.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
-- Microsoft.EntityFrameworkCore 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Abstractions 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Analyzers 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Design 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Relational 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
+- Microsoft.CodeAnalysis.VisualBasic 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.VisualBasic.Workspaces 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.Workspaces.Common 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.CodeAnalysis.Workspaces.MSBuild 5.9.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/dotnet/roslyn
+- Microsoft.EntityFrameworkCore 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
+- Microsoft.EntityFrameworkCore.Abstractions 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
+- Microsoft.EntityFrameworkCore.Analyzers 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
+- Microsoft.EntityFrameworkCore.Design 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
+- Microsoft.EntityFrameworkCore.Relational 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://docs.microsoft.com/ef/core/
 - Microsoft.Extensions.AI.Abstractions 10.5.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.AmbientMetadata.Application 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.ApiDescription.Server 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.Extensions.Compliance.Abstractions 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.DependencyInjection 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.DependencyInjection.AutoActivation 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.DependencyModel 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Diagnostics.ExceptionSummarization 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore 10.0.14 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.Extensions.Features 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
-- Microsoft.Extensions.Http.Diagnostics 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Http.Resilience 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Logging 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Logging.Abstractions 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Options 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Primitives 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Resilience 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.ServiceDiscovery 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.ServiceDiscovery.Abstractions 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Telemetry 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.Extensions.Telemetry.Abstractions 10.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- Microsoft.IdentityModel.Abstractions 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
-- Microsoft.IdentityModel.JsonWebTokens 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
-- Microsoft.IdentityModel.Logging 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
-- Microsoft.IdentityModel.Protocols 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
-- Microsoft.IdentityModel.Protocols.OpenIdConnect 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
-- Microsoft.IdentityModel.Tokens 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.Extensions.AmbientMetadata.Application 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.ApiDescription.Server 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.Extensions.Compliance.Abstractions 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Compliance.Redaction 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.DependencyInjection 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.DependencyInjection.AutoActivation 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.DependencyModel 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Diagnostics.ExceptionSummarization 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore 11.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.Extensions.Features 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
+- Microsoft.Extensions.Http.Diagnostics 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Http.Resilience 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Logging 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Resilience 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.ServiceDiscovery 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.ServiceDiscovery.Abstractions 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Telemetry 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.Extensions.Telemetry.Abstractions 11.1.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- Microsoft.IdentityModel.Abstractions 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.IdentityModel.JsonWebTokens 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.IdentityModel.Logging 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.IdentityModel.Protocols 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.IdentityModel.Protocols.OpenIdConnect 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- Microsoft.IdentityModel.Tokens 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
 - Microsoft.IO.RecyclableMemoryStream 3.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/Microsoft/Microsoft.IO.RecyclableMemoryStream
-- Microsoft.NET.StringTools 17.6.3 (NuGet): © Microsoft Corporation. All rights reserved.; http://go.microsoft.com/fwlink/?LinkId=624683
-- Microsoft.OpenApi 2.13.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/Microsoft/OpenAPI.NET
+- Microsoft.NET.StringTools 18.9.6 (NuGet): © Microsoft Corporation. All rights reserved.; http://go.microsoft.com/fwlink/?LinkId=624683
+- Microsoft.OpenApi 3.11.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/Microsoft/OpenAPI.NET
 - Microsoft.VisualStudio.SolutionPersistence 1.0.52 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/microsoft/vs-solutionpersistence
 - Microsoft.Win32.SystemEvents 6.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- MimeKit.Core 5.0.0 (NuGet): .NET Foundation and Contributors; https://www.mimekit.net/
+- MimeKit.Core 5.1.0 (NuGet): .NET Foundation and Contributors; https://www.mimekit.net/
 - mingw-w64 winpthreads EDB-Build (PostgreSQL-Paket): Copyright (c) 2011 mingw-w64 project; https://www.mingw-w64.org/
 - Mono.TextTemplating 3.0.0 (NuGet): Mikayla Hutchinson; https://github.com/mono/t4
-- Newtonsoft.Json 13.0.4 (NuGet): Copyright © James Newton-King 2008; https://www.newtonsoft.com/json
-- Patched.DistributedLock.Core 1.0.11 (NuGet): Copyright © 2020 Michael Adelson; https://github.com/madelson/DistributedLock
-- Patched.DistributedLock.Postgres 1.3.3 (NuGet): Copyright © 2020 Michael Adelson; https://github.com/madelson/DistributedLock
 - PDFsharp 6.2.4 (NuGet): © 2026 empira; https://docs.pdfsharp.net/
 - Pipelines.Sockets.Unofficial 2.2.8 (NuGet): Marc Gravell 2018; https://github.com/mgravell/Pipelines.Sockets.Unofficial
 - punycode 2.3.1 (npm): Mathias Bynens; https://mths.be/punycode
-- QRCoder 1.8.1 (NuGet): Copyright © 2013-2025 Raffael Herrmann. Copyright © 2024-2025 Shane Krueger. All rights reserved.; https://licenses.nuget.org/MIT
+- QRCoder 1.9.0 (NuGet): Copyright © 2013-2025 Raffael Herrmann. Copyright © 2024-2025 Shane Krueger. All rights reserved.; https://licenses.nuget.org/MIT
 - RBush.Signed 4.0.0 (NuGet): Copyright © 2017-2024 Turning Code, LLC (and others); https://licenses.nuget.org/MIT
 - SkiaSharp 3.119.4 (NuGet): © Microsoft Corporation. All rights reserved.; https://go.microsoft.com/fwlink/?linkid=868515
 - SkiaSharp.NativeAssets.Linux 3.119.4 (NuGet): © Microsoft Corporation. All rights reserved.; https://go.microsoft.com/fwlink/?linkid=868515
@@ -137,27 +130,25 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 - Spectre.Console.Ansi 0.55.0 (NuGet): Patrik Svensson, Phil Scott, Nils Andresen, Cédric Luthi; https://github.com/spectreconsole/spectre.console
 - StackExchange.Redis 2.7.27 (NuGet): 2014 - 2024 Stack Exchange, Inc.; https://stackexchange.github.io/StackExchange.Redis/
 - System.CodeDom 6.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition.AttributedModel 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition.Convention 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition.Hosting 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition.Runtime 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Composition.TypedParts 9.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Diagnostics.DiagnosticSource 11.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition.AttributedModel 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition.Convention 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition.Hosting 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition.Runtime 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Composition.TypedParts 10.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
 - System.Drawing.Common 6.0.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.IdentityModel.Tokens.Jwt 8.14.0 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
+- System.IdentityModel.Tokens.Jwt 8.19.2 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
 - System.IO.Packaging 8.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Security.Cryptography.Pkcs 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
-- System.Security.Cryptography.ProtectedData 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
+- System.Security.Cryptography.ProtectedData 11.0.1 (NuGet): © Microsoft Corporation. All rights reserved.; https://dot.net/
 - Tmds.DBus.Protocol 0.94.1 (NuGet): Tom Deseyn; https://licenses.nuget.org/MIT
 - tr46 0.0.3 (npm): Sebastian Mayr <npm@smayr.name>; https://github.com/Sebmaster/tr46.js#readme
 - Velopack 1.2.161 (NuGet): Copyright © Velopack Ltd. All rights reserved.; https://github.com/velopack/velopack
-- Weasel.Core 9.50.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
-- Weasel.Postgresql 9.50.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
-- WolverineFx 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.Postgresql 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.RDBMS 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.RuntimeCompilation 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- Weasel.Core 9.51.2 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
+- Weasel.Postgresql 9.51.2 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
+- WolverineFx 6.68.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.Postgresql 6.68.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.RDBMS 6.68.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.RuntimeCompilation 6.68.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
 
 ```text
 MIT License
@@ -182,8 +173,8 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Apache-2.0
 
-- Anthropic 13.8.0 (NuGet): Copyright 2023 Anthropic, PBC.; https://docs.anthropic.com/claude/reference/
-- AspNet.Security.OAuth.Apple 10.1.0 (NuGet): © AspNet.Security.OAuth.Providers contributors. All rights reserved.; https://github.com/aspnet-contrib/AspNet.Security.OAuth.Providers
+- Anthropic 13.19.0 (NuGet): Copyright 2023 Anthropic, PBC.; https://docs.anthropic.com/claude/reference/
+- AspNet.Security.OAuth.Apple 11.0.0 (NuGet): © AspNet.Security.OAuth.Providers contributors. All rights reserved.; https://github.com/aspnet-contrib/AspNet.Security.OAuth.Providers
 - I18Next.Net 2.0.0 (NuGet): DarkLiKally; https://darklikally.github.io/I18Next.Net/
 - I18Next.Net.Abstractions 2.0.0 (NuGet): DarkLiKally; https://darklikally.github.io/I18Next.Net/
 - NewId 4.0.1 (NuGet): Copyright 2007-2019 Chris Patterson; https://licenses.nuget.org/Apache-2.0
@@ -279,9 +270,9 @@ limitations under the License.
 
 - NetTopologySuite 2.5.0 (NuGet): Copyright © 2006 - 2022 NetTopologySuite - Team, Diego Guidi, John Diss (www.newgrove.com), Felix Obermaier (www.ivv-aachen.de), Todd Jackson, Joe Amenta; https://licenses.nuget.org/BSD-3-Clause
 - NetTopologySuite.IO.PostGis 2.1.0 (NuGet): Copyright © 2021 NetTopologySuite - Team; https://licenses.nuget.org/BSD-3-Clause
-- Polly.Core 8.6.5 (NuGet): Copyright (c) 2015-2025, App vNext; https://github.com/App-vNext/Polly
-- Polly.Extensions 8.4.2 (NuGet): Copyright (c) 2024, App vNext; https://github.com/App-vNext/Polly
-- Polly.RateLimiting 8.4.2 (NuGet): Copyright (c) 2024, App vNext; https://github.com/App-vNext/Polly
+- Polly.Core 8.7.0 (NuGet): Copyright (c) 2015-2026, App vNext; https://github.com/App-vNext/Polly
+- Polly.Extensions 8.7.0 (NuGet): Copyright (c) 2015-2026, App vNext; https://github.com/App-vNext/Polly
+- Polly.RateLimiting 8.7.0 (NuGet): Copyright (c) 2015-2026, App vNext; https://github.com/App-vNext/Polly
 - Zstandard EDB-Build (PostgreSQL-Paket): Copyright (c) Meta Platforms, Inc. and affiliates; https://facebook.github.io/zstd/
 
 ```text
@@ -300,11 +291,10 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ## PostgreSQL
 
-- Npgsql 10.0.3 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/npgsql
-- Npgsql.DependencyInjection 10.0.3 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/npgsql
-- Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/efcore.pg
+- Npgsql 11.0.0 (NuGet): Copyright 2026 © The Npgsql Development Team; https://github.com/npgsql/npgsql
+- Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/efcore.pg
 - Npgsql.NetTopologySuite 9.0.4 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/npgsql
-- Npgsql.OpenTelemetry 10.0.3 (NuGet): Copyright 2025 © The Npgsql Development Team; https://github.com/npgsql/npgsql
+- Npgsql.OpenTelemetry 11.0.0 (NuGet): Copyright 2026 © The Npgsql Development Team; https://github.com/npgsql/npgsql
 - PostgreSQL Build des CI-Runners (EnterpriseDB) (Programm): Portions Copyright (c) 1996-2026, The PostgreSQL Global Development Group; Portions Copyright (c) 1994, The Regents of the University of California; https://www.postgresql.org/about/licence/
 
 ```text

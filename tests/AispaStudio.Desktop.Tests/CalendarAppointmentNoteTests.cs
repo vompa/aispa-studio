@@ -23,7 +23,7 @@ public sealed class CalendarAppointmentNoteTests
 
     /// <summary>Die Notiz im Rumpf des PUT (null heißt: löschen).</summary>
     private static string? SentNote(StubApi api, AppointmentDto appointment) =>
-        System.Text.Json.JsonDocument.Parse(api.Calls.Single(c => c.Route == NoteRoute(appointment)).Body!).RootElement.GetProperty("note").GetString();
+        System.Text.Json.JsonElement.Parse(api.Calls.Single(c => c.Route == NoteRoute(appointment)).Body!).GetProperty("note").GetString();
 
     private static async Task<CalendarViewModel> OpenAsync(StubApi api, AppointmentDto appointment, CurrentUser? user = null)
     {

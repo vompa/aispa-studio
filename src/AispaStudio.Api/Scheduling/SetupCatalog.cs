@@ -84,7 +84,7 @@ internal static partial class MasterDataEndpoints
         {
             db.ChangeTracker.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"setup-catalog:" + db.CurrentTenantId}, 0))", ct);
+            await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"setup-catalog:" + db.CurrentTenantId}, 0))", ct);
             var names = (await db.Treatments.Select(t => t.Name).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var qualifications = await db.Qualifications.ToListAsync(ct);
             var applied = new List<SetupCatalogApplied>();

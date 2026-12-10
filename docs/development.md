@@ -4,7 +4,7 @@ Für alle, die AISPA Studio bauen, starten und prüfen wollen. Der Betrieb im Sp
 
 ## Voraussetzungen
 
-- .NET SDK 10
+- .NET SDK 11
 - Node.js 22
 - Docker (für PostgreSQL und die Tests)
 

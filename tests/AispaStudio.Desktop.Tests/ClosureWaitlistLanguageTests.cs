@@ -297,7 +297,7 @@ public sealed class ClosureWaitlistLanguageTests
         Assert.StartsWith("Bitte einen Grund angeben. ", dialogs.Asked[1].Message, StringComparison.Ordinal);
         Assert.Contains("20,00 €", dialogs.Asked[0].Message, StringComparison.Ordinal);
         var post = api.Calls.Single(c => c.Route == $"POST {DepositPath(appointment)}");
-        Assert.Equal("Kulanz", JsonDocument.Parse(post.Body!).RootElement.GetProperty("reason").GetString());
+        Assert.Equal("Kulanz", JsonElement.Parse(post.Body!).GetProperty("reason").GetString());
         Assert.False(panel.HasReturnableDeposit);
         Assert.Equal("Anzahlung retourniert (Storno-Beleg K1 Nr. 13)", toast);
     }

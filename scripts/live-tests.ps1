@@ -20,7 +20,7 @@ if ($Gui) {
         dotnet build (Join-Path $root $project) -c Release --nologo -v quiet
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
-    Start-Process (Join-Path $root 'tests/AispaStudio.LiveTests.Launcher/bin/Release/net10.0-windows/AispaStudio.LiveTests.Launcher.exe')
+    Start-Process (Join-Path $root 'tests/AispaStudio.LiveTests.Launcher/bin/Release/net11.0-windows/AispaStudio.LiveTests.Launcher.exe')
     exit 0
 }
 
@@ -40,8 +40,8 @@ foreach ($project in 'src/AispaStudio.Desktop', 'tests/AispaStudio.LiveTests') {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$app = Join-Path $root 'src/AispaStudio.Desktop/bin/Release/net10.0/AispaStudio.Desktop.exe'
-$tester = Join-Path $root 'tests/AispaStudio.LiveTests/bin/Release/net10.0-windows/AispaStudio.LiveTests.exe'
+$app = Join-Path $root 'src/AispaStudio.Desktop/bin/Release/net11.0/AispaStudio.Desktop.exe'
+$tester = Join-Path $root 'tests/AispaStudio.LiveTests/bin/Release/net11.0-windows/AispaStudio.LiveTests.exe'
 $arguments = @('--app', $app, '--api', $Api, '--speed', $Speed, '--out', (Join-Path $root '.test-logs/live'))
 if ($Step) { $arguments += '--step' }
 if ($Topics.Count -gt 0) { $arguments += @('--topics', ($Topics -join ',')) }

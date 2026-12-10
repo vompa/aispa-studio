@@ -12,7 +12,7 @@ updates:
       # PDFsharp steht ab 6.5.0 unter AGPL-3.0; 6.2.4 ist die letzte MIT-Fassung (ADR 0092)
       - dependency-name: PDFsharp
         versions: [">= 6.3"]
-      # Pakete der Laufzeit folgen dem SDK in global.json (.NET 10); Hauptversion 11 erst mit dem Umstieg auf .NET 11
+      # Pakete der Laufzeit folgen dem SDK in global.json (.NET 11); eine neue Hauptversion erst mit dem nächsten Umstieg (ADR 0118)
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.Extensions.*"
@@ -31,7 +31,7 @@ updates:
       # openapi-typescript 7 bricht mit TypeScript 7 (gen:api: createKeywordTypeNode undefined); Pin ~6.0 bleibt bis dahin
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-      # Der SignalR-Client im Web folgt dem Server (ASP.NET Core 10)
+      # Der SignalR-Client im Web folgt dem Server; eine neue Hauptversion nur zusammen mit einer Prüfung der Live-Meldungen
       - dependency-name: "@microsoft/signalr"
         update-types: ["version-update:semver-major"]
 

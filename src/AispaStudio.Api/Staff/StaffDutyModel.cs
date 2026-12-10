@@ -151,7 +151,7 @@ internal static class StaffDutyModel
         var tenantId = db.CurrentTenantId;
         foreach (var (key, name, certificate, minimum) in Defaults)
         {
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
+            await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO hr."DutyTypes" ("Id","TenantId","Key","Name","RequiredCertificate","MinimumOnDuty","IsActive")
                 VALUES ({Guid.CreateVersion7()}, {tenantId}, {key.ToString()}, {name}, {certificate}, {minimum}, TRUE)
                 ON CONFLICT ("TenantId","Key") DO NOTHING

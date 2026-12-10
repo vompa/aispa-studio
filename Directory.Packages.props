@@ -2,11 +2,11 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AspireVersion>17.0.0</AspireVersion>
-    <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
+    <AspireVersion>17.0.1</AspireVersion>
+    <AspNetCoreVersion>11.0.1</AspNetCoreVersion>
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
-    <WolverineVersion>6.64.1</WolverineVersion>
+    <WolverineVersion>6.68.1</WolverineVersion>
   </PropertyGroup>
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="$(AspireVersion)" />
@@ -14,12 +14,11 @@
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Redis" Version="$(AspireVersion)" />
-    <!-- Für 17 gibt es das Paket nur als Vorabfassung (17.0.0-preview.1, Stand 28.11.2026); die API bleibt auf der letzten stabilen Fassung. -->
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
   </ItemGroup>
   <ItemGroup Label="Backend">
-    <PackageVersion Include="AspNet.Security.OAuth.Apple" Version="10.1.0" />
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="AspNet.Security.OAuth.Apple" Version="11.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
     <!-- PDF-Dokumente (ADR 0092). 6.2.4 ist die letzte Fassung unter MIT; ab 6.5.0 steht PDFsharp unter AGPL-3.0 → nicht anheben (Ausnahme in .github/dependabot.yml). -->
     <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="$(AspNetCoreVersion)" />
@@ -28,9 +27,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(AspNetCoreVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="$(AspNetCoreVersion)" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="$(AspNetCoreVersion)" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageVersion Include="Anthropic" Version="13.8.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Include="Anthropic" Version="13.19.0" />
     <!-- Excel-Export und Kunden-Import (ADR 0091), MIT; zieht DocumentFormat.OpenXml und SixLabors.Fonts (Six Labors Split License, für Open Source Apache 2.0) mit. -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- Word-Ausgabe des Management-Berichts (T-095 D3), MIT, Microsoft; genau die Version, die ClosedXML 0.105.1 schon auflöst (kein zweiter Stand). -->
@@ -40,8 +39,8 @@
     <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="$(WolverineVersion)" />
   </ItemGroup>
   <ItemGroup Label="Service defaults">
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
-    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="$(OpenTelemetryVersion)" />
@@ -61,27 +60,41 @@
     <PackageVersion Include="I18Next.Net" Version="2.0.0" />
     <PackageVersion Include="I18Next.Net.Abstractions" Version="2.0.0" />
     <PackageVersion Include="I18Next.Net.Generators" Version="2.0.0" />
-    <PackageVersion Include="QRCoder" Version="1.8.1" />
+    <PackageVersion Include="QRCoder" Version="1.9.0" />
     <!-- Setup und Updates der Windows-App (ADR 0104), MIT; dieselbe Fassung wie das Werkzeug vpk in dotnet-tools.json -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup Label="Sicherheitsupdates transitiver Pakete">
     <!-- MailKit/MimeKit ziehen System.Security.Cryptography.Pkcs 10.0.0 mit bekannten Schwachstellen (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx). -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <!-- Transitiv über System.Security.Cryptography.Pkcs: Microsoft.Bcl.Cryptography 10.0.2 hat eine bekannte Schwachstelle (GHSA-jhxf-6qff-p2jg). -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="$(AspNetCoreVersion)" />
-    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="$(AspNetCoreVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
     <!-- Live-Tests der Windows-App über UI Automation (ADR 0090), MIT -->
     <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
-    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.16.0" />
-    <PackageVersion Include="Testcontainers.Redis" Version="4.16.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <PackageVersion Include="Testcontainers.Redis" Version="4.17.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup Label="Werkzeuge, nicht ausgeliefert">
-    <!-- Roslyn für tools/I18nMigrateCs (ADR 0112), MIT. Bewusst 5.0.0: Das transitive Pinning setzt die Fassung auch für die
-         ausgelieferte API, die Roslyn 5.0.0 über Wolverine mitbringt (THIRD-PARTY-NOTICES.md); eine neuere Fassung änderte das Produkt. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <!-- Roslyn für tools/I18nMigrateCs und für WolverineFx.RuntimeCompilation (über JasperFx.RuntimeCompiler 5.1.0), MIT.
+         Die ganze Familie steht auf 5.9.0, weil Microsoft.EntityFrameworkCore.Design 11.0.1 genau diese Fassung verlangt
+         (= 5.9.0) und die Pakete untereinander auf gleiche Fassung bestehen. JasperFx.RuntimeCompiler fordert nur
+         >= 5.0.0, das Anheben ist dort also zulässig. Alle Einträge müssen gemeinsam steigen. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Scripting" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Scripting.Common" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -595,6 +594,14 @@ public partial class HttpApiClient : IAispaApi
             }
 
             ExceptionDispatchInfo.Throw(observed.Error);
+            throw;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested
+            && !request.Options.TryGetValue(TransportCancellationKey, out _))
+        {
+            // Der Abbruch kann auch erst nach dem Handler entstehen, etwa beim Puffern der Antwort.
+            // Ohne aufgezeichneten Ursprung gibt es keinen fremden Abbruch; er gehört dem Aufrufer.
+            ct.ThrowIfCancellationRequested();
             throw;
         }
     }

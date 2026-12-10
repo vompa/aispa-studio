@@ -194,7 +194,7 @@ internal sealed class CustomerAnonymizer(AispaDbContext db, TimeProvider time)
 
         // Die Anfrage anderer Absender, die den Gast nur als Kandidaten nennt, verliert diesen Eintrag (Name steht im JSON).
         var pattern = $"%{customerId}%";
-        _ = await db.Database.ExecuteSqlInterpolatedAsync(
+        _ = await db.Database.ExecuteSqlAsync(
             $"""
             UPDATE aispa."InboundMails" AS m SET "CustomerCandidates" = (
                 SELECT coalesce(jsonb_agg(t.e ORDER BY t.ord), jsonb_build_array())
@@ -212,7 +212,7 @@ internal sealed class CustomerAnonymizer(AispaDbContext db, TimeProvider time)
 
         await db.SaveChangesAsync(ct);
 
-        _ = await db.Database.ExecuteSqlInterpolatedAsync(
+        _ = await db.Database.ExecuteSqlAsync(
             $"""
             UPDATE aispa."ClosureNotices" SET "Subject" = NULL, "Text" = ''
              WHERE "AppointmentId" IN (SELECT "Id" FROM aispa."Appointments" WHERE "CustomerId" = {customerId})
@@ -251,28 +251,28 @@ internal sealed class CustomerAnonymizer(AispaDbContext db, TimeProvider time)
     private async Task ClearOnlineAndHealthAsync(Guid customerId, string[] addresses, CancellationToken ct)
     {
         var waiting = WaitlistStatus.Waiting.ToString();
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""DELETE FROM online."AccessLinks" WHERE "CustomerId" = {customerId}""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync(
+        _ = await db.Database.ExecuteSqlAsync($"""DELETE FROM online."AccessLinks" WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync(
             $"""DELETE FROM online."WaitlistEntries" WHERE "CustomerId" = {customerId} AND "Status" = {waiting}""", ct);
         var providerKeys = await db.Database.SqlQuery<string>(
             $"""
             SELECT l."ProviderKey" AS "Value" FROM online."CustomerAccountLogins" l
               JOIN online."CustomerAccounts" a ON a."Id" = l."UserId" WHERE a."CustomerId" = {customerId}
             """).ToListAsync(ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""DELETE FROM online."CustomerAccounts" WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""DELETE FROM online."CustomerAccounts" WHERE "CustomerId" = {customerId}""", ct);
         // Das Änderungsprotokoll des Abgleichs trägt nur Schlüssel, bei externen Anmeldungen aber die Kennung beim Anbieter (ProviderKey). Die Gegenseite löscht die
         // Anmeldung über die Kaskade des Kontos mit; die Zeilen mit der Kennung würden bis zum Aufräumen des Protokolls liegen bleiben.
-        _ = await db.Database.ExecuteSqlInterpolatedAsync(
+        _ = await db.Database.ExecuteSqlAsync(
             $"""DELETE FROM sync.changes WHERE table_schema = 'online' AND table_name = 'CustomerAccountLogins' AND row_key ->> 'ProviderKey' = ANY({providerKeys.ToArray()})""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""DELETE FROM online."SignInCodes" WHERE lower("NormalizedEmail") = ANY({addresses})""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""DELETE FROM health."AnamnesisScans" WHERE "CustomerId" = {customerId}""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""DELETE FROM health."AnamnesisRecords" WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""DELETE FROM online."SignInCodes" WHERE lower("NormalizedEmail") = ANY({addresses})""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""DELETE FROM health."AnamnesisScans" WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""DELETE FROM health."AnamnesisRecords" WHERE "CustomerId" = {customerId}""", ct);
 
-        _ = await db.Database.ExecuteSqlInterpolatedAsync(
+        _ = await db.Database.ExecuteSqlAsync(
             $"""UPDATE online."VoucherOrders" SET "BuyerEmail" = '', "RecipientName" = NULL, "Message" = NULL WHERE "CustomerId" = {customerId}""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""UPDATE online."Deposits" SET "Email" = '' WHERE "CustomerId" = {customerId}""", ct);
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""UPDATE online."CardGuarantees" SET "Email" = '' WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""UPDATE online."Deposits" SET "Email" = '' WHERE "CustomerId" = {customerId}""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""UPDATE online."CardGuarantees" SET "Email" = '' WHERE "CustomerId" = {customerId}""", ct);
         var refundIds = (await GuestRefundsAsync(customerId, ct)).Select(r => r.Id).ToArray();
-        _ = await db.Database.ExecuteSqlInterpolatedAsync($"""UPDATE online."Refunds" SET "Email" = '' WHERE "Id" = ANY({refundIds})""", ct);
+        _ = await db.Database.ExecuteSqlAsync($"""UPDATE online."Refunds" SET "Email" = '' WHERE "Id" = ANY({refundIds})""", ct);
     }
 }

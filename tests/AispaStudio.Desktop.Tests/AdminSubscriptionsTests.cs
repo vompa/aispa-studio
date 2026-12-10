@@ -71,7 +71,7 @@ public sealed class AdminSubscriptionsTests
                 .On($"DELETE {Route("/" + sub.Id)}", null, System.Net.HttpStatusCode.NoContent)
                 .On($"GET {Route("/" + sub.Id + "/conflicts")}", sub.Kind == SubscriptionKind.PublicHoliday ? OpenConflicts : new List<SubscriptionConflictDto>())
                 .On($"PUT {Route("/" + sub.Id + "/decisions")}", null, System.Net.HttpStatusCode.NoContent)
-                .OnJson($"PUT {Route("/" + sub.Id + "/show")}", body => sub with { ShowInCalendar = JsonDocument.Parse(body!).RootElement.GetProperty("show").GetBoolean() });
+                .OnJson($"PUT {Route("/" + sub.Id + "/show")}", body => sub with { ShowInCalendar = JsonElement.Parse(body!).GetProperty("show").GetBoolean() });
         }
 
         return api;
@@ -421,7 +421,7 @@ public sealed class AdminSubscriptionsTests
 
         await subscriptions.ToggleShowCommand.ExecuteAsync(null);
 
-        Assert.False(JsonDocument.Parse(api.Calls.Single(c => c.Route == $"PUT {Route("/" + HolidayId + "/show")}").Body!).RootElement.GetProperty("show").GetBoolean());
+        Assert.False(JsonElement.Parse(api.Calls.Single(c => c.Route == $"PUT {Route("/" + HolidayId + "/show")}").Body!).GetProperty("show").GetBoolean());
         Assert.False(subscriptions.ShowInCalendar);
 
         api.On($"PUT {Route("/" + HolidayId + "/show")}", null, System.Net.HttpStatusCode.InternalServerError);

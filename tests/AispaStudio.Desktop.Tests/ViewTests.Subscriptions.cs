@@ -45,7 +45,7 @@ public sealed partial class ViewTests
         foreach (var sub in list)
         {
             // Der Server übernimmt, was gesendet wird: {"show":true} blendet das Abo ein.
-            api.OnJson($"PUT /api/calendar-subscriptions/{sub.Id}/show", body => sub with { ShowInCalendar = System.Text.Json.JsonDocument.Parse(body!).RootElement.GetProperty("show").GetBoolean() });
+            api.OnJson($"PUT /api/calendar-subscriptions/{sub.Id}/show", body => sub with { ShowInCalendar = System.Text.Json.JsonElement.Parse(body!).GetProperty("show").GetBoolean() });
         }
 
         return api;

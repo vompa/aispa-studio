@@ -60,7 +60,7 @@ internal static class AppointmentCalendarFile
                 bytes = 1;
             }
 
-            folded.Append(rune.ToString());
+            folded.Append(rune);
             bytes += rune.Utf8SequenceLength;
         }
 

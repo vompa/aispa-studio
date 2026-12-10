@@ -81,6 +81,8 @@ internal static class CustomerAuthEndpoints
                 return TypedResults.Text(await signIn.MakePasskeyCreationOptionsAsync(entity), "application/json");
             })
             .RequireCustomer()
+            // Ab .NET 11 fehlt die 200-Antwort sonst in der API-Beschreibung.
+            .Produces(StatusCodes.Status200OK)
             .WithName("GetCustomerPasskeyCreationOptions")
             .WithSummary("Optionen für navigator.credentials.create(): Passkey für das Kundenkonto anlegen.");
 

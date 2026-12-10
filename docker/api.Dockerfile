@@ -1,5 +1,5 @@
 # API für den lokalen Testbetrieb mit Docker (compose.yaml im Hauptordner).
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props ./
 COPY src/AispaStudio.Contracts/AispaStudio.Contracts.csproj src/AispaStudio.Contracts/
@@ -24,7 +24,7 @@ RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R 1654:1654 /home/a
 
 # chiseled-extra: ohne Shell und Paketverwaltung, mit ICU und Zeitzonen (die API nutzt beides, Directory.Build.props: InvariantGlobalization=false).
 # Dort gibt es kein bash, curl oder wget: Healthchecks laufen von außen, siehe compose.scale.yaml (Dienst web).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra
 WORKDIR /app
 COPY --from=build --chown=1654:1654 /home/app /home/app
 COPY --from=build /app .

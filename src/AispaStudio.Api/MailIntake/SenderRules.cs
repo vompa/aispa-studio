@@ -111,7 +111,7 @@ internal sealed class SenderRuleStore(AispaDbContext db, TenantContext tenants, 
         foreach (var domain in SenderRules.DefaultTreatwellDomains)
         {
             // Unabhängig vom Change-Tracker und gegen gleichzeitige Aufrufe sicher: gibt es das Muster schon, passiert nichts.
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
+            await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO aispa."SenderRules" ("Id","TenantId","Pattern","Platform","Handling","Active","Note","CreatedAt")
                 VALUES ({Guid.CreateVersion7()}, {tenantId}, {domain}, {nameof(SenderPlatform.Treatwell)}, {nameof(SenderHandling.Automatic)},
                         TRUE, {"Voreingestellt"}, {now})
