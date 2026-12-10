@@ -21,7 +21,7 @@ Expected: Unter der Liste steht „1.000 von … Bewegungen. Zeitraum enger wäh
 2. Als Lagerort „Schrank Raum Lavendel“ wählen.
 Expected: Die Bewegungen dieses Lagerorts erscheinen; die Liste ist nicht leer.
 Closes: Aufgabe T-286
-Result: ☐
+Result: ☑
 
 ### T-284 – Gutschein suchen an der Kassa
 Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa, eine offene Rechnung eines Gastes mit Gutscheinen, Zahlungszeile „Gutschein“.

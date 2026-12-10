@@ -744,6 +744,33 @@ public sealed partial class ViewTests
     }
 
     [Fact]
+    public Task Given_Bewegungen_mit_verschieden_langen_Namen_Then_stehen_alle_Spalten_unter_ihren_Koepfen() =>
+        Render("hell", "verwaltung-lager-bewegungen-spalten", async (window, main) =>
+        {
+            var (shell, _) = await OpenStock(window, main);
+            await ClickScrolled(window, "MovementsViewButton");
+            await Pump(Settling);
+
+            var list = Named<ItemsControl>(window, "MovementList");
+            var table = (Control)list.Parent!;
+            var rows = table.GetVisualDescendants().OfType<Grid>().Where(g => g.ColumnDefinitions.Count == 7).ToList();
+            Assert.True(rows.Count > 2);
+            int[] columns = [2, 3, 6];
+            foreach (var column in columns)
+            {
+                var lefts = rows.Select(r => r.Children.Single(c => Grid.GetColumn(c) == column).TranslatePoint(default, table)!.Value.X);
+                Assert.Single(lefts.Select(x => Math.Round(x)).Distinct());
+            }
+
+            return shell.AdminPage;
+        }, StockSample.Api(Api(), period: "from=2026-09-19&until=2026-10-19", locationList: false, movements:
+        [
+            StockSample.Movement(StockMovementKind.Consumption, -1),
+            StockSample.Movement(StockMovementKind.Sale, -1) with { ItemName = "Aromaöl, Mischung nach Wahl", StoragePlaceName = "Verkaufsregal Rezeption" },
+            StockSample.Movement(StockMovementKind.Consumption, -30) with { Reason = "Behandlung abgeschlossen, Charge A2610-02, ablaufend 9.9.2027, Termin am Vormittag mit zwei Personen im Spa-Bereich" },
+        ]));
+
+    [Fact]
     public Task Given_Charge_mit_Verbrauch_in_einem_Termin_When_die_Rueckverfolgung_oeffnet_Then_zeigt_sie_Bewegungen_und_Termin()
     {
         var api = StockApi();
