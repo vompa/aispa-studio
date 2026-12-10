@@ -24,55 +24,53 @@
       <TextBlock Text="{loc:T stock.movements.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
       <TextBlock Text="{loc:T stock.movements.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
 
-      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="8">
-          <Grid AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding IsLoaded}">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
-              <ColumnDefinition Width="Auto" MinWidth="120" SharedSizeGroup="Item" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Place" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Price" />
-              <ColumnDefinition Width="*" MinWidth="120" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{loc:T stock.movements.textBlock4.text}" Classes="tablehead" MinWidth="104" />
-            <TextBlock Grid.Column="1" Text="{loc:T stock.movements.textBlock5.text}" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="2" Text="{loc:T stock.movements.textBlock6.text}" Classes="tablehead" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="3" Text="{loc:T stock.movements.textBlock7.text}" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="4" Text="{loc:T stock.movements.textBlock8.text}" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="5" Text="{loc:T stock.movements.textBlock9.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="6" Text="{loc:T stock.movements.textBlock10.text}" Classes="tablehead" Margin="12,0,0,0" />
-          </Grid>
-          <ItemsControl x:Name="MovementList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.movements.movementList.automationName}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:MovementRow">
-                <Border Classes="tablerow">
-                  <Grid AutomationProperties.Name="{Binding Summary}">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
-                      <ColumnDefinition Width="Auto" MinWidth="120" SharedSizeGroup="Item" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Place" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Price" />
-                      <ColumnDefinition Width="*" MinWidth="120" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding AtText}" Classes="num" MinWidth="104" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding KindText}" MinWidth="104" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding Item}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="3" Text="{Binding Place}" MinWidth="112" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="5" Text="{Binding PriceText}" Classes="num" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="6" Text="{Binding Detail}" Classes="muted" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-
-        </StackPanel>
-      </ScrollViewer>
+      <!-- Material, Lagerort und „Grund und Bezug“ teilen sich den Rest der Breite und brechen um; nichts ragt hinaus. -->
+      <StackPanel Spacing="8">
+        <Grid AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding IsLoaded}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
+            <ColumnDefinition Width="2*" MinWidth="120" />
+            <ColumnDefinition Width="1.5*" MinWidth="112" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Price" />
+            <ColumnDefinition Width="3*" MinWidth="160" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{loc:T stock.movements.textBlock4.text}" Classes="tablehead" MinWidth="104" />
+          <TextBlock Grid.Column="1" Text="{loc:T stock.movements.textBlock5.text}" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="2" Text="{loc:T stock.movements.textBlock6.text}" Classes="tablehead" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="3" Text="{loc:T stock.movements.textBlock7.text}" Classes="tablehead" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="4" Text="{loc:T stock.movements.textBlock8.text}" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Grid.Column="5" Text="{loc:T stock.movements.textBlock9.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Grid.Column="6" Text="{loc:T stock.movements.textBlock10.text}" Classes="tablehead" Margin="12,0,0,0" />
+        </Grid>
+        <ItemsControl x:Name="MovementList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.movements.movementList.automationName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MovementRow">
+              <Border Classes="tablerow">
+                <Grid AutomationProperties.Name="{Binding Summary}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
+                    <ColumnDefinition Width="2*" MinWidth="120" />
+                    <ColumnDefinition Width="1.5*" MinWidth="112" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Price" />
+                    <ColumnDefinition Width="3*" MinWidth="160" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding AtText}" Classes="num" MinWidth="104" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding KindText}" MinWidth="104" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Item}" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding Place}" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="5" Text="{Binding PriceText}" Classes="num" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="6" Text="{Binding Detail}" Classes="muted" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
       <TextBlock x:Name="MovementsTruncatedHint" Text="{Binding TruncatedHint}" Classes="muted small" TextWrapping="Wrap"
                  IsVisible="{Binding TruncatedHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

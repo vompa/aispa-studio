@@ -10820,5 +10820,5 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Detailentscheidungen:** Antworten bleiben Arrays, neu sind nur optionale Parameter, Zähl-Endpunkte und ein Feld (ADR 0085). Offene Fälle und offene Nachrichten haben bewusst keine Obergrenze. Die App filtert Lagerorte zusätzlich selbst, falls der Server älter ist. Eine bezahlte Bestellung mit Fehler gilt als Problem, weil der Stand „Failed“ nicht mehr gesetzt wird.
 - **Geprüft:** gezielte Klassen in API und Windows-App, Hilfe-Tests, `dotnet format`, Release-Build; kalter Plan-Review und kalter Diff-Review.
 - **Nicht geprüft:** volle Suite, Web-Lint und Typecheck.
-- **Handtest** (10.12.2026): Beide Schritte bestanden. Dabei gefunden und behoben: In den Lagerbewegungen standen Zeilen und Spaltenköpfe versetzt, weil die Materialspalte je Zeile eine eigene Breite hatte.
+- **Handtest** (10.12.2026): Beide Schritte bestanden. Dabei gefunden und behoben: In den Lagerbewegungen standen Zeilen und Spaltenköpfe versetzt, weil die Materialspalte je Zeile eine eigene Breite hatte. Außerdem ragte „Grund und Bezug“ rechts hinaus; Material, Lagerort und diese Spalte brechen jetzt um.
 - **Beim Schreiben festgestellt:** Eine bezahlte, nicht ausgestellte Bestellung kann das Team in der App nicht abschließen; sie bleibt dauerhaft oben stehen. Warteliste (200) und Wiederbuchung (100) kappen weiter.

@@ -744,7 +744,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_Bewegungen_mit_verschieden_langen_Namen_Then_stehen_alle_Spalten_unter_ihren_Koepfen() =>
+    public Task Given_Bewegungen_mit_verschieden_langen_Namen_Then_stehen_alle_Spalten_unter_ihren_Koepfen_und_passen_in_die_Karte() =>
         Render("hell", "verwaltung-lager-bewegungen-spalten", async (window, main) =>
         {
             var (shell, _) = await OpenStock(window, main);
@@ -761,6 +761,14 @@ public sealed partial class ViewTests
                 var lefts = rows.Select(r => r.Children.Single(c => Grid.GetColumn(c) == column).TranslatePoint(default, table)!.Value.X);
                 Assert.Single(lefts.Select(x => Math.Round(x)).Distinct());
             }
+
+            // Nichts ragt rechts hinaus: „Grund und Bezug“ bricht um, statt waagrecht zu scrollen.
+            var card = list.FindAncestorOfType<Views.StockMovementsSection>()!;
+            Assert.All(rows, r =>
+            {
+                var detail = r.Children.Single(c => Grid.GetColumn(c) == 6);
+                Assert.True(detail.TranslatePoint(new Point(detail.Bounds.Width, 0), card)!.Value.X <= card.Bounds.Width);
+            });
 
             return shell.AdminPage;
         }, StockSample.Api(Api(), period: "from=2026-09-19&until=2026-10-19", locationList: false, movements:
