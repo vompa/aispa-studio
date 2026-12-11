@@ -4,7 +4,7 @@ In einer leeren Datenbank legt die API in der Entwicklungsumgebung (`Database:Se
 
 Der erste Start dauert dadurch rund 20 bis 30 Sekunden (Release-Build; mit Debug-Build und Debugger entsprechend länger). Der Verlauf (Termine, Belege, Gutscheine, Abschlüsse, Lagerbewegungen) entsteht dabei im Speicher mit derselben Fachlogik wie im Betrieb (Planer, Kassa mit Signatur und Belegkette, Lager) und wird mit einem binären `COPY` je Tabelle in einer Transaktion in die Datenbank geschrieben; bricht das Schreiben ab, bleibt vom Verlauf nichts zurück. Stammdaten, Konten und Posteingang legen weiterhin die Dienste an. Die Option `DemoData:Mode` wählt den Weg: `Bulk` (Standard) oder `Services` (jeder Schritt über `BookingService` und `PosService` gegen die Datenbank wie früher, rund 12 Minuten; nur zum Vergleichen, `DemoBulkTests` prüft beide Wege gegeneinander). Einen JSON-Zwischenspeicher gibt es bewusst nicht: Das Erzeugen im Speicher dauert nur rund 6 Sekunden, ein Zwischenspeicher würde bei jeder Änderung des Datenmodells veralten. Messung und Aufruf des Benchmarks: [umsetzung/demo-daten-messung.md](umsetzung/demo-daten-messung.md).
 
-Das Einspielen läuft im Hintergrund: die API antwortet schon, meldet aber „startet noch“ (Health-Check `startup`, `GET /api/system/status`), bis alles da ist; die Testkonten erscheinen erst dann. Das Protokoll der API meldet den Fortschritt je Woche. Übersprungen wird das Einspielen nur, wenn es vollständig war (Endmerkmal: die Lagerbestellungen; danach folgen nur noch Änderungsverlauf, Beispiel-Fälle, Online-Gutscheine und Posteingang); bei einem abgebrochenen Einspielen meldet die API „Beispieldaten unvollständig“ und löscht nichts. Neu laden: `docker compose down -v` und wieder `docker compose up -d --build` (mit Aspire die Datenbank löschen).
+Das Einspielen läuft im Hintergrund: die API antwortet schon, meldet aber „startet noch“ (Health-Check `startup`, `GET /api/system/status`), bis alles da ist; die Testkonten erscheinen erst dann. Das Protokoll der API meldet den Fortschritt je Woche. Übersprungen wird das Einspielen nur, wenn es vollständig war (Endmerkmal: die zwei Lagerbestellungen des Verlaufs, die als allerletzter Schritt entstehen, nach den Beispiel-Fällen und dem Einreihen von Online-Gutscheinen und Posteingang); bei einem abgebrochenen Einspielen meldet die API „Beispieldaten unvollständig“ und löscht nichts. Neu laden: `docker compose down -v` und wieder `docker compose up -d --build` (mit Aspire die Datenbank löschen).
 
 ## Anmelden
 
@@ -72,9 +72,9 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 
 | Fall | Suchbegriff (Kundenname) | Standort | Tag |
 | --- | --- | --- | --- |
-| Gruppe mit einem Gast ohne Namen, beide mit Behandlung | Olivia Ohnename-Heute | Wien | heute (spät am Tag schon eingecheckt oder abgeschlossen) |
+| Gruppe mit einem Gast ohne Namen, beide mit Behandlung | Olivia Ohnename-Heute | Wien | heute (spät am Tag schon eingecheckt oder abgeschlossen); sind in diesen Tagen nirgends zwei Personen zugleich frei, haben Malee Chaiyasit und Marco Berger an dem Tag den ganzen Tag Dienst |
 | Gast ohne Namen, der nur die Sauna nutzt | Sandra Ohnename-Sauna | Wien | in 3 Tagen |
-| Gruppe mit Gast ohne Namen, abgeschlossen und kassiert (Beleg von heute an der Kasse WIEN-1) | Karl Ohnename-Kassiert | Wien | vor 2 Tagen |
+| Gruppe mit Gast ohne Namen, abgeschlossen und kassiert (Beleg von heute an der Kasse WIEN-1) | Karl Ohnename-Kassiert | Wien | vor 2 Tagen; in einer vollen Woche mit Ganztagsdienst wie oben |
 | Paar im Paarraum, eine Person ohne Namen | Paula Ohnename-Paar | Wien | in 4 Tagen; ist der Paarraum in dieser Woche voll, am nächsten Samstag (sonst Montag), an dem Elif Demir und Siriporn Kaewdee dafür den ganzen Tag Dienst haben |
 | Name der Begleitung nachträglich eingetragen (im Änderungsverlauf sichtbar) | Nora Ohnename-Benannt, Begleitung Felix Nachgetragen | Wien | in 2 Tagen |
 | Kunde nur mit Vornamen | Ronja-Nurvorname | alle (Kundenstamm) | ohne Termin |
@@ -89,7 +89,7 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Kennzeichen „Leitung informieren“ | Ingo Leitungsinfo | alle | ohne Termin |
 | Kennzeichen „Nicht bei mir“ (Lena Huber) | Nils Nichtbeimir | alle | ohne Termin |
 | Rechnungen gehen an eine Firma (abweichender Rechnungsempfänger mit UID) | Rita Firmenrechnung | alle | ohne Termin |
-| Gruppe mit vier Personen, jede mit eigener Behandlung (nötigenfalls bleiben Elif Demir, Lena Huber, Malee Chaiyasit und Sophie Gruber an dem Tag länger) | Gudrun Vierergruppe | Wien | in 3 Tagen |
+| Gruppe mit vier Personen, jede mit eigener Behandlung (nötigenfalls haben Elif Demir, Lena Huber, Malee Chaiyasit, Marco Berger und Sophie Gruber an dem Tag den ganzen Tag Dienst) | Gudrun Vierergruppe | Wien | in 3 Tagen |
 | Nur Sauna, ohne Behandlung | Selma Nursauna | Wien | morgen |
 | Terminserie, jede Woche (vergangene Termine abgeschlossen) | Serena Serientermin | Wien | ab vor ein bis zwei Wochen bis zum Ende des Zeitraums |
 | Reservierung aus dem Posteingang, noch offen | Olga Reserviert-Offen | Wien | in 2 Tagen |
@@ -115,7 +115,7 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Karte mit 8 € Trinkgeld | Tina Trinkgeld | Wien | Beleg von heute |
 | Teilzahlung: Behandlung bezahlt, Produkt noch offen | Theo Teilzahlung | Wien | Rechnung offen |
 | Offene Rechnung, noch nichts bezahlt | Oskar Offenerechnung | Wien | Rechnung offen |
-| Zwei Besuche aus zwei Wochen auf einer Rechnung | Sabine Sammelrechnung | Wien | Beleg von heute |
+| Zwei Besuche auf einer Rechnung, aus zwei Wochen (reicht der Verlauf nicht, aus derselben) | Sabine Sammelrechnung | Wien | Beleg von heute |
 | Freie Zeile „Leihbademantel“ | Frida Freiezeile | Wien | Beleg von heute |
 | Position mit 10 % Umsatzsteuer | Zehra Zehnprozent | Wien | Beleg von heute |
 | Paket mit 5 Behandlungen, eine eingelöst | Pia Paket-Angebrochen | Wien | Beleg von heute |

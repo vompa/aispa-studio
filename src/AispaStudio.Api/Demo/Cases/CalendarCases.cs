@@ -21,8 +21,11 @@ internal static class CalendarCases
     /// <summary>Vier Behandlungen, die zugleich gehen: zwei Massagen, dazu je eine in der Kosmetikkabine und am Pflegeplatz.</summary>
     private static readonly string[] GroupTreatments = ["Rückenmassage Express", "Maniküre mit Lack", "Gesichtsbehandlung Klassik", "Klassische Massage"];
 
-    /// <summary>Wer für die Gruppe länger bleibt, wenn sonst nirgends vier zugleich frei sind.</summary>
-    private static readonly string[] GroupStaff = ["Elif Demir", "Lena Huber", "Malee Chaiyasit", "Sophie Gruber"];
+    /// <summary>
+    /// Wer für die Gruppe länger bleibt, wenn sonst nirgends vier zugleich frei sind. Marco Berger hat montags frei, dann sind auch die
+    /// Massageräume am Abend sicher frei.
+    /// </summary>
+    private static readonly string[] GroupStaff = ["Elif Demir", "Lena Huber", "Malee Chaiyasit", "Marco Berger", "Sophie Gruber"];
 
     public static IReadOnlyList<DemoCase> All { get; } =
     [
@@ -67,8 +70,8 @@ internal static class CalendarCases
 
         foreach (var date in context.Days(1, 2, 3, 4, 5, 6, 7))
         {
-            if (await PlaceholderGuestCases.AddFullDayShiftsAsync(context, date, GroupStaff, "Länger da: Gruppe mit vier Personen", ct)
-                && await TryBookAsync([date]) is not null)
+            if (await PlaceholderGuestCases.BookWithFullDayShiftsAsync(context, date, GroupStaff, "Länger da: Gruppe mit vier Personen",
+                () => TryBookAsync([date]), ct) is not null)
             {
                 return;
             }

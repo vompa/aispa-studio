@@ -89,8 +89,9 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
     public void Dispose() => _stop.Dispose();
 
     /// <summary>
-    /// Leer, vollständig oder abgebrochen. Vollständig heißt: das letzte Einspielen (Bestellungen im Lager) ist angelegt;
-    /// ein Standort ohne Bestellung stammt aus einem abgebrochenen Einspielen und wird nie stillschweigend übersprungen.
+    /// Leer, vollständig oder abgebrochen. Vollständig heißt: der letzte Schritt (Bestellungen im Lager) ist angelegt;
+    /// ein Standort ohne diese Bestellungen stammt aus einem abgebrochenen Einspielen und wird nie stillschweigend übersprungen.
+    /// Die Bestellungen der Beispiel-Fälle entstehen früher und zählen nicht.
     /// </summary>
     internal static async Task<DemoDataStatus> InspectAsync(IServiceProvider root, CancellationToken ct)
     {
@@ -101,7 +102,9 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
             return DemoDataStatus.Empty;
         }
 
-        return await db.PurchaseOrders.IgnoreQueryFilters().AnyAsync(ct) ? DemoDataStatus.Complete : DemoDataStatus.Incomplete;
+        return await db.PurchaseOrders.IgnoreQueryFilters().AnyAsync(o => o.Note == null || !o.Note.StartsWith(DemoCaseContext.NotePrefix), ct)
+            ? DemoDataStatus.Complete
+            : DemoDataStatus.Incomplete;
     }
 
     private async Task RunAsync(CancellationToken ct)
@@ -170,6 +173,10 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
         CasesAdded(logger, casesElapsed.TotalSeconds);
         // Erst jetzt bekommt die Queue Arbeit: sie bucht und stellt Belege aus und soll weder den Fällen Zeiten wegnehmen noch sich zwischen ihre Belege schieben.
         using (timings.Measure("12 Online-Gutscheine und Posteingang")) { await DemoExtras.QueueAsync(root, tenantId, voucherOrders, now, ct); }
+        await using (var scope = Open(root, tenantId))
+        {
+            using (timings.Measure("13 Bestellungen")) { await DemoStock.AddOrdersAsync(scope.ServiceProvider.GetRequiredService<AispaDbContext>(), now, ct); }
+        }
 
         timings.Log(logger);
         return tenantId;

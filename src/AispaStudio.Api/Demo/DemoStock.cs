@@ -242,7 +242,6 @@ internal static class DemoStock
         }
 
         await BookUsageAsync(db, now, ct);
-        await AddOrdersAsync(db, locations, items, now, ct);
     }
 
     /// <summary>Was nach dem Verbrauch des Verlaufs im Hauptlager bleibt; das Aromaöl in Graz ist bewusst knapp.</summary>
@@ -270,10 +269,13 @@ internal static class DemoStock
     /// <summary>
     /// Bestellungen in Wien: eine vor zehn Tagen bestellte und drei Tage später gelieferte beim Großhandel, eine gestern bestellte und
     /// noch offene bei den Verkaufsprodukten. Graz behält seinen Bestellvorschlag.
+    /// Der allerletzte Schritt des Einspielens, denn an diesen Bestellungen erkennt <see cref="DemoSeeder.InspectAsync"/> ein vollständiges.
     /// </summary>
-    internal static async Task AddOrdersAsync(AispaDbContext db, Dictionary<Guid, string> locations, List<StockItem> items, DateTimeOffset now,
-        CancellationToken ct)
+    internal static async Task AddOrdersAsync(AispaDbContext db, DateTimeOffset now, CancellationToken ct)
     {
+        var locations = await db.Locations.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name, ct);
+        // Ohne die Artikel der Beispiel-Fälle.
+        var items = await db.StockItems.AsNoTracking().Where(i => !i.Name.StartsWith("Beispiel: ")).ToListAsync(ct);
         var vienna = locations.Where(l => l.Value.StartsWith("Wien", StringComparison.Ordinal)).OrderBy(l => l.Value, StringComparer.Ordinal)
             .Select(l => l.Key).First();
         var clock = new DemoClock(now.AddDays(-10));

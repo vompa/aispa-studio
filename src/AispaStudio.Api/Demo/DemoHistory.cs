@@ -109,6 +109,7 @@ internal static partial class DemoHistory
 
         /// <summary>Gutscheine der Beispiel-Fälle mit festem Ablaufdatum, die der erste Öffnungstag in Wien noch verkauft.</summary>
         public List<DatedVoucher> DatedVouchers { get; } = [];
+        public required ILogger Logger { get; init; }
         public Dictionary<Guid, Till> Tills { get; } = [];
         public int Receipts { get; set; }
 
@@ -169,6 +170,7 @@ internal static partial class DemoHistory
             run = new Run(new Random(1810), clock, now, customers, articles, timings,
                 scope.ServiceProvider.GetRequiredService<IOptions<OnlineBookingOptions>>().Value.PrivacyNoticeVersion)
             {
+                Logger = logger,
                 Promotions = await db.Promotions.AsNoTracking().Include(p => p.Locations).Include(p => p.Treatments).AsSplitQuery()
                     .OrderBy(p => p.ValidUntil).ThenBy(p => p.Name).ToListAsync(ct),
             };
@@ -226,6 +228,11 @@ internal static partial class DemoHistory
                 var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
                 Progress(logger, date, appointments, run.Receipts, seconds);
             }
+        }
+
+        foreach (var voucher in run.DatedVouchers)
+        {
+            DemoCases.Skipped(logger, voucher.Name, new InvalidOperationException("Der Verlauf hat keinen Öffnungstag in Wien vor der Einspielzeit."));
         }
 
         using (timings.Measure("7d Abschluss (Schreiben)")) { await backend.CompleteAsync(ct); }
@@ -683,14 +690,21 @@ internal static partial class DemoHistory
 
         if (vienna && run.DatedVouchers.Count > 0)
         {
-            List<DatedVoucher> dated = [.. run.DatedVouchers];
-            run.DatedVouchers.Clear();
             events.Add((opens.AddMinutes(1), async () =>
             {
-                foreach (var voucher in dated)
+                foreach (var voucher in run.DatedVouchers)
                 {
-                    await voucher.SellAsync(pos, till.Id, user, ct);
+                    try
+                    {
+                        await voucher.SellAsync(pos, till.Id, user, date, ct);
+                    }
+                    catch (Exception ex) when (!ct.IsCancellationRequested)
+                    {
+                        DemoCases.Skipped(run.Logger, voucher.Name, ex);
+                    }
                 }
+
+                run.DatedVouchers.Clear();
             }
             ));
         }
@@ -799,7 +813,8 @@ internal static partial class DemoHistory
         }
 
         // Etwa jeder sechzigste Beleg wird gleich wieder storniert, weil die Zahlungsart falsch erfasst war, und neu bezahlt.
-        if (used is null && receipt.Payments is [{ Method: PaymentMethod.Card }] && run.Chance(1.0 / 60))
+        // Storno und neue Zahlung brauchen drei Minuten; die Uhr darf dabei nicht über die Einspielzeit laufen (der Zufall wird trotzdem gezogen).
+        if (used is null && receipt.Payments is [{ Method: PaymentMethod.Card }] && run.Chance(1.0 / 60) && run.Clock.Now.AddMinutes(3) <= run.Now)
         {
             run.Clock.Now = run.Clock.Now.AddMinutes(2);
             if ((await pos.VoidAsync(receipt.Id, "Falsche Zahlungsart erfasst, Gast hat bar bezahlt", user, supervisor: true, ct)).Value is not null)

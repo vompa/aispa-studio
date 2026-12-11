@@ -34,5 +34,5 @@ internal static partial class DemoCases
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Beispiel-Fall „{Case}“ übersprungen.")]
-    private static partial void Skipped(ILogger logger, string @case, Exception exception);
+    internal static partial void Skipped(ILogger logger, string @case, Exception exception);
 }

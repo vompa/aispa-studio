@@ -58,7 +58,6 @@ internal static class DemoStockBulk
 
         BookUsage(data, ledger, now);
         await WriteAsync(db, tenantId, ledger.Movements, ct);
-        await DemoStock.AddOrdersAsync(db, data.Locations, [.. data.Items.Values.AsEnumerable()], now, ct);
     }
 
     private sealed record Data(

@@ -150,13 +150,16 @@ public sealed class DemoBulkTests(ApiFixture fixture)
             Stamp(a.BlockedUntil), a.Status, Num(a.Price), a.Note, a.CancelReason, a.Source, Stamp(a.CreatedAt), Stamp(a.UpdatedAt));
         var appointmentKeys = appointments.ToDictionary(a => a.Id, Appointment);
 
-        var bills = await db.Bills.AsNoTracking().Include(b => b.Lines).Where(b => b.CreatedAt < now).AsSplitQuery().ToListAsync(Ct);
-        var receipts = await db.Receipts.AsNoTracking().Include(r => r.Lines).Include(r => r.Payments).Where(r => r.IssuedAt < now).AsSplitQuery().ToListAsync(Ct);
-        var vouchers = await db.Vouchers.AsNoTracking().Where(v => v.CreatedAt < now).ToListAsync(Ct);
+        var bills = await db.Bills.AsNoTracking().Include(b => b.Lines).Where(b => b.CreatedAt <= now).AsSplitQuery().ToListAsync(Ct);
+        var receipts = await db.Receipts.AsNoTracking().Include(r => r.Lines).Include(r => r.Payments).Where(r => r.IssuedAt <= now).AsSplitQuery().ToListAsync(Ct);
+        var vouchers = await db.Vouchers.AsNoTracking().Where(v => v.CreatedAt <= now).ToListAsync(Ct);
         var voucherKeys = vouchers.ToDictionary(v => v.Id, v => string.Join('|', v.Kind, Num(v.InitialValue), treatments.GetValueOrDefault(v.TreatmentId ?? Guid.Empty), v.Units,
             v.ValidUntil, Stamp(v.CreatedAt)));
         var receiptKeys = receipts.ToDictionary(r => r.Id, r => $"{registers[r.RegisterId].Code}#{r.Number}");
         var billKeys = bills.ToDictionary(b => b.Id, b => $"{registers[b.RegisterId].Code}|{(b.CustomerId is { } c ? customers[c] : "")}|{Stamp(b.CreatedAt)}|{b.Lines.Count}");
+        // Anzahlungen über ihren Termin vergleichen; der zufällige Gutscheincode steht auch im Text einer Einlösung.
+        var deposits = await db.AppointmentDeposits.AsNoTracking().ToDictionaryAsync(d => d.Id, d => appointmentKeys[d.AppointmentId], Ct);
+        string WithoutCode(string text) => vouchers.Aggregate(text, (line, v) => line.Replace(v.Code, "Code", StringComparison.Ordinal));
 
         var result = new Dictionary<string, List<string>>
         {
@@ -166,29 +169,29 @@ public sealed class DemoBulkTests(ApiFixture fixture)
                 .Select(g => string.Join(" + ", g.Select(a => appointmentKeys[a.Id]).Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal)],
             ["ResourceBookings"] = [.. (await db.ResourceBookings.AsNoTracking().ToListAsync(Ct)).Where(b => b.AppointmentId is null || appointmentKeys.ContainsKey(b.AppointmentId.Value)).Select(b => string.Join('|', b.Kind, resources[b.ResourceId], b.Slot,
                 Stamp(b.From), Stamp(b.Until), b.AppointmentId is { } a ? appointmentKeys[a] : b.Reason)).Order(StringComparer.Ordinal)],
-            ["OnlineBookings"] = [.. (await online.OnlineBookings.AsNoTracking().Where(o => o.CreatedAt < now).ToListAsync(Ct)).Where(o => appointmentKeys.ContainsKey(o.AppointmentId)).Select(o => string.Join('|', appointmentKeys[o.AppointmentId], Stamp(o.CreatedAt),
+            ["OnlineBookings"] = [.. (await online.OnlineBookings.AsNoTracking().Where(o => o.CreatedAt <= now).ToListAsync(Ct)).Where(o => appointmentKeys.ContainsKey(o.AppointmentId)).Select(o => string.Join('|', appointmentKeys[o.AppointmentId], Stamp(o.CreatedAt),
                 Stamp(o.PrivacyAcceptedAt), o.PrivacyNoticeVersion, o.Language, o.CustomerAccountId)).Order(StringComparer.Ordinal)],
             ["AppointmentFollowUps"] = [.. (await db.AppointmentFollowUps.AsNoTracking().ToListAsync(Ct)).Where(f => appointmentKeys.ContainsKey(f.AppointmentId)).Select(f => string.Join('|', appointmentKeys[f.AppointmentId], f.Note,
                 Stamp(f.UpdatedAt), User(f.UserId))).Order(StringComparer.Ordinal)],
             ["Bills"] = [.. bills.Select(b => string.Join('|', billKeys[b.Id], b.Status, string.Join(';', b.Lines.OrderBy(l => l.Position).Select(l =>
                 string.Join(',', l.Position, l.Kind, l.Description, l.Quantity, Num(l.UnitPrice), Num(l.Discount), l.DiscountNote, Num(l.Amount), Num(l.PaidAmount),
                     l.TaxCategory, Num(l.TaxPercent), l.RevenueAccountId, l.AppointmentId is { } a ? appointmentKeys[a] : "", l.TreatmentId is { } t ? treatments[t] : "",
-                    l.ArticleId is { } article ? articles[article] : "", l.VoucherKind, l.VoucherUnits, l.VoucherValidUntil))))).Order(StringComparer.Ordinal)],
+                    l.ArticleId is { } article ? articles[article] : "", l.VoucherKind, l.VoucherUnits, l.VoucherValidUntil))))).Select(WithoutCode).Order(StringComparer.Ordinal)],
             ["Receipts"] = [.. receipts.Select(r => string.Join('|', receiptKeys[r.Id], r.Kind, Stamp(r.IssuedAt), r.BillId is { } b ? billKeys[b] : "",
                 r.CustomerId is { } c ? customers[c] : "", Num(r.Total), Num(r.Change), r.VoidsReceiptId is { } v ? receiptKeys[v] : "", r.VoidReason, User(r.CreatedByUserId),
                 r.SignatureDeviceFailed, r.FiscalCode is null, string.Join(';', r.Lines.OrderBy(l => l.Position).Select(l => string.Join(',', l.Position, l.Description,
                     l.Quantity, Num(l.Amount), Num(l.Discount), l.DiscountNote, l.TaxCategory, Num(l.TaxPercent), l.RevenueAccountId, l.AppointmentId is { } a ? appointmentKeys[a] : "",
-                    l.VoucherId is { } vo ? voucherKeys[vo] : "", l.DepositId))),
+                    l.VoucherId is { } vo ? voucherKeys[vo] : "", l.DepositId is { } d ? deposits[d] : ""))),
                 string.Join(';', r.Payments.OrderBy(p => p.Method).ThenBy(p => p.Amount).Select(p => string.Join(',', p.Method, Num(p.Amount), p.Reference,
-                    p.VoucherId is { } vp ? voucherKeys[vp] : ""))))).Order(StringComparer.Ordinal)],
+                    p.VoucherId is { } vp ? voucherKeys[vp] : ""))))).Select(WithoutCode).Order(StringComparer.Ordinal)],
             ["Vouchers"] = [.. vouchers.Select(v => string.Join('|', voucherKeys[v.Id], Num(v.Balance), v.Status, v.UnitsLeft, receiptKeys[v.SoldOnReceiptId])).Order(StringComparer.Ordinal)],
-            ["CashMovements"] = [.. (await db.CashMovements.AsNoTracking().Where(m => m.At < now).ToListAsync(Ct)).Select(m => string.Join('|', registers[m.RegisterId].Code, m.Kind, Num(m.Amount),
+            ["CashMovements"] = [.. (await db.CashMovements.AsNoTracking().Where(m => m.At <= now).ToListAsync(Ct)).Select(m => string.Join('|', registers[m.RegisterId].Code, m.Kind, Num(m.Amount),
                 m.Reason, Stamp(m.At), User(m.UserId))).Order(StringComparer.Ordinal)],
-            ["DayClosings"] = [.. (await db.DayClosings.AsNoTracking().Where(d => d.Until < now).ToListAsync(Ct)).Select(d => string.Join('|', registers[d.RegisterId].Code, Stamp(d.From), Stamp(d.Until),
+            ["DayClosings"] = [.. (await db.DayClosings.AsNoTracking().Where(d => d.Until <= now).ToListAsync(Ct)).Select(d => string.Join('|', registers[d.RegisterId].Code, Stamp(d.From), Stamp(d.Until),
                 Num(d.CountedCash), User(d.UserId), WithoutId(d.Report))).Order(StringComparer.Ordinal)],
             ["CashRegisters"] = [.. registers.Values.Select(r => string.Join('|', r.Code, r.IsActive, r.SignatureDeviceFailedSince, r.SiteId is not null))
                 .Order(StringComparer.Ordinal)],
-            ["StockMovements"] = [.. (await db.StockMovements.AsNoTracking().Where(m => m.At < now).ToListAsync(Ct)).Select(m => string.Join('|', locations[m.LocationId], m.ItemId, m.Kind,
+            ["StockMovements"] = [.. (await db.StockMovements.AsNoTracking().Where(m => m.At <= now).ToListAsync(Ct)).Select(m => string.Join('|', locations[m.LocationId], m.ItemId, m.Kind,
                 Num(m.Quantity), Num(m.UnitCost), Stamp(m.At), m.Reason, m.Batch, m.ExpiresOn, m.AppointmentId is { } a ? appointmentKeys[a] : "",
                 m.ReceiptId is { } r ? receiptKeys[r] : "", places[m.StoragePlaceId], m.TargetStoragePlaceId is { } t ? places[t] : "")).Order(StringComparer.Ordinal)],
         };

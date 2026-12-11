@@ -399,15 +399,20 @@ internal static class CashDeskCases
     }
 
     /// <summary>
-    /// Zwei Besuche mit derselben Behandlung in verschiedenen Kalenderwochen: in den Beispieldaten hat kein Gast zwei Termine in einer Woche.
+    /// Zwei Besuche mit derselben Behandlung, wenn möglich in verschiedenen Kalenderwochen. Reicht der Verlauf dafür nicht (eine Woche, eingespielt
+    /// am Sonntag oder Montagfrüh), liegen beide in derselben.
     /// </summary>
     private static async Task<IReadOnlyList<AppointmentDto>> DoubleVisitAsync(DemoCaseContext context, Guid customerId, CancellationToken ct)
     {
         var first = await VisitAsync(context, customerId, ct);
         int Week(DateOnly date) => ISOWeek.GetWeekOfYear(date.ToDateTime(TimeOnly.MinValue));
         var taken = Week(LocalTime.LocalDate(first.Start, context.Zone));
-        var days = context.Days([.. Enumerable.Range(1, EarlierDays).Select(i => -i), 0]).Where(d => Week(d) != taken);
-        var second = await context.BookAsync(customerId, days, [await TreatmentOfAsync(context, first.Id, ct)], slot => slot.End < context.Now, ct);
+        var days = context.Days([.. Enumerable.Range(1, EarlierDays).Select(i => -i), 0]).ToList();
+        List<Guid> treatment = [await TreatmentOfAsync(context, first.Id, ct)];
+        bool Fits(AvailableSlot slot) => slot.End < context.Now && (slot.End <= first.Start || slot.Start >= first.End);
+        var second = await context.TryBookOpenAsync(customerId, days.Where(d => Week(d) != taken), treatment, Fits, null, ct)
+            ?? await context.BookOpenAsync(customerId, days, treatment, Fits, null, ct);
+        await context.SettleAsync([second], ct);
         return [first, second];
     }
 

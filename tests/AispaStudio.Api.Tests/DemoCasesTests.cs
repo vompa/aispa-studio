@@ -96,6 +96,9 @@ public sealed class DemoCasesTests(ApiFixture fixture)
     [InlineData("spät abends", "2026-10-22T21:30:00Z", 2)]
     [InlineData("Monatserster", "2026-12-01T06:00:00Z", 2)]
     [InlineData("eine Woche Verlauf", "2026-10-22T10:00:00Z", 1)]
+    [InlineData("eine Woche, Sonntag", "2026-10-18T10:00:00Z", 1)]
+    [InlineData("eine Woche, Montag früh", "2026-10-19T05:00:00Z", 1)]
+    [InlineData("eine Woche, Freitag vor der Öffnung", "2026-12-11T02:00:00Z", 1)]
     public async Task Kein_Beispiel_Fall_wird_uebersprungen(string situation, string at, int weeksBack)
     {
         var now = DateTimeOffset.Parse(at, CultureInfo.InvariantCulture);

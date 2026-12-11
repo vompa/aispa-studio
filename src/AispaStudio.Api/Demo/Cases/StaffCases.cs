@@ -150,18 +150,16 @@ internal static class StaffCases
         return employee.Id;
     }
 
-    /// <summary>Dienst von Öffnung bis Schließung; <c>false</c> an Tagen, an denen das Spa zu hat.</summary>
+    /// <summary>Dienst von Öffnung bis Schließung mit Pause; <c>false</c> an Tagen, an denen das Spa zu hat.</summary>
     private static async Task<bool> AddShiftAsync(DemoCaseContext context, Guid employeeId, DateOnly date, CancellationToken ct)
     {
-        var hours = await context.Db.Locations.AsNoTracking().Where(l => l.Id == context.Location.Id).SelectMany(l => l.OpeningHours)
-            .Where(h => h.Day == date.DayOfWeek).ToListAsync(ct);
-        if (hours.Count == 0)
+        if (await PlaceholderGuestCases.FullDayAsync(context, employeeId, date, ct) is not { } parts)
         {
             return false;
         }
 
-        var shift = new RosterEntry(RosterKind.Work, context.Location.Id, hours.Min(h => h.Opens), hours.Max(h => h.Closes));
-        await PublishAsync(context, employeeId, date, [shift], null, ct);
+        await PublishAsync(context, employeeId, date,
+            [.. parts.Select(p => new RosterEntry(RosterKind.Work, context.Location.Id, p.Start, p.End))], null, ct);
         return true;
     }
 

@@ -1,4 +1,5 @@
 using AispaStudio.Api.Roster;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,12 @@ internal static class PlaceholderGuestCases
     private const int AreaMinutes = 60;
     private static readonly TimeOnly Afternoon = new(13, 0);
     private static readonly string[] BodyTherapists = ["Elif Demir", "Siriporn Kaewdee"];
+
+    /// <summary>Beginnen in Wien erst am späten Vormittag oder haben montags bzw. samstags frei: vorher sind Räume frei.</summary>
+    private static readonly string[] LateStarters = ["Malee Chaiyasit", "Marco Berger"];
+
+    // Beginn der einstündigen Pause im Ganztagsdienst, in der Reihenfolge der Vorliebe.
+    private static readonly int[] BreakHours = [13, 14, 12, 15, 16, 11, 17, 10];
 
     // Zuerst gängige Behandlungen, dann der Rest nach Name, falls an keinem Tag eine davon für zwei passt.
     private static readonly string[] Preferred = ["Klassische Massage", "Rückenmassage Express", "Gesichtsbehandlung Klassik"];
@@ -28,7 +35,7 @@ internal static class PlaceholderGuestCases
     {
         var booker = await context.NewCustomerAsync("Olivia", "Ohnename-Heute", "Gruppe heute mit einem Gast ohne Namen", ct);
         // Eine Zeit, die noch kommt; spät am Tag die letzte vergangene.
-        await context.BookGroupAsync(context.Days(0, 1, 2, 3), await TreatmentsAsync(context, ct), t => (TwoGuests(booker.Id, t), []),
+        await BookTwoGuestsAsync(context, booker.Id, [0, 1, 2, 3],
             slots => slots.OrderBy(s => s.Start <= context.Now).ThenBy(s => s.Start > context.Now ? s.Start - context.Now : context.Now - s.Start), ct);
     }
 
@@ -44,9 +51,37 @@ internal static class PlaceholderGuestCases
     private static async Task PaidAsync(DemoCaseContext context, CancellationToken ct)
     {
         var booker = await context.NewCustomerAsync("Karl", "Ohnename-Kassiert", "Gast ohne Namen, abgeschlossen und kassiert", ct);
-        var booked = await context.BookGroupAsync(context.Days(-2, -3, -4, -5, -6, -1), await TreatmentsAsync(context, ct),
-            t => (TwoGuests(booker.Id, t), []), slots => AfternoonFirst(context, slots.Where(s => s.End < context.Now)), ct);
+        var booked = await BookTwoGuestsAsync(context, booker.Id, [-2, -3, -4, -5, -6, -1],
+            slots => AfternoonFirst(context, slots.Where(s => s.End < context.Now)), ct);
         await context.CheckoutAsync(booker.Id, [.. booked.Appointments.Select(a => a.Id)], ct);
+    }
+
+    /// <summary>
+    /// Die buchende Person und ein Gast ohne Namen an einem der Tage. In vollen Wochen sind nirgends zwei Personen zugleich frei; dann machen
+    /// zwei, die sonst später kommen, an einem dieser Tage den ganzen Tag Dienst.
+    /// </summary>
+    private static async Task<GroupBookingResult> BookTwoGuestsAsync(DemoCaseContext context, Guid booker, int[] offsets,
+        Func<IEnumerable<GroupSlot>, IEnumerable<GroupSlot>> prefer, CancellationToken ct)
+    {
+        var treatments = await TreatmentsAsync(context, ct);
+        Task<GroupBookingResult?> TryBookAsync(IEnumerable<DateOnly> days) =>
+            context.TryBookGroupAsync(days, treatments, t => (TwoGuests(booker, t), []), prefer, ct);
+
+        if (await TryBookAsync(context.Days(offsets)) is { } booked)
+        {
+            return booked;
+        }
+
+        foreach (var date in context.Days(offsets))
+        {
+            if (await BookWithFullDayShiftsAsync(context, date, LateStarters, "Länger da: Paar mit einem Gast ohne Namen",
+                () => TryBookAsync([date]), ct) is { } extra)
+            {
+                return extra;
+            }
+        }
+
+        throw new InvalidOperationException("Keine freie Zeit für die gemeinsame Buchung.");
     }
 
     private static async Task PairAsync(DemoCaseContext context, CancellationToken ct)
@@ -66,14 +101,14 @@ internal static class PlaceholderGuestCases
         }
 
         // In den Paarraum passen nur Körperbehandlungen, und die zwei Personen dafür sind in einer Woche oft schon voll belegt. Dann machen
-        // beide die ganze Öffnungszeit Dienst, an einem Tag, an dem eine von ihnen sonst frei hat und deshalb noch nichts gebucht ist:
+        // beide den ganzen Tag Dienst, an einem Tag, an dem eine von ihnen sonst frei hat und deshalb noch nichts gebucht ist:
         // samstags (Elif Demir), sonst montags (Siriporn Kaewdee).
         var spare = context.Days(1, 2, 3, 4, 5, 6, 7).Where(d => d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Monday)
             .OrderBy(d => d.DayOfWeek != DayOfWeek.Saturday);
         foreach (var date in spare)
         {
-            if (await AddFullDayShiftsAsync(context, date, BodyTherapists, "Ganzer Tag: Paar in der Ritual-Suite", ct)
-                && await TryBookAsync([date]) is not null)
+            if (await BookWithFullDayShiftsAsync(context, date, BodyTherapists, "Ganzer Tag: Paar in der Ritual-Suite",
+                () => TryBookAsync([date]), ct) is not null)
             {
                 return;
             }
@@ -83,39 +118,75 @@ internal static class PlaceholderGuestCases
     }
 
     /// <summary>
-    /// Dienst der genannten Personen von Öffnung bis Schließung; <c>false</c>, wenn das Spa an dem Tag zu hat oder für eine
-    /// von ihnen schon etwas im Dienstplan steht.
+    /// Gibt den genannten Personen an dem Tag einen Ganztagsdienst und bucht; wer für den Tag schon im Dienstplan steht, behält seinen Eintrag.
+    /// Gelingt die Buchung nicht, werden die neuen Dienste wieder entfernt. <c>null</c> auch, wenn das Spa an dem Tag zu hat.
     /// </summary>
-    internal static async Task<bool> AddFullDayShiftsAsync(DemoCaseContext context, DateOnly date, string[] names, string note, CancellationToken ct)
+    internal static async Task<GroupBookingResult?> BookWithFullDayShiftsAsync(DemoCaseContext context, DateOnly date, string[] names, string note,
+        Func<Task<GroupBookingResult?>> bookAsync, CancellationToken ct)
+    {
+        var employees = await context.Db.Employees.AsNoTracking().Where(e => names.Contains(e.DisplayName))
+            .OrderBy(e => e.DisplayName).Select(e => e.Id).ToListAsync(ct);
+        var planned = await context.Db.RosterDays.Where(d => d.Date == date && employees.Contains(d.EmployeeId)).Select(d => d.EmployeeId)
+            .ToListAsync(ct);
+        var shifts = new List<RosterDay>();
+        foreach (var id in employees.Except(planned))
+        {
+            if (await FullDayAsync(context, id, date, ct) is not { } parts)
+            {
+                return null;
+            }
+
+            shifts.Add(new RosterDay
+            {
+                EmployeeId = id,
+                Date = date,
+                Note = note,
+                Entries = [.. parts.Select(p => new RosterDayEntry { Kind = RosterKind.Work, LocationId = context.Location.Id, Start = p.Start, End = p.End })],
+                UpdatedAt = context.Now,
+            });
+        }
+
+        context.Db.RosterDays.AddRange(shifts);
+        await context.Db.SaveChangesAsync(ct);
+        if (await bookAsync() is { } booked)
+        {
+            return booked;
+        }
+
+        context.Db.ChangeTracker.Clear();
+        context.Db.RosterDays.RemoveRange(shifts);
+        await context.Db.SaveChangesAsync(ct);
+        return null;
+    }
+
+    /// <summary>
+    /// Von Öffnung bis Schließung mit einer Stunde Pause (in Wien 10 Stunden Arbeitszeit, mehr ist nicht erlaubt), in der die Person keinen
+    /// Termin hat. <c>null</c>, wenn das Spa an dem Tag zu hat.
+    /// </summary>
+    internal static async Task<(TimeOnly Start, TimeOnly End)[]?> FullDayAsync(DemoCaseContext context, Guid employeeId, DateOnly date,
+        CancellationToken ct)
     {
         var hours = await context.Db.Locations.AsNoTracking().Where(l => l.Id == context.Location.Id).SelectMany(l => l.OpeningHours)
             .Where(h => h.Day == date.DayOfWeek).ToListAsync(ct);
-        var employees = await context.Db.Employees.AsNoTracking().Where(e => names.Contains(e.DisplayName))
-            .OrderBy(e => e.DisplayName).Select(e => e.Id).ToListAsync(ct);
-        if (hours.Count == 0 || await context.Db.RosterDays.AnyAsync(d => d.Date == date && employees.Contains(d.EmployeeId), ct))
+        if (hours.Count == 0)
         {
-            return false;
+            return null;
         }
 
-        context.Db.RosterDays.AddRange(employees.Select(id => new RosterDay
+        var from = LocalTime.ToUtc(date, TimeOnly.MinValue, context.Zone);
+        var until = from.AddDays(1);
+        var busy = await context.Db.Appointments.AsNoTracking()
+            .Where(a => a.EmployeeId == employeeId && a.Status != AppointmentStatus.Cancelled && a.BlockedFrom < until && a.BlockedUntil > from)
+            .Select(a => new { a.BlockedFrom, a.BlockedUntil }).ToListAsync(ct);
+        bool Free(int hour)
         {
-            EmployeeId = id,
-            Date = date,
-            Note = note,
-            Entries =
-            [
-                new RosterDayEntry
-                {
-                    Kind = RosterKind.Work,
-                    LocationId = context.Location.Id,
-                    Start = hours.Min(h => h.Opens),
-                    End = hours.Max(h => h.Closes),
-                },
-            ],
-            UpdatedAt = context.Now,
-        }));
-        await context.Db.SaveChangesAsync(ct);
-        return true;
+            var start = LocalTime.ToUtc(date, new TimeOnly(hour, 0), context.Zone);
+            return !busy.Any(b => b.BlockedFrom < start.AddHours(1) && b.BlockedUntil > start);
+        }
+
+        // Ist keine Stunde frei, bleibt es bei der ersten Wahl.
+        var pause = new TimeOnly(BreakHours.Where(Free).DefaultIfEmpty(BreakHours[0]).First(), 0);
+        return [(hours.Min(h => h.Opens), pause), (pause.AddHours(1), hours.Max(h => h.Closes))];
     }
 
     private static async Task NamedLaterAsync(DemoCaseContext context, CancellationToken ct)
