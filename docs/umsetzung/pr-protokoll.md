@@ -10835,3 +10835,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Release-Build ohne Warnungen, Formatprüfung, Prüfung auf Sicherheitslücken, Web-Kette. Voller Testlauf (7733, davon 27 rot), danach die betroffenen Klassen: API 235 und 47, Windows-App 186, alle grün; Web-Tests grün. Der neue Test zur Stundengrenze war vorher rot. Das Docker-Abbild baut, die App läuft damit.
 - **Nicht geprüft:** zweiter voller Testlauf nach den Korrekturen; CI; Live-Tests; ein kalter Diff-Review.
 - **Beim Schreiben festgestellt:** 15 API-Tests brachen im vollen Lauf mit abgebrochener Verbindung ab und liefen allein grün. Vermutlich Last, weil gleichzeitig die Windows-App-Tests und der Handtest-Stand liefen.
+
+## Beispieldaten mit Sonderfällen (Aufgabe T-293, 11.12.2026)
+
+- **Auftrag:** der Auftraggeber: „Die Testdaten auch anschauen ob die noch dem Schema entsprechen auch Kunden ohne Namen in den Test einbauen, alle Fälle die bei Buchungen, Verrechnung, Lager usw. auftreten können.“
+- **Was:** Neuer Schritt am Ende des Einspielens (`Demo/Cases`) mit Fällen zu Gast ohne Namen, Kunden, Kalender, Personal, Kassa, Lager, Einkauf und Online-Zahlungen; die Liste steht in [testdaten.md](../testdaten.md). Die Windows-App schaltet im Beispiel-Spa die Testzahlung und das Online-Modul ein.
+- **Detailentscheidungen:**
+  - Ein Fall, der sich nicht anlegen lässt, wird protokolliert und übersprungen; das Beispiel-Spa entsteht trotzdem. Streng sind nur die Tests.
+  - Das Merkmal „vollständig eingespielt“ (die Lagerbestellungen des Verlaufs) entsteht jetzt als letzter Schritt.
+  - Das Online-Modul bleibt aus, solange der PC im Netz freigegeben ist (Entscheidung des Auftraggebers).
+- **Geprüft:** je Paket gezielte Testklassen; kalter Diff-Review der ersten Pakete, acht Befunde behoben.
+- **Nicht geprüft:** volle Testsuite; die Fälle in der laufenden Windows-App; Handbuchbilder.
+- **Beim Schreiben festgestellt:** Nach der Rückgabe einer Anzahlung bleibt deren Rechnung offen. Eine Umbuchung zwischen Standorten übernimmt Charge und Ablaufdatum nicht. Die Personen werden ohne Sortierung geladen, bei Gleichstand hängt die Wahl der Datenbankreihenfolge ab. Die Testkonto-Auswahl zeigt auch abgelaufene Konten. Ein „nicht erschienen mit Ausfallgebühr“ für den Gast ohne Namen fehlt, weil nicht zu jeder Einspielzeit ein freier Termin da war.

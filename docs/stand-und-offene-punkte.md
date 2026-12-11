@@ -1,5 +1,7 @@
 # Stand und offene Punkte
 
+Nachtrag 11.12.2026: Die Beispieldaten enthalten Sonderfälle zu Kunden, Kalender, Personal, Kassa, Lager und Online-Zahlungen, darunter den Gast ohne Namen ([testdaten.md](testdaten.md), T-293). Beim Anlegen aufgefallen und noch zu prüfen: Nach der Rückgabe einer Anzahlung bleibt deren Rechnung offen; eine Umbuchung zwischen Standorten übernimmt Charge und Ablaufdatum nicht.
+
 Nachtrag 11.12.2026: Die Anwendung läuft auf .NET 11 mit aktuellen Paketen (ADR 0118, T-201). Offen: zweiter voller Testlauf, CI, Live-Tests.
 
 Nachtrag 05.12.2026: Offene Punkte, offene Pull Requests und die Entscheidungen des Auftraggebers sind nachgezogen.

@@ -165,7 +165,7 @@ Jeder Fall hat ein eigenes Material ohne Lieferant, am Standort Wien. Die Bestel
 
 ### Online und Treatwell
 
-Diese Fälle entstehen nur, wenn die Testzahlung eingeschaltet ist (`OnlineVouchers:PaymentProvider` = `Test`: in der Entwicklung und im Beispiel-Spa der Windows-App, nie im echten Betrieb). Sonst fehlen alle zusammen, und das Protokoll nennt das in einer Zeile. Sie laufen nach allen anderen Fällen; ihre Belege entstehen an der Kasse des Standorts mit der Uhr des Rechners. Die Käufer der Online-Gutscheine und Paula Treatwell-Bezahlt haben eine erfundene Mailadresse.
+Diese Fälle entstehen nur, wenn die Testzahlung eingeschaltet ist (`OnlineVouchers:PaymentProvider` = `Test`: in der Entwicklung und im Beispiel-Spa der Windows-App, nie im echten Betrieb). Sonst fehlen alle zusammen, und das Protokoll nennt das in einer Zeile. Sie laufen nach allen anderen Fällen; ihre Belege entstehen an der Kasse des Standorts mit der Uhr des Rechners. Die Käufer der Online-Gutscheine und Paula Treatwell-Bezahlt haben eine erfundene Mailadresse. Die Windows-App schaltet im Beispiel-Spa dazu das Online-Modul ein, damit man die Fälle sieht. Ist der PC im Netz freigegeben, bleibt es aus, sonst könnten andere Geräte dort ohne Anmeldung buchen. Der Posteingang bleibt in der Windows-App ausgeblendet (eigenes Modul): Treatwell- und Reservierungsanfragen sieht man nur in der Entwicklung und im Server-Betrieb.
 
 | Fall | Suchbegriff (Kundenname) | Standort | Tag |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ Diese Fälle entstehen nur, wenn die Testzahlung eingeschaltet ist (`OnlineVouch
 | Nicht erschienen, Ausfallgebühr eingezogen | Armin Ausfallgebühr | Salzburg | Termin in den letzten Tagen |
 | Gutschein online bestellt, Zahlung offen | Otto Onlinegutschein-Offen | Wien | Bestellung von heute |
 | Gutscheinbestellung abgebrochen | Agnes Onlinegutschein-Abgebrochen | Wien | Bestellung von heute |
-| Gutschein bezahlt, aber nicht ausgestellt. Bleibt so, weil die Nachholung nur zwei Tage zurückreicht; der Betriebsstatus der Warteschlange meldet ihn dauerhaft | Hubert Onlinegutschein-Hängt | Wien | bezahlt vor 3 Tagen |
+| Gutschein bezahlt, aber nicht ausgestellt. Bleibt so, weil die Nachholung nur zwei Tage zurückreicht; der Betriebsstatus der Warteschlange meldet ihn dauerhaft. Bekannt offen: in der App lässt er sich nicht abschließen | Hubert Onlinegutschein-Hängt | Wien | bezahlt vor 3 Tagen |
 | Gutschein online gekauft, storniert und erstattet | Elsa Onlinegutschein-Erstattet | Wien | Beleg von heute |
 | Treatwell-Buchung, dort schon bezahlt | Paula Treatwell-Bezahlt | Wien | Termin in 4 Tagen |
 | Treatwell-Buchung mit offener Zuordnung (im Posteingang entscheiden) | Theresia Treatwell-Zuordnung (zweimal: bestehende Kundin und vorläufiger Gast) | Wien | Termin in 4 Tagen |

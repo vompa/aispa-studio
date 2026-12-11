@@ -14,6 +14,19 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
+### T-293 – Beispieldaten mit Sonderfällen
+Start: Beispiel-Spa in der Windows-App neu einspielen, als Inhaberin anmelden, Standort Wien, ohne Netzfreigabe.
+1. Im Kalender nach „Ohnename“ suchen und die Gruppe von heute öffnen.
+Expected: Der zweite Gast steht ohne Namen da und zeigt keine Angaben der buchenden Person.
+2. An der Kassa die Belege von heute öffnen.
+Expected: Unter anderem Belege mit Trinkgeld, 10 %, Storno und Nullbeleg.
+3. Im Lager nach „Beispiel:“ suchen.
+Expected: Die Materialien aus der Tabelle in testdaten.md, das Peelingsalz im Minus.
+4. An der Kassa „Online-Zahlungen“ öffnen.
+Expected: Die Gutscheinbestellungen der Beispiel-Fälle stehen in der Liste.
+Closes: Aufgabe T-293
+Result: ☐
+
 ### T-286 – Listen schneiden nichts mehr still ab
 Start: Windows-App mit Beispieldaten, als Inhaberin; Verwaltung, Lager, Standort Wien, Bewegungen, Zeitraum 30 Tage.
 1. Den Zeitraum unverändert lassen.
