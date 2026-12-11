@@ -183,6 +183,8 @@ Diese Fälle entstehen nur, wenn die Testzahlung eingeschaltet ist (`OnlineVouch
 | Treatwell-Buchung mit offener Zuordnung (im Posteingang entscheiden) | Theresia Treatwell-Zuordnung (zweimal: bestehende Kundin und vorläufiger Gast) | Wien | Termin in 4 Tagen |
 | Treatwell-Buchung kollidiert mit einem Termin und steht nur im Posteingang | Konstanze Kollision-Belegt | Wien | Termin in 4 Tagen |
 
+Nicht dabei ist ein Gast ohne Namen, der nicht erschienen ist und eine Ausfallgebühr zahlt: Weder in Salzburg noch in Wien (mit der Signaturmassage) gab es zu jedem Zeitpunkt des Einspielens eine freie vergangene Zeit für beide Gäste.
+
 ## Grenzen
 
 - Die Zahlen sind plausibel, nicht repräsentativ; die Auslastung liegt bewusst unter dem Median der Vergleichsgruppe, damit der Vergleich etwas zu zeigen hat.

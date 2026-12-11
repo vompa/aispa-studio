@@ -599,7 +599,8 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Expect("Treatwell mit offener Zuordnung", customers.SingleOrDefault(c => c.LastName == "Treatwell-Zuordnung" && c.AssignmentOpen) is { } provisional
             && appointments.Any(a => a.CustomerId == provisional.Id && a.Source == AppointmentSource.Treatwell));
         Expect("Treatwell mit Zeitkollision", Guest("Kollision-Belegt") is { } occupant && appointments.Any(a => a.CustomerId == occupant.Id)
-            && mails.Any(m => m.From == "buchungen@treatwell.at" && m.Status == InboundMailStatus.NeedsReview && m.AppointmentId == null
+            && mails.Any(m => m.MessageId == "<beispiel-fall-TW-BEISPIEL-3@treatwell.at>" && m.Status == InboundMailStatus.NeedsReview
+                && m.AppointmentId == null
                 && m.Note?.Contains("kollidiert mit", StringComparison.Ordinal) == true));
 
         return missing;
