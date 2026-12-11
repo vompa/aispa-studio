@@ -360,20 +360,45 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
         Assert.Equal(20m, (await PayCashDepositAsync(spa, register, appointment)).Total);
     }
 
+    private const string MixedReceiptMessage = "Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.";
+
     [Fact]
-    public async Task Stand_auf_dem_Anzahlungsbeleg_auch_ein_Produkt_bleibt_nach_dem_Retournieren_nur_dieses_offen()
+    public async Task Stand_auf_dem_Anzahlungsbeleg_auch_ein_Produkt_wird_das_Retournieren_abgelehnt_und_nichts_geaendert()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var register = await CreateRegisterAsync(spa);
         var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
         var bill = await BillWithDepositAndTeaAsync(spa, register, appointment);
-        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 32m, null, null)]), Ct);
+        var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 32m, null, null)]), Ct);
+        var path = $"/api/appointments/{appointment.Id}/deposit-return";
 
-        await ReturnDepositAsync(spa, appointment);
+        var refused = await spa.Client.PostAsJsonAsync(path, new DepositReturnRequest("Kulanz"), TestSpa.Json, Ct);
 
-        var open = Assert.Single(await spa.GetAsync<List<BillDto>>($"/api/pos/registers/{register.Id}/bills", Ct));
-        var line = Assert.Single(open.Lines);
-        Assert.Equal((bill.Id, BillLineKind.Custom, 0m, 12m), (open.Id, line.Kind, line.PaidAmount, open.Open));
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal(MixedReceiptMessage, (await refused.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(TestSpa.Json, Ct))!.Title);
+        Assert.Equal(0, await VoidCountAsync(spa, receipt.Id));
+        Assert.Equal(20m, (await spa.GetAsync<DepositReturnInfo>(path, Ct)).Amount);
+        var unchanged = await spa.GetAsync<BillDto>($"/api/pos/bills/{bill.Id}", Ct);
+        Assert.Equal((BillStatus.Settled, 2, 0m), (unchanged.Status, unchanged.Lines.Count, unchanged.Open));
+    }
+
+    [Fact]
+    public async Task Mit_Trinkgeld_auf_dem_Anzahlungsbeleg_wird_bei_der_Absage_nicht_retourniert_und_der_Grund_steht_im_Protokoll()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, appointment.CustomerId, []), Ct);
+        await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Deposit, appointment.Id, null, 1, 20m, 0, null, null, null, null, null), Ct);
+        var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 25m, null, null)], 5m), Ct);
+        var closure = await ClosureTests.CreateAsync(spa, ClosureTests.Input(Day));
+
+        var result = await spa.PostAsync<CancelClosureAppointmentsResult>(Path(spa, closure, "/cancellation"), Request(appointment.Id), Ct);
+
+        Assert.Equal((1, 0, 1), (result.Cancelled, result.Refunded, result.RefundsFailed));
+        Assert.Equal(MixedReceiptMessage, Assert.Single(result.Notices).RefundError);
+        Assert.Equal(0, await VoidCountAsync(spa, receipt.Id));
     }
 
     [Fact]

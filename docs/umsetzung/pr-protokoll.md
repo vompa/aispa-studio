@@ -10861,3 +10861,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Zwei neue Tests waren vor der Behebung rot (`ClosureDepositTests`, 18 Tests, 2 rot), danach grün. Gezielt `ClosureDepositTests`, `PosTests`, `DemoCasesTests`, `DepositTests`, `DepositClosingTests`, `TeamCancellationDepositTests`, `PaymentRecoveryTests`, `OnlineRefundTests`: 134 grün. Nach dem Eingrenzen von `CloseAfterVoidAsync` noch einmal `ClosureDepositTests`, `ClosureCancellationTests`, `GuestLanguageFallbackTests`, `OnlineRefundTests`: 49 grün. Formatprüfung und Release-Build.
 - **Nicht geprüft:** volle Testsuite; der Ablauf in der laufenden Windows-App (Handtest T-294); Hilfetext-Test (keine `node_modules` im Worktree); kalter Diff-Review.
 - **Beim Schreiben festgestellt:** „Anzahlung retournieren“ bucht kein Lager zurück: Anders als das gewöhnliche Stornieren schickt es kein `BookReceiptStock`. Das trifft nur einen Anzahlungsbeleg, auf dem auch ein Produkt steht. Nicht geändert.
+
+## Anzahlung retournieren lehnt gemischte Belege ab (Aufgabe T-295, 11.12.2026)
+
+- **Auftrag:** Steht auf dem Anzahlungsbeleg noch etwas (Produkt, zweite Anzahlung, Trinkgeld), hat „Anzahlung retournieren“ den ganzen Beleg storniert. Es ging mehr Geld zurück als angezeigt, und ein Produkt kam nicht ins Lager zurück.
+- **Was:** `DepositReturns.ReturnAsync` lehnt vor dem Storno ab und meldet: „Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.“ Es entsteht kein Beleg. Bei einer Schließzeit ist der Termin trotzdem abgesagt, die Anzahlung gilt als nicht retourniert, der Grund steht im Protokoll.
+- **Detailentscheidungen:**
+  - Entscheidung des Auftraggebers: ablehnen.
+  - „Noch anderes“ heißt: Zeilen zu mehr als einer Rechnungsposition oder Trinkgeld. Zeilen ohne Rechnungsposition (Rundung in der Schweiz, Barzahlungsrabatt) zählen nicht.
+  - Fehlerart `Conflict`: Der Endpunkt gibt die Meldung mit 409 weiter, die Absage wegen einer Schließzeit zählt sie als gescheiterte Rückzahlung.
+  - Die Meldung steht als Klartext im Server, wie die Nachbarmeldungen der Kassa. Die Windows-App ist unverändert: Der Knopf bleibt, die Meldung kommt vom Server.
+  - Wurde die Anzahlung allein bezahlt und steht auf der Rechnung noch eine unbezahlte Position, geht das Retournieren wie bisher; die Position bleibt offen (T-294).
+- **Geprüft:** Der umgestellte Test (Anzahlung und Produkt) und ein neuer Test (Trinkgeld, über die Schließzeit) waren vor der Änderung rot (`ClosureDepositTests`, 19 Tests, 2 rot), danach grün. Gezielt `ClosureDepositTests`, `ClosureCancellationTests`, `DemoCasesTests`: 45 grün. Formatprüfung und Release-Build.
+- **Nicht geprüft:** volle Testsuite; der Ablauf in der laufenden Windows-App (Handtest T-295); Hilfetext-Test (keine `node_modules` im Worktree); kalter Diff-Review; eigene Tests für zwei Anzahlungen auf einem Beleg, für die Rundungszeile in der Schweiz und für die weiter offene unbezahlte Position.
+- **Beim Schreiben festgestellt:** Die Hilfe „Anzahlung retournieren“ nennt einen Knopf in der Belegansicht der Kassa. Die Windows-App hat ihn nur im Terminfenster. Nicht geändert.

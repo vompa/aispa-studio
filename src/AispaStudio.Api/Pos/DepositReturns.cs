@@ -54,13 +54,20 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
     /// <summary>
     /// Retourniert die offene Anzahlung des Termins: Storno-Beleg über die Kassa (als Kassenaufsicht des Systems, der Grund steht auf dem Beleg) und das Ereignis, auf
     /// das Online-Zahlung und Kartenterminal hören. Die Anzahlung bleibt nicht als offene Position auf der Rechnung. Ohne offene Anzahlung <see cref="PosErrorKind.NotFound"/>; schlägt das Storno fehl (z. B. Kassa außer Betrieb), steht der Fehler im Ergebnis
-    /// und nichts hat sich geändert.
+    /// und nichts hat sich geändert. Steht auf dem Anzahlungsbeleg noch anderes (weitere Positionen oder Trinkgeld), lehnt sie mit <see cref="PosErrorKind.Conflict"/> ab:
+    /// das Storno würde mehr zurückzahlen als die Anzahlung und verkaufte Ware nicht ins Lager zurückbuchen (T-295).
     /// </summary>
     public async Task<PosResult<Returned>> ReturnAsync(Guid appointmentId, string reason, string? userId, CancellationToken ct)
     {
         if (await OpenAsync(appointmentId, ct) is not [{ } deposit, ..])
         {
             return new PosError(PosErrorKind.NotFound, "appointmentId", "Für diesen Termin gibt es keine offene Anzahlung.");
+        }
+
+        if (await HasMoreThanTheDepositAsync(deposit.ReceiptId, ct))
+        {
+            return new PosError(PosErrorKind.Conflict, "appointmentId",
+                "Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.");
         }
 
         var voided = await pos.VoidAsync(deposit.ReceiptId, reason, userId, supervisor: true, ct, removeDepositLines: true);
@@ -73,4 +80,9 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
         await bus.PublishAsync(new ReceiptVoided(deposit.ReceiptId, receipt.Id, reason, userId));
         return new PosResult<Returned>(new Returned(deposit.Amount, receipt), null);
     }
+
+    /// <summary>Trinkgeld oder Zeilen zu mehr als einer Rechnungsposition. Zeilen ohne Position (Rundung, Barzahlungsrabatt) zählen nicht.</summary>
+    private async Task<bool> HasMoreThanTheDepositAsync(Guid receiptId, CancellationToken ct) =>
+        await db.Receipts.AnyAsync(r => r.Id == receiptId
+            && (r.Tip != 0 || r.Lines.Where(l => l.BillLineId != null).Select(l => l.BillLineId).Distinct().Count() > 1), ct);
 }

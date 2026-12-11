@@ -14,6 +14,19 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
+### T-295 – Anzahlung retournieren lehnt gemischte Belege ab
+Start: Beispiel-Spa in der Windows-App neu einspielen, als Inhaberin anmelden, Standort Wien, ohne Netzfreigabe; im Kalender einen künftigen, gebuchten Termin ohne Anzahlung öffnen.
+1. **Anzahlung kassieren …** wählen, die Rechnung anlegen, an der Kassa ein Produkt dazulegen und alles bar kassieren.
+Expected: Am Termin steht der Abschnitt **Anzahlung** mit Betrag, Zahlungsweg und Beleg.
+2. **Anzahlung retournieren …** wählen, einen Grund eintragen und **Retournieren** wählen.
+Expected: Die Meldung sagt „Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.“ Es entsteht kein Storno-Beleg, die Anzahlung steht weiter am Termin.
+3. An der Kassa den Anzahlungsbeleg mit **Stornieren** aufheben.
+Expected: Die Rechnung ist wieder offen, mit Anzahlung und Produkt.
+4. Die Zeile der Anzahlung entfernen und den Rest kassieren.
+Expected: Der neue Beleg enthält nur das Produkt.
+Closes: Aufgabe T-295
+Result: ☐
+
 ### T-294 – Anzahlung retournieren schließt die Rechnung
 Start: Beispiel-Spa in der Windows-App neu einspielen, als Inhaberin anmelden, Standort Wien, ohne Netzfreigabe; im Kalender einen künftigen, gebuchten Termin ohne Anzahlung öffnen.
 1. **Anzahlung kassieren …** wählen, die Rechnung anlegen und bar kassieren.

@@ -19,7 +19,7 @@ Ein Storno-Beleg ist ein Gegenbeleg, der einen Beleg aufhebt. Der **Storno-Beleg
 
 Sagt der Betrieb Termine einer Schließzeit ab, gelten die Absageregeln als eingehalten. Die Anzahlung ist dann mit der Absage **automatisch retourniert**. Die Nachricht an den Gast nennt die Rückzahlung. Im Protokoll der Schließzeit steht der Betrag mit dem Storno-Beleg.
 
-Von Hand ist nichts zu tun. Ging der Storno nicht, meldet die App das, zum Beispiel bei einer Kassa außer Betrieb. Dann die Anzahlung wie unten beschrieben retournieren. Mehr: [Termine absagen](hilfe:schliesszeiten-termine-absagen#anzahlung).
+Von Hand ist nichts zu tun. Ging der Storno nicht, meldet die App das, zum Beispiel bei einer Kassa außer Betrieb. Dann die Anzahlung wie unten beschrieben retournieren. Ausnahme: [Wenn noch anderes auf dem Beleg steht](hilfe:kassa-anzahlung-retournieren#anderes). Mehr: [Termine absagen](hilfe:schliesszeiten-termine-absagen#anzahlung).
 
 ## Bei „Spa sagt ab“ am Termin {#spa-sagt-ab}
 
@@ -46,6 +46,14 @@ So geht es:
 5. Es erscheint „Anzahlung retourniert (Storno-Beleg K1 Nr. 13)“. Der Grund steht auf dem Storno-Beleg als „Anzahlung retourniert: …“. Der Grund steht auch im Hinweis am Termin. Die Rechnung ist danach abgeschlossen, außer es stehen noch andere Positionen offen.
 
 ![Termin mit dem Abschnitt Anzahlung und dem Knopf Anzahlung retournieren](images/app/termin-anzahlung-retournieren.png)
+
+## Wenn noch anderes auf dem Beleg steht {#anderes}
+
+Auf dem Anzahlungsbeleg steht vielleicht auch ein Produkt, eine zweite Anzahlung oder Trinkgeld. Dann lehnt AISPA Studio das Retournieren ab. Es entsteht kein Beleg. So geht es dann:
+
+1. An der Kassa den Anzahlungsbeleg mit **Stornieren** aufheben.
+2. Auf der offenen Rechnung die Zeile der Anzahlung entfernen, die zurückgeht.
+3. Den Rest neu kassieren.
 
 ## Stand der Anzahlung {#stand}
 

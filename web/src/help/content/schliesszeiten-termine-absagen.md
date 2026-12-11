@@ -48,7 +48,7 @@ AISPA Studio retourniert eine geleistete **Anzahlung** mit der Absage automatisc
 
 Die Nachricht an den Gast nennt die Rückzahlung („Ihre Anzahlung von 30,00 € wird auf dem Zahlungsweg der Einzahlung retourniert“). Hat der Gast **bar** angezahlt, heißt es „Sie erhalten den Betrag von 30,00 € bar an der Rezeption zurück“. Im Protokoll steht der Betrag mit Zahlungsweg und Storno-Beleg. Am Termin steht der Hinweis „Storno-Beleg …, zurück: Bar“.
 
-Ging der Storno nicht, ist der Termin trotzdem abgesagt. Das gilt zum Beispiel, wenn die Kassa außer Betrieb ist. Die Nachricht nennt dann keine Rückzahlung, und die App meldet „Anzahlung nicht retourniert“. Die Anzahlung an der Kassa erstatten: [Anzahlung retournieren](hilfe:kassa-anzahlung-retournieren).
+Ging der Storno nicht, ist der Termin trotzdem abgesagt. Das gilt zum Beispiel, wenn die Kassa außer Betrieb ist. Es gilt auch, wenn [noch anderes auf dem Anzahlungsbeleg steht](hilfe:kassa-anzahlung-retournieren#anderes). Die Nachricht nennt dann keine Rückzahlung, und die App meldet „Anzahlung nicht retourniert“. Die Anzahlung an der Kassa erstatten: [Anzahlung retournieren](hilfe:kassa-anzahlung-retournieren).
 
 ![Unten in der Rückfrage: Nachrichten nach Sprache und die Anzahlungen, die über die Kassa zurückgehen](images/app/schliesszeit-absage-dialog-unten.png)
 
