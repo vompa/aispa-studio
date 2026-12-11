@@ -65,6 +65,18 @@ Ohne Oberfläche, z. B. für Skripte oder die Windows-App: `POST /api/auth/dev/l
 
 Berichte, Kosten, Buchhaltungs- und Lohnexport und der Vergleich mit anderen Spas haben damit Werte für den laufenden und den vergangenen Monat.
 
+## Beispiel-Fälle
+
+Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen als letzter Schritt des Einspielens (`Demo/Cases`) über dieselben Dienste wie im Betrieb. Jeder Fall hat eine eigene buchende Person ohne Mailadresse und Telefon, deren Notiz mit „Beispiel-Fall:“ beginnt: im Kalender oder in der Kundensuche nach dem Namen suchen. Die Tage zählen vom Einspielen an; ist das Spa an dem Tag geschlossen oder nichts frei, ist es der nächste passende Tag im eingespielten Zeitraum. Lässt sich ein Fall nicht anlegen, steht er als Warnung „Beispiel-Fall … übersprungen“ im Protokoll der API, das übrige Beispiel-Spa entsteht trotzdem.
+
+| Fall | Suchbegriff (Kundenname) | Standort | Tag |
+| --- | --- | --- | --- |
+| Gruppe mit einem Gast ohne Namen, beide mit Behandlung | Olivia Ohnename-Heute | Wien | heute (spät am Tag schon eingecheckt oder abgeschlossen) |
+| Gast ohne Namen, der nur die Sauna nutzt | Sandra Ohnename-Sauna | Wien | in 3 Tagen |
+| Gruppe mit Gast ohne Namen, abgeschlossen und kassiert (Beleg von heute an der Kasse WIEN-1) | Karl Ohnename-Kassiert | Wien | vor 2 Tagen |
+| Paar im Paarraum, eine Person ohne Namen | Paula Ohnename-Paar | Wien | in 4 Tagen; ist der Paarraum in dieser Woche voll, am nächsten Samstag (sonst Montag), an dem Elif Demir und Siriporn Kaewdee dafür den ganzen Tag Dienst haben |
+| Name der Begleitung nachträglich eingetragen (im Änderungsverlauf sichtbar) | Nora Ohnename-Benannt, Begleitung Felix Nachgetragen | Wien | in 2 Tagen |
+
 ## Grenzen
 
 - Die Zahlen sind plausibel, nicht repräsentativ; die Auslastung liegt bewusst unter dem Median der Vergleichsgruppe, damit der Vergleich etwas zu zeigen hat.

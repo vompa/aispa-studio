@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using AispaStudio.Api.Costs;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Demo.Cases;
 using AispaStudio.Api.Payroll;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Scheduling;
@@ -144,7 +145,8 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
         }
 
         using (timings.Measure("7 Verlauf gesamt")) { await DemoHistory.RunAsync(root, tenantId, now, options, logger, timings, options.Mode, ct); }
-        using (timings.Measure("8 Extras")) { await DemoExtras.AddAsync(root, tenantId, now, ct); }
+        IReadOnlyList<Guid> voucherOrders;
+        using (timings.Measure("8 Extras")) { voucherOrders = await DemoExtras.AddAsync(root, tenantId, now, ct); }
         using (timings.Measure("8b Betrieb")) { await DemoOperations.AddAsync(root, tenantId, now, ct); }
         using (timings.Measure("8c Schließzeiten")) { await DemoClosures.AddAsync(root, tenantId, now, ct); }
         await using (var scope = Open(root, tenantId))
@@ -161,6 +163,13 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
 
         // Änderungsverlauf der Termine (ADR 0082) zuletzt, wenn alle Termine ihren Stand haben (auch die Absagen der Schließzeiten).
         using (timings.Measure("10 Änderungsverlauf")) { await DemoChangeHistory.AddAsync(root, tenantId, now, ct); }
+        // Danach die Sonderfälle, so bleibt ihr eigener Änderungsverlauf stehen.
+        var casesStarted = Stopwatch.GetTimestamp();
+        using (timings.Measure("11 Beispiel-Fälle")) { await DemoCases.AddAsync(root, tenantId, now, options, logger, ct); }
+        var casesElapsed = Stopwatch.GetElapsedTime(casesStarted);
+        CasesAdded(logger, casesElapsed.TotalSeconds);
+        // Erst jetzt bekommt die Queue Arbeit: sie bucht und stellt Belege aus und soll weder den Fällen Zeiten wegnehmen noch sich zwischen ihre Belege schieben.
+        using (timings.Measure("12 Online-Gutscheine und Posteingang")) { await DemoExtras.QueueAsync(root, tenantId, voucherOrders, now, ct); }
 
         timings.Log(logger);
         return tenantId;
@@ -222,6 +231,9 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Beispieldaten angelegt in {Seconds:0} s. Testkonten: siehe docs/testdaten.md.")]
     private static partial void Finished(ILogger logger, double seconds);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Beispiel-Fälle angelegt in {Seconds:0.0} s.")]
+    private static partial void CasesAdded(ILogger logger, double seconds);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = IncompleteMessage)]
     private static partial void Incomplete(ILogger logger);

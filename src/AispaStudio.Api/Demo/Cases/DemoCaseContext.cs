@@ -1,0 +1,171 @@
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Pos;
+using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.Stock;
+using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace AispaStudio.Api.Demo.Cases;
+
+/// <summary>
+/// Was ein Beispiel-Fall braucht: Dienste mit gestellter Uhr (ohne Queue, die Folgeschritte ruft der Fall selbst auf), der Standort Wien und
+/// Hilfen für Kunden, Tage, Buchung und Kassa. Ein Ergebnis mit Fehler wirft, damit der Fall als gescheitert gilt.
+/// </summary>
+internal sealed class DemoCaseContext
+{
+    /// <summary>Anfang jeder Notiz der buchenden Personen; darüber findet man alle Beispiel-Fälle.</summary>
+    public const string NotePrefix = "Beispiel-Fall: ";
+
+    private const string RegisterCode = "WIEN-1";
+
+    private readonly Guid _tenantId;
+    private readonly DemoDataOptions _options;
+    private readonly string _receptionUserId;
+
+    private DemoCaseContext(IServiceProvider services, Guid tenantId, DateTimeOffset now, DemoDataOptions options, Location vienna, string receptionUserId)
+    {
+        _tenantId = tenantId;
+        _options = options;
+        _receptionUserId = receptionUserId;
+        Now = now;
+        Location = vienna;
+        Zone = LocalTime.Zone(vienna.TimeZone);
+        Today = LocalTime.LocalDate(now, Zone);
+        Clock = new DemoClock(now);
+        Db = services.GetRequiredService<AispaDbContext>();
+        Booking = ActivatorUtilities.CreateInstance<BookingService>(services, Clock, SilentMessageBus.Create());
+        Pos = ActivatorUtilities.CreateInstance<PosService>(services, Clock);
+        Stock = ActivatorUtilities.CreateInstance<StockService>(services, Clock);
+    }
+
+    public AispaDbContext Db { get; }
+    public BookingService Booking { get; }
+    public PosService Pos { get; }
+    public StockService Stock { get; }
+    public DemoClock Clock { get; }
+    public DateTimeOffset Now { get; }
+    public Location Location { get; }
+    public TimeZoneInfo Zone { get; }
+    public DateOnly Today { get; }
+
+    public static async Task<DemoCaseContext> CreateAsync(IServiceProvider services, Guid tenantId, DateTimeOffset now, DemoDataOptions options,
+        CancellationToken ct)
+    {
+        var db = services.GetRequiredService<AispaDbContext>();
+        var vienna = await db.Locations.AsNoTracking().FirstAsync(l => l.Name.StartsWith("Wien"), ct);
+        var reception = await db.Users.AsNoTracking().Where(u => u.Email == DemoAccounts.Email("empfang.wien")).Select(u => u.Id).FirstAsync(ct);
+        return new DemoCaseContext(services, tenantId, now, options, vienna, reception);
+    }
+
+    /// <summary>Neuer Gast ohne Mailadresse und Telefon (so greift ihn kein anderer Schritt des Einspielens auf), mit der Notiz zum Fall.</summary>
+    public async Task<Customer> NewCustomerAsync(string firstName, string lastName, string note, CancellationToken ct)
+    {
+        var customer = new Customer { FirstName = firstName, LastName = lastName, Note = NotePrefix + note, CreatedAt = Now };
+        Db.Customers.Add(customer);
+        await Db.SaveChangesAsync(ct);
+        return customer;
+    }
+
+    /// <summary>
+    /// Tage in der Reihenfolge der Abstände zu heute, beschränkt auf den eingespielten Zeitraum: ein späterer Termin ließe die Beispieldaten
+    /// länger als frisch gelten (<see cref="StaleDemoData"/>). An geschlossenen Tagen findet der Planer nichts, dann kommt der nächste dran.
+    /// </summary>
+    public IEnumerable<DateOnly> Days(params int[] offsets) =>
+        offsets.Where(o => o >= -7 * _options.WeeksBack && o <= 7 * _options.WeeksAhead).Select(Today.AddDays);
+
+    /// <summary>
+    /// Führt eine Änderung zur Zeit <paramref name="at"/> aus. Den Änderungsverlauf schreibt die Datenbank mit ihrer eigenen Uhr und ohne Person;
+    /// die neuen Einträge der Termine bekommen deshalb die Zeit des Falls und die Rezeption, wie der übrige Verlauf der Beispieldaten.
+    /// </summary>
+    public async Task<T> AtAsync<T>(DateTimeOffset at, Func<Task<T>> change, CancellationToken ct)
+    {
+        Clock.Now = at;
+        var last = await Db.Database.SqlQuery<long>($"SELECT coalesce(max(seq), 0) AS \"Value\" FROM sync.history").SingleAsync(ct);
+        var result = await change();
+        await Db.Database.ExecuteSqlAsync($"""
+            UPDATE sync.history SET changed_at = {at}, user_id = {_receptionUserId}, channel = 'Team'
+             WHERE tenant_id = {_tenantId} AND seq > {last} AND table_name = 'Appointments'
+            """, ct);
+        return result;
+    }
+
+    /// <summary>Wie <see cref="TryBookGroupAsync"/>; ohne passende Zeit scheitert der Fall.</summary>
+    public async Task<GroupBookingResult> BookGroupAsync(IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<Guid, (List<GroupBookingItem> Items, List<GroupAreaItem> Areas)> parts, Func<IEnumerable<GroupSlot>, IEnumerable<GroupSlot>> prefer,
+        CancellationToken ct) =>
+        await TryBookGroupAsync(days, treatments, parts, prefer, ct) ?? throw new InvalidOperationException("Keine freie Zeit für die gemeinsame Buchung.");
+
+    /// <summary>
+    /// Bucht die gemeinsame Buchung zur ersten passenden Zeit: Tag für Tag, je Tag die Behandlungen der Reihe nach, je Behandlung die Zeiten in
+    /// der Reihenfolge von <paramref name="prefer"/>. Lehnt die Buchung eine angebotene Zeit ab, kommt die nächste dran. Was zur Zeit des
+    /// Einspielens schon läuft oder vorbei ist, wird eingecheckt bzw. abgeschlossen und das Material abgebucht. <c>null</c>, wenn nichts passt.
+    /// </summary>
+    public async Task<GroupBookingResult?> TryBookGroupAsync(IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<Guid, (List<GroupBookingItem> Items, List<GroupAreaItem> Areas)> parts, Func<IEnumerable<GroupSlot>, IEnumerable<GroupSlot>> prefer,
+        CancellationToken ct)
+    {
+        foreach (var date in days)
+        {
+            foreach (var treatment in treatments)
+            {
+                var (items, areas) = parts(treatment);
+                if (await Booking.GroupAvailabilityAsync(Location.Id, new GroupAvailabilityRequest(date, items, Areas: areas), ct)
+                    is not BookingOutcome.GroupSlots found)
+                {
+                    continue;
+                }
+
+                foreach (var slot in prefer(found.Slots))
+                {
+                    var bookedAt = slot.Start > Now ? Now : slot.Start.AddDays(-2);
+                    var request = new GroupBookingRequest(Location.Id, slot.Start, items, Areas: areas);
+                    var outcome = await AtAsync(bookedAt, () => Booking.BookGroupAsync(request, ct), ct);
+                    if (outcome is BookingOutcome.GroupBooked booked)
+                    {
+                        await SettleAsync(booked.Result.Appointments, ct);
+                        return booked.Result;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Die abgeschlossenen Termine auf eine Rechnung der buchenden Person, jetzt mit Karte bezahlt.</summary>
+    public async Task CheckoutAsync(Guid customerId, IReadOnlyList<Guid> appointmentIds, CancellationToken ct)
+    {
+        Clock.Now = Now;
+        var register = await Db.CashRegisters.AsNoTracking().Where(r => r.Code == RegisterCode).Select(r => r.Id).FirstAsync(ct);
+        var bill = Require(await Pos.CreateBillAsync(new BillInput(register, customerId, appointmentIds), ct));
+        var request = new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Card, bill.Open, null, "Terminal 480112")]);
+        var receipt = Require(await Pos.CheckoutAsync(bill.Id, request, _receptionUserId, ct));
+        // Im Betrieb bucht die Queue den Lagerabgang zum Beleg.
+        await Stock.BookReceiptAsync(receipt.Id, ct);
+    }
+
+    public static void Require(BookingOutcome outcome)
+    {
+        if (outcome is not (BookingOutcome.Success or BookingOutcome.GroupBooked))
+        {
+            throw new InvalidOperationException(outcome.ToString());
+        }
+    }
+
+    private static T Require<T>(PosResult<T> result) => result.Value ?? throw new InvalidOperationException(result.Error?.ToString());
+
+    private async Task SettleAsync(IEnumerable<AppointmentDto> appointments, CancellationToken ct)
+    {
+        foreach (var appointment in appointments.Where(a => a.Start <= Now))
+        {
+            Require(await AtAsync(appointment.Start.AddMinutes(-5),
+                () => Booking.ChangeStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, ct), ct));
+            if (appointment.End <= Now)
+            {
+                Require(await AtAsync(appointment.End, () => Booking.ChangeStatusAsync(appointment.Id, AppointmentStatus.Completed, ct), ct));
+                Clock.Now = Now;
+                await Stock.ReconcileAppointmentAsync(appointment.Id, ct);
+            }
+        }
+    }
+}

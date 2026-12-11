@@ -23,7 +23,8 @@ internal static class DemoExtras
     /// <summary>Stammgäste mit Kundenkonto; der Anmeldecode kommt in der Entwicklung im Test-Postfach (Mailpit) an.</summary>
     public static readonly string[] CustomerAccountEmails = ["anna.bauer@example.at", "thomas.leitner@example.at", "julia.novak@example.at"];
 
-    public static async Task AddAsync(IServiceProvider root, Guid tenantId, DateTimeOffset now, CancellationToken ct)
+    /// <returns>Die bezahlten Online-Gutscheine, die <see cref="QueueAsync"/> ausstellen lässt.</returns>
+    public static async Task<IReadOnlyList<Guid>> AddAsync(IServiceProvider root, Guid tenantId, DateTimeOffset now, CancellationToken ct)
     {
         var random = new Random(1910);
         await using var scope = DemoSeeder.Open(root, tenantId);
@@ -120,16 +121,27 @@ internal static class DemoExtras
         };
         online.VoucherOrders.AddRange(orders);
         await online.SaveChangesAsync(ct);
-        var bus = services.GetRequiredService<IMessageBus>();
-        foreach (var order in orders)
-        {
-            await bus.PublishAsync(new IssueOnlineVoucher(order.Id));
-        }
-
-        await AddInboxAsync(services, db, byEmail, today, now, ct);
         await AddRebookingAsync(services, db, customers, now, ct);
         await AddStaffRegulationsAsync(db, today, ct);
         await AddStaffDutiesAsync(db, today, ct);
+        return [.. orders.Select(o => o.Id)];
+    }
+
+    /// <summary>Was die Queue gleich bearbeitet: die Ausstellung der Online-Gutscheine und der Posteingang. Läuft als letzter Schritt des Einspielens.</summary>
+    public static async Task QueueAsync(IServiceProvider root, Guid tenantId, IReadOnlyList<Guid> voucherOrders, DateTimeOffset now, CancellationToken ct)
+    {
+        await using var scope = DemoSeeder.Open(root, tenantId);
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<AispaDbContext>();
+        var bus = services.GetRequiredService<IMessageBus>();
+        foreach (var order in voucherOrders)
+        {
+            await bus.PublishAsync(new IssueOnlineVoucher(order));
+        }
+
+        var byEmail = await db.Customers.AsNoTracking().Where(c => c.Email != null).ToDictionaryAsync(c => c.Email!, ct);
+        var zone = await db.Locations.AsNoTracking().Where(l => l.Name.StartsWith("Wien")).Select(l => l.TimeZone).FirstAsync(ct);
+        await AddInboxAsync(services, db, byEmail, LocalTime.LocalDate(now, LocalTime.Zone(zone)), now, ct);
     }
 
     /// <summary>

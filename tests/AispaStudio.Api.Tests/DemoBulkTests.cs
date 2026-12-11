@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
 using AispaStudio.Api.Online;
@@ -241,8 +242,10 @@ public sealed class DemoBulkTests(ApiFixture fixture)
               FROM sync.history h LEFT JOIN aispa."AspNetUsers" u ON u."Id" = h.user_id
              WHERE h.tenant_id = {tenantId} AND h.table_name = 'Appointments'
             """).ToListAsync(Ct);
+        // Der nachträglich eingetragene Gast eines Beispiel-Falls steht mit seiner je Datenbank eigenen Id da; über den Namen vergleichbar machen.
         result["History"] = [.. history.Select(line => line.Split('#', 2)).Where(p => appointmentKeys.ContainsKey(Guid.Parse(p[0])))
-            .Select(p => $"{appointmentKeys[Guid.Parse(p[0])]}|{p[1]}").Order(StringComparer.Ordinal)];
+            .Select(p => $"{appointmentKeys[Guid.Parse(p[0])]}|{Regex.Replace(p[1], "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}",
+                id => customers.GetValueOrDefault(Guid.Parse(id.Value), id.Value))}").Order(StringComparer.Ordinal)];
         return result;
     }
 
