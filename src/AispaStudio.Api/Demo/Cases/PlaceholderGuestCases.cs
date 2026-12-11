@@ -138,7 +138,7 @@ internal static class PlaceholderGuestCases
     private static IEnumerable<GroupSlot> AfternoonFirst(DemoCaseContext context, IEnumerable<GroupSlot> slots) =>
         slots.OrderBy(s => TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(s.Start, context.Zone).DateTime) < Afternoon).ThenBy(s => s.Start);
 
-    private static async Task<List<Guid>> TreatmentsAsync(DemoCaseContext context, CancellationToken ct)
+    internal static async Task<List<Guid>> TreatmentsAsync(DemoCaseContext context, CancellationToken ct)
     {
         var treatments = await context.Db.Treatments.AsNoTracking()
             .Where(t => t.IsActive && t.Rooms.Any(r => r.LocationId == context.Location.Id))

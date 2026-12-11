@@ -10,7 +10,7 @@ internal sealed record DemoCase(string Name, Func<DemoCaseContext, CancellationT
 /// </summary>
 internal static partial class DemoCases
 {
-    private static IEnumerable<DemoCase> All => PlaceholderGuestCases.All;
+    private static IEnumerable<DemoCase> All => [.. PlaceholderGuestCases.All, .. CustomerCases.All];
 
     public static async Task AddAsync(IServiceProvider root, Guid tenantId, DateTimeOffset now, DemoDataOptions options, ILogger logger,
         CancellationToken ct)

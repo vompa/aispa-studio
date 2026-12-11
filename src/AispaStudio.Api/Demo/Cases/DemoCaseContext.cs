@@ -17,6 +17,7 @@ internal sealed class DemoCaseContext
     public const string NotePrefix = "Beispiel-Fall: ";
 
     private const string RegisterCode = "WIEN-1";
+    private static readonly TimeSpan SlotStep = TimeSpan.FromMinutes(15);
 
     private readonly Guid _tenantId;
     private readonly DemoDataOptions _options;
@@ -130,6 +131,39 @@ internal sealed class DemoCaseContext
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Bucht den Gast allein zur ersten freien Zeit, die <paramref name="fits"/> erfüllt; Reihenfolge und Folgeschritte wie bei
+    /// <see cref="TryBookGroupAsync"/>. Ohne passende Zeit scheitert der Fall.
+    /// </summary>
+    public async Task<AppointmentDto> BookAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, CancellationToken ct)
+    {
+        foreach (var date in days)
+        {
+            foreach (var treatment in treatments)
+            {
+                if (await Booking.LoadContextAsync(Location.Id, treatment, date, null, ct) is not { } planning)
+                {
+                    continue;
+                }
+
+                foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, null).Where(fits))
+                {
+                    var bookedAt = slot.Start > Now ? Now : slot.Start.AddDays(-2);
+                    var request = new AppointmentRequest(Location.Id, treatment, customerId, slot.Start, slot.EmployeeId, slot.RoomId,
+                        slot.EquipmentId, null);
+                    if (await AtAsync(bookedAt, () => Booking.BookAsync(request, ct), ct) is BookingOutcome.Success booked)
+                    {
+                        await SettleAsync([booked.Appointment], ct);
+                        return booked.Appointment;
+                    }
+                }
+            }
+        }
+
+        throw new InvalidOperationException("Keine freie Zeit für den Termin.");
     }
 
     /// <summary>Die abgeschlossenen Termine auf eine Rechnung der buchenden Person, jetzt mit Karte bezahlt.</summary>

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
+using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -28,6 +29,17 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
     }
 
+    [Fact]
+    public async Task Kundenfaelle_stehen_in_den_Beispieldaten()
+    {
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 2, WeeksAhead = 1 });
+        await using var host = seeded.Host;
+
+        var missing = await MissingCustomerCasesAsync(seeded);
+
+        Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
+    }
+
     [Theory]
     [InlineData("Sonntag", "2026-10-18T10:00:00Z", 2)]
     [InlineData("Mittwoch", "2026-10-21T10:00:00Z", 2)]
@@ -41,7 +53,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         await using var host = seeded.Host;
 
         Assert.True(seeded.Warnings.Count == 0, $"{situation}: {string.Join("; ", seeded.Warnings)}");
-        var missing = await MissingCasesAsync(seeded);
+        List<string> missing = [.. await MissingCasesAsync(seeded), .. await MissingCustomerCasesAsync(seeded)];
         Assert.True(missing.Count == 0, $"{situation}, fehlende Beispiel-Fälle: {string.Join("; ", missing)}");
 
         // Offene Termine liegen nicht in der Vergangenheit und keiner liegt hinter dem eingespielten Zeitraum (sonst gälten die Daten länger als frisch).
@@ -124,6 +136,58 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         {
             missing.Add("Name nachträglich zugeordnet");
         }
+
+        return missing;
+    }
+
+    private static async Task<List<string>> MissingCustomerCasesAsync(Seeded seeded)
+    {
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var customers = await db.Customers.AsNoTracking().ToListAsync(Ct);
+        var cases = customers.Where(c => c.Note?.StartsWith("Beispiel-Fall:", StringComparison.Ordinal) == true).ToList();
+        var appointments = await db.Appointments.AsNoTracking().ToListAsync(Ct);
+        var flags = await db.CustomerFlags.AsNoTracking().Where(f => f.RemovedAt == null).ToListAsync(Ct);
+        var today = LocalTime.LocalDate(seeded.Now, LocalTime.Zone("Europe/Vienna"));
+
+        var missing = new List<string>();
+        void Expect(string name, bool present)
+        {
+            if (!present)
+            {
+                missing.Add(name);
+            }
+        }
+
+        Customer? Named(string firstName, string lastName) => cases.SingleOrDefault(c => c.FirstName == firstName && c.LastName == lastName);
+        bool Flagged(string firstName, string lastName, CustomerFlagKind kind) =>
+            Named(firstName, lastName) is { } customer && flags.Any(f => f.CustomerId == customer.Id && f.Kind == kind
+                && (kind != CustomerFlagKind.DoNotBook || f.Reason != null) && (kind == CustomerFlagKind.NotWithMe) == (f.EmployeeId != null));
+
+        Expect("nur Vorname", Named("Ronja-Nurvorname", "") is not null);
+        Expect("nur Nachname", Named("", "Nurnachname") is not null);
+        Expect("ohne Telefon", Named("Tanja", "Ohnetelefon") is { Phone: null, Email: not null });
+        Expect("ohne Mail und Telefon mit künftigem Termin", Named("Konrad", "Ohnekontakt") is { Phone: null, Email: null } silent
+            && appointments.Any(a => a.CustomerId == silent.Id && a.Status == AppointmentStatus.Booked && a.Start > seeded.Now));
+
+        var matches = await scope.ServiceProvider.GetRequiredService<CustomerMatcher>()
+            .MatchAsync(new CustomerMatchRequest(null, null, null, "Dora", "Doppelt"), Ct);
+        Expect("mögliche Dublette", cases.Count(c => c.LastName == "Doppelt") == 2 && matches.Everyone.Count == 2);
+
+        Expect("minderjährig, 15 Jahre", Named("Mia", "Minderjährig") is { BirthDate: { } birth }
+            && birth <= today.AddYears(-15) && birth > today.AddYears(-16));
+
+        var anonymized = customers.Where(c => c.DeletedAt != null).ToList();
+        Expect("anonymisiert mit vergangenem Termin", anonymized is [{ FirstName: "Gelöschter", LastName: "Gast" } gone]
+            && appointments.Any(a => a.CustomerId == gone.Id && a.Status == AppointmentStatus.Completed && a.End < seeded.Now)
+            && !appointments.Any(a => a.CustomerId == gone.Id && a.Status != AppointmentStatus.Cancelled && a.End > seeded.Now));
+
+        Expect("„Nicht mehr buchen“", Flagged("Boris", "Nichtbuchen", CustomerFlagKind.DoNotBook));
+        Expect("„Braucht mehr Zeit“", Flagged("Zita", "Mehrzeit", CustomerFlagKind.MoreTime));
+        Expect("„Leitung informieren“", Flagged("Ingo", "Leitungsinfo", CustomerFlagKind.InformManagement));
+        Expect("„Nicht bei mir“", Flagged("Nils", "Nichtbeimir", CustomerFlagKind.NotWithMe));
+        Expect("abweichender Rechnungsempfänger",
+            Named("Rita", "Firmenrechnung") is { BillingName: not null, BillingAddress: not null, BillingVatId: not null });
 
         return missing;
     }
