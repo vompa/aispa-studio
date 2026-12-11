@@ -76,14 +76,19 @@ public sealed class DemoSeederTests(ApiFixture fixture)
         Assert.True(report!.Kpis.Single(k => k.Key == "revenue").Value > 1000);
         Assert.True(report.Kpis.Single(k => k.Key == "appointments").Value > 30);
 
-        // Lager: Verbrauch der Behandlungen und Verkäufe gebucht, nirgends negativ, in Graz ein Bestellvorschlag.
-        var levels = await db.StockMovements.AsNoTracking().GroupBy(m => new { m.LocationId, m.ItemId }).Select(g => g.Sum(m => m.Quantity)).ToListAsync(Ct);
-        Assert.All(levels, q => Assert.True(q >= 0));
+        // Lager: Verbrauch der Behandlungen und Verkäufe gebucht, nirgends negativ, in Graz ein Bestellvorschlag. Einzige Ausnahme ist das
+        // Material des Beispiel-Falls „Fehlbestand“, das genau dafür im Minus steht.
+        var shortfall = await db.StockItems.AsNoTracking().Where(i => i.Name == "Beispiel: Peelingsalz").Select(i => i.Id).SingleAsync(Ct);
+        var levels = await db.StockMovements.AsNoTracking().GroupBy(m => new { m.LocationId, m.ItemId })
+            .Select(g => new { g.Key.ItemId, Quantity = g.Sum(m => m.Quantity) }).ToListAsync(Ct);
+        Assert.All(levels.Where(l => l.ItemId != shortfall), l => Assert.True(l.Quantity >= 0));
+        Assert.Contains(levels, l => l.ItemId == shortfall && l.Quantity < 0);
 
         // Lagerorte: je Standort Hauptlager und Verkaufsregal, je Behandlungsraum ein Schrank; auch am einzelnen Ort nirgends negativ,
         // der Verbrauch kommt zum Teil aus den Schränken.
-        var placeLevels = await db.StockMovements.AsNoTracking().GroupBy(m => new { m.StoragePlaceId, m.ItemId }).Select(g => g.Sum(m => m.Quantity)).ToListAsync(Ct);
-        Assert.All(placeLevels, q => Assert.True(q >= 0));
+        var placeLevels = await db.StockMovements.AsNoTracking().GroupBy(m => new { m.StoragePlaceId, m.ItemId })
+            .Select(g => new { g.Key.ItemId, Quantity = g.Sum(m => m.Quantity) }).ToListAsync(Ct);
+        Assert.All(placeLevels.Where(l => l.ItemId != shortfall), l => Assert.True(l.Quantity >= 0));
         foreach (var location in await db.Locations.AsNoTracking().ToListAsync(Ct))
         {
             var kinds = await db.StoragePlaces.AsNoTracking().Where(p => p.LocationId == location.Id).Select(p => p.Kind).ToListAsync(Ct);
@@ -102,8 +107,10 @@ public sealed class DemoSeederTests(ApiFixture fixture)
         var graz = await db.Locations.AsNoTracking().FirstAsync(l => l.Name == "Graz Zentrum", Ct);
         var stock = await owner.GetFromJsonAsync<StockOverviewDto>($"/api/stock/locations/{graz.Id}", TestSpa.Json, Ct);
         Assert.Contains(stock!.Items, i => i.BelowMinimum && i.Suggested > 0);
+        // Die Bestellungen des Verlaufs; die der Beispiel-Fälle tragen ihre Anmerkung und prüft DemoCasesTests.
         Assert.Equal([PurchaseOrderStatus.Ordered, PurchaseOrderStatus.Received],
-            await db.PurchaseOrders.AsNoTracking().OrderBy(o => o.Status).Select(o => o.Status).ToListAsync(Ct));
+            await db.PurchaseOrders.AsNoTracking().Where(o => o.Note == null || !o.Note.StartsWith("Beispiel-Fall:"))
+                .OrderBy(o => o.Status).Select(o => o.Status).ToListAsync(Ct));
         Assert.True(await db.StockMovements.AnyAsync(m => m.PurchaseOrderId != null && m.At < now.AddDays(-6), Ct));
         var batches = await owner.GetFromJsonAsync<StockBatchesDto>($"/api/stock/locations/{vienna.Id}/batches", TestSpa.Json, Ct);
         Assert.Contains(batches!.Batches, b => b.ExpiresSoon && !b.Expired && b.Batch is not null);

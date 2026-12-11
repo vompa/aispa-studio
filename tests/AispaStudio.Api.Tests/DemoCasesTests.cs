@@ -7,6 +7,7 @@ using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.Stock;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -77,6 +78,18 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
     }
 
+    [Fact]
+    public async Task Lager_und_Einkaufsfaelle_stehen_in_den_Beispieldaten()
+    {
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 2, WeeksAhead = 1 });
+        await using var host = seeded.Host;
+
+        var missing = await MissingStockCasesAsync(seeded);
+
+        Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
+    }
+
     [Theory]
     [InlineData("Sonntag", "2026-10-18T10:00:00Z", 2)]
     [InlineData("Mittwoch", "2026-10-21T10:00:00Z", 2)]
@@ -93,7 +106,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         List<string> missing =
         [
             .. await MissingCasesAsync(seeded), .. await MissingCustomerCasesAsync(seeded), .. await MissingCalendarCasesAsync(seeded),
-            .. await MissingStaffCasesAsync(seeded), .. await MissingCashDeskCasesAsync(seeded),
+            .. await MissingStaffCasesAsync(seeded), .. await MissingCashDeskCasesAsync(seeded), .. await MissingStockCasesAsync(seeded),
         ];
         Assert.True(missing.Count == 0, $"{situation}, fehlende Beispiel-Fälle: {string.Join("; ", missing)}");
 
@@ -441,6 +454,59 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Expect("abgelaufener Gutschein", VouchersOf("Gutschein-Abgelaufen") is [{ Status: VoucherStatus.Active } old] && old.ValidUntil < today);
         Expect("bald ablaufender Gutschein", VouchersOf("Gutschein-Baldablauf") is [{ Status: VoucherStatus.Active } soon]
             && soon.ValidUntil >= today && soon.ValidUntil <= today.AddDays(30));
+
+        return missing;
+    }
+
+    private static async Task<List<string>> MissingStockCasesAsync(Seeded seeded)
+    {
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var items = await db.StockItems.AsNoTracking().Where(i => i.Name.StartsWith("Beispiel: ")).ToListAsync(Ct);
+        var movements = await db.StockMovements.AsNoTracking().ToListAsync(Ct);
+        var places = await db.StoragePlaces.AsNoTracking().ToDictionaryAsync(p => p.Id, Ct);
+        var sessions = await db.StockCountSessions.AsNoTracking().Include(s => s.Lines).ToListAsync(Ct);
+        var orders = await db.PurchaseOrders.AsNoTracking().Include(o => o.Lines).Where(o => o.Note!.StartsWith("Beispiel-Fall:")).ToListAsync(Ct);
+        var vienna = await db.Locations.AsNoTracking().SingleAsync(l => l.Name.StartsWith("Wien"), Ct);
+        var today = LocalTime.LocalDate(seeded.Now, LocalTime.Zone(vienna.TimeZone));
+
+        var missing = new List<string>();
+        void Expect(string name, bool present)
+        {
+            if (!present)
+            {
+                missing.Add(name);
+            }
+        }
+
+        StockItem? Item(string name) => items.SingleOrDefault(i => i.Name == $"Beispiel: {name}");
+        List<StockMovement> Of(string name) => Item(name) is { } item ? [.. movements.Where(m => m.ItemId == item.Id)] : [];
+        bool Counted(string name, StockCountSessionStatus status) => Item(name) is { } item
+            && sessions.Any(s => s.Status == status && s.LocationId == vienna.Id && places[s.StoragePlaceId].Kind != StoragePlaceKind.Main
+                && s.Lines.Any(l => l.ItemId == item.Id));
+        bool Ordered(string name, PurchaseOrderStatus status, Func<PurchaseOrderLine, bool> matches) => Item(name) is { } item
+            && orders.SingleOrDefault(o => o.Lines.Any(l => l.ItemId == item.Id)) is { } order && order.Status == status
+            && matches(order.Lines.Single(l => l.ItemId == item.Id));
+
+        Expect("Inventur mit Differenz", Of("Massagekerze").Any(m => m.Kind == StockMovementKind.Count && m.Quantity == -3));
+        Expect("Zählung offen", Counted("Teelicht", StockCountSessionStatus.Open));
+        Expect("Zählung eingereicht", Counted("Duftsäckchen", StockCountSessionStatus.Submitted));
+        Expect("Zählung verworfen", Counted("Badekugel", StockCountSessionStatus.Discarded));
+        Expect("Abschreibung wegen Bruch", Of("Ölflakon")
+            .Any(m => m.Kind == StockMovementKind.Correction && m.Quantity < 0 && m.Reason!.Contains("Bruch", StringComparison.Ordinal)));
+        var moved = Of("Kräuterstempel").Where(m => m.Kind == StockMovementKind.Transfer).ToList();
+        Expect("Umlagerung zwischen Lagerorten", moved.Any(m => m.TargetStoragePlaceId != null && m.LocationId == vienna.Id));
+        Expect("Umlagerung zwischen Standorten", moved.Any(m => m.LocationId != vienna.Id && m.Quantity > 0));
+        Expect("abgelaufene Charge", Of("Gesichtsmaske") is { Count: > 0 } masks && masks.All(m => m.ExpiresOn < today) && masks.Sum(m => m.Quantity) > 0);
+        var salt = Of("Peelingsalz");
+        Expect("Fehlbestand", salt.Sum(m => m.Quantity) < 0 && salt.Any(m => m.Reason == StockService.ShortfallReason));
+        Expect("Wareneingang mit anderem Einkaufspreis",
+            Of("Badezusatz").Where(m => m.Kind == StockMovementKind.GoodsReceipt).Select(m => m.UnitCost).Distinct().Count() == 2
+            && Item("Badezusatz")!.UnitCost is > 4m and < 5.2m);
+        Expect("Bestellung als Entwurf", Ordered("Einwegslipper", PurchaseOrderStatus.Draft, l => l.Received == 0));
+        Expect("Bestellung teilweise geliefert", Ordered("Waschhandschuh", PurchaseOrderStatus.PartiallyReceived, l => l.Received > 0 && l.Received < l.Quantity));
+        Expect("Bestellung überliefert", Ordered("Haarband", PurchaseOrderStatus.Received, l => l.Received > l.Quantity));
+        Expect("Bestellung storniert", Ordered("Zierkiesel", PurchaseOrderStatus.Cancelled, l => l.Received == 0));
 
         return missing;
     }

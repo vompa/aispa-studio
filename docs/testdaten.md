@@ -68,7 +68,7 @@ Berichte, Kosten, Buchhaltungs- und Lohnexport und der Vergleich mit anderen Spa
 
 ## Beispiel-Fälle
 
-Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspielens (`Demo/Cases`, vor Online-Gutscheinen und Posteingang) über dieselben Dienste wie im Betrieb. Jeder Fall hat eine eigene Person, deren Notiz mit „Beispiel-Fall:“ beginnt, ohne Mailadresse und Telefon, wenn die Tabelle nichts anderes sagt: im Kalender oder in der Kundensuche nach dem Namen suchen. Die Kassafälle laufen an der Kasse WIEN-1; ihre Belege tragen die Zeit des Einspielens. Die Tage zählen vom Einspielen an; ist das Spa an dem Tag geschlossen oder nichts frei, ist es der nächste passende Tag im eingespielten Zeitraum. Lässt sich ein Fall nicht anlegen, steht er als Warnung „Beispiel-Fall … übersprungen“ im Protokoll der API, das übrige Beispiel-Spa entsteht trotzdem.
+Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspielens (`Demo/Cases`, vor Online-Gutscheinen und Posteingang) über dieselben Dienste wie im Betrieb. Jeder Fall hat eine eigene Person, deren Notiz mit „Beispiel-Fall:“ beginnt, ohne Mailadresse und Telefon, wenn die Tabelle nichts anderes sagt: im Kalender oder in der Kundensuche nach dem Namen suchen. Die Kassafälle laufen an der Kasse WIEN-1; ihre Belege tragen die Zeit des Einspielens. Die Tage zählen vom Einspielen an; ist das Spa an dem Tag geschlossen oder nichts frei, ist es der nächste passende Tag im eingespielten Zeitraum. Lässt sich ein Fall nicht anlegen, steht er als Warnung „Beispiel-Fall … übersprungen“ im Protokoll der API, das übrige Beispiel-Spa entsteht trotzdem. Die Fälle zu Lager und Einkauf stehen in einer eigenen Tabelle darunter: sie findet man im Lager über den Materialnamen „Beispiel: …“, Bestellungen auch über ihre Anmerkung.
 
 | Fall | Suchbegriff (Kundenname) | Standort | Tag |
 | --- | --- | --- | --- |
@@ -142,6 +142,26 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Beleg von gestern (Tag schon abgeschlossen) heute storniert | ohne eigene Person: in der Belegliste der Storno mit Grund „Beispiel-Fall: gestern doppelt kassiert“ | Wien | letzter abgeschlossener Tag |
 | Gutschein (35 €), seit 3 Tagen abgelaufen | Elke Gutschein-Abgelaufen | Wien | verkauft am ersten Tag des Verlaufs |
 | Gutschein (45 €), läuft in 10 Tagen ab | Bernd Gutschein-Baldablauf | Wien | verkauft am ersten Tag des Verlaufs |
+
+### Lager und Einkauf
+
+Jeder Fall hat ein eigenes Material ohne Lieferant, am Standort Wien. Die Bestellungen gehen an den Großhandel Wellnessbedarf.
+
+| Material | Lagerort | Was man sieht |
+| --- | --- | --- |
+| Beispiel: Massagekerze | Hauptlager | Inventur mit Differenz: 17 statt 20 gezählt |
+| Beispiel: Teelicht | Verkaufsregal Rezeption | Zählung vom Handy, noch offen (8 statt 10) |
+| Beispiel: Duftsäckchen | erster Raumschrank | Zählung vom Handy, eingereicht und noch abzuschließen (8 statt 10) |
+| Beispiel: Badekugel | zweiter Raumschrank | Zählung vom Handy, verworfen; der Bestand blieb bei 10 |
+| Beispiel: Ölflakon | Hauptlager | Abschreibung von 2 Stück mit Grund „Bruch beim Auspacken“ |
+| Beispiel: Kräuterstempel | Hauptlager, erster Raumschrank, Hauptlager Graz | 6 Stück in den Raumschrank umgelagert, 10 nach Graz |
+| Beispiel: Gesichtsmaske | Hauptlager | Charge „BSP-ALT“, seit 3 Tagen abgelaufen (Ablaufliste) |
+| Beispiel: Badezusatz | Hauptlager | zweiter Wareneingang zu 5,20 € statt 4 €; Einstandspreis jetzt 4,60 € |
+| Beispiel: Peelingsalz | Hauptlager | Fehlbestand: eine Behandlung von Fiona Fehlbestand verbraucht 50 g, da waren 20 g. Das Material bleibt im Rezept dieser Behandlung und zählt zu ihrem geplanten Verbrauch und ihren Kosten |
+| Beispiel: Einwegslipper | Bestellung | Entwurf über 100 Stück |
+| Beispiel: Waschhandschuh | Bestellung, Hauptlager | teilweise geliefert: 30 von 50 |
+| Beispiel: Haarband | Bestellung, Hauptlager | überliefert: 48 statt 40, abgeschlossen |
+| Beispiel: Zierkiesel | Bestellung | storniert, ohne Lieferung |
 
 ## Grenzen
 
