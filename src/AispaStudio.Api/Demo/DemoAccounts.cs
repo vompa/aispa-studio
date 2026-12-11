@@ -74,7 +74,7 @@ internal static class DemoAccounts
         await db.SaveChangesAsync(ct);
     }
 
-    private static async Task<string> AddUserAsync(AispaDbContext db, UserManager<AispaUser> users, string name, string email,
+    internal static async Task<string> AddUserAsync(AispaDbContext db, UserManager<AispaUser> users, string name, string email,
         StaffRole role, List<Guid> locationIds, DateTimeOffset now, bool withPassword, CancellationToken ct, DateTimeOffset? expiresAt = null)
     {
         var allLocations = role is StaffRole.Owner or StaffRole.GeneralManager or StaffRole.Backoffice;

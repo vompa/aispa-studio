@@ -4,6 +4,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
 using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -52,6 +53,17 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
     }
 
+    [Fact]
+    public async Task Personalfaelle_stehen_in_den_Beispieldaten()
+    {
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 2, WeeksAhead = 1 });
+        await using var host = seeded.Host;
+
+        var missing = await MissingStaffCasesAsync(seeded);
+
+        Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
+    }
+
     [Theory]
     [InlineData("Sonntag", "2026-10-18T10:00:00Z", 2)]
     [InlineData("Mittwoch", "2026-10-21T10:00:00Z", 2)]
@@ -68,6 +80,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         List<string> missing =
         [
             .. await MissingCasesAsync(seeded), .. await MissingCustomerCasesAsync(seeded), .. await MissingCalendarCasesAsync(seeded),
+            .. await MissingStaffCasesAsync(seeded),
         ];
         Assert.True(missing.Count == 0, $"{situation}, fehlende Beispiel-Fälle: {string.Join("; ", missing)}");
 
@@ -265,6 +278,53 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Expect("Warteliste gebucht", Waitlisted("Warteliste-Gebucht", w => w.Status == WaitlistStatus.Booked) && Of("Warteliste-Gebucht").Any(Upcoming));
         Expect("Warteliste storniert", Waitlisted("Warteliste-Storniert", w => w.Status == WaitlistStatus.Cancelled));
         Expect("Warteliste abgelaufen", Waitlisted("Warteliste-Abgelaufen", w => w.Status == WaitlistStatus.Waiting && w.Until < today));
+
+        return missing;
+    }
+
+    private static async Task<List<string>> MissingStaffCasesAsync(Seeded seeded)
+    {
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var employees = await db.Employees.AsNoTracking().ToListAsync(Ct);
+        var roster = await db.RosterDays.AsNoTracking().Include(d => d.Entries).ToListAsync(Ct);
+        var appointments = await db.Appointments.AsNoTracking().ToListAsync(Ct);
+        var requests = await db.AbsenceRequests.AsNoTracking().ToListAsync(Ct);
+        var zone = LocalTime.Zone("Europe/Vienna");
+        var today = LocalTime.LocalDate(seeded.Now, zone);
+
+        var missing = new List<string>();
+        void Expect(string name, bool present)
+        {
+            if (!present)
+            {
+                missing.Add(name);
+            }
+        }
+
+        Employee? Person(string name) => employees.SingleOrDefault(e => e.DisplayName == name);
+        List<RosterDay> DaysOf(string name) => Person(name) is { } person ? [.. roster.Where(d => d.EmployeeId == person.Id)] : [];
+        List<Appointment> AppointmentsOf(string name) => Person(name) is { } person ? [.. appointments.Where(a => a.EmployeeId == person.Id)] : [];
+
+        Expect("geteilter Dienst", DaysOf("Petra Teildienst").Any(d => d.Date >= today && d.Entries.Count(e => e.Kind == RosterKind.Work) == 2));
+
+        var asked = Person("Anna Antrag") is { } applicant ? requests.Where(r => r.EmployeeId == applicant.Id).ToList() : [];
+        Expect("Antrag offen", asked.Count(r => r.State == AbsenceRequestState.Open) == 1);
+        Expect("Antrag genehmigt und im Dienstplan", asked.SingleOrDefault(r => r.State == AbsenceRequestState.Approved) is { } approved
+            && DaysOf("Anna Antrag").Any(d => d.Date == approved.From && d.Entries.Any(e => e.Kind == approved.Kind)));
+        Expect("Antrag abgelehnt", asked.Count(r => r.State == AbsenceRequestState.Rejected) == 1);
+
+        var sick = DaysOf("Kerstin Krankgemeldet").Where(d => d.Entries.Any(e => e.Kind == RosterKind.Sick)).ToList();
+        Expect("krank mit Terminen am selben Tag", sick is [var day] && day.Date >= today && AppointmentsOf("Kerstin Krankgemeldet")
+            .Any(a => a.Status == AppointmentStatus.Booked && a.Start > seeded.Now && LocalTime.LocalDate(a.Start, zone) == day.Date));
+
+        Expect("ausgeschieden mit vergangenem Termin", Person("Emma Ehemalig") is { IsActive: false }
+            && AppointmentsOf("Emma Ehemalig") is { Count: > 0 } former && former.All(a => a.End < seeded.Now));
+
+        var email = DemoAccounts.Email("aushilfe.sommer");
+        var userId = await db.Users.AsNoTracking().Where(u => u.Email == email).Select(u => u.Id).SingleOrDefaultAsync(Ct);
+        Expect("abgelaufenes befristetes Konto",
+            await db.StaffAccess.AnyAsync(a => a.UserId == userId && a.IsActive && a.ExpiresAt < seeded.Now, Ct));
 
         return missing;
     }

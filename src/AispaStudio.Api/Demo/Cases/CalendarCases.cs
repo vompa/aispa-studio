@@ -109,7 +109,9 @@ internal static class CalendarCases
             throw new InvalidOperationException("Keine Vorschau der Serie.");
         }
 
-        List<SeriesPick> picks = [.. preview.Occurrences.Where(o => o.State != SeriesOccurrenceState.Conflict).Select(o => new SeriesPick(o.Start, o.EmployeeId))];
+        // Muss es eine andere Person zu anderer Zeit sein, wählt sie die Buchung: die Vorschau nimmt bei Gleichstand irgendeine.
+        List<SeriesPick> picks = [.. preview.Occurrences.Where(o => o.State != SeriesOccurrenceState.Conflict)
+            .Select(o => new SeriesPick(o.Start, o.State == SeriesOccurrenceState.OtherTimeAndEmployee ? null : o.EmployeeId))];
         // Angelegt am Tag des ersten Besuchs; was inzwischen vorbei ist, wird danach abgeschlossen.
         if (await context.AtAsync(first.Start, () => context.Booking.CreateSeriesAsync(first.Id, new SeriesCreate(rule, picks), ct), ct)
             is not BookingOutcome.SeriesChanged changed || !changed.Result.Changed.Any(a => a.Start > context.Now))

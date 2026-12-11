@@ -172,7 +172,10 @@ internal sealed class DemoCaseContext
                     continue;
                 }
 
-                foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, employeeId).Where(fits))
+                // Der Planer lädt die Personen ohne feste Reihenfolge: bei gleicher Zeit nach Name, damit beide Wege des Einspielens gleich wählen.
+                var names = planning.Employees.ToDictionary(e => e.Id, e => e.DisplayName);
+                foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, employeeId).Where(fits)
+                    .OrderBy(s => s.Start).ThenBy(s => names[s.EmployeeId], StringComparer.Ordinal))
                 {
                     var bookedAt = slot.Start > Now ? Now : slot.Start.AddDays(-2);
                     var request = new AppointmentRequest(Location.Id, treatment, customerId, slot.Start, slot.EmployeeId, slot.RoomId,

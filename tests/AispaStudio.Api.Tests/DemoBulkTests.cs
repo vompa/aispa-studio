@@ -242,10 +242,22 @@ public sealed class DemoBulkTests(ApiFixture fixture)
               FROM sync.history h LEFT JOIN aispa."AspNetUsers" u ON u."Id" = h.user_id
              WHERE h.tenant_id = {tenantId} AND h.table_name = 'Appointments'
             """).ToListAsync(Ct);
-        // Der nachträglich eingetragene Gast eines Beispiel-Falls steht mit seiner je Datenbank eigenen Id da; über den Namen vergleichbar machen.
+        // Der nachträglich eingetragene Gast, die Anfrage einer Reservierung und die Serie der Beispiel-Fälle stehen mit ihrer je Datenbank eigenen
+        // Id da; über Namen vergleichbar machen.
+        var named = new Dictionary<Guid, string>(customers);
+        foreach (var mail in await db.InboundMails.AsNoTracking().ToListAsync(Ct))
+        {
+            named[mail.Id] = $"Anfrage {mail.From}";
+        }
+
+        foreach (var series in await db.AppointmentSeries.AsNoTracking().ToListAsync(Ct))
+        {
+            named[series.Id] = $"Serie {customers[series.CustomerId]}";
+        }
+
         result["History"] = [.. history.Select(line => line.Split('#', 2)).Where(p => appointmentKeys.ContainsKey(Guid.Parse(p[0])))
             .Select(p => $"{appointmentKeys[Guid.Parse(p[0])]}|{Regex.Replace(p[1], "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}",
-                id => customers.GetValueOrDefault(Guid.Parse(id.Value), id.Value))}").Order(StringComparer.Ordinal)];
+                id => named.GetValueOrDefault(Guid.Parse(id.Value), id.Value))}").Order(StringComparer.Ordinal)];
         return result;
     }
 

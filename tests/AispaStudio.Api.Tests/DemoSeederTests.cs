@@ -58,7 +58,8 @@ public sealed class DemoSeederTests(ApiFixture fixture)
         // Jede Rolle meldet sich ohne Passkey an; fremde Adressen nicht.
         using var anonymous = fixture.CreateClient();
         var accounts = await anonymous.GetFromJsonAsync<List<DevAccount>>("/api/auth/dev/accounts", TestSpa.Json, Ct);
-        Assert.Equal(20, accounts!.Count);
+        // 20 Konten des Teams und das abgelaufene aus den Beispiel-Fällen.
+        Assert.Equal(21, accounts!.Count);
         Assert.Equal(Enum.GetValues<StaffRole>().Order(), accounts.Select(a => a.Role).Distinct().Order());
         var rejected = await anonymous.PostAsJsonAsync("/api/auth/dev/login", new DevLogin("jemand@example.at"), TestSpa.Json, Ct);
         Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
