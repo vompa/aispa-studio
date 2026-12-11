@@ -563,12 +563,13 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
     /// <summary>
     /// Schließt eine durch Storno wieder geöffnete Rechnung, deren Positionen nicht neu kassiert werden sollen (z. B. online
     /// bezahlt und zurückerstattet): unbezahlte Positionen entfernen. Belege bleiben, deshalb wird die Rechnung nicht gelöscht.
+    /// Eine schon abgeschlossene Rechnung ohne bezahlte Position (die Anzahlung wurde retourniert) ist damit erledigt.
     /// </summary>
     public async Task<PosError?> CloseAfterVoidAsync(Guid billId, CancellationToken ct)
     {
         var result = await BillTransactionAsync(await RegisterOfBillAsync(billId, ct), async register =>
         {
-            var bill = await LoadOpenBillAsync(register, billId, ct);
+            var bill = await LoadBillAsync(register, billId, ct);
             if (bill.Lines.Any(l => l.PaidAmount != 0))
             {
                 throw PosFailure.Invalid("billId", "Auf diese Rechnung ist noch etwas bezahlt.");
@@ -1734,7 +1735,12 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
     /// <summary>So lange darf die Rezeption einen eigenen Beleg selbst stornieren (Fehlgriff beim Kassieren); danach nur die Kassenaufsicht.</summary>
     public static readonly TimeSpan OwnVoidWindow = TimeSpan.FromMinutes(15);
 
-    public async Task<PosResult<ReceiptDto>> VoidAsync(Guid receiptId, string? reason, string? userId, bool supervisor, CancellationToken ct)
+    /// <param name="removeDepositLines">
+    /// Die Anzahlung geht an den Gast zurück (<see cref="DepositReturns"/>): ihre Positionen fallen im selben Speichervorgang von der Rechnung,
+    /// statt zum Neukassieren offen zu bleiben. Ist danach nichts mehr offen, ist die Rechnung abgeschlossen.
+    /// </param>
+    public async Task<PosResult<ReceiptDto>> VoidAsync(Guid receiptId, string? reason, string? userId, bool supervisor, CancellationToken ct,
+        bool removeDepositLines = false)
     {
         var registerId = await db.Receipts.Where(r => r.Id == receiptId).Select(r => (Guid?)r.RegisterId).FirstOrDefaultAsync(ct);
         if (registerId is null)
@@ -1751,9 +1757,31 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             }
 
             var original = await db.Receipts.Include(r => r.Lines).Include(r => r.Payments).AsSplitQuery().FirstAsync(r => r.Id == receiptId, ct);
-            return await IssueAsync(register, ReceiptKind.Void, ct,
-                await BuildVoidAsync(original, reason, userId, supervisor, time.GetUtcNow(), new DbVoidLookups(db), ct));
+            var lookups = new DbVoidLookups(db);
+            var build = await BuildVoidAsync(original, reason, userId, supervisor, time.GetUtcNow(), lookups, ct);
+            if (removeDepositLines && original.BillId is { } billId)
+            {
+                RemoveReturnedDepositLines(await lookups.BillAsync(billId, ct), original);
+            }
+
+            return await IssueAsync(register, ReceiptKind.Void, ct, build);
         }, ct);
+    }
+
+    /// <summary>Nimmt die Anzahlungspositionen des stornierten Belegs von der Rechnung; alle anderen Positionen bleiben.</summary>
+    private void RemoveReturnedDepositLines(Bill bill, Receipt voided)
+    {
+        var onReceipt = voided.Lines.Select(l => l.BillLineId).ToHashSet();
+        foreach (var line in bill.Lines.Where(l => l.Kind == BillLineKind.Deposit && l.PaidAmount == 0 && onReceipt.Contains(l.Id)).ToList())
+        {
+            bill.Lines.Remove(line);
+            db.BillLines.Remove(line);
+        }
+
+        if (bill.Lines.All(l => l.PaidAmount >= l.Amount))
+        {
+            bill.Status = BillStatus.Settled;
+        }
     }
 
     /// <summary>Was das Stornieren aus der Datenbank (oder dem Speicher beim Einspielen der Beispieldaten) braucht.</summary>
@@ -2460,10 +2488,13 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
 
     private async Task<Bill> LoadOpenBillAsync(CashRegister register, Guid billId, CancellationToken ct)
     {
-        var bill = await db.Bills.Include(b => b.Lines).FirstOrDefaultAsync(b => b.Id == billId && b.RegisterId == register.Id, ct)
-            ?? throw PosFailure.NotFound("Rechnung");
+        var bill = await LoadBillAsync(register, billId, ct);
         return bill.Status == BillStatus.Open ? bill : throw PosFailure.Invalid("billId", "Die Rechnung ist schon bezahlt.");
     }
+
+    private async Task<Bill> LoadBillAsync(CashRegister register, Guid billId, CancellationToken ct) =>
+        await db.Bills.Include(b => b.Lines).FirstOrDefaultAsync(b => b.Id == billId && b.RegisterId == register.Id, ct)
+        ?? throw PosFailure.NotFound("Rechnung");
 
     private async Task<TimeZoneInfo> ZoneAsync(CashRegister register, CancellationToken ct) =>
         LocalTime.Zone(await db.Locations.Where(l => l.Id == register.LocationId).Select(l => l.TimeZone).FirstAsync(ct));

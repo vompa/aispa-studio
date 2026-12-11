@@ -10847,3 +10847,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** je Paket gezielte Testklassen; kalter Diff-Review der ersten Pakete, acht Befunde behoben.
 - **Nicht geprüft:** volle Testsuite; die Fälle in der laufenden Windows-App; Handbuchbilder.
 - **Beim Schreiben festgestellt:** Nach der Rückgabe einer Anzahlung bleibt deren Rechnung offen. Eine Umbuchung zwischen Standorten übernimmt Charge und Ablaufdatum nicht. Die Personen werden ohne Sortierung geladen, bei Gleichstand hängt die Wahl der Datenbankreihenfolge ab. Die Testkonto-Auswahl zeigt auch abgelaufene Konten. Ein „nicht erschienen mit Ausfallgebühr“ für den Gast ohne Namen fehlt, weil nicht zu jeder Einspielzeit ein freier Termin da war.
+
+## Anzahlung retournieren schließt die Rechnung (Aufgabe T-294, 11.12.2026)
+
+- **Auftrag:** der Auftraggeber: „Ja, prüfen“.
+- **Was:** Nach „Anzahlung retournieren“ (von Hand oder automatisch bei einer Schließzeit) stand die Anzahlung wieder als offene Rechnung an der Kassa. Das Geld ließ sich ein zweites Mal kassieren, eine neue Anzahlung auf den Termin war gesperrt. Jetzt fällt die Anzahlungszeile im selben Speichervorgang wie das Storno von der Rechnung; ist nichts mehr offen, ist die Rechnung abgeschlossen. Andere Positionen desselben Belegs bleiben offen.
+- **Detailentscheidungen:**
+  - Der Schalter `removeDepositLines` an `PosService.VoidAsync` ist standardmäßig aus; das gewöhnliche Stornieren öffnet die Rechnung wie bisher.
+  - Entfernt werden nur unbezahlte Anzahlungszeilen, die auf dem stornierten Beleg stehen. Kein anderer Storno greift später auf sie zu: Eine Anzahlung wird in einem Betrag auf einem Beleg bezahlt, „Anzahlung verrechnet“ zeigt auf die Zeile der Behandlung, und der Beleg lässt sich nicht zweimal stornieren. Gelöschte Rechnungszeilen, auf die Belege verweisen, gibt es schon heute („Verwerfen“ nach einem Storno).
+  - `CloseAfterVoidAsync` (Nachlauf nach dem Storno einer Online-Zahlung) behandelt eine schon abgeschlossene Rechnung ohne bezahlte Position als erledigt. Eine Rechnung mit bezahlten Zeilen (offen oder inzwischen neu kassiert) meldet weiter einen Fehler. Offene unbezahlte Zeilen entfernt der Nachlauf wie bisher, auch ein Produkt, das nach der Rückgabe offen blieb.
+  - In der Hilfe „Termin stornieren“ entfällt der Satz, nach der Rückgabe zuerst die offene Anzahlungszeile zu entfernen.
+  - Schon vorhandene offene Rechnungen werden nicht angefasst.
+- **Geprüft:** Zwei neue Tests waren vor der Behebung rot (`ClosureDepositTests`, 18 Tests, 2 rot), danach grün. Gezielt `ClosureDepositTests`, `PosTests`, `DemoCasesTests`, `DepositTests`, `DepositClosingTests`, `TeamCancellationDepositTests`, `PaymentRecoveryTests`, `OnlineRefundTests`: 134 grün. Nach dem Eingrenzen von `CloseAfterVoidAsync` noch einmal `ClosureDepositTests`, `ClosureCancellationTests`, `GuestLanguageFallbackTests`, `OnlineRefundTests`: 49 grün. Formatprüfung und Release-Build.
+- **Nicht geprüft:** volle Testsuite; der Ablauf in der laufenden Windows-App (Handtest T-294); Hilfetext-Test (keine `node_modules` im Worktree); kalter Diff-Review.
+- **Beim Schreiben festgestellt:** „Anzahlung retournieren“ bucht kein Lager zurück: Anders als das gewöhnliche Stornieren schickt es kein `BookReceiptStock`. Das trifft nur einen Anzahlungsbeleg, auf dem auch ein Produkt steht. Nicht geändert.

@@ -43,7 +43,7 @@ So geht es:
 2. Auf **Anzahlung retournieren …** klicken.
 3. In der Rückfrage steht, welcher Betrag auf welchem Zahlungsweg zurückgeht. Im Feld **Grund (Pflicht)** den Grund eintragen, zum Beispiel „Kulanz wegen Krankheit“. Ohne Grund fragt der Dialog noch einmal.
 4. Auf **Retournieren** klicken. **Abbrechen** oder **Esc** lässt alles, wie es ist. Der Fokus steht anfangs auf **Abbrechen**.
-5. Es erscheint „Anzahlung retourniert (Storno-Beleg K1 Nr. 13)“. Der Grund steht auf dem Storno-Beleg als „Anzahlung retourniert: …“. Der Grund steht auch im Hinweis am Termin.
+5. Es erscheint „Anzahlung retourniert (Storno-Beleg K1 Nr. 13)“. Der Grund steht auf dem Storno-Beleg als „Anzahlung retourniert: …“. Der Grund steht auch im Hinweis am Termin. Die Rechnung ist danach abgeschlossen, außer es stehen noch andere Positionen offen.
 
 ![Termin mit dem Abschnitt Anzahlung und dem Knopf Anzahlung retournieren](images/app/termin-anzahlung-retournieren.png)
 
@@ -68,7 +68,7 @@ Vorgeschlagen ist der Prozentsatz der Behandlung, sonst der des Standorts. Ohne 
 
 Der Knopf steht nur bei künftigen, gebuchten Terminen und nur mit Verbindung. Er fehlt bei vorhandener Anzahlung, bei angeforderter oder hinterlegter Karte und bei Treatwell-Vorauszahlung. Eine Anzahlung nicht als Gutschein und nicht als Einlage buchen.
 
-Nach dem Storno des Anzahlungsbelegs zuerst die offene Anzahlungszeile entfernen. Erst dann erscheint der Knopf wieder.
+Nach dem Storno des Anzahlungsbelegs mit **Stornieren** zuerst die offene Anzahlungszeile entfernen. Erst dann erscheint der Knopf wieder.
 
 Danach steht am Termin „Anzahlung bezahlt“ mit Betrag, Zeitpunkt und Beleg. Das sehen alle, die buchen dürfen. Manager und Inhaber sehen stattdessen Betrag, Zahlungsweg und Beleg.
 

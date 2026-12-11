@@ -498,7 +498,8 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Expect("Kurzfrist-Aktion", Sales("Kurzentschlossen") is [var spontaneous] && Note(spontaneous, DemoPromotions.LastMinuteName));
         Expect("Rechnung an eine Firma", Sales("Firmenbeleg") is [var company] && recipients.Any(r => r.ReceiptId == company.Id));
         Expect("Anzahlung abgezogen", DepositsOf("Anzahlung-Verrechnet") is [{ SettledOnReceiptId: not null, VoidedAt: null }]);
-        Expect("Anzahlung zurückgegeben", DepositsOf("Anzahlung-Retour") is [{ VoidedAt: not null } returned] && voided.ContainsKey(returned.ReceiptId));
+        Expect("Anzahlung zurückgegeben", DepositsOf("Anzahlung-Retour") is [{ VoidedAt: not null } returned] && voided.ContainsKey(returned.ReceiptId)
+            && BillsOf("Anzahlung-Retour") is [{ Status: BillStatus.Settled }]);
         Expect("Nullbeleg", receipts.Any(r => r.Kind == ReceiptKind.Null && r.IssuedAt > seeded.Now.AddSeconds(-1)));
         Expect("Ersatzbeleg", Sales("Ersatzbeleg") is [{ SubstituteNumber: not null } substitute] && substitute.SubstituteIssuedAt < substitute.IssuedAt);
 

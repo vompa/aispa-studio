@@ -1,6 +1,7 @@
 using System.Net;
 using AispaStudio.Api.Closures;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -315,6 +316,85 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
         // Das Protokoll der Schließzeit nennt den Zahlungsweg.
         var notices = await spa.GetAsync<List<ClosureNoticeDto>>(Path(spa, closure, "/notices"), Ct);
         Assert.Equal(["Bar", "Karte"], notices.Select(n => n.RefundWay).OrderBy(w => w, StringComparer.Ordinal));
+    }
+
+    // ---------- Nach dem Retournieren bleibt keine offene Rechnung (T-294) ----------
+
+    /// <summary>Eine Rechnung mit 20 Euro Anzahlung auf den Termin und einem Tee für 12 Euro, noch nicht bezahlt.</summary>
+    private static async Task<BillDto> BillWithDepositAndTeaAsync(TestSpa spa, CashRegisterDto register, AppointmentDto appointment)
+    {
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, appointment.CustomerId, []), Ct);
+        await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Deposit, appointment.Id, null, 1, 20m, 0, null, null, null, null, null), Ct);
+        return await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Custom, null, null, 1, 12m, 0, "Tee", TaxCategory.Normal, null, null, null), Ct);
+    }
+
+    private static async Task ReturnDepositAsync(TestSpa spa, AppointmentDto appointment) =>
+        Assert.Equal(HttpStatusCode.OK,
+            (await spa.Client.PostAsJsonAsync($"/api/appointments/{appointment.Id}/deposit-return", new DepositReturnRequest("Kulanz"), TestSpa.Json, Ct)).StatusCode);
+
+    private async Task<string?> CloseAfterVoidAsync(TestSpa spa, Guid billId)
+    {
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        return (await scope.ServiceProvider.GetRequiredService<PosService>().CloseAfterVoidAsync(billId, Ct))?.Message;
+    }
+
+    [Fact]
+    public async Task Nach_dem_Retournieren_ist_die_Rechnung_abgeschlossen_und_eine_neue_Anzahlung_moeglich()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
+        var deposit = await PayCashDepositAsync(spa, register, appointment);
+
+        await ReturnDepositAsync(spa, appointment);
+
+        var bill = await spa.GetAsync<BillDto>($"/api/pos/bills/{deposit.BillId}", Ct);
+        Assert.Equal(BillStatus.Settled, bill.Status);
+        Assert.Empty(bill.Lines);
+        Assert.Empty(await spa.GetAsync<List<BillDto>>($"/api/pos/registers/{register.Id}/bills", Ct));
+        // Der Nachlauf einer Online-Zahlung findet die Rechnung schon abgeschlossen: erledigt, kein Fehler.
+        Assert.Null(await CloseAfterVoidAsync(spa, bill.Id));
+        Assert.Equal(20m, (await PayCashDepositAsync(spa, register, appointment)).Total);
+    }
+
+    [Fact]
+    public async Task Stand_auf_dem_Anzahlungsbeleg_auch_ein_Produkt_bleibt_nach_dem_Retournieren_nur_dieses_offen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
+        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 32m, null, null)]), Ct);
+
+        await ReturnDepositAsync(spa, appointment);
+
+        var open = Assert.Single(await spa.GetAsync<List<BillDto>>($"/api/pos/registers/{register.Id}/bills", Ct));
+        var line = Assert.Single(open.Lines);
+        Assert.Equal((bill.Id, BillLineKind.Custom, 0m, 12m), (open.Id, line.Kind, line.PaidAmount, open.Open));
+    }
+
+    [Fact]
+    public async Task Das_gewoehnliche_Storno_oeffnet_die_Rechnung_wie_bisher_und_mit_Bezahltem_laesst_sie_sich_nicht_schliessen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
+        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment);
+        var (depositLine, tea) = (bill.Lines.Single(l => l.Kind == BillLineKind.Deposit), bill.Lines.Single(l => l.Kind == BillLineKind.Custom));
+        var deposit = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout",
+            new CheckoutRequest([new LineAllocation(depositLine.Id, 20m)], [new PaymentInput(PaymentMethod.Cash, 20m, null, null)]), Ct);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout",
+            new CheckoutRequest([new LineAllocation(tea.Id, 12m)], [new PaymentInput(PaymentMethod.Cash, 12m, null, null)]), Ct);
+
+        var voided = await spa.Client.PostAsJsonAsync($"/api/pos/receipts/{deposit.Id}/void", new VoidRequest("Falsch kassiert"), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, voided.StatusCode);
+        var reopened = await spa.GetAsync<BillDto>($"/api/pos/bills/{bill.Id}", Ct);
+        Assert.Equal((BillStatus.Open, 2, 0m), (reopened.Status, reopened.Lines.Count, reopened.Lines.Single(l => l.Id == depositLine.Id).PaidAmount));
+        Assert.Equal("Auf diese Rechnung ist noch etwas bezahlt.", await CloseAfterVoidAsync(spa, bill.Id));
     }
 
     // ---------- Storno des Anzahlungsbelegs an der Kassa: nur die Leitung (Ä51) ----------

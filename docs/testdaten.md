@@ -131,7 +131,7 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Aktion „Kurzfristig frei“, drei Stunden vorher gebucht | Kurt Kurzentschlossen | Wien | Beleg von heute |
 | Rechnung an eine Firma zum Beleg | Franziska Firmenbeleg | Wien | Beleg von heute |
 | Anzahlung beim Kassieren abgezogen (beide Belege von heute, der Termin liegt zurück) | Anja Anzahlung-Verrechnet | Wien | Beleg von heute |
-| Anzahlung zurückgegeben, Termin bleibt gebucht (die Rechnung der Anzahlung ist danach wieder offen) | Anke Anzahlung-Retour | Wien | Termin in 3 Tagen |
+| Anzahlung zurückgegeben, Termin bleibt gebucht | Anke Anzahlung-Retour | Wien | Termin in 3 Tagen |
 | Nullbeleg | ohne Kunde | Wien | Beleg von heute |
 | Ersatzbeleg nach einem Ausfall, nacherfasst | Ernst Ersatzbeleg | Wien | Beleg von heute, Ersatzbeleg zwei Stunden früher |
 | Gast ohne Namen mit Anzahlung, die Gruppe sagt ab: Anzahlung noch offen | Gabi Anzahlung-Gastabsage | Wien | Termin in 4 Tagen |

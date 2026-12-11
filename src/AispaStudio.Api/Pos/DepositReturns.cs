@@ -53,7 +53,7 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
 
     /// <summary>
     /// Retourniert die offene Anzahlung des Termins: Storno-Beleg über die Kassa (als Kassenaufsicht des Systems, der Grund steht auf dem Beleg) und das Ereignis, auf
-    /// das Online-Zahlung und Kartenterminal hören. Ohne offene Anzahlung <see cref="PosErrorKind.NotFound"/>; schlägt das Storno fehl (z. B. Kassa außer Betrieb), steht der Fehler im Ergebnis
+    /// das Online-Zahlung und Kartenterminal hören. Die Anzahlung bleibt nicht als offene Position auf der Rechnung. Ohne offene Anzahlung <see cref="PosErrorKind.NotFound"/>; schlägt das Storno fehl (z. B. Kassa außer Betrieb), steht der Fehler im Ergebnis
     /// und nichts hat sich geändert.
     /// </summary>
     public async Task<PosResult<Returned>> ReturnAsync(Guid appointmentId, string reason, string? userId, CancellationToken ct)
@@ -63,7 +63,7 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
             return new PosError(PosErrorKind.NotFound, "appointmentId", "Für diesen Termin gibt es keine offene Anzahlung.");
         }
 
-        var voided = await pos.VoidAsync(deposit.ReceiptId, reason, userId, supervisor: true, ct);
+        var voided = await pos.VoidAsync(deposit.ReceiptId, reason, userId, supervisor: true, ct, removeDepositLines: true);
         if (voided.Value is not { } receipt)
         {
             return voided.Error!;

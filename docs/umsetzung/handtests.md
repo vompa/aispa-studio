@@ -14,6 +14,19 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
+### T-294 – Anzahlung retournieren schließt die Rechnung
+Start: Beispiel-Spa in der Windows-App neu einspielen, als Inhaberin anmelden, Standort Wien, ohne Netzfreigabe; im Kalender einen künftigen, gebuchten Termin ohne Anzahlung öffnen.
+1. **Anzahlung kassieren …** wählen, die Rechnung anlegen und bar kassieren.
+Expected: Am Termin steht der Abschnitt **Anzahlung** mit Betrag, Zahlungsweg und Beleg.
+2. **Anzahlung retournieren …** wählen, einen Grund eintragen und **Retournieren** wählen.
+Expected: Die Meldung nennt den Storno-Beleg.
+3. Die Kassa öffnen und die geparkten Rechnungen ansehen.
+Expected: Die Rechnung der Anzahlung steht nicht darin.
+4. Denselben Termin öffnen.
+Expected: **Anzahlung kassieren …** ist wieder da und lässt sich kassieren.
+Closes: Aufgabe T-294
+Result: ☐
+
 ### T-293 – Beispieldaten mit Sonderfällen
 Start: Beispiel-Spa in der Windows-App neu einspielen, als Inhaberin anmelden, Standort Wien, ohne Netzfreigabe.
 1. Im Kalender nach „Ohnename“ suchen und die Gruppe von heute öffnen.
