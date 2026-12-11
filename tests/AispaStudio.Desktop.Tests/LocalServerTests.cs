@@ -718,6 +718,8 @@ public sealed class LocalServerTests : IDisposable
         var normal = new LocalServer(Paths, plain, new PlainProtector(), (_, _) => Task.FromResult(plain.ApiStarted));
         await normal.StartAsync(ct: Ct);
         Assert.False(plain.ApiEnvironment!.ContainsKey("Demo__Enabled"));
+        // Die Testzahlung gibt es nur im Beispiel-Spa: der echte Betrieb bekommt die Einstellung nie.
+        Assert.False(plain.ApiEnvironment!.ContainsKey("OnlineVouchers__PaymentProvider"));
 
         const string Central = "Host=db.spa-am-see.at;Database=aispadb;Username=gmunden;Password=geheim;SSL Mode=Require";
         var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
@@ -727,6 +729,7 @@ public sealed class LocalServerTests : IDisposable
 
         var env = runner.ApiEnvironment!;
         Assert.Equal("true", env["Demo__Enabled"]);
+        Assert.Equal("Test", env["OnlineVouchers__PaymentProvider"]);
         // Die API schreibt die Verbindung selbst auf aispademo um; die App gibt weiter aispadb mit, damit Sicherung und Wiederherstellung dort bleiben.
         Assert.Contains("Database=aispadb;", env["ConnectionStrings__aispadb"], StringComparison.Ordinal);
         Assert.Equal("true", env["Hosting__Standalone"]);

@@ -832,6 +832,8 @@ public sealed class LocalServer : ILocalServer
         if (_demo)
         {
             env["Demo__Enabled"] = "true";
+            // Online-Zahlungen nur zum Ausprobieren: die Testzahlung nimmt nie Geld an. Der echte Betrieb bekommt sie nie.
+            env["OnlineVouchers__PaymentProvider"] = "Test";
         }
 
         var local = $"http://127.0.0.1:{_config.ApiPort}";

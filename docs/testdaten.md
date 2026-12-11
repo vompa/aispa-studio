@@ -163,6 +163,26 @@ Jeder Fall hat ein eigenes Material ohne Lieferant, am Standort Wien. Die Bestel
 | Beispiel: Haarband | Bestellung, Hauptlager | überliefert: 48 statt 40, abgeschlossen |
 | Beispiel: Zierkiesel | Bestellung | storniert, ohne Lieferung |
 
+### Online und Treatwell
+
+Diese Fälle entstehen nur, wenn die Testzahlung eingeschaltet ist (`OnlineVouchers:PaymentProvider` = `Test`: in der Entwicklung und im Beispiel-Spa der Windows-App, nie im echten Betrieb). Sonst fehlen alle zusammen, und das Protokoll nennt das in einer Zeile. Sie laufen nach allen anderen Fällen; ihre Belege entstehen an der Kasse des Standorts mit der Uhr des Rechners. Die Käufer der Online-Gutscheine und Paula Treatwell-Bezahlt haben eine erfundene Mailadresse.
+
+| Fall | Suchbegriff (Kundenname) | Standort | Tag |
+| --- | --- | --- | --- |
+| Anzahlung per Link angefordert, noch offen (verfällt nicht) | Olga Anzahlung-Offen | Graz | Termin in 4 Tagen |
+| Anzahlung online bezahlt, Anzahlungsbeleg an der Kasse | Bruno Anzahlung-Bezahlt | Graz | Termin in 4 Tagen |
+| Anzahlung nicht bezahlt: Termin automatisch freigegeben | Vera Anzahlung-Verfallen | Graz | abgesagter Termin in 4 Tagen |
+| Anzahlung bezahlt, abgesagt, Beleg storniert und erstattet | Erich Anzahlung-Erstattet | Graz | abgesagter Termin in 4 Tagen |
+| Karte für die Ausfallgebühr hinterlegt (die Karte wird einige Zeit nach dem Termin automatisch gelöscht) | Karin Karte-Hinterlegt | Salzburg | Termin in 4 Tagen |
+| Nicht erschienen, Ausfallgebühr eingezogen | Armin Ausfallgebühr | Salzburg | Termin in den letzten Tagen |
+| Gutschein online bestellt, Zahlung offen | Otto Onlinegutschein-Offen | Wien | Bestellung von heute |
+| Gutscheinbestellung abgebrochen | Agnes Onlinegutschein-Abgebrochen | Wien | Bestellung von heute |
+| Gutschein bezahlt, aber nicht ausgestellt. Bleibt so, weil die Nachholung nur zwei Tage zurückreicht; der Betriebsstatus der Warteschlange meldet ihn dauerhaft | Hubert Onlinegutschein-Hängt | Wien | bezahlt vor 3 Tagen |
+| Gutschein online gekauft, storniert und erstattet | Elsa Onlinegutschein-Erstattet | Wien | Beleg von heute |
+| Treatwell-Buchung, dort schon bezahlt | Paula Treatwell-Bezahlt | Wien | Termin in 4 Tagen |
+| Treatwell-Buchung mit offener Zuordnung (im Posteingang entscheiden) | Theresia Treatwell-Zuordnung (zweimal: bestehende Kundin und vorläufiger Gast) | Wien | Termin in 4 Tagen |
+| Treatwell-Buchung kollidiert mit einem Termin und steht nur im Posteingang | Konstanze Kollision-Belegt | Wien | Termin in 4 Tagen |
+
 ## Grenzen
 
 - Die Zahlen sind plausibel, nicht repräsentativ; die Auslastung liegt bewusst unter dem Median der Vergleichsgruppe, damit der Vergleich etwas zu zeigen hat.

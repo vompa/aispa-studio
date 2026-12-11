@@ -90,6 +90,35 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
     }
 
+    [Fact]
+    public async Task Online_Faelle_stehen_mit_der_Testzahlung_in_den_Beispieldaten()
+    {
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 2, WeeksAhead = 1 });
+        await using var host = seeded.Host;
+
+        var missing = await MissingOnlineCasesAsync(seeded);
+
+        Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
+    }
+
+    [Fact]
+    public async Task Ohne_Testzahlung_werden_alle_Online_Faelle_ausgelassen()
+    {
+        // „Stripe“ ist die Einstellung des echten Betriebs: ohne Zahlungskonto gibt es keinen Anbieter, und die Testzahlung fehlt.
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 1, WeeksAhead = 1 }, "Stripe");
+        await using var host = seeded.Host;
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+
+        Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        Assert.Empty(await online.Deposits.AsNoTracking().ToListAsync(Ct));
+        Assert.Empty(await online.CardGuarantees.AsNoTracking().ToListAsync(Ct));
+        Assert.Empty(await online.Refunds.AsNoTracking().ToListAsync(Ct));
+        Assert.False(await db.Customers.AnyAsync(c => c.LastName.StartsWith("Onlinegutschein-") || c.LastName.StartsWith("Treatwell-"), Ct));
+    }
+
     [Theory]
     [InlineData("Sonntag", "2026-10-18T10:00:00Z", 2)]
     [InlineData("Mittwoch", "2026-10-21T10:00:00Z", 2)]
@@ -110,6 +139,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         [
             .. await MissingCasesAsync(seeded), .. await MissingCustomerCasesAsync(seeded), .. await MissingCalendarCasesAsync(seeded),
             .. await MissingStaffCasesAsync(seeded), .. await MissingCashDeskCasesAsync(seeded), .. await MissingStockCasesAsync(seeded),
+            .. await MissingOnlineCasesAsync(seeded),
         ];
         Assert.True(missing.Count == 0, $"{situation}, fehlende Beispiel-Fälle: {string.Join("; ", missing)}");
 
@@ -123,10 +153,11 @@ public sealed class DemoCasesTests(ApiFixture fixture)
 
     private sealed record Seeded(WebApplicationFactory<Program> Host, Guid TenantId, DateTimeOffset Now, IReadOnlyCollection<string> Warnings);
 
-    private async Task<Seeded> SeedAsync(DateTimeOffset now, DemoDataOptions options)
+    private async Task<Seeded> SeedAsync(DateTimeOffset now, DemoDataOptions options, string paymentProvider = "Test")
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
-        var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:aispadb", connection));
+        var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:aispadb", connection)
+            .UseSetting("OnlineVouchers:PaymentProvider", paymentProvider));
         var logger = new CaseLogger();
         var tenantId = await DemoSeeder.SeedAsync(host.Services, now, options, logger, Ct);
         return new Seeded(host, tenantId, now, logger.Warnings);
@@ -510,6 +541,66 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Expect("Bestellung teilweise geliefert", Ordered("Waschhandschuh", PurchaseOrderStatus.PartiallyReceived, l => l.Received > 0 && l.Received < l.Quantity));
         Expect("Bestellung überliefert", Ordered("Haarband", PurchaseOrderStatus.Received, l => l.Received > l.Quantity));
         Expect("Bestellung storniert", Ordered("Zierkiesel", PurchaseOrderStatus.Cancelled, l => l.Received == 0));
+
+        return missing;
+    }
+
+    private static async Task<List<string>> MissingOnlineCasesAsync(Seeded seeded)
+    {
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+        var customers = await db.Customers.AsNoTracking().ToListAsync(Ct);
+        var appointments = await db.Appointments.AsNoTracking().ToListAsync(Ct);
+        var deposits = await online.Deposits.AsNoTracking().ToListAsync(Ct);
+        var cards = await online.CardGuarantees.AsNoTracking().ToListAsync(Ct);
+        var orders = await online.VoucherOrders.AsNoTracking().ToListAsync(Ct);
+        var refunds = await online.Refunds.AsNoTracking().ToListAsync(Ct);
+        var mails = await db.InboundMails.AsNoTracking().ToListAsync(Ct);
+
+        var missing = new List<string>();
+        void Expect(string name, bool present)
+        {
+            if (!present)
+            {
+                missing.Add(name);
+            }
+        }
+
+        Customer? Guest(string lastName) =>
+            customers.SingleOrDefault(c => c.LastName == lastName && c.Note?.StartsWith("Beispiel-Fall:", StringComparison.Ordinal) == true);
+        DepositOrder? Deposit(string lastName) => Guest(lastName) is { } guest ? deposits.SingleOrDefault(d => d.CustomerId == guest.Id) : null;
+        CardGuarantee? Card(string lastName) => Guest(lastName) is { } guest ? cards.SingleOrDefault(g => g.CustomerId == guest.Id) : null;
+        VoucherOrder? Order(string lastName) => Guest(lastName) is { } guest ? orders.SingleOrDefault(o => o.CustomerId == guest.Id) : null;
+        Appointment Of(Guid id) => appointments.Single(a => a.Id == id);
+        bool Refunded(Guid sourceId) => refunds.Any(r => r.SourceId == sourceId && r.Status == OnlineRefundStatus.Refunded);
+
+        // Offene und hängende Zustände dürfen die Hintergrundläufe nie auflösen: keine Freigabefrist, bezahlt vor mehr als zwei Tagen.
+        Expect("Anzahlung angefragt", Deposit("Anzahlung-Offen") is { Status: OnlineDepositStatus.Pending, ReleaseAt: null } open
+            && Of(open.AppointmentId).Status == AppointmentStatus.Booked);
+        Expect("Anzahlung bezahlt", Deposit("Anzahlung-Bezahlt") is { Status: OnlineDepositStatus.Receipted, ReceiptId: not null } paid
+            && Of(paid.AppointmentId).Status == AppointmentStatus.Booked);
+        Expect("Anzahlung verfallen", Deposit("Anzahlung-Verfallen") is { Status: OnlineDepositStatus.Released } expired
+            && Of(expired.AppointmentId) is { Status: AppointmentStatus.Cancelled, CancelReason: SystemCancelReasons.DepositUnpaid });
+        Expect("Anzahlung erstattet", Deposit("Anzahlung-Erstattet") is { Status: OnlineDepositStatus.Refunded } returned && Refunded(returned.Id));
+        Expect("Karte hinterlegt", Card("Karte-Hinterlegt") is { Status: CardGuaranteeStatus.Saved, ReleaseAt: null } saved
+            && Of(saved.AppointmentId).Status == AppointmentStatus.Booked);
+        Expect("Ausfallgebühr eingezogen", Card("Ausfallgebühr") is { Status: CardGuaranteeStatus.Charged, ReceiptId: not null } charged
+            && Of(charged.AppointmentId).Status == AppointmentStatus.NoShow);
+
+        Expect("Gutscheinbestellung offen", Order("Onlinegutschein-Offen") is { Status: VoucherOrderStatus.Pending });
+        Expect("Gutscheinbestellung abgebrochen", Order("Onlinegutschein-Abgebrochen") is { Status: VoucherOrderStatus.Cancelled });
+        Expect("Gutscheinbestellung bezahlt, nicht ausgestellt", Order("Onlinegutschein-Hängt") is { Status: VoucherOrderStatus.Paid, VoucherId: null } stuck
+            && stuck.PaidAt < seeded.Now.AddDays(-2));
+        Expect("Gutscheinbestellung erstattet", Order("Onlinegutschein-Erstattet") is { Status: VoucherOrderStatus.Refunded } back && Refunded(back.Id));
+
+        Expect("Treatwell vorausbezahlt", Guest("Treatwell-Bezahlt") is { } prepaid && appointments.Any(a => a.CustomerId == prepaid.Id
+            && a.Source == AppointmentSource.Treatwell && a.PlatformPayment == PlatformPayment.Prepaid && a.PrepaidAmount > 0));
+        Expect("Treatwell mit offener Zuordnung", customers.SingleOrDefault(c => c.LastName == "Treatwell-Zuordnung" && c.AssignmentOpen) is { } provisional
+            && appointments.Any(a => a.CustomerId == provisional.Id && a.Source == AppointmentSource.Treatwell));
+        Expect("Treatwell mit Zeitkollision", Guest("Kollision-Belegt") is { } occupant && appointments.Any(a => a.CustomerId == occupant.Id)
+            && mails.Any(m => m.From == "buchungen@treatwell.at" && m.Status == InboundMailStatus.NeedsReview && m.AppointmentId == null
+                && m.Note?.Contains("kollidiert mit", StringComparison.Ordinal) == true));
 
         return missing;
     }

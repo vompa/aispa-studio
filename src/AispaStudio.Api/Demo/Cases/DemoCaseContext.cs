@@ -48,7 +48,8 @@ internal sealed class DemoCaseContext
     public StockService Stock { get; }
     public DemoClock Clock { get; }
     public DateTimeOffset Now { get; }
-    public Location Location { get; }
+    /// <summary>Wien, außer der Fall zieht um (<see cref="MoveToAsync"/>).</summary>
+    public Location Location { get; private set; }
     public TimeZoneInfo Zone { get; }
     public DateOnly Today { get; }
 
@@ -63,6 +64,10 @@ internal sealed class DemoCaseContext
         var reception = await db.Users.AsNoTracking().Where(u => u.Email == DemoAccounts.Email("empfang.wien")).Select(u => u.Id).FirstAsync(ct);
         return new DemoCaseContext(services, tenantId, now, options, vienna, reception);
     }
+
+    /// <summary>Alle weiteren Buchungen des Falls laufen am Standort, dessen Name so beginnt (gleiche Zeitzone wie Wien).</summary>
+    public async Task MoveToAsync(string namePrefix, CancellationToken ct) =>
+        Location = await Db.Locations.AsNoTracking().FirstAsync(l => l.Name.StartsWith(namePrefix), ct);
 
     /// <summary>Neuer Gast ohne Mailadresse und Telefon (so greift ihn kein anderer Schritt des Einspielens auf), mit der Notiz zum Fall.</summary>
     public async Task<Customer> NewCustomerAsync(string firstName, string lastName, string note, CancellationToken ct)
