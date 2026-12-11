@@ -21,6 +21,17 @@ internal static class AppointmentDepositQueries
             .Select(d => d.AppointmentId)
             .ToListAsync(ct)).ToHashSet();
 
+    /// <summary>
+    /// Welche der Belege außer der Anzahlung noch anderes enthalten: Trinkgeld oder Zeilen zu mehr als einer Rechnungsposition. Zeilen ohne Position (Rundung,
+    /// Barzahlungsrabatt) zählen nicht. Das System storniert solche Belege nicht selbst: es ginge mehr zurück als die Anzahlung (T-295).
+    /// </summary>
+    public static async Task<HashSet<Guid>> MixedReceiptsAsync(AispaDbContext db, IReadOnlyCollection<Guid> receiptIds, CancellationToken ct) =>
+        (await db.Receipts.AsNoTracking()
+            .Where(r => receiptIds.Contains(r.Id)
+                && (r.Tip != 0 || r.Lines.Where(l => l.BillLineId != null).Select(l => l.BillLineId).Distinct().Count() > 1))
+            .Select(r => r.Id)
+            .ToListAsync(ct)).ToHashSet();
+
     /// <summary>Schon vorhanden: bezahlt oder als unbezahlte Anzahlungszeile auf einer offenen Rechnung.</summary>
     public static async Task<bool> HasDepositAsync(AispaDbContext db, Guid appointmentId, CancellationToken ct) =>
         await IsDepositPaidAsync(db, appointmentId, ct)

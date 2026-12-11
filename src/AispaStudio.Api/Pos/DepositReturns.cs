@@ -16,6 +16,9 @@ namespace AispaStudio.Api.Pos;
 /// </summary>
 internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessageBus bus)
 {
+    /// <summary>Warum ein Anzahlungsbeleg mit weiteren Positionen oder Trinkgeld nicht von selbst storniert wird.</summary>
+    public const string MixedReceiptMessage = "Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.";
+
     /// <summary>Das Ergebnis: der zurückgezahlte Betrag und der Storno-Beleg.</summary>
     public sealed record Returned(decimal Amount, ReceiptDto VoidReceipt)
     {
@@ -64,10 +67,9 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
             return new PosError(PosErrorKind.NotFound, "appointmentId", "Für diesen Termin gibt es keine offene Anzahlung.");
         }
 
-        if (await HasMoreThanTheDepositAsync(deposit.ReceiptId, ct))
+        if ((await AppointmentDepositQueries.MixedReceiptsAsync(db, [deposit.ReceiptId], ct)).Count > 0)
         {
-            return new PosError(PosErrorKind.Conflict, "appointmentId",
-                "Auf dem Anzahlungsbeleg steht noch anderes. Den Beleg an der Kassa mit „Stornieren“ aufheben und den Rest neu kassieren.");
+            return new PosError(PosErrorKind.Conflict, "appointmentId", MixedReceiptMessage);
         }
 
         var voided = await pos.VoidAsync(deposit.ReceiptId, reason, userId, supervisor: true, ct, removeDepositLines: true);
@@ -80,9 +82,4 @@ internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessage
         await bus.PublishAsync(new ReceiptVoided(deposit.ReceiptId, receipt.Id, reason, userId));
         return new PosResult<Returned>(new Returned(deposit.Amount, receipt), null);
     }
-
-    /// <summary>Trinkgeld oder Zeilen zu mehr als einer Rechnungsposition. Zeilen ohne Position (Rundung, Barzahlungsrabatt) zählen nicht.</summary>
-    private async Task<bool> HasMoreThanTheDepositAsync(Guid receiptId, CancellationToken ct) =>
-        await db.Receipts.AnyAsync(r => r.Id == receiptId
-            && (r.Tip != 0 || r.Lines.Where(l => l.BillLineId != null).Select(l => l.BillLineId).Distinct().Count() > 1), ct);
 }

@@ -287,17 +287,30 @@ public static partial class RefundOnlineDepositHandler
             return;
         }
 
+        // Steht auf dem Beleg noch anderes, ginge mit dem Storno mehr zurück als die Anzahlung: dann entscheidet die Leitung an der Kassa (T-295).
+        if ((await AppointmentDepositQueries.MixedReceiptsAsync(db, [receiptId], ct)).Count > 0)
+        {
+            await NotRefundedAsync(services, online, deposit.Id, DepositReturns.MixedReceiptMessage, ct);
+            return;
+        }
+
         var reason = message.Reason ?? Reason;
         var voided = await services.GetRequiredService<PosService>().VoidAsync(receiptId, reason, null, supervisor: true, ct);
         if (voided.Error is { } error)
         {
-            VoidFailed(services.GetRequiredService<ILogger<DepositOrder>>(), deposit.Id, error.Message);
-            await online.Deposits.Where(d => d.Id == deposit.Id)
-                .ExecuteUpdateAsync(u => u.SetProperty(d => d.Error, OnlineRefunds.Short($"Nicht erstattet: {error.Message}")), ct);
+            await NotRefundedAsync(services, online, deposit.Id, error.Message, ct);
             return;
         }
 
         await services.GetRequiredService<IMessageBus>().PublishAsync(new ReceiptVoided(receiptId, voided.Value!.Id, reason, null));
+    }
+
+    /// <summary>Der Grund steht am Termin, damit das Team die Rückzahlung selbst erledigt.</summary>
+    private static async Task NotRefundedAsync(IServiceProvider services, OnlineDbContext online, Guid depositId, string why, CancellationToken ct)
+    {
+        VoidFailed(services.GetRequiredService<ILogger<DepositOrder>>(), depositId, why);
+        await online.Deposits.Where(d => d.Id == depositId)
+            .ExecuteUpdateAsync(u => u.SetProperty(d => d.Error, OnlineRefunds.Short($"Nicht erstattet: {why}")), ct);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Anzahlungsbeleg zu {DepositId} konnte nicht storniert werden: {Error}")]

@@ -1,5 +1,7 @@
 # Stand und offene Punkte
 
+Nachtrag 11.12.2026 (T-295): Steht auf einem Anzahlungsbeleg noch ein Produkt, eine zweite Anzahlung oder Trinkgeld, wird die Anzahlung nicht mehr von selbst storniert. Das gilt für „Anzahlung retournieren“, die Absage wegen einer Schließzeit und die Online-Erstattung; die Leitung storniert den Beleg an der Kassa.
+
 Nachtrag 11.12.2026: Die Beispieldaten enthalten Sonderfälle zu Kunden, Kalender, Personal, Kassa, Lager und Online-Zahlungen, darunter den Gast ohne Namen ([testdaten.md](testdaten.md), T-293). Beim Anlegen aufgefallen und noch zu prüfen: Eine Umbuchung zwischen Standorten übernimmt Charge und Ablaufdatum nicht. Die offene Rechnung nach der Rückgabe einer Anzahlung ist behoben (T-294).
 
 Nachtrag 11.12.2026: Die Anwendung läuft auf .NET 11 mit aktuellen Paketen (ADR 0118, T-201). Offen: zweiter voller Testlauf, CI, Live-Tests.

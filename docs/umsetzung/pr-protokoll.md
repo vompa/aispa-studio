@@ -10874,4 +10874,10 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - Wurde die Anzahlung allein bezahlt und steht auf der Rechnung noch eine unbezahlte Position, geht das Retournieren wie bisher; die Position bleibt offen (T-294).
 - **Geprüft:** Der umgestellte Test (Anzahlung und Produkt) und ein neuer Test (Trinkgeld, über die Schließzeit) waren vor der Änderung rot (`ClosureDepositTests`, 19 Tests, 2 rot), danach grün. Gezielt `ClosureDepositTests`, `ClosureCancellationTests`, `DemoCasesTests`: 45 grün. Formatprüfung und Release-Build.
 - **Nicht geprüft:** volle Testsuite; der Ablauf in der laufenden Windows-App (Handtest T-295); Hilfetext-Test (keine `node_modules` im Worktree); kalter Diff-Review; eigene Tests für zwei Anzahlungen auf einem Beleg, für die Rundungszeile in der Schweiz und für die weiter offene unbezahlte Position.
-- **Beim Schreiben festgestellt:** Die Hilfe „Anzahlung retournieren“ nennt einen Knopf in der Belegansicht der Kassa. Die Windows-App hat ihn nur im Terminfenster. Nicht geändert.
+- **Beim Schreiben festgestellt:** Die Hilfe „Anzahlung retournieren“ nennt einen Knopf in der Belegansicht der Kassa. Die Windows-App hat ihn nur im Terminfenster. Behoben mit dem Review (unten).
+- **Kalter Review, vier Warnungen, alle behoben** (die beiden im Code zuerst mit rotem Test):
+  - Die Rückfrage vor der Absage kündigte für gemischte Belege noch die Rückzahlung an. Jetzt steht die Anzahlung ohne Betrag da.
+  - Die Online-Erstattung stornierte einen gemischten Beleg doch. Jetzt bleibt er stehen, der Grund steht am Termin. Die Prüfung liegt für alle drei Stellen in `AppointmentDepositQueries.MixedReceiptsAsync`.
+  - Hilfe: Stand nur Trinkgeld dazu, gibt es nach dem Storno nichts neu zu kassieren.
+  - Hilfe: Die beiden Sätze „Anderer Weg“ (Verwaltung, Belegansicht der Kassa) gestrichen; den Abschnitt gibt es nur im Terminfenster des Kalenders.
+  - Danach geprüft: `ClosureDepositTests`, `ClosureCancellationTests`, `DepositTests`, `TeamCancellationDepositTests`: 45 grün. Formatprüfung und Release-Build.

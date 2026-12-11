@@ -38,8 +38,6 @@ In diesen Fällen retourniert ein Manager oder der Inhaber die Anzahlung von Han
 So geht es:
 
 1. Im Kalender den Termin öffnen. Im Terminfenster steht der Abschnitt **Anzahlung** mit Betrag, Zahlungsweg und Beleg. Der Abschnitt steht dort nur, solange die Anzahlung offen ist: nicht beim Kassieren der Behandlung verrechnet und der Anzahlungsbeleg nicht storniert.
-   Anderer Weg: In der Verwaltung steht derselbe Abschnitt im Termin.
-   Anderer Weg: An der Kassa hat der Anzahlungsbeleg den Knopf in der Belegansicht.
 2. Auf **Anzahlung retournieren …** klicken.
 3. In der Rückfrage steht, welcher Betrag auf welchem Zahlungsweg zurückgeht. Im Feld **Grund (Pflicht)** den Grund eintragen, zum Beispiel „Kulanz wegen Krankheit“. Ohne Grund fragt der Dialog noch einmal.
 4. Auf **Retournieren** klicken. **Abbrechen** oder **Esc** lässt alles, wie es ist. Der Fokus steht anfangs auf **Abbrechen**.
@@ -54,6 +52,8 @@ Auf dem Anzahlungsbeleg steht vielleicht auch ein Produkt, eine zweite Anzahlung
 1. An der Kassa den Anzahlungsbeleg mit **Stornieren** aufheben.
 2. Auf der offenen Rechnung die Zeile der Anzahlung entfernen, die zurückgeht.
 3. Den Rest neu kassieren.
+
+Stand nur Trinkgeld dazu, endet der Ablauf nach Schritt 2. Trinkgeld allein lässt sich nicht kassieren.
 
 ## Stand der Anzahlung {#stand}
 

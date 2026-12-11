@@ -145,7 +145,7 @@ public sealed record ClosureNoticeDto(
 /// Ein Termin in der Schließzeit für die Rückfrage zum Absagen. <c>Channel</c>: der Weg, auf dem der Gast benachrichtigt würde (<c>None</c>: kein Kontakt).
 /// <c>Language</c>: Sprache der Nachricht (aus den Kundendaten, sonst „de“). <c>HasDeposit</c>: der Gast hat eine Anzahlung geleistet; <c>DepositAmount</c> ist der Betrag,
 /// der mit der Absage automatisch über die Kassa retourniert wird (Storno-Beleg, Zahlungsweg der Einzahlung); fehlt er bei <c>HasDeposit</c>, ist die Zahlung noch nicht
-/// verbucht. <c>PrepaidOnPlatform</c>: bei Treatwell vorab bezahlt, das erstattet die Rezeption dort.
+/// verbucht oder auf dem Anzahlungsbeleg steht noch anderes. <c>PrepaidOnPlatform</c>: bei Treatwell vorab bezahlt, das erstattet die Rezeption dort.
 /// </summary>
 public sealed record ClosureAppointmentDto(
     Guid AppointmentId,

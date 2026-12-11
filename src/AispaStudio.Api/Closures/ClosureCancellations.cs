@@ -62,7 +62,7 @@ internal sealed class ClosureCancellations(
             await closures.ToDtoAsync(closure, zone, ct),
             [.. appointments.Select(a => new ClosureAppointmentDto(a.Id, a.Customer.InHouseName, a.Treatment.Name, a.Start, a.End,
                 employees.GetValueOrDefault(a.EmployeeId, "Person"), a.Status, ChannelFor(settings, a.Customer), refundable.ContainsKey(a.Id),
-                a.PlatformPayment == PlatformPayment.Prepaid && a.PrepaidAmount > 0, GuestLanguage.Resolve(a.Customer), refundable.TryGetValue(a.Id, out var deposit) ? deposit : null))],
+                a.PlatformPayment == PlatformPayment.Prepaid && a.PrepaidAmount > 0, GuestLanguage.Resolve(a.Customer), refundable.GetValueOrDefault(a.Id)))],
             subject, text, reviser.Available,
             await WaitlistDtosAsync(closure, zone, now, settings, ct));
     }
@@ -497,14 +497,16 @@ internal sealed class ClosureCancellations(
 
     /// <summary>
     /// Die Anzahlung je Termin, die mit der Absage zurückgeht: die offenen Anzahlungen der Kassa (bezahlt, nicht verrechnet, Beleg nicht storniert) und die online bezahlten, deren
-    /// Anzahlungsbeleg noch entsteht.
+    /// Anzahlungsbeleg noch entsteht. Ohne Betrag: es gibt eine Anzahlung, sie geht aber nicht von selbst zurück, weil auf ihrem Beleg noch anderes steht.
     /// </summary>
-    private async Task<Dictionary<Guid, decimal>> DepositAmountsAsync(IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct)
+    private async Task<Dictionary<Guid, decimal?>> DepositAmountsAsync(IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct)
     {
-        var booked = await db.AppointmentDeposits.AsNoTracking()
+        var open = await db.AppointmentDeposits.AsNoTracking()
             .Where(d => appointmentIds.Contains(d.AppointmentId) && d.VoidedAt == null && d.SettledOnReceiptId == null)
-            .GroupBy(d => d.AppointmentId).Select(g => new { Id = g.Key, Amount = g.Sum(d => d.Amount) })
-            .ToDictionaryAsync(g => g.Id, g => g.Amount, ct);
+            .ToListAsync(ct);
+        var mixed = await AppointmentDepositQueries.MixedReceiptsAsync(db, [.. open.Select(d => d.ReceiptId)], ct);
+        var booked = open.GroupBy(d => d.AppointmentId)
+            .ToDictionary(g => g.Key, g => g.Any(d => mixed.Contains(d.ReceiptId)) ? (decimal?)null : g.Sum(d => d.Amount));
         var paid = await online.Deposits.AsNoTracking().Where(d => appointmentIds.Contains(d.AppointmentId) && d.Status == OnlineDepositStatus.Paid)
             .ToDictionaryAsync(d => d.AppointmentId, d => d.Amount, ct);
         foreach (var (id, amount) in paid)

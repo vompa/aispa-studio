@@ -1,6 +1,7 @@
 using System.Net;
 using AispaStudio.Api.Closures;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -321,11 +322,11 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
     // ---------- Nach dem Retournieren bleibt keine offene Rechnung (T-294) ----------
 
     /// <summary>Eine Rechnung mit 20 Euro Anzahlung auf den Termin und einem Tee für 12 Euro, noch nicht bezahlt.</summary>
-    private static async Task<BillDto> BillWithDepositAndTeaAsync(TestSpa spa, CashRegisterDto register, AppointmentDto appointment)
+    private static async Task<BillDto> BillWithDepositAndTeaAsync(TestSpa spa, CashRegisterDto register, Guid appointmentId, Guid? customerId)
     {
-        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, appointment.CustomerId, []), Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, customerId, []), Ct);
         await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
-            new BillLineInput(BillLineKind.Deposit, appointment.Id, null, 1, 20m, 0, null, null, null, null, null), Ct);
+            new BillLineInput(BillLineKind.Deposit, appointmentId, null, 1, 20m, 0, null, null, null, null, null), Ct);
         return await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
             new BillLineInput(BillLineKind.Custom, null, null, 1, 12m, 0, "Tee", TaxCategory.Normal, null, null, null), Ct);
     }
@@ -368,7 +369,7 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var register = await CreateRegisterAsync(spa);
         var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
-        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment);
+        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment.Id, appointment.CustomerId);
         var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 32m, null, null)]), Ct);
         var path = $"/api/appointments/{appointment.Id}/deposit-return";
 
@@ -394,10 +395,42 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
         var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 25m, null, null)], 5m), Ct);
         var closure = await ClosureTests.CreateAsync(spa, ClosureTests.Input(Day));
 
+        // Die Rückfrage kündigt keine Rückzahlung an.
+        var row = Assert.Single((await spa.GetAsync<ClosureCancellationPreview>(Path(spa, closure, "/cancellation"), Ct)).Appointments);
+        Assert.Equal((true, null), (row.HasDeposit, row.DepositAmount));
+
         var result = await spa.PostAsync<CancelClosureAppointmentsResult>(Path(spa, closure, "/cancellation"), Request(appointment.Id), Ct);
 
         Assert.Equal((1, 0, 1), (result.Cancelled, result.Refunded, result.RefundsFailed));
         Assert.Equal(MixedReceiptMessage, Assert.Single(result.Notices).RefundError);
+        Assert.Equal(0, await VoidCountAsync(spa, receipt.Id));
+    }
+
+    [Fact]
+    public async Task Steht_auf_dem_Beleg_der_Online_Anzahlung_noch_anderes_storniert_ihn_auch_die_Erstattung_nicht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await RequireDepositAsync(spa);
+        var register = await CreateRegisterAsync(spa);
+        var booked = await BookOnlineAsync(spa, TestSpa.At(10, 0, Day), $"anzahlung-{Guid.NewGuid():N}@example.at");
+        var bill = await BillWithDepositAndTeaAsync(spa, register, booked.Appointment.Id, null);
+        var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 32m, null, null)]), Ct);
+        // Wie beim Wiederholungslauf nach einem gescheiterten Online-Beleg: die Rechnung der Online-Anzahlung ist inzwischen an der Kassa mit einem Produkt bezahlt.
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<OnlineDbContext>().Deposits
+                .Where(d => d.AppointmentId == booked.Appointment.Id)
+                .ExecuteUpdateAsync(u => u.SetProperty(d => d.BillId, bill.Id).SetProperty(d => d.ReceiptId, receipt.Id).SetProperty(d => d.Status, OnlineDepositStatus.Receipted), Ct));
+        }
+
+        var closure = await ClosureTests.CreateAsync(spa, ClosureTests.Input(Day));
+
+        var result = await spa.PostAsync<CancelClosureAppointmentsResult>(Path(spa, closure, "/cancellation"), Request(booked.Appointment.Id), Ct);
+
+        Assert.Equal((1, 0, 1), (result.Cancelled, result.Refunded, result.RefundsFailed));
+        var deposit = await WaitForAsync(spa, booked.Appointment.Id, d => d.Voided || d.Error is not null);
+        Assert.Equal((false, $"Nicht erstattet: {MixedReceiptMessage}"), (deposit.Voided, deposit.Error));
         Assert.Equal(0, await VoidCountAsync(spa, receipt.Id));
     }
 
@@ -407,7 +440,7 @@ public sealed class ClosureDepositTests(ApiFixture fixture)
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var register = await CreateRegisterAsync(spa);
         var appointment = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct);
-        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment);
+        var bill = await BillWithDepositAndTeaAsync(spa, register, appointment.Id, appointment.CustomerId);
         var (depositLine, tea) = (bill.Lines.Single(l => l.Kind == BillLineKind.Deposit), bill.Lines.Single(l => l.Kind == BillLineKind.Custom));
         var deposit = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout",
             new CheckoutRequest([new LineAllocation(depositLine.Id, 20m)], [new PaymentInput(PaymentMethod.Cash, 20m, null, null)]), Ct);
