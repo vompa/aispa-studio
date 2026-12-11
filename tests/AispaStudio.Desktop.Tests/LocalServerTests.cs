@@ -720,6 +720,7 @@ public sealed class LocalServerTests : IDisposable
         Assert.False(plain.ApiEnvironment!.ContainsKey("Demo__Enabled"));
         // Die Testzahlung gibt es nur im Beispiel-Spa: der echte Betrieb bekommt die Einstellung nie.
         Assert.False(plain.ApiEnvironment!.ContainsKey("OnlineVouchers__PaymentProvider"));
+        Assert.False(plain.ApiEnvironment!.ContainsKey("Modules__OnlineBooking"));
 
         const string Central = "Host=db.spa-am-see.at;Database=aispadb;Username=gmunden;Password=geheim;SSL Mode=Require";
         var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
@@ -734,6 +735,12 @@ public sealed class LocalServerTests : IDisposable
         Assert.Contains("Database=aispadb;", env["ConnectionStrings__aispadb"], StringComparison.Ordinal);
         Assert.Equal("true", env["Hosting__Standalone"]);
         Assert.False(env.ContainsKey("Sync__CentralConnectionString"));
+        Assert.Equal("true", env["Modules__OnlineBooking"]);
+
+        // Im Netz freigegeben bleibt das Online-Modul aus: sonst könnten andere Geräte ohne Anmeldung buchen.
+        Assert.True(await demo.SetSharedAsync(true, Ct));
+        Assert.True(runner.ApiEnvironment!.ContainsKey("Kestrel__Endpoints__Netz__Url"));
+        Assert.False(runner.ApiEnvironment!.ContainsKey("Modules__OnlineBooking"));
     }
 
     private sealed class SyncProgress(List<string> steps) : IProgress<string>

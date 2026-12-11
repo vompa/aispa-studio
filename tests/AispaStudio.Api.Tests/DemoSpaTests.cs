@@ -83,6 +83,9 @@ public sealed class DemoSpaTests(ApiFixture fixture) : IAsyncLifetime
             b.UseSetting("Demo:Enabled", "true");
             b.UseSetting("DemoData:WeeksBack", "1");
             b.UseSetting("DemoData:WeeksAhead", "1");
+            // Wie die Windows-App das Beispiel-Spa startet: Online-Modul an, Zahlungen nur zum Ausprobieren.
+            b.UseSetting("Modules:OnlineBooking", "true");
+            b.UseSetting("OnlineVouchers:PaymentProvider", "Test");
         });
         using var anonymous = Client(host);
 
@@ -106,6 +109,12 @@ public sealed class DemoSpaTests(ApiFixture fixture) : IAsyncLifetime
         using var therapist = Client(host, await SignInAsync(anonymous, DemoAccounts.EmployeeEmail("Lena Huber")));
         using var owner = Client(host, await SignInAsync(anonymous, DemoAccounts.Email("inhaberin")));
         Assert.Equal(StaffRole.Owner, (await owner.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Access!.Role);
+
+        // Die Online-Fälle sind für das Team abrufbar.
+        var locations = await owner.GetFromJsonAsync<LocationDto[]>("/api/locations", TestSpa.Json, Ct);
+        var wien = locations!.Single(l => l.Name.Contains("Wien", StringComparison.Ordinal));
+        var orders = await owner.GetFromJsonAsync<List<VoucherOrderStaffEntry>>($"/api/locations/{wien.Id}/voucher-orders", TestSpa.Json, Ct);
+        Assert.NotEmpty(orders!);
 
         // Ohne das Recht, Standorte zu verwalten: 403, die Datenbank bleibt.
         Assert.Equal(HttpStatusCode.Forbidden, (await reception.DeleteAsync("/api/system/demo", Ct)).StatusCode);

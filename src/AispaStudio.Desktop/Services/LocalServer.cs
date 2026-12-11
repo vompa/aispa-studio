@@ -848,6 +848,11 @@ public sealed class LocalServer : ILocalServer
         else
         {
             env["ASPNETCORE_URLS"] = local;
+            if (_demo)
+            {
+                // Online-Buchung und Online-Zahlungen zum Ausprobieren, aber nur solange niemand im Netz sie ohne Anmeldung erreicht.
+                env["Modules__OnlineBooking"] = "true";
+            }
         }
 
         return env;
