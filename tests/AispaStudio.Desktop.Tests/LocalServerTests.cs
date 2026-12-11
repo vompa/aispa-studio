@@ -717,9 +717,10 @@ public sealed class LocalServerTests : IDisposable
         var plain = new FakeRunner(Paths);
         var normal = new LocalServer(Paths, plain, new PlainProtector(), (_, _) => Task.FromResult(plain.ApiStarted));
         await normal.StartAsync(ct: Ct);
-        Assert.False(plain.ApiEnvironment!.ContainsKey("Demo__Enabled"));
-        // Die Testzahlung gibt es nur im Beispiel-Spa: der echte Betrieb bekommt die Einstellung nie.
-        Assert.False(plain.ApiEnvironment!.ContainsKey("OnlineVouchers__PaymentProvider"));
+        // Die Testzahlung gibt es nur im Beispiel-Spa. Der echte Betrieb setzt beide Werte ausdrücklich, damit nichts aus der
+        // Umgebung des PCs durchschlägt.
+        Assert.Equal("false", plain.ApiEnvironment!["Demo__Enabled"]);
+        Assert.Equal("Stripe", plain.ApiEnvironment!["OnlineVouchers__PaymentProvider"]);
         Assert.False(plain.ApiEnvironment!.ContainsKey("Modules__OnlineBooking"));
 
         const string Central = "Host=db.spa-am-see.at;Database=aispadb;Username=gmunden;Password=geheim;SSL Mode=Require";

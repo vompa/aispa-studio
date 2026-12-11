@@ -89,9 +89,9 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
     public void Dispose() => _stop.Dispose();
 
     /// <summary>
-    /// Leer, vollständig oder abgebrochen. Vollständig heißt: der letzte Schritt (Bestellungen im Lager) ist angelegt;
-    /// ein Standort ohne diese Bestellungen stammt aus einem abgebrochenen Einspielen und wird nie stillschweigend übersprungen.
-    /// Die Bestellungen der Beispiel-Fälle entstehen früher und zählen nicht.
+    /// Leer, vollständig oder abgebrochen. Vollständig heißt: der letzte Schreibvorgang ist da, also die offene Bestellung ohne
+    /// Anmerkung als bestellt (<see cref="DemoStock.AddOrdersAsync"/>); ein Standort ohne sie stammt aus einem abgebrochenen
+    /// Einspielen und wird nie stillschweigend übersprungen. Die Bestellungen der Beispiel-Fälle tragen alle eine Anmerkung.
     /// </summary>
     internal static async Task<DemoDataStatus> InspectAsync(IServiceProvider root, CancellationToken ct)
     {
@@ -102,7 +102,7 @@ internal sealed partial class DemoSeeder(IServiceProvider services, TimeProvider
             return DemoDataStatus.Empty;
         }
 
-        return await db.PurchaseOrders.IgnoreQueryFilters().AnyAsync(o => o.Note == null || !o.Note.StartsWith(DemoCaseContext.NotePrefix), ct)
+        return await db.PurchaseOrders.IgnoreQueryFilters().AnyAsync(o => o.Note == null && o.Status != PurchaseOrderStatus.Draft, ct)
             ? DemoDataStatus.Complete
             : DemoDataStatus.Incomplete;
     }

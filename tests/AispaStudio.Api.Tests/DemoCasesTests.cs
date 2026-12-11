@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
 using AispaStudio.Api.MailIntake;
@@ -10,7 +11,9 @@ using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Stock;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -113,10 +116,35 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
 
         Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        await AssertNoOnlineCasesAsync(db, online);
+    }
+
+    private static async Task AssertNoOnlineCasesAsync(AispaDbContext db, OnlineDbContext online)
+    {
         Assert.Empty(await online.Deposits.AsNoTracking().ToListAsync(Ct));
         Assert.Empty(await online.CardGuarantees.AsNoTracking().ToListAsync(Ct));
         Assert.Empty(await online.Refunds.AsNoTracking().ToListAsync(Ct));
         Assert.False(await db.Customers.AnyAsync(c => c.LastName.StartsWith("Onlinegutschein-") || c.LastName.StartsWith("Treatwell-"), Ct));
+    }
+
+    [Fact]
+    public async Task Mit_aktivem_echtem_Zahlungsanbieter_werden_alle_Online_Faelle_ausgelassen_und_nichts_an_ihn_gesendet()
+    {
+        // Die Testzahlung ist angeboten, mit einem Schlüssel des Servers gilt aber Stripe. Der Ersatz zählt nur, nichts geht ins Netz.
+        var stripe = new CountingStripe();
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 1, WeeksAhead = 1 },
+            configure: b => b.UseSetting("OnlineVouchers:Stripe:SecretKey", "sk_test_dummy")
+                .ConfigureTestServices(s => s.AddHttpClient(StripePaymentProvider.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => stripe)));
+        await using var host = seeded.Host;
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+        var active = await scope.ServiceProvider.GetRequiredService<PaymentAccounts>().ActiveProviderAsync(Ct);
+
+        Assert.Equal(StripePaymentProvider.ProviderName, active?.Name);
+        Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        await AssertNoOnlineCasesAsync(db, online);
+        Assert.Equal(0, stripe.Calls);
     }
 
     [Theory]
@@ -153,11 +181,15 @@ public sealed class DemoCasesTests(ApiFixture fixture)
 
     private sealed record Seeded(WebApplicationFactory<Program> Host, Guid TenantId, DateTimeOffset Now, IReadOnlyCollection<string> Warnings);
 
-    private async Task<Seeded> SeedAsync(DateTimeOffset now, DemoDataOptions options, string paymentProvider = "Test")
+    private async Task<Seeded> SeedAsync(DateTimeOffset now, DemoDataOptions options, string paymentProvider = "Test",
+        Action<IWebHostBuilder>? configure = null)
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
-        var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:aispadb", connection)
-            .UseSetting("OnlineVouchers:PaymentProvider", paymentProvider));
+        var host = fixture.Factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("ConnectionStrings:aispadb", connection).UseSetting("OnlineVouchers:PaymentProvider", paymentProvider);
+            configure?.Invoke(b);
+        });
         var logger = new CaseLogger();
         var tenantId = await DemoSeeder.SeedAsync(host.Services, now, options, logger, Ct);
         return new Seeded(host, tenantId, now, logger.Warnings);
@@ -604,6 +636,20 @@ public sealed class DemoCasesTests(ApiFixture fixture)
                 && m.Note?.Contains("kollidiert mit", StringComparison.Ordinal) == true));
 
         return missing;
+    }
+
+    /// <summary>Steht statt Stripe: zählt jeden Aufruf und lehnt ihn ab.</summary>
+    private sealed class CountingStripe : HttpMessageHandler
+    {
+        private int _calls;
+
+        public int Calls => Volatile.Read(ref _calls);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _calls);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        }
     }
 
     /// <summary>Sammelt die Warnungen zu übersprungenen Beispiel-Fällen.</summary>

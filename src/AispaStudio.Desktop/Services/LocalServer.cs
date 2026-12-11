@@ -829,12 +829,11 @@ public sealed class LocalServer : ILocalServer
             ["HealthData__CurrentKeyId"] = secrets.KeyId,
             [$"HealthData__Keys__{secrets.KeyId}"] = secrets.HealthKey,
         };
-        if (_demo)
-        {
-            env["Demo__Enabled"] = "true";
-            // Online-Zahlungen nur zum Ausprobieren: die Testzahlung nimmt nie Geld an. Der echte Betrieb bekommt sie nie.
-            env["OnlineVouchers__PaymentProvider"] = "Test";
-        }
+        // Beide Werte immer setzen: die API erbt die Umgebung des PCs, und der echte Betrieb darf weder zum Beispiel-Spa werden
+        // noch die Testzahlung bekommen. „Stripe“ ist das Verhalten ohne Einstellung.
+        env["Demo__Enabled"] = _demo ? "true" : "false";
+        // Online-Zahlungen im Beispiel-Spa nur zum Ausprobieren: die Testzahlung nimmt nie Geld an.
+        env["OnlineVouchers__PaymentProvider"] = _demo ? "Test" : "Stripe";
 
         var local = $"http://127.0.0.1:{_config.ApiPort}";
         if (_config.Shared && NetworkCode(secrets) is not null)
