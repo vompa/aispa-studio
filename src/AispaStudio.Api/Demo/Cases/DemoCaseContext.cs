@@ -21,13 +21,13 @@ internal sealed class DemoCaseContext
 
     private readonly Guid _tenantId;
     private readonly DemoDataOptions _options;
-    private readonly string _receptionUserId;
 
     private DemoCaseContext(IServiceProvider services, Guid tenantId, DateTimeOffset now, DemoDataOptions options, Location vienna, string receptionUserId)
     {
         _tenantId = tenantId;
         _options = options;
-        _receptionUserId = receptionUserId;
+        ReceptionUserId = receptionUserId;
+        Services = services;
         Now = now;
         Location = vienna;
         Zone = LocalTime.Zone(vienna.TimeZone);
@@ -39,6 +39,9 @@ internal sealed class DemoCaseContext
         Stock = ActivatorUtilities.CreateInstance<StockService>(services, Clock);
     }
 
+    /// <summary>Der Scope des Falls, für Dienste, die nur einzelne Fälle brauchen.</summary>
+    public IServiceProvider Services { get; }
+    public string ReceptionUserId { get; }
     public AispaDbContext Db { get; }
     public BookingService Booking { get; }
     public PosService Pos { get; }
@@ -48,6 +51,9 @@ internal sealed class DemoCaseContext
     public Location Location { get; }
     public TimeZoneInfo Zone { get; }
     public DateOnly Today { get; }
+
+    /// <summary>Letzter Tag, an dem ein Beispiel-Termin liegen darf.</summary>
+    public DateOnly LastDay => Today.AddDays(7 * _options.WeeksAhead);
 
     public static async Task<DemoCaseContext> CreateAsync(IServiceProvider services, Guid tenantId, DateTimeOffset now, DemoDataOptions options,
         CancellationToken ct)
@@ -84,7 +90,7 @@ internal sealed class DemoCaseContext
         var last = await Db.Database.SqlQuery<long>($"SELECT coalesce(max(seq), 0) AS \"Value\" FROM sync.history").SingleAsync(ct);
         var result = await change();
         await Db.Database.ExecuteSqlAsync($"""
-            UPDATE sync.history SET changed_at = {at}, user_id = {_receptionUserId}, channel = 'Team'
+            UPDATE sync.history SET changed_at = {at}, user_id = {ReceptionUserId}, channel = 'Team'
              WHERE tenant_id = {_tenantId} AND seq > {last} AND table_name = 'Appointments'
             """, ct);
         return result;
@@ -140,6 +146,23 @@ internal sealed class DemoCaseContext
     public async Task<AppointmentDto> BookAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
         Func<AvailableSlot, bool> fits, CancellationToken ct)
     {
+        var appointment = await BookOpenAsync(customerId, days, treatments, fits, null, ct);
+        await SettleAsync([appointment], ct);
+        return appointment;
+    }
+
+    /// <summary>Wie <see cref="TryBookOpenAsync"/>; ohne passende Zeit scheitert der Fall.</summary>
+    public async Task<AppointmentDto> BookOpenAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, Guid? employeeId, CancellationToken ct) =>
+        await TryBookOpenAsync(customerId, days, treatments, fits, employeeId, ct) ?? throw new InvalidOperationException("Keine freie Zeit für den Termin.");
+
+    /// <summary>
+    /// Wie <see cref="BookAsync"/>, aber der Termin bleibt „Gebucht“, auch wenn seine Zeit vorbei ist: den weiteren Verlauf bestimmt der Fall.
+    /// <paramref name="employeeId"/> bucht bei dieser Person. <c>null</c>, wenn nichts passt.
+    /// </summary>
+    public async Task<AppointmentDto?> TryBookOpenAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, Guid? employeeId, CancellationToken ct)
+    {
         foreach (var date in days)
         {
             foreach (var treatment in treatments)
@@ -149,22 +172,27 @@ internal sealed class DemoCaseContext
                     continue;
                 }
 
-                foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, null).Where(fits))
+                foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, employeeId).Where(fits))
                 {
                     var bookedAt = slot.Start > Now ? Now : slot.Start.AddDays(-2);
                     var request = new AppointmentRequest(Location.Id, treatment, customerId, slot.Start, slot.EmployeeId, slot.RoomId,
                         slot.EquipmentId, null);
                     if (await AtAsync(bookedAt, () => Booking.BookAsync(request, ct), ct) is BookingOutcome.Success booked)
                     {
-                        await SettleAsync([booked.Appointment], ct);
                         return booked.Appointment;
                     }
                 }
             }
         }
 
-        throw new InvalidOperationException("Keine freie Zeit für den Termin.");
+        return null;
     }
+
+    /// <summary>Die freien Zeiten eines Tages für eine Behandlung.</summary>
+    public async Task<IReadOnlyList<AvailableSlot>> FreeSlotsAsync(Guid treatmentId, DateOnly date, CancellationToken ct) =>
+        await Booking.LoadContextAsync(Location.Id, treatmentId, date, null, ct) is { } planning
+            ? [.. new ResourcePlanner(planning).FreeSlots(date, SlotStep, null)]
+            : [];
 
     /// <summary>Die abgeschlossenen Termine auf eine Rechnung der buchenden Person, jetzt mit Karte bezahlt.</summary>
     public async Task CheckoutAsync(Guid customerId, IReadOnlyList<Guid> appointmentIds, CancellationToken ct)
@@ -173,14 +201,14 @@ internal sealed class DemoCaseContext
         var register = await Db.CashRegisters.AsNoTracking().Where(r => r.Code == RegisterCode).Select(r => r.Id).FirstAsync(ct);
         var bill = Require(await Pos.CreateBillAsync(new BillInput(register, customerId, appointmentIds), ct));
         var request = new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Card, bill.Open, null, "Terminal 480112")]);
-        var receipt = Require(await Pos.CheckoutAsync(bill.Id, request, _receptionUserId, ct));
+        var receipt = Require(await Pos.CheckoutAsync(bill.Id, request, ReceptionUserId, ct));
         // Im Betrieb bucht die Queue den Lagerabgang zum Beleg.
         await Stock.BookReceiptAsync(receipt.Id, ct);
     }
 
     public static void Require(BookingOutcome outcome)
     {
-        if (outcome is not (BookingOutcome.Success or BookingOutcome.GroupBooked))
+        if (outcome is not (BookingOutcome.Success or BookingOutcome.GroupBooked or BookingOutcome.AreaVisitBooked))
         {
             throw new InvalidOperationException(outcome.ToString());
         }
@@ -188,7 +216,8 @@ internal sealed class DemoCaseContext
 
     private static T Require<T>(PosResult<T> result) => result.Value ?? throw new InvalidOperationException(result.Error?.ToString());
 
-    private async Task SettleAsync(IEnumerable<AppointmentDto> appointments, CancellationToken ct)
+    /// <summary>Was zur Zeit des Einspielens schon läuft oder vorbei ist, wird eingecheckt bzw. abgeschlossen und das Material abgebucht.</summary>
+    public async Task SettleAsync(IEnumerable<AppointmentDto> appointments, CancellationToken ct)
     {
         foreach (var appointment in appointments.Where(a => a.Start <= Now))
         {

@@ -52,7 +52,8 @@ public sealed class DemoSeederTests(ApiFixture fixture)
         Assert.True(await db.DayClosings.CountAsync(Ct) >= 20);
         Assert.True(await db.Vouchers.AnyAsync(Ct));
         Assert.True(await db.AppointmentDeposits.AnyAsync(Ct), "Anzahlung in Graz fehlt");
-        Assert.InRange(await db.InboundMails.CountAsync(Ct), 7, 8);
+        // Sieben bis acht aus dem Posteingang, dazu die drei Anfragen der Beispiel-Fälle „Reservierung“.
+        Assert.InRange(await db.InboundMails.CountAsync(Ct), 10, 11);
 
         // Jede Rolle meldet sich ohne Passkey an; fremde Adressen nicht.
         using var anonymous = fixture.CreateClient();

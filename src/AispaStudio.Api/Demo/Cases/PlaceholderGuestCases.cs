@@ -72,7 +72,8 @@ internal static class PlaceholderGuestCases
             .OrderBy(d => d.DayOfWeek != DayOfWeek.Saturday);
         foreach (var date in spare)
         {
-            if (await AddFullDayShiftsAsync(context, date, ct) && await TryBookAsync([date]) is not null)
+            if (await AddFullDayShiftsAsync(context, date, BodyTherapists, "Ganzer Tag: Paar in der Ritual-Suite", ct)
+                && await TryBookAsync([date]) is not null)
             {
                 return;
             }
@@ -82,14 +83,14 @@ internal static class PlaceholderGuestCases
     }
 
     /// <summary>
-    /// Dienst der beiden Personen für Körperbehandlungen von Öffnung bis Schließung; <c>false</c>, wenn das Spa an dem Tag zu hat oder für eine
-    /// von beiden schon etwas im Dienstplan steht.
+    /// Dienst der genannten Personen von Öffnung bis Schließung; <c>false</c>, wenn das Spa an dem Tag zu hat oder für eine
+    /// von ihnen schon etwas im Dienstplan steht.
     /// </summary>
-    private static async Task<bool> AddFullDayShiftsAsync(DemoCaseContext context, DateOnly date, CancellationToken ct)
+    internal static async Task<bool> AddFullDayShiftsAsync(DemoCaseContext context, DateOnly date, string[] names, string note, CancellationToken ct)
     {
         var hours = await context.Db.Locations.AsNoTracking().Where(l => l.Id == context.Location.Id).SelectMany(l => l.OpeningHours)
             .Where(h => h.Day == date.DayOfWeek).ToListAsync(ct);
-        var employees = await context.Db.Employees.AsNoTracking().Where(e => BodyTherapists.Contains(e.DisplayName))
+        var employees = await context.Db.Employees.AsNoTracking().Where(e => names.Contains(e.DisplayName))
             .OrderBy(e => e.DisplayName).Select(e => e.Id).ToListAsync(ct);
         if (hours.Count == 0 || await context.Db.RosterDays.AnyAsync(d => d.Date == date && employees.Contains(d.EmployeeId), ct))
         {
@@ -100,7 +101,7 @@ internal static class PlaceholderGuestCases
         {
             EmployeeId = id,
             Date = date,
-            Note = "Ganzer Tag: Paar in der Ritual-Suite",
+            Note = note,
             Entries =
             [
                 new RosterDayEntry

@@ -88,6 +88,24 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Kennzeichen „Leitung informieren“ | Ingo Leitungsinfo | alle | ohne Termin |
 | Kennzeichen „Nicht bei mir“ (Lena Huber) | Nils Nichtbeimir | alle | ohne Termin |
 | Rechnungen gehen an eine Firma (abweichender Rechnungsempfänger mit UID) | Rita Firmenrechnung | alle | ohne Termin |
+| Gruppe mit vier Personen, jede mit eigener Behandlung (nötigenfalls bleiben Elif Demir, Lena Huber, Malee Chaiyasit und Sophie Gruber an dem Tag länger) | Gudrun Vierergruppe | Wien | in 3 Tagen |
+| Nur Sauna, ohne Behandlung | Selma Nursauna | Wien | morgen |
+| Terminserie, jede Woche (vergangene Termine abgeschlossen) | Serena Serientermin | Wien | ab vor ein bis zwei Wochen bis zum Ende des Zeitraums |
+| Reservierung aus dem Posteingang, noch offen | Olga Reserviert-Offen | Wien | in 2 Tagen |
+| Reservierung bestätigt | Berta Reserviert-Bestätigt | Wien | in 2 Tagen |
+| Reservierung freigegeben (Termin storniert, Anfrage wieder auf „Prüfen“) | Frieda Reserviert-Freigegeben | Wien | in 2 Tagen |
+| Gast meldet 20 Minuten Verspätung | Vera Verspätet | Wien | heute; nach Ladenschluss der nächste Öffnungstag |
+| Behandlung begonnen, noch nicht fertig gemeldet | Bettina Begonnen | Wien | heute; läuft gerade nichts, der letzte Termin davor |
+| Behandlung begonnen und fertig gemeldet | Franz Fertig | Wien | heute oder der letzte Tag davor |
+| Vom Spa abgesagt | Hugo Spaabsage | Wien | in 2 Tagen |
+| Absage zurückgenommen (im Änderungsverlauf sichtbar) | Resi Absagezurück | Wien | in 3 Tagen |
+| Späte Absage, drei Stunden vor Beginn (Frist 24 Stunden) | Sven Spätabsage | Wien | gestern |
+| Termin nach der Öffnungszeit („Trotzdem buchen“) | Nadja Nachöffnung | Wien | in 2 Tagen |
+| Warteliste, inzwischen gebucht | Wanda Warteliste-Gebucht | Wien | Termin morgen |
+| Warteliste, vom Gast ausgetragen | Willi Warteliste-Storniert | Wien | ohne Termin |
+| Warteliste, Zeitraum abgelaufen (steht nicht mehr in der offenen Liste, nur beim Gast) | Wilma Warteliste-Abgelaufen | Wien | bis vor 2 Tagen |
+| Tagesnotiz und Zettel in einer Raumspalte (Text beginnt mit „Beispiel-Fall:“) | ohne Kunde | Wien | heute |
+| Sperrzeit „Wartung der Behandlungsliege“ in einem Raum | ohne Kunde | Wien | in 5 Tagen |
 
 ## Grenzen
 
