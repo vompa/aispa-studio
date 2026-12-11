@@ -130,13 +130,13 @@ internal static class PlaceholderGuestCases
     }
 
     /// <summary>Die buchende Person und ein Gast ohne Namen, gleichzeitig mit derselben Behandlung.</summary>
-    private static List<GroupBookingItem> TwoGuests(Guid booker, Guid treatment) =>
+    internal static List<GroupBookingItem> TwoGuests(Guid booker, Guid treatment) =>
         [new(treatment, booker, 0), new(treatment, booker, 0, PlaceholderGuest: 1)];
 
-    private static IEnumerable<GroupSlot> Upcoming(DemoCaseContext context, IEnumerable<GroupSlot> slots) =>
+    internal static IEnumerable<GroupSlot> Upcoming(DemoCaseContext context, IEnumerable<GroupSlot> slots) =>
         AfternoonFirst(context, slots.Where(s => s.Start > context.Now));
 
-    private static IEnumerable<GroupSlot> AfternoonFirst(DemoCaseContext context, IEnumerable<GroupSlot> slots) =>
+    internal static IEnumerable<GroupSlot> AfternoonFirst(DemoCaseContext context, IEnumerable<GroupSlot> slots) =>
         slots.OrderBy(s => TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(s.Start, context.Zone).DateTime) < Afternoon).ThenBy(s => s.Start);
 
     internal static async Task<List<Guid>> TreatmentsAsync(DemoCaseContext context, CancellationToken ct)

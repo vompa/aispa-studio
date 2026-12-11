@@ -160,8 +160,24 @@ internal sealed class DemoCaseContext
     /// Wie <see cref="BookAsync"/>, aber der Termin bleibt „Gebucht“, auch wenn seine Zeit vorbei ist: den weiteren Verlauf bestimmt der Fall.
     /// <paramref name="employeeId"/> bucht bei dieser Person. <c>null</c>, wenn nichts passt.
     /// </summary>
-    public async Task<AppointmentDto?> TryBookOpenAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
-        Func<AvailableSlot, bool> fits, Guid? employeeId, CancellationToken ct)
+    public Task<AppointmentDto?> TryBookOpenAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, Guid? employeeId, CancellationToken ct) =>
+        TryBookSlotAsync(customerId, days, treatments, fits, employeeId, null, ct);
+
+    /// <summary>
+    /// Wie <see cref="BookAsync"/>, aber erst <paramref name="notice"/> vor Beginn gebucht (kurzfristiger Termin).
+    /// </summary>
+    public async Task<AppointmentDto> BookShortNoticeAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, TimeSpan notice, CancellationToken ct)
+    {
+        var appointment = await TryBookSlotAsync(customerId, days, treatments, fits, null, notice, ct)
+            ?? throw new InvalidOperationException("Keine freie Zeit für den Termin.");
+        await SettleAsync([appointment], ct);
+        return appointment;
+    }
+
+    private async Task<AppointmentDto?> TryBookSlotAsync(Guid customerId, IEnumerable<DateOnly> days, IReadOnlyList<Guid> treatments,
+        Func<AvailableSlot, bool> fits, Guid? employeeId, TimeSpan? notice, CancellationToken ct)
     {
         foreach (var date in days)
         {
@@ -177,7 +193,8 @@ internal sealed class DemoCaseContext
                 foreach (var slot in new ResourcePlanner(planning).FreeSlots(date, SlotStep, employeeId).Where(fits)
                     .OrderBy(s => s.Start).ThenBy(s => names[s.EmployeeId], StringComparer.Ordinal))
                 {
-                    var bookedAt = slot.Start > Now ? Now : slot.Start.AddDays(-2);
+                    var bookedAt = notice is { } ahead ? slot.Start - ahead : slot.Start.AddDays(-2);
+                    bookedAt = slot.Start > Now && (notice is null || bookedAt > Now) ? Now : bookedAt;
                     var request = new AppointmentRequest(Location.Id, treatment, customerId, slot.Start, slot.EmployeeId, slot.RoomId,
                         slot.EquipmentId, null);
                     if (await AtAsync(bookedAt, () => Booking.BookAsync(request, ct), ct) is BookingOutcome.Success booked)
@@ -200,14 +217,31 @@ internal sealed class DemoCaseContext
     /// <summary>Die abgeschlossenen Termine auf eine Rechnung der buchenden Person, jetzt mit Karte bezahlt.</summary>
     public async Task CheckoutAsync(Guid customerId, IReadOnlyList<Guid> appointmentIds, CancellationToken ct)
     {
+        var bill = await CreateBillAsync(customerId, appointmentIds, ct);
+        await PayAsync(bill.Id, new CheckoutRequest(null, [Card(bill.Open)]), ct);
+    }
+
+    /// <summary>Neue Rechnung an der Kasse WIEN-1. Belege und Rechnungen der Fälle tragen immer die Zeit des Einspielens.</summary>
+    public async Task<BillDto> CreateBillAsync(Guid customerId, IReadOnlyList<Guid> appointmentIds, CancellationToken ct)
+    {
         Clock.Now = Now;
-        var register = await Db.CashRegisters.AsNoTracking().Where(r => r.Code == RegisterCode).Select(r => r.Id).FirstAsync(ct);
-        var bill = Require(await Pos.CreateBillAsync(new BillInput(register, customerId, appointmentIds), ct));
-        var request = new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Card, bill.Open, null, "Terminal 480112")]);
-        var receipt = Require(await Pos.CheckoutAsync(bill.Id, request, ReceptionUserId, ct));
+        return Require(await Pos.CreateBillAsync(new BillInput(await RegisterIdAsync(ct), customerId, appointmentIds), ct));
+    }
+
+    /// <summary>Kassiert an der Rezeption. Eine offene Online-Zahlungsseite (<c>CloseOnlineDeposit</c>) gibt es hier nie.</summary>
+    public async Task<ReceiptDto> PayAsync(Guid billId, CheckoutRequest request, CancellationToken ct)
+    {
+        Clock.Now = Now;
+        var receipt = Require(await Pos.CheckoutAsync(billId, request, ReceptionUserId, ct));
         // Im Betrieb bucht die Queue den Lagerabgang zum Beleg.
         await Stock.BookReceiptAsync(receipt.Id, ct);
+        return receipt;
     }
+
+    public static PaymentInput Card(decimal amount) => new(PaymentMethod.Card, amount, null, "Terminal 480112");
+
+    public Task<Guid> RegisterIdAsync(CancellationToken ct) =>
+        Db.CashRegisters.AsNoTracking().Where(r => r.Code == RegisterCode).Select(r => r.Id).FirstAsync(ct);
 
     public static void Require(BookingOutcome outcome)
     {
@@ -217,7 +251,7 @@ internal sealed class DemoCaseContext
         }
     }
 
-    private static T Require<T>(PosResult<T> result) => result.Value ?? throw new InvalidOperationException(result.Error?.ToString());
+    public static T Require<T>(PosResult<T> result) => result.Value ?? throw new InvalidOperationException(result.Error?.ToString());
 
     /// <summary>Was zur Zeit des Einspielens schon läuft oder vorbei ist, wird eingecheckt bzw. abgeschlossen und das Material abgebucht.</summary>
     public async Task SettleAsync(IEnumerable<AppointmentDto> appointments, CancellationToken ct)

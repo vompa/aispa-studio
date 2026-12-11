@@ -4,6 +4,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Demo;
 using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
@@ -64,6 +65,18 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
     }
 
+    [Fact]
+    public async Task Kassafaelle_stehen_in_den_Beispieldaten()
+    {
+        var seeded = await SeedAsync(TimeProvider.System.GetUtcNow(), new DemoDataOptions { WeeksBack = 2, WeeksAhead = 1 });
+        await using var host = seeded.Host;
+
+        var missing = await MissingCashDeskCasesAsync(seeded);
+
+        Assert.True(seeded.Warnings.Count == 0, string.Join("; ", seeded.Warnings));
+        Assert.True(missing.Count == 0, "Fehlende Beispiel-Fälle: " + string.Join("; ", missing));
+    }
+
     [Theory]
     [InlineData("Sonntag", "2026-10-18T10:00:00Z", 2)]
     [InlineData("Mittwoch", "2026-10-21T10:00:00Z", 2)]
@@ -80,7 +93,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         List<string> missing =
         [
             .. await MissingCasesAsync(seeded), .. await MissingCustomerCasesAsync(seeded), .. await MissingCalendarCasesAsync(seeded),
-            .. await MissingStaffCasesAsync(seeded),
+            .. await MissingStaffCasesAsync(seeded), .. await MissingCashDeskCasesAsync(seeded),
         ];
         Assert.True(missing.Count == 0, $"{situation}, fehlende Beispiel-Fälle: {string.Join("; ", missing)}");
 
@@ -325,6 +338,109 @@ public sealed class DemoCasesTests(ApiFixture fixture)
         var userId = await db.Users.AsNoTracking().Where(u => u.Email == email).Select(u => u.Id).SingleOrDefaultAsync(Ct);
         Expect("abgelaufenes befristetes Konto",
             await db.StaffAccess.AnyAsync(a => a.UserId == userId && a.IsActive && a.ExpiresAt < seeded.Now, Ct));
+
+        return missing;
+    }
+
+    private static async Task<List<string>> MissingCashDeskCasesAsync(Seeded seeded)
+    {
+        await using var scope = Open(seeded);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var customers = await db.Customers.AsNoTracking().Where(c => c.Note!.StartsWith("Beispiel-Fall:")).ToListAsync(Ct);
+        var appointments = await db.Appointments.AsNoTracking().ToListAsync(Ct);
+        // Je eine Abfrage: die Queue kassiert nach dem Einspielen schon Online-Gutscheine, geteilte Abfragen passten dann nicht zusammen.
+        var bills = await db.Bills.AsNoTracking().Include(b => b.Lines).AsSingleQuery().ToListAsync(Ct);
+        var receipts = await db.Receipts.AsNoTracking().Include(r => r.Lines).Include(r => r.Payments).AsSingleQuery().ToListAsync(Ct);
+        var vouchers = await db.Vouchers.AsNoTracking().ToListAsync(Ct);
+        var deposits = await db.AppointmentDeposits.AsNoTracking().ToListAsync(Ct);
+        var recipients = await db.ReceiptRecipients.AsNoTracking().ToListAsync(Ct);
+        var cashPercent = await db.Tenants.AsNoTracking().Where(t => t.Id == seeded.TenantId).Select(t => t.CashDiscountPercent).SingleAsync(Ct);
+        var zone = LocalTime.Zone("Europe/Vienna");
+        var today = LocalTime.LocalDate(seeded.Now, zone);
+        var voided = receipts.Where(r => r.VoidsReceiptId != null).ToDictionary(r => r.VoidsReceiptId!.Value);
+
+        var missing = new List<string>();
+        void Expect(string name, bool present)
+        {
+            if (!present)
+            {
+                missing.Add(name);
+            }
+        }
+
+        Customer? Guest(string lastName) => customers.SingleOrDefault(c => c.LastName == lastName);
+        List<Receipt> Of(string lastName) =>
+            Guest(lastName) is { } guest ? [.. receipts.Where(r => r.CustomerId == guest.Id).OrderBy(r => r.Number)] : [];
+        List<Receipt> Sales(string lastName) => [.. Of(lastName).Where(r => r.Kind == ReceiptKind.Sale)];
+        List<Bill> BillsOf(string lastName) => Guest(lastName) is { } guest ? [.. bills.Where(b => b.CustomerId == guest.Id)] : [];
+        List<Voucher> VouchersOf(string lastName)
+        {
+            var sold = Of(lastName).Select(r => r.Id).ToHashSet();
+            return [.. vouchers.Where(v => sold.Contains(v.SoldOnReceiptId))];
+        }
+
+        List<AppointmentDeposit> DepositsOf(string lastName)
+        {
+            var paid = Of(lastName).Select(r => r.Id).ToHashSet();
+            return [.. deposits.Where(d => paid.Contains(d.ReceiptId))];
+        }
+
+        bool Line(Receipt receipt, string text) => receipt.Lines.Any(l => l.Description.Contains(text, StringComparison.Ordinal));
+        bool Note(Receipt receipt, string text) => receipt.Lines.Any(l => l.DiscountNote?.Contains(text, StringComparison.Ordinal) == true);
+        bool PaidByVoucher(Receipt receipt) => receipt.Payments.Any(p => p.Method == PaymentMethod.Voucher);
+        Appointment? AppointmentOf(AppointmentDeposit deposit) => appointments.SingleOrDefault(a => a.Id == deposit.AppointmentId);
+
+        Expect("Trinkgeld", Sales("Trinkgeld") is [{ Tip: > 0 }]);
+        Expect("Teilzahlung", BillsOf("Teilzahlung") is [{ Status: BillStatus.Open } part] && part.Lines.Count == 2
+            && part.Lines.Count(l => l.PaidAmount == l.Amount) == 1 && part.Lines.Count(l => l.PaidAmount == 0) == 1);
+        Expect("offene Rechnung", BillsOf("Offenerechnung") is [{ Status: BillStatus.Open, Lines.Count: > 0 } unpaid]
+            && unpaid.Lines.All(l => l.PaidAmount == 0) && Of("Offenerechnung").Count == 0);
+        Expect("mehrere Termine auf einer Rechnung", Sales("Sammelrechnung") is [var both]
+            && both.Lines.Count(l => l.AppointmentId != null) == 2);
+        Expect("freie Zeile", Sales("Freiezeile") is [var free] && Line(free, "Leihbademantel"));
+        Expect("Steuersatz 10 %", Sales("Zehnprozent") is [var reduced] && reduced.Lines.Any(l => l.TaxPercent == 10m));
+        Expect("Paket teilweise verbraucht", VouchersOf("Paket-Angebrochen") is [{ Units: 5, UnitsLeft: 4, Status: VoucherStatus.Active }]);
+        Expect("Paket ganz verbraucht", VouchersOf("Paket-Aufgebraucht") is [{ Units: 2, UnitsLeft: 0, Status: VoucherStatus.Redeemed }]);
+        Expect("Gutschein mit Restwert", VouchersOf("Gutschein-Restwert") is [{ Status: VoucherStatus.Active } rest]
+            && rest.Balance > 0 && rest.Balance < rest.InitialValue
+            && Sales("Gutschein-Restwert").Any(r => PaidByVoucher(r) && r.Payments.Any(p => p.Method == PaymentMethod.Card)));
+        Expect("Gutschein höher als Rechnung", VouchersOf("Gutschein-Höher") is [{ Status: VoucherStatus.Active, Balance: > 0 }]
+            && Sales("Gutschein-Höher").Any(r => r.Payments is [{ Method: PaymentMethod.Voucher }]));
+        Expect("Storno Gutscheinverkauf", VouchersOf("Storno-Gutscheinverkauf") is [{ Status: VoucherStatus.Voided }]
+            && Sales("Storno-Gutscheinverkauf") is [var soldVoucher] && voided.ContainsKey(soldVoucher.Id));
+        Expect("Storno Einlösung", VouchersOf("Storno-Einlösung") is [{ Status: VoucherStatus.Active } back]
+            && back.Balance == back.InitialValue && Sales("Storno-Einlösung").Any(r => PaidByVoucher(r) && voided.ContainsKey(r.Id)));
+        Expect("Storno Produktverkauf", Sales("Storno-Produkt") is [var product] && voided.ContainsKey(product.Id));
+        Expect("Storno durch die Rezeption", Sales("Storno-Rezeption") is [var wrong, var corrected]
+            && voided.TryGetValue(wrong.Id, out var own) && own.CreatedByUserId == wrong.CreatedByUserId && !voided.ContainsKey(corrected.Id));
+        Expect("Rabatt mit PIN", BillsOf("Pinrabatt") is [{ Status: BillStatus.Settled } approved]
+            && approved.Lines.Any(l => l.DiscountApprovedByUserId != null && l.Discount * 100 > 20 * l.UnitPrice * l.Quantity));
+        Expect("Barzahlungsrabatt, danach wieder aus", Sales("Barzahlerin") is [var cash] && Line(cash, "Barzahlungsrabatt") && cashPercent == 0);
+        Expect("Kurzfrist-Aktion", Sales("Kurzentschlossen") is [var spontaneous] && Note(spontaneous, DemoPromotions.LastMinuteName));
+        Expect("Rechnung an eine Firma", Sales("Firmenbeleg") is [var company] && recipients.Any(r => r.ReceiptId == company.Id));
+        Expect("Anzahlung abgezogen", DepositsOf("Anzahlung-Verrechnet") is [{ SettledOnReceiptId: not null, VoidedAt: null }]);
+        Expect("Anzahlung zurückgegeben", DepositsOf("Anzahlung-Retour") is [{ VoidedAt: not null } returned] && voided.ContainsKey(returned.ReceiptId));
+        Expect("Nullbeleg", receipts.Any(r => r.Kind == ReceiptKind.Null && r.IssuedAt > seeded.Now.AddSeconds(-1)));
+        Expect("Ersatzbeleg", Sales("Ersatzbeleg") is [{ SubstituteNumber: not null } substitute] && substitute.SubstituteIssuedAt < substitute.IssuedAt);
+
+        Expect("Gast ohne Namen, Anzahlung, Gast sagt ab", DepositsOf("Anzahlung-Gastabsage") is [{ VoidedAt: null, SettledOnReceiptId: null } kept]
+            && AppointmentOf(kept) is { PlaceholderGuest: not null, Status: AppointmentStatus.Cancelled, CancelledByBusiness: false });
+        Expect("Gast ohne Namen, Anzahlung, Spa sagt ab", DepositsOf("Anzahlung-Spaabsage") is [{ VoidedAt: not null } refunded]
+            && AppointmentOf(refunded) is { PlaceholderGuest: not null, Status: AppointmentStatus.Cancelled, CancelledByBusiness: true });
+        Expect("nachgetragener Gast, Gutschein, Storno",
+            Sales("Nachgetragen-Storno") is [var redeemed] && PaidByVoucher(redeemed) && voided.ContainsKey(redeemed.Id));
+        Expect("Kundenrabatt, Aktion und Gutschein", Sales("Dreifachrabatt")
+            .Any(r => Note(r, "Kundenrabatt") && Note(r, DemoPromotions.RunningName) && PaidByVoucher(r)));
+        Expect("Anzahlung und Behandlungsgutschein über den vollen Preis", DepositsOf("Anzahlung-Gutschein") is [{ VoidedAt: not null }]
+            && VouchersOf("Anzahlung-Gutschein") is [{ Status: VoucherStatus.Redeemed, Kind: VoucherKind.SinglePurpose }]);
+        var midnight = LocalTime.ToUtc(today, TimeOnly.MinValue, zone);
+        Expect("Storno eines Belegs von gestern", receipts.Any(r => r.Kind == ReceiptKind.Void && r.IssuedAt >= midnight
+            && r.VoidReason!.StartsWith("Beispiel-Fall:", StringComparison.Ordinal)
+            && receipts.Single(o => o.Id == r.VoidsReceiptId).IssuedAt < midnight));
+
+        Expect("abgelaufener Gutschein", VouchersOf("Gutschein-Abgelaufen") is [{ Status: VoucherStatus.Active } old] && old.ValidUntil < today);
+        Expect("bald ablaufender Gutschein", VouchersOf("Gutschein-Baldablauf") is [{ Status: VoucherStatus.Active } soon]
+            && soon.ValidUntil >= today && soon.ValidUntil <= today.AddDays(30));
 
         return missing;
     }

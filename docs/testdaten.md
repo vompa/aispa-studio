@@ -68,7 +68,7 @@ Berichte, Kosten, Buchhaltungs- und Lohnexport und der Vergleich mit anderen Spa
 
 ## Beispiel-Fälle
 
-Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspielens (`Demo/Cases`, vor Online-Gutscheinen und Posteingang) über dieselben Dienste wie im Betrieb. Jeder Fall hat eine eigene Person, deren Notiz mit „Beispiel-Fall:“ beginnt, ohne Mailadresse und Telefon, wenn die Tabelle nichts anderes sagt: im Kalender oder in der Kundensuche nach dem Namen suchen. Die Tage zählen vom Einspielen an; ist das Spa an dem Tag geschlossen oder nichts frei, ist es der nächste passende Tag im eingespielten Zeitraum. Lässt sich ein Fall nicht anlegen, steht er als Warnung „Beispiel-Fall … übersprungen“ im Protokoll der API, das übrige Beispiel-Spa entsteht trotzdem.
+Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspielens (`Demo/Cases`, vor Online-Gutscheinen und Posteingang) über dieselben Dienste wie im Betrieb. Jeder Fall hat eine eigene Person, deren Notiz mit „Beispiel-Fall:“ beginnt, ohne Mailadresse und Telefon, wenn die Tabelle nichts anderes sagt: im Kalender oder in der Kundensuche nach dem Namen suchen. Die Kassafälle laufen an der Kasse WIEN-1; ihre Belege tragen die Zeit des Einspielens. Die Tage zählen vom Einspielen an; ist das Spa an dem Tag geschlossen oder nichts frei, ist es der nächste passende Tag im eingespielten Zeitraum. Lässt sich ein Fall nicht anlegen, steht er als Warnung „Beispiel-Fall … übersprungen“ im Protokoll der API, das übrige Beispiel-Spa entsteht trotzdem.
 
 | Fall | Suchbegriff (Kundenname) | Standort | Tag |
 | --- | --- | --- | --- |
@@ -112,6 +112,36 @@ Sonderfälle zum Nachsehen und Ausprobieren. Sie entstehen am Ende des Einspiele
 | Krank gemeldet, die Termine des Tages sind noch umzubuchen | Person Kerstin Krankgemeldet, Gäste Karin Umbuchen-Eins und (wenn noch Platz war) Lukas Umbuchen-Zwei | Wien | heute; nach Ladenschluss der nächste Öffnungstag |
 | Ausgeschiedene Person mit einem vergangenen Termin (künftige kann sie nicht haben: das Ausscheiden ist erst ohne offene Termine möglich) | Person Emma Ehemalig, Gast Gerda Stammgast-Ehemalig | Wien | vor 3 Tagen |
 | Befristetes Konto, abgelaufen | `aushilfe.sommer@demo.aispa.test` | Wien | seit 5 Tagen |
+| Karte mit 8 € Trinkgeld | Tina Trinkgeld | Wien | Beleg von heute |
+| Teilzahlung: Behandlung bezahlt, Produkt noch offen | Theo Teilzahlung | Wien | Rechnung offen |
+| Offene Rechnung, noch nichts bezahlt | Oskar Offenerechnung | Wien | Rechnung offen |
+| Zwei Besuche aus zwei Wochen auf einer Rechnung | Sabine Sammelrechnung | Wien | Beleg von heute |
+| Freie Zeile „Leihbademantel“ | Frida Freiezeile | Wien | Beleg von heute |
+| Position mit 10 % Umsatzsteuer | Zehra Zehnprozent | Wien | Beleg von heute |
+| Paket mit 5 Behandlungen, eine eingelöst | Pia Paket-Angebrochen | Wien | Beleg von heute |
+| Paket mit 2 Behandlungen, beide eingelöst | Paul Paket-Aufgebraucht | Wien | Beleg von heute |
+| Gutschein teilweise eingelöst, Rest mit Karte; Guthaben übrig | Greta Gutschein-Restwert | Wien | Beleg von heute |
+| Gutschein (300 €) höher als die Rechnung | Hanno Gutschein-Höher | Wien | Beleg von heute |
+| Gutscheinverkauf storniert | Stefan Storno-Gutscheinverkauf | Wien | Beleg von heute |
+| Gutschein-Einlösung storniert, Gutschein hat wieder den vollen Wert | Erwin Storno-Einlösung | Wien | Beleg von heute |
+| Produktverkauf storniert | Peter Storno-Produkt | Wien | Beleg von heute |
+| Die Rezeption storniert ihren eigenen Beleg (innerhalb von 15 Minuten) und kassiert neu | Rosa Storno-Rezeption | Wien | Beleg von heute |
+| 30 % Rabatt, von der Inhaberin mit PIN freigegeben | Petra Pinrabatt | Wien | Beleg von heute |
+| 3 % Barzahlungsrabatt (die Einstellung ist danach wieder aus) | Barbara Barzahlerin | Wien | Beleg von heute |
+| Aktion „Kurzfristig frei“, drei Stunden vorher gebucht | Kurt Kurzentschlossen | Wien | Beleg von heute |
+| Rechnung an eine Firma zum Beleg | Franziska Firmenbeleg | Wien | Beleg von heute |
+| Anzahlung beim Kassieren abgezogen (beide Belege von heute, der Termin liegt zurück) | Anja Anzahlung-Verrechnet | Wien | Beleg von heute |
+| Anzahlung zurückgegeben, Termin bleibt gebucht (die Rechnung der Anzahlung ist danach wieder offen) | Anke Anzahlung-Retour | Wien | Termin in 3 Tagen |
+| Nullbeleg | ohne Kunde | Wien | Beleg von heute |
+| Ersatzbeleg nach einem Ausfall, nacherfasst | Ernst Ersatzbeleg | Wien | Beleg von heute, Ersatzbeleg zwei Stunden früher |
+| Gast ohne Namen mit Anzahlung, die Gruppe sagt ab: Anzahlung noch offen | Gabi Anzahlung-Gastabsage | Wien | Termin in 4 Tagen |
+| Gast ohne Namen mit Anzahlung, das Spa sagt ab und gibt sie zurück | Simone Anzahlung-Spaabsage | Wien | Termin in 4 Tagen |
+| Nachgetragener Gast, Gutschein eingelöst, Beleg storniert | Nico Nachgetragen-Storno (gebucht von Nadine Begleitung-Gutschein) | Wien | Besuch vor 2 Tagen |
+| Kundenrabatt auf das Produkt, Aktion „Herbstzauber“ auf die Behandlung, Teil mit Gutschein | Doris Dreifachrabatt | Wien | Beleg von heute |
+| Anzahlung und Behandlungsgutschein über den vollen Preis: erst Anzahlung zurück, dann einlösen | Gisela Anzahlung-Gutschein | Wien | Beleg von heute |
+| Beleg von gestern (Tag schon abgeschlossen) heute storniert | ohne eigene Person: in der Belegliste der Storno mit Grund „Beispiel-Fall: gestern doppelt kassiert“ | Wien | letzter abgeschlossener Tag |
+| Gutschein (35 €), seit 3 Tagen abgelaufen | Elke Gutschein-Abgelaufen | Wien | verkauft am ersten Tag des Verlaufs |
+| Gutschein (45 €), läuft in 10 Tagen ab | Bernd Gutschein-Baldablauf | Wien | verkauft am ersten Tag des Verlaufs |
 
 ## Grenzen
 

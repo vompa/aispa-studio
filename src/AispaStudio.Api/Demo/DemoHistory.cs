@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Demo.Cases;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Promotions;
@@ -105,6 +106,9 @@ internal static partial class DemoHistory
         /// <summary>Die Aktionen des Spas (ADR 0071); laufende wendet die Kassa an den Tagen ihrer Laufzeit an.</summary>
         public List<Promotion> Promotions { get; set; } = [];
         public List<SoldVoucher> Vouchers { get; } = [];
+
+        /// <summary>Gutscheine der Beispiel-Fälle mit festem Ablaufdatum, die der erste Öffnungstag in Wien noch verkauft.</summary>
+        public List<DatedVoucher> DatedVouchers { get; } = [];
         public Dictionary<Guid, Till> Tills { get; } = [];
         public int Receipts { get; set; }
 
@@ -172,6 +176,11 @@ internal static partial class DemoHistory
 
         var zone = locations[0].Zone;
         var today = LocalTime.LocalDate(now, zone);
+        await using (var scope = DemoSeeder.Open(root, tenantId))
+        {
+            run.DatedVouchers.AddRange(await DatedVoucher.AddBuyersAsync(scope.ServiceProvider.GetRequiredService<AispaDbContext>(), now, zone, ct));
+        }
+
         var first = today.AddDays(-7 * options.WeeksBack);
         var last = today.AddDays(7 * options.WeeksAhead);
         using (timings.Measure("7a Dienstplan")) { await AddRosterAsync(root, tenantId, today, now, ct); }
@@ -670,6 +679,20 @@ internal static partial class DemoHistory
         for (var i = vienna ? run.Random.Next(1, saturday ? 7 : 4) : 0; i > 0; i--)
         {
             events.Add((opens.AddMinutes(run.Random.Next(open)), () => Timed(run, "Kassa: Saunaeintritt", () => SellArticlesAsync(pos, run, till, true, user, ct))));
+        }
+
+        if (vienna && run.DatedVouchers.Count > 0)
+        {
+            List<DatedVoucher> dated = [.. run.DatedVouchers];
+            run.DatedVouchers.Clear();
+            events.Add((opens.AddMinutes(1), async () =>
+            {
+                foreach (var voucher in dated)
+                {
+                    await voucher.SellAsync(pos, till.Id, user, ct);
+                }
+            }
+            ));
         }
 
         // Morgens Wechselgeld bzw. Abschöpfung, abends der Tagesabschluss; heute nur, was schon passiert ist.
