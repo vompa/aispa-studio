@@ -96,7 +96,8 @@ Später geht es im Terminfenster des stornierten Termins: **Stornierung zurückn
 - Liegt der Termintag in der Vergangenheit, kommt der Termin nur zu einer neuen Zeit zurück. Die neue Zeit liegt heute oder später.
 - Aus der Seite „Verlauf“ geht auch das Zurücknehmen, siehe [Aus dem Verlauf zurücknehmen](hilfe:verlauf-suchen#zuruecknehmen).
 - Die Rückfrage fragt, ob der Gast eine **Korrektur** erhält. Das gilt, wenn er die Absage wegen einer Schließzeit schon bekommen hat. Wartet die Nachricht noch, geht sie nie hinaus.
-- Eine Anzahlung, die mit der Absage zurückging, bleibt zurückgezahlt. Eine neue geht über [Anzahlung kassieren](hilfe:kassa-anzahlung-retournieren#kassieren).- Therapeut:innen können nicht stornieren und deshalb auch nichts zurücknehmen.
+- Eine Anzahlung, die mit der Absage zurückging, bleibt zurückgezahlt. Eine neue geht über [Anzahlung kassieren](hilfe:kassa-anzahlung-retournieren#kassieren).
+- Therapeut:innen können nicht stornieren und deshalb auch nichts zurücknehmen.
 
 ## Ersatztermin fehlt {#ersatztermin}
 
