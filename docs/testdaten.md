@@ -91,7 +91,7 @@ Die Spalte „Termin“ nennt den Normalfall. Ist die Woche beim Einspielen voll
 | Kennzeichen „Leitung informieren“ | Ingo Leitungsinfo | alle | ohne Termin |
 | Kennzeichen „Nicht bei mir“ (Lena Huber) | Nils Nichtbeimir | alle | ohne Termin |
 | Rechnungen gehen an eine Firma (abweichender Rechnungsempfänger mit UID) | Rita Firmenrechnung | alle | ohne Termin |
-| Gruppe mit vier Personen, jede mit eigener Behandlung (nötigenfalls haben Elif Demir, Lena Huber, Malee Chaiyasit, Marco Berger und Sophie Gruber an dem Tag den ganzen Tag Dienst) | Gudrun Vierergruppe | Wien | in 3 Tagen; in einer vollen Woche später (bis zu 3 Wochen) |
+| Vier Personen als zwei Paarbuchungen (gebucht werden nur Einzel- und Paarbuchungen), jede Person mit eigener Behandlung, das zweite Paar möglichst zur selben Zeit (nötigenfalls haben Elif Demir, Lena Huber, Malee Chaiyasit, Marco Berger und Sophie Gruber an dem Tag den ganzen Tag Dienst) | Gudrun Vierergruppe | Wien | in 3 Tagen; in einer vollen Woche später (bis zu 3 Wochen) |
 | Nur Sauna, ohne Behandlung | Selma Nursauna | Wien | morgen |
 | Terminserie, jede Woche (vergangene Termine abgeschlossen) | Serena Serientermin | Wien | ab vor ein bis zwei Wochen bis zum Ende des Zeitraums |
 | Reservierung aus dem Posteingang, noch offen | Olga Reserviert-Offen | Wien | in 2 Tagen |

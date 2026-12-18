@@ -91,6 +91,7 @@ public sealed class DemoCasesTests(ApiFixture fixture)
     [InlineData("Sonntag vormittags, Dezember", "2026-12-13T09:30:00Z", 8, 4)]
     [InlineData("Freitag vormittags, Vierergruppe", "2026-12-11T09:30:00Z", 8, 4)]
     [InlineData("Samstag vormittags, Rabattfall", "2026-12-12T09:30:00Z", 8, 4)]
+    [InlineData("eine Woche, Freitag vormittags", "2026-12-18T09:16:00Z", 1, 1)]
     public async Task Kein_Beispiel_Fall_wird_uebersprungen(string situation, string at, int weeksBack, int weeksAhead)
     {
         var now = DateTimeOffset.Parse(at, CultureInfo.InvariantCulture);
@@ -283,8 +284,12 @@ public sealed class DemoCasesTests(ApiFixture fixture)
             customers.SingleOrDefault(c => c.LastName == lastName) is { } customer && waiting.Any(w => w.CustomerId == customer.Id && matches(w));
         bool Upcoming(Appointment a) => a.Status == AppointmentStatus.Booked && a.Start > seeded.Now;
 
-        var four = Of("Vierergruppe") is [{ GroupId: { } groupId }] ? appointments.Where(a => a.GroupId == groupId).ToList() : [];
-        Expect("Gruppe mit vier Personen", four.Count == 4 && four.Select(a => a.CustomerId).Distinct().Count() == 4 && four.All(Upcoming));
+        // Gebucht werden nur Einzel- und Paarbuchungen (Auftraggeber, 18.12.2026): vier Personen sind zwei Paare.
+        var fourIds = customers.Where(c => c.LastName == "Vierergruppe" || c.LastName.StartsWith("Viererrunde-", StringComparison.Ordinal))
+            .Select(c => c.Id).ToHashSet();
+        var four = appointments.Where(a => fourIds.Contains(a.CustomerId)).ToList();
+        Expect("Vier Personen als zwei Paare", four.Count == 4 && four.Select(a => a.CustomerId).Distinct().Count() == 4
+            && four.All(a => a.GroupId is not null) && four.GroupBy(a => a.GroupId).Count(g => g.Count() == 2) == 2 && four.All(Upcoming));
         Expect("nur Sauna", customers.SingleOrDefault(c => c.LastName == "Nursauna") is { } bather
             && visits.Any(v => v.CustomerId == bather.Id && !v.IsCancelled) && Of("Nursauna").Count == 0);
         var series = Of("Serientermin");

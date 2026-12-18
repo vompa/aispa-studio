@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AispaStudio.Api.Demo.Cases;
 
 /// <summary>
-/// Sonderfälle im Kalender: große Gruppe, nur Sauna, Serie, Reservierungen aus dem Posteingang, die Zustände eines Termins, Absagen,
+/// Sonderfälle im Kalender: vier Personen als zwei Paare, nur Sauna, Serie, Reservierungen aus dem Posteingang, die Zustände eines Termins, Absagen,
 /// Sperrzeit, Notizen und die Warteliste. „Heute“ heißt: heute, sonst der nächste bzw. letzte Tag, an dem es zur Uhrzeit passt.
 /// </summary>
 internal static class CalendarCases
@@ -18,18 +18,18 @@ internal static class CalendarCases
     /// <summary>Dieser Raum ist ab übermorgen gesperrt (<see cref="DemoClosures"/>).</summary>
     private const string ClosedRoom = "Lotus";
 
-    /// <summary>Vier Behandlungen, die zugleich gehen: zwei Massagen, dazu je eine in der Kosmetikkabine und am Pflegeplatz.</summary>
+    /// <summary>Je zwei Behandlungen für ein Paar: eine Massage mit Maniküre, eine Gesichtsbehandlung mit Massage.</summary>
     private static readonly string[] GroupTreatments = ["Rückenmassage Express", "Maniküre mit Lack", "Gesichtsbehandlung Klassik", "Klassische Massage"];
 
     /// <summary>
-    /// Wer für die Gruppe länger bleibt, wenn sonst nirgends vier zugleich frei sind. Marco Berger hat montags frei, dann sind auch die
+    /// Wer für die zwei Paare länger bleibt, wenn sonst in der Woche nichts frei ist. Marco Berger hat montags frei, dann sind auch die
     /// Massageräume am Abend sicher frei.
     /// </summary>
     private static readonly string[] GroupStaff = ["Elif Demir", "Lena Huber", "Malee Chaiyasit", "Marco Berger", "Sophie Gruber"];
 
     public static IReadOnlyList<DemoCase> All { get; } =
     [
-        new("Gruppe mit vier Personen", GroupOfFourAsync),
+        new("Vier Personen als zwei Paare", GroupOfFourAsync),
         new("Nur Sauna", SaunaOnlyAsync),
         new("Terminserie", SeriesAsync),
         new("Reservierung offen", (c, ct) => HoldAsync(c, "Olga", "Reserviert-Offen", "aus dem Posteingang vorgemerkt, Antwort steht aus", ct)),
@@ -59,25 +59,40 @@ internal static class CalendarCases
         }
 
         var byName = await context.Db.Treatments.AsNoTracking().Where(t => GroupTreatments.Contains(t.Name)).ToDictionaryAsync(t => t.Name, t => t.Id, ct);
-        List<GroupBookingItem> items = [.. GroupTreatments.Select((name, i) => new GroupBookingItem(byName[name], guests[i], 0))];
-        Task<GroupBookingResult?> TryBookAsync(IEnumerable<DateOnly> days) => context.TryBookGroupAsync(days, [items[0].TreatmentId], _ => (items, []),
-            slots => slots.Where(s => s.Start > context.Now).OrderByDescending(s => s.Start), ct);
+        List<GroupBookingItem> Pair(int first) =>
+            [new(byName[GroupTreatments[first]], guests[first], 0), new(byName[GroupTreatments[first + 1]], guests[first + 1], 0)];
 
-        if (await TryBookAsync(context.Days(3, 4, 5, 6, 7, 2, 1)) is not null)
+        // Gebucht werden nur Einzel- und Paarbuchungen (Auftraggeber, 18.12.2026): die Rezeption bucht zwei Paare, das zweite möglichst
+        // zur selben Zeit am selben Tag.
+        var firstPair = await BookPairAsync(context, Pair(0), context.Days(3, 4, 5, 6, 7, 2, 1),
+            slots => slots.Where(s => s.Start > context.Now).OrderByDescending(s => s.Start), ct);
+        var start = firstPair.Appointments.Min(a => a.Start);
+        var day = LocalTime.LocalDate(start, context.Zone);
+        await BookPairAsync(context, Pair(2), [day, .. context.Days(3, 4, 5, 6, 7, 2, 1).Where(d => d != day)],
+            slots => slots.Where(s => s.Start > context.Now).OrderBy(s => Math.Abs((s.Start - start).Ticks)), ct);
+    }
+
+    /// <summary>Bucht ein Paar an den Tagen in der Reihenfolge; ist die Woche voll, bleiben die Behandelnden der Gruppe einen Tag länger.</summary>
+    private static async Task<GroupBookingResult> BookPairAsync(DemoCaseContext context, List<GroupBookingItem> pair, IEnumerable<DateOnly> days,
+        Func<IEnumerable<GroupSlot>, IEnumerable<GroupSlot>> prefer, CancellationToken ct)
+    {
+        Task<GroupBookingResult?> TryBookAsync(IEnumerable<DateOnly> on) => context.TryBookGroupAsync(on, [pair[0].TreatmentId], _ => (pair, []), prefer, ct);
+
+        if (await TryBookAsync(days) is { } booked)
         {
-            return;
+            return booked;
         }
 
         foreach (var date in context.Days([.. Enumerable.Range(1, 21)]))
         {
-            if (await PlaceholderGuestCases.BookWithFullDayShiftsAsync(context, date, GroupStaff, "Länger da: Gruppe mit vier Personen",
-                () => TryBookAsync([date]), ct) is not null)
+            if (await PlaceholderGuestCases.BookWithFullDayShiftsAsync(context, date, GroupStaff, "Länger da: vier Personen als zwei Paare",
+                () => TryBookAsync([date]), ct) is { } extra)
             {
-                return;
+                return extra;
             }
         }
 
-        throw new InvalidOperationException("Keine freie Zeit für vier Personen.");
+        throw new InvalidOperationException("Keine freie Zeit für ein Paar der vier Personen.");
     }
 
     private static async Task SaunaOnlyAsync(DemoCaseContext context, CancellationToken ct)
