@@ -8,8 +8,10 @@ set -euo pipefail
 readonly CLASS_PREFIX='AispaStudio.Api.Tests.'
 # 14.12.2026: zwei Gruppen reichten nicht mehr (Gruppe 1 nach 30 min abgebrochen). Jedes Einspielen der Beispieldaten kostet seit den
 # Beispiel-Fällen rund eine halbe Minute mehr; die Klassen mit D spielen am häufigsten ein und stehen deshalb in Gruppe 1 mit wenig anderem.
-readonly GROUP_ZERO_LETTERS='ABC'
-readonly GROUP_ONE_LETTERS='DEFGHIJKLMNO'
+# 18.12.2026: Gruppe 1 brach erneut nach 30 min ab (CI 24 min zuvor, Streuung bis +26 %); M (lokal 5 min) wandert nach Gruppe 0
+# (CI 10 min), D allein braucht lokal 11 min.
+readonly GROUP_ZERO_LETTERS='ABCM'
+readonly GROUP_ONE_LETTERS='DEFGHIJKLNO'
 
 main() {
   local group="${1:-}"

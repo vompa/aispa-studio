@@ -27,6 +27,7 @@ jobs:
     # 2026-11-07: Die ganze Suite in einem Job brach seit T-046 dreimal ohne roten Test ab (SIGTERM, Läufer beendet, Zeitlimit);
     # deshalb zwei Gruppen (scripts/api-tests.sh), jede auf einem eigenen Läufer.
     # 2026-12-14: drei Gruppen, Gruppe 1 brach nach 30 min ab (Beispiel-Fälle machen jedes Einspielen rund eine halbe Minute länger).
+    # 2026-12-18: Gruppe 1 brach erneut nach 30 min ab; die Klassen mit M wechseln nach Gruppe 0 (Aufteilung in scripts/api-tests.sh).
     timeout-minutes: 40
     strategy:
       fail-fast: false
