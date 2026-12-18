@@ -1,0 +1,40 @@
+{
+  "money": {
+    "format": "Bitte einen Betrag wie 12,50 eingeben.",
+    "fraction": "Höchstens zwei Nachkommastellen.",
+    "negative": "Der Betrag darf nicht negativ sein.",
+    "missing": "Der Betrag fehlt. Bitte wie 12,50 eingeben.",
+    "between": "Der Betrag liegt zwischen {{min}} und {{max}}.",
+    "atLeast": "Der Betrag ist mindestens {{min}}.",
+    "atMost": "Der Betrag ist höchstens {{max}}."
+  },
+  "number": {
+    "format": "Bitte eine Zahl eingeben.",
+    "whole": "Bitte eine ganze Zahl eingeben.",
+    "missing": "Die Zahl fehlt. Bitte eine Zahl eingeben.",
+    "decimalPlaces_one": "Höchstens {{count}} Nachkommastellen.",
+    "decimalPlaces_other": "Höchstens {{count}} Nachkommastellen.",
+    "between": "Der Wert liegt zwischen {{min}} und {{max}}.",
+    "atLeast": "Der Wert ist mindestens {{min}}.",
+    "atMost": "Der Wert ist höchstens {{max}}."
+  },
+  "date": {
+    "format": "Bitte das Datum im Format 21.10.2026 eingeben.",
+    "missing": "Das Datum fehlt. Bitte im Format 21.10.2026 eingeben.",
+    "yearMissing": "Bitte das Jahr angeben, z. B. 14.03.1985.",
+    "noSuchDay": "Den {{date}} gibt es nicht.",
+    "between": "Das Datum liegt zwischen {{min}} und {{max}}.",
+    "onOrAfter": "Das Datum liegt am {{min}} oder später.",
+    "onOrBefore": "Das Datum liegt am {{max}} oder früher."
+  },
+  "time": {
+    "format": "Bitte die Uhrzeit im Format 09:30 eingeben.",
+    "range": "Die Uhrzeit liegt zwischen 00:00 und 23:59.",
+    "missing": "Die Uhrzeit fehlt. Bitte im Format 09:30 eingeben.",
+    "endBeforeStart": "Ende liegt vor dem Beginn.",
+    "endEqualsStart": "Das Ende muss nach dem Beginn liegen.",
+    "between": "Die Uhrzeit liegt zwischen {{min}} und {{max}}.",
+    "from": "Die Uhrzeit liegt ab {{min}}.",
+    "until": "Die Uhrzeit liegt bis {{max}}."
+  }
+}

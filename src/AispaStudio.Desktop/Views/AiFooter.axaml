@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             x:Class="AispaStudio.Desktop.Views.AiFooter"
+             x:Name="Self">
+  <!--
+    Eine Zeile unter einer KI-Ausgabe (Design-Brief 5.28, gekürzt am 29.10.2026 vom Auftraggeber): Hinweis (zentraler Wortlaut oder der Hinweis des Servers) und dahinter
+    „Warum?“; aufgeklappt stehen Quelle und Regel darunter. Keine Rückmeldeknöpfe.
+  -->
+  <StackPanel Spacing="2">
+    <!-- Der Hinweis ist Pflicht und steht immer ganz da: ist die Leiste zu schmal, bricht er um (Auftraggeber, 19.11.2026); bleibt ihm daneben weniger als MinHintWidth (200), rutscht „Warum?“ darunter (Masken final M11) -->
+    <Grid x:Name="HintRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+      <TextBlock x:Name="DisclaimerText" Text="{Binding #Self.Disclaimer}" Classes="muted small" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <ui:AccordionHeader x:Name="WhyToggle" Grid.Column="1" HorizontalAlignment="Left" Classes="more" Padding="0,0,6,0" MinHeight="24"
+                          IsVisible="{Binding #Self.Why, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="{Binding #Self.WhyTitle}" Classes="small" FontWeight="Medium" />
+          <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="12" Height="12" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+        </StackPanel>
+        <ui:AccordionHeader.Styles>
+          <Style Selector="ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+          </Style>
+          <Style Selector="ToggleButton:checked ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+          </Style>
+        </ui:AccordionHeader.Styles>
+      </ui:AccordionHeader>
+    </Grid>
+    <TextBlock Text="{Binding #Self.Why}" Classes="small secondary" TextWrapping="Wrap" IsVisible="{Binding #WhyToggle.IsChecked}" />
+  </StackPanel>
+</UserControl>

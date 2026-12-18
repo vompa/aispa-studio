@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PaymentsView"
+             x:DataType="vm:PaymentsViewModel"
+             ui:SaveShortcut.IsScope="True">
+  <!--
+    Zahlungskonto (ADR 0054, R05 Slice 96): dieselben Möglichkeiten, Texte und Hilfe wie web/src/admin/PaymentsTab.tsx. Schlüsselfelder bleiben leer und maskiert;
+    ein hinterlegter Schlüssel steht nur als „••••“ mit den letzten vier Zeichen im Platzhalter. Bei „Mit Stripe verbinden“ gibt es keine Leiste (wie im Web).
+  -->
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+        <ui:InfoBar Severity="Error" Title="{loc:T payments.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T payments.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T payments.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+        <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T payments.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="zahlungen" Section="online-zahlungen" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T payments.view.textBlock3.text}" />
+            <TextBlock x:Name="AccountStatusText" Text="{Binding AccountStatus}" TextWrapping="Wrap" IsVisible="{Binding !HasAccountError}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <ui:InfoBar Severity="Error" Title="{loc:T payments.view.infoBar2.title}" Message="{Binding AccountStatus}" IsVisible="{Binding HasAccountError}" />
+            <!-- Oben, nicht bei den Schlüsseln (masken.md R14): Wer die Maske öffnet, soll zuerst sehen, dass kein echtes Geld fließt -->
+            <ui:InfoBar x:Name="TestKeyWarning" Severity="Warning" Title="{loc:T payments.view.testKeyWarning.title}" IsVisible="{Binding ShowTestKeyWarning}"
+                        Message="{loc:T payments.view.testKeyWarning.message}" />
+          </StackPanel>
+
+          <StackPanel Spacing="20" IsVisible="{Binding IsStripe}">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T payments.view.textBlock4.text}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <ui:HelpButton Grid.Column="1" Topic="zahlungen" Section="zahlungsart" />
+              </Grid>
+              <StackPanel Spacing="8">
+                <RadioButton x:Name="ConnectOption" GroupName="PaymentMode" IsChecked="{Binding IsConnect}" IsEnabled="{Binding ConnectAvailable}"
+                             AutomationProperties.Name="{loc:T payments.view.connectOption.automationName}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{loc:T payments.view.textBlock5.text}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ConnectDescription}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="OwnKeysOption" GroupName="PaymentMode" IsChecked="{Binding IsOwnKeys}" AutomationProperties.Name="{loc:T payments.view.ownKeysOption.automationName}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{loc:T payments.view.textBlock6.text}" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:T payments.view.textBlock7.text}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="NoneOption" GroupName="PaymentMode" IsChecked="{Binding IsNone}" AutomationProperties.Name="{loc:T payments.view.noneOption.automationName}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{loc:T payments.view.textBlock8.text}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding NoneDescription}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" IsVisible="{Binding ShowPlatformHint}">
+                <TextBlock Text="{loc:T payments.view.textBlock9.text}" Classes="muted" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="zahlungen" Section="plattform-einrichten" />
+              </Grid>
+              <ui:InfoBar Severity="Warning" Title="{loc:T payments.view.infoBar3.title}" IsVisible="{Binding IsSwitching}"
+                          Message="{loc:T payments.view.infoBar.message}" />
+            </StackPanel>
+
+            <!-- Stripe Connect -->
+            <StackPanel Spacing="8" IsVisible="{Binding ShowConnect}">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T payments.view.textBlock10.text}" Classes="h2" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="zahlungen" Section="stripe-connect" />
+              </Grid>
+              <TextBlock Text="{Binding ConnectAccountLine}" IsVisible="{Binding HasConnectAccount}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ConnectButton" Classes="primary" Content="{Binding ConnectButtonText}" Command="{Binding ConnectCommand}"
+                        IsVisible="{Binding ShowConnectButton}" />
+                <Button x:Name="OpenStripeButton" Content="{loc:T payments.view.openStripeButton.content}" Command="{Binding OpenStripeCommand}" IsVisible="{Binding CanOpenStripe}" />
+                <Button x:Name="CheckButton" Classes="ghost" Content="{loc:T payments.view.checkButton.content}" Command="{Binding CheckCommand}" IsVisible="{Binding ShowCheck}" />
+              </StackPanel>
+              <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding CanOpenStripe}"
+                         Text="{loc:T payments.view.textBlock11.text}" />
+            </StackPanel>
+
+            <!-- Eigene Stripe-Schlüssel -->
+            <StackPanel Spacing="8" IsVisible="{Binding ShowOwnKeys}">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T payments.view.textBlock12.text}" Classes="h2" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="zahlungen" Section="eigene-schluessel" />
+              </Grid>
+              <TextBlock Classes="muted" TextWrapping="Wrap"
+                         Text="{loc:T payments.view.textBlock13.text}" />
+              <StackPanel Spacing="12">
+                <ui:FormField Label="{loc:T payments.view.formField.label}" Size="Fill">
+                  <TextBox x:Name="SecretKeyField" Text="{Binding SecretKey}" PasswordChar="•" PlaceholderText="{Binding SecretKeyPlaceholder}" />
+                </ui:FormField>
+                <ui:FormField Label="{loc:T payments.view.formField2.label}" Size="Fill">
+                  <TextBox x:Name="WebhookSecretField" Text="{Binding WebhookSecret}" PasswordChar="•" PlaceholderText="{Binding WebhookSecretPlaceholder}" />
+                </ui:FormField>
+              </StackPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding HasWebhookUrl}">
+                <TextBlock Classes="muted" Text="{loc:T payments.view.textBlock14.text}" TextWrapping="Wrap" />
+                <SelectableTextBlock x:Name="WebhookUrlText" Text="{Binding WebhookUrl}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{x:Static vm:PaymentsViewModel.CheckoutEvents}" />
+              </StackPanel>
+              <TextBlock Classes="muted" Text="{loc:T payments.view.textBlock15.text}" IsVisible="{Binding !HasWebhookUrl}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding OwnKeysAccountLine}" IsVisible="{Binding HasOwnKeysAccount}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel x:Name="Footer" Spacing="12">
+      <ui:InfoBar Severity="Error" Title="{Binding ErrorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}"
+                  IsVisible="{Binding ShowSaveBar}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

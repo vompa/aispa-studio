@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.AiPill"
+             HorizontalAlignment="Left" VerticalAlignment="Center">
+  <!--
+    Pille „KI“ (Design-Brief 5.28): an jeder Stelle, an der eine KI etwas ausgibt, Mini 12/500, accent-soft mit Text accent, Kapsel.
+    Der Text steht im Katalog unter ai.label; der Screenreader nennt „Von der KI erstellt“.
+  -->
+  <Border Classes="pill accent" ToolTip.Tip="{loc:T ai.label.pillName}" AutomationProperties.Name="{loc:T ai.label.pillName}">
+    <TextBlock Text="{loc:T ai.label.pill}" />
+  </Border>
+</UserControl>

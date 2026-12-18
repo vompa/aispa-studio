@@ -1,0 +1,91 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Abgleich"
+    },
+    "textBlock2": {
+      "text": "Dieser PC arbeitet mit eigener Datenbank. Mit einer zentralen Datenbank gleicht er sich jede Minute ab, auch mit anderen Standorten."
+    },
+    "textBlock3": {
+      "text": "Stand"
+    },
+    "button": {
+      "content": "Neu laden",
+      "uiDisabledHintText": "Verfügbar, sobald eine Verbindungsangabe eingetragen ist."
+    },
+    "textBlock4": {
+      "text": "Beim Abgleich abgelehnt"
+    },
+    "textBlock5": {
+      "text": "Jede Seite behält ihre eigene Zeile. Bitte klären, welche gilt, und die andere anpassen oder löschen."
+    },
+    "button2": {
+      "content": "Erledigt"
+    },
+    "textBlock6": {
+      "text": "Zentrale Datenbank"
+    },
+    "textBlock7": {
+      "text": "Die Verbindungsangabe zur zentralen Datenbank liegt geschützt nur auf diesem PC."
+    },
+    "technicalDetails": {
+      "text": "PostgreSQL mit eigenem Konto und TLS, z. B. Host=db.meinspa.at;Database=aispadb;Username=gmunden;Password=…;SSL Mode=Require"
+    },
+    "formField": {
+      "label": "Verbindungsangabe"
+    },
+    "formField2": {
+      "label": "Schlüsselcode des Spas"
+    },
+    "textBox": {
+      "placeholderText": "z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A"
+    },
+    "button3": {
+      "content": "Eintragen"
+    },
+    "shareCodeHelp": {
+      "text": "Erste Stelle: leer lassen. Weitere Stelle: den Code der ersten eintragen."
+    },
+    "infoBar": {
+      "title": "Schlüsselcode notieren",
+      "message": "Jede weitere Stelle braucht ihn beim Verbinden. Sicher aufbewahren.",
+      "actionText": "Verstanden"
+    },
+    "button4": {
+      "content": "Schlüsselcode anzeigen"
+    },
+    "button5": {
+      "content": "Abgleich ausschalten"
+    }
+  },
+  "status": {
+    "central": "Zentrale Datenbank: {{description}}",
+    "noCentral": "Keine zentrale Datenbank eingetragen. Alle Daten liegen nur auf diesem PC; die tägliche Sicherung ist dann die einzige Kopie.",
+    "loading": "Stand wird geladen …",
+    "off": "Kein Abgleich.",
+    "lastFailed": "Der letzte Abgleich ist fehlgeschlagen; der nächste Versuch folgt von selbst.",
+    "firstRun": "Der erste Abgleich läuft gleich. Beim ersten Mal wird der ganze Bestand übertragen.",
+    "lastRun": "Zuletzt abgeglichen {{when}}.",
+    "pendingNone": "Alle Änderungen dieses PCs sind übertragen.",
+    "pending_one": "{{count}} Änderung wartet auf den nächsten Abgleich.",
+    "pending_other": "{{count}} Änderungen warten auf den nächsten Abgleich."
+  },
+  "message": {
+    "connectedRestarted": "Gespeichert. Der Abgleich startet jetzt; beim ersten Mal wird der ganze Bestand übertragen.",
+    "connectedLater": "Gespeichert. Der Abgleich startet mit dem nächsten Start der App.",
+    "disconnected": "Abgleich ausgeschaltet. Die Daten bleiben auf diesem PC, die zentrale Datenbank behält ihren Stand.",
+    "restarting": "Speichert und startet AISPA Studio auf diesem PC neu …"
+  },
+  "conflict": {
+    "resolveName": "Erledigt: {{area}} {{when}}"
+  },
+  "shareCode": {
+    "incomplete": "Der Schlüsselcode des Spas hat 24 Zeichen, z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A."
+  },
+  "central": {
+    "incomplete": "Bitte Server (Host), Datenbank (Database) und Konto (Username) der zentralen Datenbank angeben.",
+    "ownDatabase": "Das ist die Datenbank dieses PCs. Für den Abgleich die zentrale Datenbank angeben.",
+    "configured": "eingetragene Datenbank",
+    "unreadable": "Die Verbindungsangabe ist nicht lesbar. Format: Host=…;Database=…;Username=…;Password=…"
+  }
+}

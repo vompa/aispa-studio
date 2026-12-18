@@ -1,0 +1,18 @@
+{
+  "view": {
+    "panelTitle": "Lücken schließen",
+    "panelTabText": "Lücken",
+    "hint": "Vorher mit dem Gast absprechen; verschoben wird erst mit dem Knopf. Ein Klick auf einen Vorschlag zeigt ihn im Kalender.",
+    "showInCalendar": "Im Kalender"
+  },
+  "row": {
+    "times": "{{from}} → {{to}}",
+    "timesSpoken": "von {{from}} auf {{to}}",
+    "noContact": "Kein Kontakt hinterlegt",
+    "summary": "Schließt eine Lücke von {{minutes}} Minuten.",
+    "showName": "{{guest}} im Kalender zeigen",
+    "moveAll_one": "Alle {{count}} verschieben",
+    "moveAll_other": "Alle {{count}} verschieben",
+    "moveTo": "Auf {{time}} verschieben"
+  }
+}

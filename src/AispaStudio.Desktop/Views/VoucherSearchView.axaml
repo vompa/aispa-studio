@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.VoucherSearchView"
+             x:DataType="vm:VoucherSearchViewModel">
+  <!-- Inhalt der Seitenleiste „Gutschein suchen“ der Kassa (T-284, Brief 5.12): Suchfeld oben, Treffer rollen, „Übernehmen“ und „Abbrechen“ stehen fest im Fuß -->
+  <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Margin="20,12,20,8" Spacing="8">
+      <ui:FormField Label="{loc:T pos.voucherSearch.queryLabel}">
+        <ui:SearchField x:Name="VoucherSearchBox" Text="{Binding Query}" PlaceholderText="{loc:T pos.voucherSearch.placeholder}" ShowAdd="False" />
+      </ui:FormField>
+      <TextBlock x:Name="VoucherGuestEmpty" TextWrapping="Wrap" Text="{Binding GuestEmptyText}" IsVisible="{Binding IsGuestEmpty}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.voucherSearch.hint}" IsVisible="{Binding ShowsHint}" />
+      <TextBlock Classes="muted" Text="{loc:T pos.voucherSearch.loading}" IsVisible="{Binding IsLoading}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.voucherSearch.empty}" IsVisible="{Binding IsEmpty}" />
+      <ui:InfoBar Severity="Error" Stacked="True" Title="{loc:T pos.voucherSearch.errorTitle}" Message="{Binding Error}" IsVisible="{Binding HasFailed}"
+                  ActionText="{loc:T pos.voucherSearch.retry}" ActionCommand="{Binding LoadCommand}" />
+      <StackPanel IsVisible="{Binding HasHits}" Spacing="2">
+        <TextBlock Classes="muted small" Text="{Binding CountText}" />
+        <TextBlock Classes="muted small" Text="{loc:T pos.voucherSearch.narrow}" IsVisible="{Binding IsTruncated}" />
+      </StackPanel>
+    </StackPanel>
+    <ListBox x:Name="VoucherHitList" Grid.Row="1" Classes="plain" Margin="10,0" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasHits}"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled" Tapped="OnHitTapped" AutomationProperties.Name="{loc:T pos.voucherSearch.listName}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem" x:DataType="vm:VoucherSearchRow">
+          <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:VoucherSearchRow">
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Code}" Classes="num" FontWeight="Medium" />
+              <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" FontWeight="Medium" />
+            </Grid>
+            <TextBlock Text="{Binding Kind}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding People}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding People, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding SoldOn}" Classes="muted small num" IsVisible="{Binding SoldOn, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding ValidUntil}" Classes="muted small num" IsVisible="{Binding ValidUntil, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
+              <Border Classes="pill crit" IsVisible="{Binding IsExpired}"><TextBlock Text="{loc:T pos.voucherSearch.expired}" /></Border>
+              <Border Classes="pill" IsVisible="{Binding IsGuest}"><TextBlock Text="{loc:T pos.voucherSearch.guest}" /></Border>
+            </WrapPanel>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <!-- 76 unten: die runde KI-Schaltfläche der Shell liegt unten rechts über der Seitenleiste -->
+    <StackPanel Grid.Row="2" Spacing="12" Margin="20,12,20,76">
+      <ui:InfoBar Severity="Error" Stacked="True" Title="{loc:T pos.voucherSearch.pickErrorTitle}" Message="{Binding PickError}" IsVisible="{Binding HasPickError}"
+                  ActionText="{loc:T pos.voucherSearch.retry}" ActionCommand="{Binding PickCommand}" />
+      <Border Classes="divider" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="PickVoucherButton" Classes="primary" Content="{loc:T pos.voucherSearch.pick}" Command="{Binding PickCommand}"
+                ToolTip.Tip="{Binding PickTip}" ToolTip.ShowOnDisabled="True" />
+        <Button Classes="ghost" Content="{loc:T pos.voucherSearch.cancel}" Command="{Binding CloseCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

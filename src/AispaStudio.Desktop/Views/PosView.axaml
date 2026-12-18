@@ -1,0 +1,1635 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:c="using:AispaStudio.Contracts"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:vmp="using:AispaStudio.Desktop.ViewModels.Pos"
+             xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PosView"
+             x:DataType="vm:PosViewModel"
+             x:Name="Root">
+  <UserControl.Resources>
+    <!-- Artikelzeile der Spalte (einfache Liste, Warengruppe, A bis Z, Treffer): Name mit halbfettem Trefferteil, Gruppe darunter, Bestandszeichen, „n ×“, Preis -->
+    <DataTemplate x:Key="ArticleRowTemplate" x:DataType="vmp:PosArticleRow">
+      <Button Classes="ghost navitem" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,10" MinHeight="{DynamicResource RowMinHeight}"
+              Command="{Binding AddCommand}" AutomationProperties.Name="{Binding AccessibleName}">
+        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+          <StackPanel Classes="rowname" VerticalAlignment="Center">
+            <ui:HighlightedText Segments="{Binding Segments}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding SecondLine}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding SecondLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <StackPanel Classes="rowmarks" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Border Classes="pill warn" IsVisible="{Binding HasStockText}">
+              <StackPanel><TextBlock Text="{Binding StockText}" FontSize="{DynamicResource FontSizeMini}" FontWeight="SemiBold" /></StackPanel>
+            </Border>
+            <Border Classes="pill accent" IsVisible="{Binding HasBillQuantity}">
+              <TextBlock Text="{Binding BillQuantityText}" Classes="num" />
+            </Border>
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="{Binding PriceText}" Classes="num rowprice" FontWeight="Medium" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <!-- Kachel „Häufig verkauft“: Name, darunter Preis und Zeichen -->
+    <DataTemplate x:Key="ArticleTileTemplate" x:DataType="vmp:PosArticleRow">
+      <Button Classes="tile navitem" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="10,8" MinHeight="64"
+              Command="{Binding AddCommand}" AutomationProperties.Name="{Binding AccessibleName}">
+        <Grid RowDefinitions="*,Auto" RowSpacing="4">
+          <ui:HighlightedText Segments="{Binding Segments}" TextWrapping="Wrap" />
+          <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="2">
+            <TextBlock Text="{Binding PriceText}" Classes="num muted" VerticalAlignment="Center" />
+            <Border Classes="pill warn" IsVisible="{Binding HasStockText}">
+              <StackPanel><TextBlock Text="{Binding StockText}" FontSize="{DynamicResource FontSizeMini}" FontWeight="SemiBold" /></StackPanel>
+            </Border>
+            <Border Classes="pill accent" IsVisible="{Binding HasBillQuantity}">
+              <TextBlock Text="{Binding BillQuantityText}" Classes="num" />
+            </Border>
+          </WrapPanel>
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <!-- Artikelzeile: Zeichen und Preis rechts vom Namen; in der schmalen Spalte (232 px) in einer zweiten Zeile, damit Namen nicht mitten im Wort brechen -->
+    <Style Selector="StackPanel.rowmarks">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="PosSales" Query="max-width:299">
+      <Style Selector="StackPanel.rowname">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+      </Style>
+      <Style Selector="StackPanel.rowmarks">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+      </Style>
+      <Style Selector="TextBlock.rowprice">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+      </Style>
+    </ContainerQuery>
+    <!-- Verkaufsspalte: aufgeklappt 400 px, bei schmaler Seite 380 oder 232 px, eingeklappt 44 px (Artikelspalte T-347) -->
+    <Style Selector="Border#SalesColumn">
+      <Setter Property="Width" Value="400" />
+    </Style>
+    <Style Selector="Border#SalesColumn.collapsed">
+      <Setter Property="Width" Value="44" />
+    </Style>
+    <!-- Seite 1350 bis 1639 px: Bezahlen bleibt neben der Rechnung, dafür ist die Spalte 232 px breit (T-347). Darunter steht Bezahlen unter der Rechnung und die Spalte hat wieder Platz -->
+    <ContainerQuery Name="PosPage" Query="max-width:1639">
+      <Style Selector="Border#SalesColumn:not(.collapsed)">
+        <Setter Property="Width" Value="232" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PosPage" Query="max-width:1349">
+      <Style Selector="Border#SalesColumn:not(.collapsed)">
+        <Setter Property="Width" Value="380" />
+      </Style>
+    </ContainerQuery>
+    <!-- Mindestbreite des Fensters (Seite unter 1160 px): Liste 380 + Rechnung 310 + Spalte müssen mit Rand und Abständen (64) passen, also bleibt die Spalte bei 232 px wie bisher -->
+    <ContainerQuery Name="PosPage" Query="max-width:1159">
+      <Style Selector="Border#SalesColumn:not(.collapsed)">
+        <Setter Property="Width" Value="232" />
+      </Style>
+    </ContainerQuery>
+    <!-- Pille „n ×“ der Kachel: beim Zeigen färbt sich die Kachel accent-soft, die Pille wechselt auf surface und bleibt lesbar -->
+    <Style Selector="Button.tile:pointerover Border.pill.accent">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <!-- Mengenknöpfe stehen rechts vom Namen; ist die Rechnung schmaler als 440 px, rücken sie unter den Namen, sonst bliebe ihm kaum Platz -->
+    <Style Selector="Border.qtybox">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="12,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <ContainerQuery Name="PosBill" Query="max-width:439">
+      <Style Selector="Border.qtybox">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+    <!-- Mengenknöpfe der Rechnung: gesperrt nur halbe Deckkraft (Brief 5), keine graue Fläche der Vorlage -->
+    <Style Selector="Button.qty:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <!-- Fehler am Suchfeld: die Region bleibt im Baum (damit der Screenreader die Änderung ansagt), ohne Text hat sie keine Höhe -->
+    <Style Selector="Border#SalesSearchError">
+      <Setter Property="MaxHeight" Value="0" />
+    </Style>
+    <Style Selector="Border#SalesSearchError.has">
+      <Setter Property="MaxHeight" Value="1000" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+    <!-- Schmale Spalte (232 px): der kurze Reitertext, der lange passt nicht neben „Artikel“ -->
+    <Style Selector="TextBlock#VouchersTabShortText">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <ContainerQuery Name="PosPage" Query="max-width:1639">
+      <Style Selector="TextBlock#VouchersTabText">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="TextBlock#VouchersTabShortText">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PosPage" Query="max-width:1349">
+      <Style Selector="TextBlock#VouchersTabText">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="TextBlock#VouchersTabShortText">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PosPage" Query="max-width:1159">
+      <Style Selector="TextBlock#VouchersTabText">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="TextBlock#VouchersTabShortText">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <!-- Zuletzt geänderte Zeile der Rechnung -->
+    <Style Selector="Border.billline.last">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <!-- Zeilen von „Heute abzurechnen“: Wartende mit Akzentleiste links, spätere zurückgenommen (Slice 137) -->
+    <Style Selector="Border.dayrow">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.dayrow.waiting">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.dayrow:not(.waiting):not(.done) > Grid > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Border#PayColumn">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.Column" Value="3" />
+      <Setter Property="Width" Value="340" />
+    </Style>
+    <Style Selector="ScrollViewer#PageScroll">
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <!-- Spalte und Sichtbarkeit stehen im Stil statt am Element, damit die Abfrage „Leiste offen, schmale Seite“ sie überschreiben kann -->
+    <Style Selector="Border#TodayColumn" x:DataType="vm:PosViewModel">
+      <Setter Property="IsVisible" Value="{Binding IsCheckout}" />
+    </Style>
+    <Style Selector="WrapPanel#PosHeaderTools">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="PosPage" Query="max-width:1119">
+      <Style Selector="WrapPanel#PosHeaderTools">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Panel#BillColumn">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Schmale Kassa (Ä345): Bezahlen rückt unter Rechnung und Panel, die Seite rollt dann als Ganzes, die Liste behält ihre Breite.
+         Grenze ohne Panel: Rand 32 + Liste 380 + Rechnung 310 + Leiste 44 + Bezahlen 340 + Abstände 48 = 1154 px;
+         mit offenem Panel (schmale Seite, 380 px statt der Leiste 44): 32 + 380 + 310 + 380 + 340 + 48 = 1490 px -->
+    <ContainerQuery Name="PosPage" Query="max-width:1159">
+      <Style Selector="ScrollViewer#PageScroll.checkout">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+      </Style>
+      <Style Selector="Border#PayColumn">
+        <Setter Property="Grid.Row" Value="3" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+      </Style>
+      <Style Selector="Border#TodayColumn">
+        <Setter Property="Grid.RowSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+    <!-- Seitenleiste offen (Rechnung mit Empfänger, Gutscheinsuche) und die Seite schmal (1100 x 680: rund 650 px): die Tagesliste weicht, der Beleg bekommt beide Spalten, sonst schrumpft das Papier -->
+    <ContainerQuery Name="PosPage" Query="max-width:759">
+      <Style Selector="ScrollViewer#PageScroll.invoicing Border#TodayColumn">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.invoicing Panel#BillColumn">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.invoicing Border#PayColumn">
+        <Setter Property="Grid.Column" Value="0" />
+      </Style>
+    </ContainerQuery>
+    <!-- Mit offener Artikelspalte steht Bezahlen ab 1350 px neben der Rechnung: Rand 32 + Liste 380 + Rechnung 318 + Spalte 232 + Bezahlen 340 + Abstände 48; darunter rückt es unter die Rechnung.
+         Ab 1640 px hat die Spalte 400 px und die Rechnung mindestens 440 -->
+    <ContainerQuery Name="PosPage" Query="max-width:1349">
+      <Style Selector="ScrollViewer#PageScroll.checkout.salesopen">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.salesopen Border#PayColumn">
+        <Setter Property="Grid.Row" Value="3" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.salesopen Border#TodayColumn">
+        <Setter Property="Grid.RowSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+    <!-- Kassenlade: Unter 1200 px (Rand 16 + Bericht 720 + Abstand 16 + Eingaben 380 + KI-Schaltfläche 68) reicht die Eingabespalte unter die runde KI-Schaltfläche.
+         Dann bleiben am Ende 60 frei, mit dem Seitenrand 76 (Brief 5.12, T-357) -->
+    <ContainerQuery Name="PosPage" Query="max-width:1199">
+      <Style Selector="StackPanel#ClosingSideColumn">
+        <Setter Property="Margin" Value="0,0,0,60" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,Auto">
+  <!-- Der Hauptteil ist der Container der Abfragen: öffnet die Seitenleiste, wird er schmaler und die Spalten rücken früher zusammen -->
+  <Panel x:Name="PageHost" Container.Name="PosPage" Container.Sizing="Width">
+  <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" Classes.checkout="{Binding IsCheckout}" Classes.salesopen="{Binding IsSalesColumnOpen}" Classes.invoicing="{Binding IsSidePanelOpen}">
+  <Grid ColumnSpacing="16" RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+    <Grid.ColumnDefinitions>
+      <!-- Liste mindestens 380 px; Platz geben zuerst Rechnung und Artikel-Panel ab (Ä345) -->
+      <ColumnDefinition Width="2*" MinWidth="380" MaxWidth="520" />
+      <ColumnDefinition Width="3*" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <!-- Kopfzeile -->
+    <!-- Reicht die Breite (offene Seitenleiste) nicht für Titel samt Datum und Werkzeuge, rücken die Werkzeuge in eine zweite Zeile und brechen dort bei Bedarf um (Abfrage oben) -->
+    <Grid x:Name="PosHeader" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="{loc:T pos.view.textBlock.text}" Classes="h1" />
+        <TextBlock Text="{Binding DateText}" Classes="muted" />
+      </StackPanel>
+      <WrapPanel x:Name="PosHeaderTools" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+        <Border x:Name="PosTabs" Classes="segmented" Margin="0,0,8,0">
+          <StackPanel Orientation="Horizontal">
+            <ui:TabButton Content="{loc:T pos.view.tabButton.content}" IsSelected="{Binding IsCheckout}" Command="{Binding ShowCheckoutCommand}" />
+            <ui:TabButton Content="{loc:T pos.view.tabButton2.content}" IsSelected="{Binding IsReceipts}" Command="{Binding ShowReceiptsCommand}" />
+            <ui:TabButton Content="{loc:T pos.view.tabButton3.content}" IsSelected="{Binding IsClosing}" Command="{Binding ShowClosingCommand}" />
+          </StackPanel>
+        </Border>
+        <ComboBox ItemsSource="{Binding Registers}" SelectedItem="{Binding Register}" MinWidth="200" ToolTip.Tip="{loc:T pos.view.comboBox.toolTip}" AutomationProperties.Name="{loc:T pos.view.comboBox.automationName}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="c:CashRegisterDto">
+              <TextBlock Text="{Binding Code, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.registerCode}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:T pos.view.button.toolTip}" AutomationProperties.Name="{loc:T pos.view.button.automationName}">
+          <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
+        </Button>
+        <!-- Online-Zahlungen: bezahlte Online-Gutscheine und Erstattungen online bezahlter Belege, nur zum Nachsehen; erstattet wird über das Storno des Belegs -->
+        <Button x:Name="OnlinePaymentsButton" Classes="icon" Command="{Binding ToggleOnlinePaymentsCommand}"
+                ToolTip.Tip="{loc:T pos.view.onlinePaymentsButton.toolTip}" AutomationProperties.Name="{loc:T pos.view.onlinePaymentsButton.automationName}">
+          <ui:Icon Data="{x:Static ui:Icons.Globe}" />
+        </Button>
+        <Popup PlacementTarget="{Binding #OnlinePaymentsButton}" Placement="BottomEdgeAlignedRight" IsOpen="{Binding OnlinePayments, Converter={x:Static ObjectConverters.IsNotNull}}"
+               IsLightDismissEnabled="False">
+          <Border x:Name="OnlinePaymentsCard" Classes="card" Padding="16" Width="440" MaxHeight="560" BoxShadow="{DynamicResource CardShadow}"
+                  DataContext="{Binding OnlinePayments}" x:DataType="vm:OnlinePaymentsViewModel">
+            <Grid RowDefinitions="Auto,*">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+                <StackPanel>
+                  <TextBlock Text="{loc:T pos.view.textBlock2.text}" Classes="h2" />
+                  <TextBlock Text="{loc:T pos.view.textBlock3.text}"
+                             Classes="muted small" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" VerticalAlignment="Top" ToolTip.Tip="{loc:T pos.view.button2.toolTip}" AutomationProperties.Name="{loc:T pos.view.button2.automationName}">
+                  <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+                </Button>
+              </Grid>
+              <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{loc:T pos.view.textBlock4.text}" Classes="muted" IsVisible="{Binding IsLoading}" />
+                  <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Text="{loc:T pos.view.textBlock5.text}" Classes="group" />
+                  <TextBlock Text="{loc:T pos.view.textBlock6.text}" Classes="muted small" IsVisible="{Binding NoOrders}" />
+                  <ItemsControl x:Name="OnlineOrderList" ItemsSource="{Binding Orders}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:OnlinePaymentLine">
+                        <StackPanel Margin="0,4">
+                          <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" />
+                          <!-- Bei einem Problem steht der Zustand in normaler Größe, der nächste Schritt klein darunter -->
+                          <TextBlock Text="{Binding Detail}" Classes="muted" Classes.small="{Binding !IsProblem}" Classes.absent="{Binding IsProblem}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Next}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasNext}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{loc:T pos.view.textBlock7.text}" Classes="group" Margin="0,8,0,0" />
+                  <TextBlock Text="{loc:T pos.view.textBlock8.text}" Classes="muted small" IsVisible="{Binding NoRefunds}" />
+                  <ItemsControl x:Name="OnlineRefundList" ItemsSource="{Binding Refunds}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:OnlinePaymentLine">
+                        <StackPanel Margin="0,4">
+                          <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" />
+                          <!-- Bei einem Problem steht der Zustand in normaler Größe, der nächste Schritt klein darunter -->
+                          <TextBlock Text="{Binding Detail}" Classes="muted" Classes.small="{Binding !IsProblem}" Classes.absent="{Binding IsProblem}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Next}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasNext}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Popup>
+        <!--
+          Menü „Ausgabe“ (T-125, Muster der Zeiten T-122): Gutscheinliste (öffnet die Karte mit den Filtern; Kassenaufsicht oder „Berichte mit Beträgen“) und Listen (Inhaberin und Geschäftsführung, sechs Listen als Excel und CSV);
+          jede Gruppe nur mit ihrem Recht, ohne beide fehlt der Knopf. Tagesabschluss als PDF, Bon, Beleg und Gutschein behalten ihre Knöpfe an ihrer Stelle.
+        -->
+        <Button x:Name="PosOutputButton" IsVisible="{Binding HasOutput}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T pos.view.posOutputButton.automationName}"
+                ToolTip.Tip="{loc:T pos.view.posOutputButton.toolTip}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
+            <TextBlock Text="{loc:T pos.view.textBlock9.text}" VerticalAlignment="Center" />
+            <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Classes="menugroup" Header="{loc:T pos.view.menuItem.header}" IsEnabled="False" IsVisible="{Binding ShowsVoucherListGroup}" AutomationProperties.Name="{loc:T pos.view.menuItem.automationName}">
+                <MenuItem.Icon>
+                  <Border Width="16" Height="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="PosVoucherListItem" Header="{loc:T pos.view.posVoucherListItem.header}" Command="{Binding ToggleVoucherListCommand}" IsVisible="{Binding ShowsVoucherListGroup}" AutomationProperties.Name="{loc:T pos.view.posVoucherListItem.automationName}">
+                <MenuItem.Icon>
+                  <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <Separator IsVisible="{Binding ShowsOutputSeparator}" />
+              <MenuItem Classes="menugroup" Header="{loc:T pos.view.menuItem2.header}" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.menuItem2.automationName}">
+                <MenuItem.Icon>
+                  <Border Width="16" Height="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="PosReceiptsExcelItem" Header="{loc:T pos.view.posReceiptsExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posReceiptsExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosReceiptsCsvItem" Header="{loc:T pos.view.posReceiptsCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posReceiptsCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenueDaysExcelItem" Header="{loc:T pos.view.posRevenueDaysExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueDaysExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenueDaysCsvItem" Header="{loc:T pos.view.posRevenueDaysCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueDaysCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenuePaymentsExcelItem" Header="{loc:T pos.view.posRevenuePaymentsExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[4]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenuePaymentsExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenuePaymentsCsvItem" Header="{loc:T pos.view.posRevenuePaymentsCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[5]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenuePaymentsCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenueTreatmentsExcelItem" Header="{loc:T pos.view.posRevenueTreatmentsExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[6]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueTreatmentsExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosRevenueTreatmentsCsvItem" Header="{loc:T pos.view.posRevenueTreatmentsCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[7]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueTreatmentsCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosDayClosingsExcelItem" Header="{loc:T pos.view.posDayClosingsExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[8]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posDayClosingsExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosDayClosingsCsvItem" Header="{loc:T pos.view.posDayClosingsCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[9]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posDayClosingsCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosVouchersExcelItem" Header="{loc:T pos.view.posVouchersExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[10]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posVouchersExcelItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+              <MenuItem x:Name="PosVouchersCsvItem" Header="{loc:T pos.view.posVouchersCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[11]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posVouchersCsvItem.automationName}">
+                <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <!-- Gutscheinliste (PDF-Ausgaben, Zusatz; ADR 0092): Zeitraum, Status und zwei Schalter wählen, dann Drucken oder PDF speichern; die Liste kommt von der API; geöffnet wird die Karte im Menü „Ausgabe“ (T-125) -->
+        <Popup PlacementTarget="{Binding #PosOutputButton}" Placement="BottomEdgeAlignedRight" IsOpen="{Binding VoucherList, Converter={x:Static ObjectConverters.IsNotNull}}"
+               IsLightDismissEnabled="False">
+          <Border x:Name="VoucherListCard" Classes="card" Padding="16" Width="400" BoxShadow="{DynamicResource CardShadow}"
+                  DataContext="{Binding VoucherList}" x:DataType="vm:VoucherListPrintViewModel">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <StackPanel>
+                  <TextBlock Text="{loc:T pos.view.textBlock10.text}" Classes="h2" />
+                  <TextBlock Text="{loc:T pos.view.textBlock11.text}"
+                             Classes="muted small" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" VerticalAlignment="Top" ToolTip.Tip="{loc:T pos.view.button3.toolTip}" AutomationProperties.Name="{loc:T pos.view.button3.automationName}">
+                  <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+                </Button>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <ui:FormField Label="{loc:T pos.view.formField.label}" Error="{Binding RangeError}" Size="Date">
+                  <ui:DateField x:Name="VoucherListFromField" Value="{Binding From}" />
+                </ui:FormField>
+                <ui:FormField Label="{loc:T pos.view.formField2.label}" Size="Date">
+                  <ui:DateField x:Name="VoucherListUntilField" Value="{Binding Until}" />
+                </ui:FormField>
+              </StackPanel>
+              <ui:FormField Label="{loc:T pos.view.formField3.label}" Size="Select">
+                <ComboBox x:Name="VoucherListStatus" ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" AutomationProperties.Name="{loc:T pos.view.voucherListStatus.automationName}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VoucherStatusChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </ui:FormField>
+              <CheckBox x:Name="VoucherListExpiring" Content="{loc:T pos.view.voucherListExpiring.content}" IsChecked="{Binding Expiring}" />
+              <CheckBox x:Name="VoucherListNotSent" Content="{loc:T pos.view.voucherListNotSent.content}" IsChecked="{Binding NotSent}" ToolTip.Tip="{loc:T pos.view.voucherListNotSent.toolTip}" />
+              <ui:DocumentActions DataContext="{Binding Document}" />
+            </StackPanel>
+          </Border>
+        </Popup>
+      </WrapPanel>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="8">
+      <ui:InfoBar x:Name="PracticeRegisterBand" Severity="Warning" Margin="0,0,0,12" Title="{loc:T pos.view.practiceRegisterBand.title}"
+                  Message="{loc:T pos.view.practiceRegisterBand.message}" IsVisible="{Binding IsPracticeRegister}" />
+      <ProgressBar IsIndeterminate="True" Margin="0,0,0,12" IsVisible="{Binding IsWorking}" AutomationProperties.Name="{loc:T pos.view.progressBar.automationName}" />
+      <ui:InfoBar Severity="Error" Margin="0,0,0,12" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ui:InfoBar Severity="Warning" Margin="0,0,0,12" Message="{Binding Warning}" IsVisible="{Binding ShowWarning}" />
+    </StackPanel>
+
+    <!-- Links: was heute abzurechnen ist, die Hauptliste der Kassa (Slice 137, Ä344); die Gruppen teilt der Server ein -->
+    <Border x:Name="TodayColumn" Grid.Row="2" Classes="card" Padding="0">
+      <Grid RowDefinitions="Auto,*">
+        <StackPanel Margin="16,14,16,8" Spacing="8">
+          <TextBlock Text="{loc:T pos.view.textBlock12.text}" Classes="h2" />
+          <TextBox x:Name="PosScanField" Text="{Binding ScanText}" PlaceholderText="{loc:T pos.view.posScanField.placeholderText}" AutomationProperties.Name="{loc:T pos.view.posScanField.automationName}"
+                   ToolTip.Tip="{loc:T pos.view.posScanField.toolTip}">
+            <TextBox.InnerLeftContent>
+              <ui:Icon Data="{x:Static ui:Icons.Search}" Width="16" Height="16" Foreground="{DynamicResource Fg3Brush}" Margin="8,0,0,0" />
+            </TextBox.InnerLeftContent>
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+        </StackPanel>
+        <ScrollViewer x:Name="TodayScroll" Grid.Row="1" Padding="8,0,8,12" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:T pos.view.textBlock13.text}" Classes="muted small" Margin="8,4" TextWrapping="Wrap" IsVisible="{Binding ShowAllBilled}" />
+            <TextBlock Text="{loc:T pos.view.textBlock14.text}" Classes="muted small" Margin="8,4" TextWrapping="Wrap" IsVisible="{Binding ShowNoHits}" />
+            <ListBox x:Name="TodayList" Classes="plain today" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Unbilled}" AutomationProperties.Name="{loc:T pos.view.todayList.automationName}"
+                     IsVisible="{Binding Unbilled.Count}" Tapped="OnTodayListTapped">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:UnbilledItem">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                  <Setter Property="Padding" Value="0" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:UnbilledItem">
+                  <StackPanel>
+                    <TextBlock x:Name="GroupTitleText" Text="{Binding GroupTitle}" Classes="group" Margin="10,10,10,4" IsVisible="{Binding HasGroupTitle}" />
+                    <Border Classes="dayrow" Classes.waiting="{Binding IsDone}">
+                      <Grid RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="TodayTime" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Time}" FontWeight="SemiBold" Classes="num" />
+                        <TextBlock Grid.Column="1" Text="{Binding Customer}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="2" Text="{Binding Price}" Classes="num" FontWeight="Medium" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding SecondLine}" Classes="secondary small" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding FinishedText}" Classes="small" FontWeight="Medium"
+                                   Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding HasFinishedText}" />
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Spacing="2" IsVisible="{Binding ArticleHits.Count}">
+              <TextBlock Text="{loc:T pos.view.textBlock15.text}" Classes="group" Margin="10,10,10,4" />
+              <ItemsControl x:Name="ArticleList" ItemsSource="{Binding ArticleHits}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="c:ArticleDto">
+                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7"
+                            Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddArticleCommand}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.addToBillName}">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <ui:HighlightedText TextWrapping="Wrap">
+                          <ui:HighlightedText.Segments>
+                            <MultiBinding Converter="{x:Static vm:Converters.HitSegments}">
+                              <Binding />
+                              <Binding Path="#Root.DataContext" />
+                            </MultiBinding>
+                          </ui:HighlightedText.Segments>
+                        </ui:HighlightedText>
+                        <TextBlock Grid.Column="1" Classes="num secondary">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static vm:Converters.MoneyText}">
+                              <Binding Path="Price" />
+                              <Binding Path="#Root.((vm:PosViewModel)DataContext)?.Currency" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding HasDone}">
+              <ui:AccordionHeader x:Name="DoneHeader" Classes="accordion" IsChecked="{Binding IsDoneOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding DoneTitle}"
+                                  Padding="10,8" HorizontalAlignment="Stretch">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock x:Name="DoneTitleText" Text="{Binding DoneTitle}" Classes="group" VerticalAlignment="Center" />
+                  <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+                </Grid>
+              </ui:AccordionHeader>
+              <ItemsControl x:Name="DoneList" ItemsSource="{Binding Done}" IsVisible="{Binding IsDoneOpen}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:UnbilledItem">
+                    <Border Classes="dayrow done" AutomationProperties.Name="{Binding AccessibleName}">
+                      <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Time}" Classes="num muted" />
+                        <TextBlock Grid.Column="1" Text="{Binding Customer}" Classes="secondary" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="2" Text="{Binding Price}" Classes="num muted" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding SecondLine}" Classes="muted small" TextWrapping="Wrap" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <ui:InfoBar x:Name="OpenBillsErrorBar" Severity="Warning" Stacked="True" Margin="10,10,10,0" Message="{loc:T pos.view.openBillsError.message}" IsVisible="{Binding HasOpenBillsError}"
+                        ActionText="{loc:T pos.view.openBillsError.actionText}" ActionCommand="{Binding LoadDayCommand}" />
+
+            <StackPanel Spacing="2" IsVisible="{Binding OpenBills.Count}">
+              <TextBlock Text="{loc:T pos.view.textBlock16.text}" Classes="group" Margin="10,10,10,4" />
+              <ItemsControl ItemsSource="{Binding OpenBills}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="c:BillDto">
+                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7"
+                            Command="{Binding #Root.((vm:PosViewModel)DataContext)?.OpenBillCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding CustomerName, Converter={x:Static loc:CatalogText.ValueOrText}, ConverterParameter=pos.view.walkIn}" FontWeight="Medium" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Classes="num secondary">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static vm:Converters.MoneyText}">
+                              <Binding Path="Open" />
+                              <Binding Path="#Root.((vm:PosViewModel)DataContext)?.Currency" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- Mitte: Rechnung oder Beleg -->
+    <Panel x:Name="BillColumn" Container.Name="PosBill" Container.Sizing="Width" Grid.Row="2" IsVisible="{Binding IsCheckout}">
+      <!-- Ohne Rechnung nur ein kleiner Hinweis, die Karte erscheint erst mit dem Beleg (Slice 137) -->
+      <Border Classes.card="{Binding HasReceipt}" Padding="24" IsVisible="{Binding !HasBill}" VerticalAlignment="Top">
+        <ScrollViewer x:Name="ReceiptScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Panel>
+          <TextBlock x:Name="NoBillHint" Text="{loc:T pos.view.noBillHint.text}" Classes="muted"
+                     TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding !HasReceipt}" />
+
+          <!-- Beleg nach dem Bezahlen -->
+          <StackPanel Spacing="12" IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasReceipt, TargetNullValue=False}" DataContext="{Binding Receipt}" x:DataType="vm:ReceiptViewModel">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource OkBrush}" Width="22" Height="22" />
+                  <TextBlock Text="{loc:T pos.view.textBlock17.text}" Classes="h1" Foreground="{DynamicResource OkBrush}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding Subtitle}" Classes="muted small" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost icon" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.CloseReceiptCommand}"
+                      ToolTip.Tip="{loc:T pos.view.button4.toolTip}" AutomationProperties.Name="{loc:T pos.view.button4.automationName}" VerticalAlignment="Top">
+                <ui:Icon Data="{x:Static ui:Icons.Close}" />
+              </Button>
+            </Grid>
+            <views:ReceiptPaper />
+            <!-- Einstieg zur Rechnung mit Empfänger; das Formular steht in der Seitenleiste „RecipientPanel“ -->
+            <Border x:Name="InvoiceEntry" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
+                    Width="414" HorizontalAlignment="Left" IsVisible="{Binding CanAddRecipient}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{loc:T pos.view.textBlock18.text}" Classes="h2" />
+                <ui:InfoBar Severity="Warning" Message="{Binding InvoiceHint}" IsVisible="{Binding InvoiceHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                           Text="{loc:T pos.view.textBlock19.text}" />
+                <Button x:Name="StartInvoiceButton" Content="{loc:T pos.view.startInvoiceButton.content}" HorizontalAlignment="Left"
+                        Command="{Binding #Root.((vm:PosViewModel)DataContext)?.StartInvoiceCommand}" CommandParameter="{Binding}"
+                        IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}" />
+              </StackPanel>
+            </Border>
+            <!-- Nach dem Übernehmen steht hier statt des Einstiegs die Meldung mit „Rechnung drucken“; gedruckt wird nur auf Klick -->
+            <Border x:Name="InvoiceIssued" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
+                    Width="414" HorizontalAlignment="Left" IsVisible="{Binding HasInvoiceNotice}">
+              <StackPanel Spacing="8">
+                <ui:InfoBar Severity="Success" Message="{Binding InvoiceNotice}" />
+                <Button x:Name="PrintInvoiceButton" Content="{loc:T pos.view.printInvoiceButton.content}" HorizontalAlignment="Left"
+                        Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintInvoiceCommand}" CommandParameter="{Binding}" />
+              </StackPanel>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Button Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintReceiptCommand}" CommandParameter="{Binding}"
+                      IsEnabled="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}"
+                      ui:DisabledHint.Text="{loc:T pos.view.button.uiDisabledHintText}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T pos.view.textBlock20.text}" />
+                </StackPanel>
+              </Button>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted"
+                           TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                           IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, FallbackValue=False, TargetNullValue=False}" />
+                <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small"
+                           IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
+              </StackPanel>
+            </Grid>
+            <!-- PDF-Ausgaben (ADR 0092): Drucken auf dem Standarddrucker, PDF speichern, per Mail an den Gast; darunter die Vermerke der gesendeten Mails -->
+            <!-- Ein Ersatzbeleg (ADR 0096) hat kein PDF am Server: ohne Dokument keine Knöpfe -->
+            <Panel IsVisible="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ui:DocumentActions DataContext="{Binding Document}" />
+            </Panel>
+            <ItemsControl ItemsSource="{Binding SentMailLines}" IsVisible="{Binding HasSentMails}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" Classes="muted small" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Gutscheine dieses Belegs als Geschenk-PDF (PDF-Ausgaben E, ADR 0092): je Gutschein Drucken, PDF speichern und Per Mail senden an den Käufer oder eine eingetippte Adresse -->
+            <ItemsControl ItemsSource="{Binding VoucherDocuments}" IsVisible="{Binding HasVouchers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:VoucherDocumentItem">
+                  <StackPanel x:Name="VoucherDocument" Spacing="6" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                    <ui:DocumentActions DataContext="{Binding Document}" />
+                    <Button x:Name="VoucherHandOverButton" Content="{loc:T pos.view.voucherHandOverButton.content}" Command="{Binding HandOverCommand}" HorizontalAlignment="Left" IsVisible="{Binding CanHandOver}"
+                            ToolTip.Tip="{loc:T pos.view.voucherHandOverButton.toolTip}" />
+                    <TextBlock x:Name="VoucherHandedOverText" Text="{Binding HandedOverText}" Classes="secondary" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsHandedOver}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Panel>
+        </ScrollViewer>
+      </Border>
+
+      <Border Classes="card" Padding="0" IsVisible="{Binding HasBill}">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Kopf der Rechnung: Gast links, „Parken“ und „Verwerfen“ rechts; reicht die Breite nicht, rücken die Knöpfe in eine zweite Zeile, der Name bleibt ganz -->
+          <WrapPanel x:Name="BillHeader" Margin="20,18,16,12" ItemSpacing="12" LineSpacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Classes="avatar" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}">
+              <ui:Icon Data="{x:Static ui:Icons.User}" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding CustomerText}" Classes="h2" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding CustomerLegalText}" Classes="secondary small" ToolTip.Tip="{loc:T pos.view.textBlock.toolTip}"
+                         IsVisible="{Binding CustomerLegalText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Text="{loc:T pos.view.textBlock21.text}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Content="{loc:T pos.view.button.content}" Command="{Binding ParkBillCommand}" ToolTip.Tip="{loc:T pos.view.button5.toolTip}" />
+              <Button Classes="danger" Content="{loc:T pos.view.button2.content}" Command="{Binding AskDiscardBillCommand}" />
+            </StackPanel>
+          </WrapPanel>
+          <TextBlock x:Name="LineAnnouncementText" Grid.Row="1" Text="{Binding LineAnnouncement}" AutomationProperties.LiveSetting="Polite"
+                     Width="1" Height="1" Opacity="0" IsHitTestVisible="False" VerticalAlignment="Top" HorizontalAlignment="Left" />
+          <ScrollViewer Grid.Row="1" Padding="12,0">
+            <ItemsControl ItemsSource="{Binding Lines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BillLineItem">
+                  <Border x:Name="BillLineRow" Classes="billline" Classes.last="{Binding IsLastChanged}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="8,10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                      <StackPanel>
+                        <TextBlock FontWeight="Medium" TextWrapping="Wrap" IsVisible="{Binding !IsArticleLine}">
+                          <Run Text="{Binding Quantity, Mode=OneWay}" /><Run Text="{Binding Description, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Description}" FontWeight="Medium" TextWrapping="Wrap" IsVisible="{Binding IsArticleLine}" />
+                        <TextBlock Text="{Binding Tax}" Classes="muted small" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <!-- Menge einer Artikelzeile: − Menge +; gesperrt (bei 1 oder wenn der Server die Menge sperrt) mit Grund im Tooltip -->
+                      <Border Classes="qtybox" IsVisible="{Binding IsArticleLine}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal">
+                          <Button x:Name="QuantityMinus" Classes="ghost icon qty" IsEnabled="{Binding CanDecrease}" ui:DisabledHint.Text="{Binding DecreaseTip}"
+                                  ToolTip.Tip="{loc:T pos.articlePanel.decreaseTip}"
+                                  AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.articlePanel.decreaseName}"
+                                  Command="{Binding #Root.((vm:PosViewModel)DataContext)?.DecreaseCommand}" CommandParameter="{Binding}">
+                            <ui:Icon Data="{x:Static ui:Icons.Minus}" Width="16" Height="16" />
+                          </Button>
+                          <TextBlock Text="{Binding Line.Quantity}" Classes="num" FontWeight="SemiBold" MinWidth="24" TextAlignment="Center" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{Binding Line.Quantity, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.articlePanel.quantityName}" />
+                          <Button x:Name="QuantityPlus" Classes="ghost icon qty" IsEnabled="{Binding CanIncrease}" ui:DisabledHint.Text="{Binding QuantityTip}"
+                                  ToolTip.Tip="{loc:T pos.articlePanel.increaseTip}"
+                                  AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.articlePanel.increaseName}"
+                                  Command="{Binding #Root.((vm:PosViewModel)DataContext)?.IncreaseCommand}" CommandParameter="{Binding}">
+                            <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+                          </Button>
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="2" Text="{Binding Amount}" FontWeight="SemiBold" Classes="num" VerticalAlignment="Center" Margin="12,0" />
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="ghost icon" ToolTip.Tip="{loc:T pos.view.button6.toolTip}" IsVisible="{Binding CanDiscount}"
+                                AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.discountName}"
+                                Command="{Binding #Root.((vm:PosViewModel)DataContext)?.EditDiscountCommand}" CommandParameter="{Binding}">
+                          <ui:Icon Data="{x:Static ui:Icons.Percent}" Width="16" Height="16" />
+                        </Button>
+                        <Button Classes="ghost icon" ToolTip.Tip="{loc:T pos.view.button7.toolTip}" AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.removeLineName}"
+                                Command="{Binding #Root.((vm:PosViewModel)DataContext)?.RemoveLineCommand}" CommandParameter="{Binding}">
+                          <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Border x:Name="BillFooter" Grid.Row="2" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0"
+                  CornerRadius="0,0,12,12" Padding="20,12">
+            <StackPanel Spacing="10">
+            <!-- Vorschlag der laufenden Aktion (ADR 0071): nur mit Klick, den Rabatt rechnet der Server -->
+            <ItemsControl ItemsSource="{Binding PromotionHints}" IsVisible="{Binding HasPromotionHints}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PromotionHint">
+                  <Border Classes="hint">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <ui:Icon Data="{x:Static ui:Icons.Percent}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource AccentBrush}" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="small" Content="{loc:T pos.view.button3.content}" VerticalAlignment="Center" AutomationProperties.Name="{Binding ApplyName}"
+                              ToolTip.Tip="{loc:T pos.view.button8.toolTip}"
+                              Command="{Binding #Root.((vm:PosViewModel)DataContext)?.ApplyPromotionCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- „Passt dazu“ (Slice 115): Artikel zur Behandlung mit Bestand am Verkaufsregal; auf die Rechnung nur mit Klick -->
+            <ItemsControl ItemsSource="{Binding RecommendationHints}" IsVisible="{Binding HasRecommendationHints}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecommendationHint">
+                  <Border Classes="hint">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <ui:Icon Data="{x:Static ui:Icons.Register}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource AccentBrush}" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="small" Content="{loc:T pos.view.button4.content}" VerticalAlignment="Center" AutomationProperties.Name="{Binding AddName}"
+                              ToolTip.Tip="{loc:T pos.view.button9.toolTip}"
+                              Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddRecommendationCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="card" Padding="12,10" IsVisible="{Binding IsDiscounting}">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding DiscountTitle}" Classes="label" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <RadioButton GroupName="DiscountKind" Content="{loc:T pos.view.discountPercent}" IsChecked="{Binding DiscountInPercent}" />
+                  <RadioButton GroupName="DiscountKind" Content="{loc:T pos.view.radioButton.content}" IsChecked="{Binding DiscountInAmount}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                  <ui:FormField Error="{Binding DiscountInputError}">
+                    <Panel>
+                      <ui:NumberField x:Name="DiscountPercentBox" CommittedText="{Binding DiscountInput}" IsVisible="{Binding DiscountInPercent}" Minimum="0" Maximum="100" DecimalPlaces="2" PlaceholderText="0"
+                                      AutomationProperties.Name="{loc:T pos.view.discountPercentBox.automationName}" ToolTip.Tip="{loc:T pos.view.discountPercentBox.toolTip}" />
+                      <ui:MoneyField x:Name="DiscountAmountBox" CommittedText="{Binding DiscountInput}" IsVisible="{Binding DiscountInAmount}" PlaceholderText="0,00"
+                                     AutomationProperties.Name="{loc:T pos.view.discountAmountBox.automationName}" ToolTip.Tip="{loc:T pos.view.discountAmountBox.toolTip}" />
+                    </Panel>
+                  </ui:FormField>
+                  <TextBlock Grid.Column="1" Text="{Binding DiscountPreview}" Classes="muted num" VerticalAlignment="Center" MinWidth="70" />
+                  <Button Grid.Column="2" Content="{loc:T pos.view.button5.content}" Classes="primary" Command="{Binding ApplyDiscountCommand}" />
+                  <Button Grid.Column="3" Content="{loc:T pos.view.button6.content}" Classes="ghost" Command="{Binding CancelDiscountCommand}" />
+                </Grid>
+                <TextBlock Text="{Binding DiscountLimitHint}" Classes="muted small" TextWrapping="Wrap"
+                           IsVisible="{Binding DiscountLimitHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Grid ColumnDefinitions="*,120" ColumnSpacing="6" IsVisible="{Binding NeedsApproval}">
+                  <ui:FormField Label="{loc:T pos.view.formField4.label}" IsRequired="True" Error="{Binding ApproverError}">
+                    <ComboBox x:Name="DiscountApproverBox" ItemsSource="{Binding Approvers}" SelectedItem="{Binding Approver}" HorizontalAlignment="Stretch"
+                              ToolTip.Tip="{loc:T pos.view.discountApproverBox.toolTip}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="c:QuickSwitchPerson">
+                          <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </ui:FormField>
+                  <ui:FormField Grid.Column="1" Label="{loc:T pos.view.formField5.label}" IsRequired="True" Error="{Binding ApprovalPinError}">
+                    <TextBox x:Name="DiscountApprovalPinBox" Text="{Binding ApprovalPin}" PasswordChar="•" MaxLength="8" Classes="num" />
+                  </ui:FormField>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <TextBlock Text="{loc:T pos.view.textBlock22.text}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock x:Name="BillOpenLabel" Grid.Row="1" Text="{loc:T pos.view.billOpenLabel.text}" Classes="muted small" IsVisible="{Binding ShowOpenRemainder}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OpenText}" Classes="muted small num" HorizontalAlignment="Right" IsVisible="{Binding ShowOpenRemainder}" />
+            </Grid>
+            <TextBlock Text="{Binding CashDiscountText}" Classes="small" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"
+                       IsVisible="{Binding CashDiscountText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Panel>
+
+    <!-- Rechts neben der Rechnung: Artikel und Gutscheine, einklappbar (Slice 129), zu Beginn zugeklappt (Slice 137) -->
+    <Border x:Name="SalesColumn" Grid.Row="2" Grid.Column="2" Classes.collapsed="{Binding !IsSalesColumnOpen}" IsVisible="{Binding IsCheckout}">
+      <Border.Styles>
+        <!-- Eingeklappt füllt die Leiste die ganze Höhe der Spalte -->
+        <Style Selector="Border#SalesColumn.collapsed > Grid > Border#SalesHeaderCard">
+          <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+      </Border.Styles>
+      <Grid RowDefinitions="Auto,*">
+        <Border x:Name="SalesHeaderCard" Classes="card" Padding="0">
+          <ui:AccordionHeader x:Name="SalesColumnHeader" Classes="accordion" IsChecked="{Binding IsSalesColumnOpen, Mode=TwoWay}"
+                              AutomationProperties.Name="{loc:T pos.view.salesColumnHeader.automationName}" ToolTip.Tip="{Binding SalesColumnTip}"
+                              Padding="10,10" VerticalAlignment="Stretch">
+            <Panel>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsSalesColumnOpen}">
+                <ui:Icon Data="{x:Static ui:Icons.Register}" Width="20" Height="20" />
+                <TextBlock x:Name="SalesColumnTitle" Grid.Column="1" Text="{loc:T pos.view.salesColumnTitle.text}" FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <ui:Icon Grid.Column="2" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+              </Grid>
+              <StackPanel Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding !IsSalesColumnOpen}">
+                <ui:Icon Data="{x:Static ui:Icons.Register}" Width="20" Height="20" />
+                <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" />
+                <LayoutTransformControl>
+                  <LayoutTransformControl.LayoutTransform>
+                    <RotateTransform Angle="90" />
+                  </LayoutTransformControl.LayoutTransform>
+                  <TextBlock Text="{loc:T pos.view.textBlock23.text}" Classes="muted" />
+                </LayoutTransformControl>
+              </StackPanel>
+            </Panel>
+          </ui:AccordionHeader>
+        </Border>
+        <Border x:Name="SalesBody" Container.Name="PosSales" Container.Sizing="Width" Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0" IsVisible="{Binding IsSalesColumnOpen}">
+          <Grid RowDefinitions="Auto,*,Auto,Auto">
+            <!-- Reiter und Suchfeld -->
+            <StackPanel Margin="16,12,16,8" Spacing="12">
+              <Border x:Name="SalesTabs" Classes="segmented" AutomationProperties.Name="{loc:T pos.articlePanel.tabsName}">
+                <!-- Eine Zeile, Innenabstand 0/12 (Brief 5.4): „Artikel“ nimmt seine Breite, „Gutscheine und Pakete“ den Rest; in der schmalen Spalte (232 px) steht „Gutscheine“, der Name für den Screenreader bleibt der lange -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="2">
+                  <ui:TabButton x:Name="ArticlesTab" AutomationProperties.Name="{loc:T pos.articlePanel.tabArticles}" IsSelected="{Binding ArticlePanel.IsArticlesTab}" Command="{Binding ArticlePanel.ShowArticlesCommand}"
+                                MinWidth="0" HorizontalContentAlignment="Center">
+                    <TextBlock Text="{loc:T pos.articlePanel.tabArticles}" TextWrapping="NoWrap" TextAlignment="Center" />
+                  </ui:TabButton>
+                  <ui:TabButton x:Name="VouchersTab" Grid.Column="1" AutomationProperties.Name="{loc:T pos.articlePanel.tabVouchers}" IsSelected="{Binding ArticlePanel.IsVouchersTab}" Command="{Binding ArticlePanel.ShowVouchersCommand}"
+                                MinWidth="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                    <Panel>
+                      <TextBlock x:Name="VouchersTabText" Text="{loc:T pos.articlePanel.tabVouchers}" TextWrapping="NoWrap" TextAlignment="Center" />
+                      <TextBlock x:Name="VouchersTabShortText" Text="{loc:T pos.articlePanel.tabVouchersShort}" TextWrapping="NoWrap" TextAlignment="Center" />
+                    </Panel>
+                  </ui:TabButton>
+                </Grid>
+              </Border>
+              <Grid RowDefinitions="Auto,Auto" IsVisible="{Binding ArticlePanel.IsArticlesTab}">
+              <TextBox x:Name="SalesSearchBox" Text="{Binding ArticlePanel.SearchText}" PlaceholderText="{Binding ArticlePanel.SearchPlaceholder}"
+                       AutomationProperties.Name="{loc:T pos.articlePanel.searchName}">
+                <TextBox.InnerLeftContent>
+                  <ui:Icon Data="{x:Static ui:Icons.Search}" Width="16" Height="16" Foreground="{DynamicResource Fg3Brush}" Margin="8,0,0,0" />
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                  <Button Classes="ghost icon" Width="28" MinHeight="28" Command="{Binding ArticlePanel.BackCommand}" ToolTip.Tip="{loc:T pos.articlePanel.clearSearchTip}"
+                          AutomationProperties.Name="{loc:T pos.articlePanel.clearSearch}"
+                          IsVisible="{Binding ArticlePanel.SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <ui:Icon Data="{x:Static ui:Icons.Close}" Width="14" Height="14" />
+                  </Button>
+                </TextBox.InnerRightContent>
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding ArticlePanel.SubmitSearchCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <!-- Unbekannter Code: Fehlerfarbe, Symbol, Ansage sofort (meldungen.md); die Region steht immer da, nur der Text wechselt -->
+              <Border x:Name="SalesSearchError" Grid.Row="1" Classes.has="{Binding ArticlePanel.HasSearchError}" ClipToBounds="True">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                  <ui:Icon Classes="crit" Data="{x:Static ui:Icons.ErrorCircle}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+                  <TextBlock Grid.Column="1" x:Name="SalesSearchErrorText" Text="{Binding ArticlePanel.SearchError}" Classes="crit small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+              </Border>
+              </Grid>
+            </StackPanel>
+        <ScrollViewer x:Name="SalesScroll" Grid.Row="1" Padding="16,0,10,12" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <StackPanel x:Name="ArticlePane" Spacing="4" IsVisible="{Binding IsArticlesTab}" DataContext="{Binding ArticlePanel}" x:DataType="vmp:PosArticlePanelViewModel">
+              <!-- Nichts gefunden -->
+              <StackPanel IsVisible="{Binding HasNoHits}" Spacing="12" Margin="0,12,0,0">
+                <TextBlock Text="{Binding NoHitsText}" TextWrapping="Wrap" />
+                <Button Content="{loc:T pos.articlePanel.clearSearch}" Command="{Binding BackCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+              <TextBlock Text="{Binding HitCountText}" Classes="group" Margin="8,6,8,2" IsVisible="{Binding HasHits}" />
+              <!-- Warengruppe oder „Alle Artikel“: zurück, Titel, Anzahl -->
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding HasBackHeader}" Margin="0,0,12,4">
+                <Button x:Name="BackToGroupsButton" Classes="ghost" Command="{Binding BackCommand}" Padding="8,0" MinHeight="34" AutomationProperties.Name="{loc:T pos.articlePanel.backName}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
+                    <TextBlock Text="{Binding GroupsTitle}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Grid.Column="1" Text="{Binding ListTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2" Text="{Binding ListCount}" Classes="num muted" VerticalAlignment="Center" />
+              </Grid>
+              <ItemsControl x:Name="ArticleRowsList" KeyboardNavigation.TabNavigation="Once" ItemsSource="{Binding ArticleRows}" ItemTemplate="{StaticResource ArticleRowTemplate}" IsVisible="{Binding HasArticleList}" />
+              <!-- Übersicht: häufig verkauft, Warengruppen, A bis Z -->
+              <StackPanel IsVisible="{Binding IsOverview}" Spacing="4">
+                <StackPanel IsVisible="{Binding HasFrequent}" Spacing="4" Margin="0,0,0,8">
+                  <TextBlock Text="{Binding FrequentTitle}" Classes="group" Margin="8,2" />
+                  <ItemsControl x:Name="FrequentList" KeyboardNavigation.TabNavigation="Once" ItemsSource="{Binding FrequentRows}" ItemTemplate="{StaticResource ArticleTileTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <ui:TileGrid MinColumnWidth="150" Spacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+                <TextBlock Text="{Binding GroupsTitle}" Classes="group" Margin="8,2" />
+                <ItemsControl x:Name="GroupList" KeyboardNavigation.TabNavigation="Once" ItemsSource="{Binding GroupRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vmp:PosArticleGroupRow">
+                      <Button Classes="ghost navitem" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,10" MinHeight="{DynamicResource RowMinHeight}"
+                              AutomationProperties.Name="{Binding AccessibleName}"
+                              Command="{Binding $parent[ItemsControl].((vmp:PosArticlePanelViewModel)DataContext)?.OpenGroupCommand}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="*,Auto,16" ColumnSpacing="8">
+                          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="num muted" VerticalAlignment="Center" />
+                          <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="ShowAllButton" Classes="ghost navitem" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,10" MinHeight="{DynamicResource RowMinHeight}" Command="{Binding ShowAllCommand}">
+                  <Grid ColumnDefinitions="*,16" ColumnSpacing="8">
+                    <TextBlock Text="{loc:T pos.articlePanel.allAlphabetical}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Column="1" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" />
+                  </Grid>
+                </Button>
+              </StackPanel>
+              <!-- A bis Z mit Buchstabenköpfen -->
+              <ItemsControl x:Name="LetterList" KeyboardNavigation.TabNavigation="Once" ItemsSource="{Binding LetterSections}" IsVisible="{Binding IsAlphabetical}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vmp:PosArticleLetterSection">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Letter}" Classes="group" Margin="8,8,8,2" />
+                      <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource ArticleRowTemplate}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border x:Name="VoucherPane" Padding="0,4,0,0" IsVisible="{Binding ArticlePanel.IsVouchersTab}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{loc:T pos.view.textBlock25.text}" Classes="group" />
+                <!-- Gilt für Wert-, Behandlungsgutschein und Paket; Vorbelegung und Hinweis kommen vom Server (Frist im Land der Kasse). -->
+                <ui:FormField Label="{loc:T pos.view.formField6.label}" Help="{Binding VoucherExpiryRule}" Warning="{Binding VoucherExpiryWarning}">
+                  <ui:DateField CommittedText="{Binding VoucherValidUntil}" ToolTip.Tip="{loc:T pos.view.dateField.toolTip}" />
+                </ui:FormField>
+                <!-- Knöpfe unter dem Feld: neben „… verkaufen“ bliebe dem Feld in der schmalen Spalte zu wenig Platz. -->
+                <StackPanel Spacing="8">
+                  <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.voucherValueLabel}" Error="{Binding VoucherValueError}">
+                    <ui:MoneyField x:Name="VoucherValueBox" CommittedText="{Binding VoucherValue}" PlaceholderText="{loc:T pos.view.amountExample}" Width="NaN" HorizontalAlignment="Stretch"
+                                   ToolTip.Tip="{loc:T pos.view.voucherValueBox.toolTip}" />
+                  </ui:FormField>
+                  <Button x:Name="SellVoucherButton" HorizontalAlignment="Stretch" Command="{Binding SellVoucherCommand}" ToolTip.Tip="{loc:T pos.view.button10.toolTip}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <ui:Icon Data="{x:Static ui:Icons.Gift}" Width="16" Height="16" />
+                      <TextBlock Grid.Column="1" Text="{loc:T pos.view.textBlock26.text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <ui:FormField Label="{loc:T pos.view.formField7.label}" Error="{Binding VoucherTreatmentError}">
+                    <ComboBox x:Name="VoucherTreatmentBox" ItemsSource="{Binding Treatments}" SelectedItem="{Binding VoucherTreatment}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="c:TreatmentDto">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </ui:FormField>
+                  <Button Content="{loc:T pos.view.button7.content}" Command="{Binding SellTreatmentVoucherCommand}" HorizontalAlignment="Left"
+                          ToolTip.Tip="{loc:T pos.view.button11.toolTip}" />
+                </StackPanel>
+                <TextBlock Text="{loc:T pos.view.textBlock27.text}" Classes="muted small" TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                  <ui:FormField Label="{loc:T pos.view.formField8.label}" IsRequired="True" Error="{Binding PackageUnitsError}">
+                    <ui:NumberField x:Name="PackageUnitsBox" CommittedText="{Binding PackageUnits}" Minimum="2" Maximum="50" ToolTip.Tip="{loc:T pos.view.packageUnitsBox.toolTip}" />
+                  </ui:FormField>
+                  <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.packagePriceLabel}">
+                    <ui:MoneyField CommittedText="{Binding PackagePrice}" ToolTip.Tip="{loc:T pos.view.moneyField.toolTip}" />
+                  </ui:FormField>
+                  <Button Content="{loc:T pos.view.button8.content}" Command="{Binding SellPackageCommand}" VerticalAlignment="Bottom"
+                          ToolTip.Tip="{loc:T pos.view.button12.toolTip}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+            <!-- Tastenhilfe und Meldung (Live-Region) -->
+            <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,8" MinHeight="37" IsVisible="{Binding ArticlePanel.IsArticlesTab}">
+              <Panel>
+                <TextBlock x:Name="SalesStatus" Text="{Binding ArticlePanel.StatusText}" Classes="small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                           IsVisible="{Binding ArticlePanel.StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <WrapPanel x:Name="SalesKeys" ItemSpacing="12" LineSpacing="4" IsVisible="{Binding ArticlePanel.ShowKeyHelp}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="{loc:T pos.articlePanel.keyFind}" /></Border>
+                    <TextBlock Text="{loc:T pos.articlePanel.hintFind}" Classes="muted small" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="{loc:T pos.articlePanel.keyDown}" /></Border>
+                    <TextBlock Text="{loc:T pos.articlePanel.hintSelect}" Classes="muted small" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="{loc:T pos.articlePanel.keyEnter}" /></Border>
+                    <TextBlock Text="{loc:T pos.articlePanel.hintAdd}" Classes="muted small" VerticalAlignment="Center" />
+                  </StackPanel>
+                </WrapPanel>
+              </Panel>
+            </Border>
+            <Border Grid.Row="2" Padding="16,0" IsVisible="{Binding ArticlePanel.IsArticlesTab}">
+              <WrapPanel IsVisible="{Binding MayManageCatalog}">
+                <Button x:Name="NewArticleButton" Classes="ghost" Content="{loc:T pos.articleForm.title}" Command="{Binding OpenArticleFormCommand}" />
+                <Button x:Name="EditArticleButton" Classes="ghost" Content="{loc:T pos.articleForm.editTitle}" Command="{Binding OpenArticleEditorCommand}" />
+              </WrapPanel>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- Rechts: bezahlen -->
+    <Border x:Name="PayColumn" Classes="card" VerticalAlignment="Top" IsEnabled="{Binding HasBill}"
+            IsVisible="{Binding IsCheckout}">
+      <!-- Der Fuß mit „Bezahlen und Beleg erstellen“ steht fest unten in der Spalte, der Rest rollt: auch mit Sofortüberweisung und QR-Code bleibt der Knopf erreichbar -->
+      <DockPanel LastChildFill="True">
+        <StackPanel x:Name="PayFooter" DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0" IsVisible="{Binding ShowPayForm}">
+          <Border Classes="divider" />
+          <TextBlock Text="{Binding CoverText}" Classes="secondary" />
+          <TextBlock Text="{Binding ChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
+                     IsVisible="{Binding ChangeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button x:Name="PayButton" Classes="primary" Command="{Binding PayCommand}" HorizontalAlignment="Stretch" MinHeight="46"
+                  ui:DisabledHint.Text="{loc:T pos.view.payButton.uiDisabledHintText}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:Icon Data="{x:Static ui:Icons.Check}" />
+              <TextBlock Text="{loc:T pos.view.textBlock28.text}" FontSize="{DynamicResource FontSizeText}" />
+            </StackPanel>
+          </Button>
+          <TextBlock x:Name="PayFooterNote" Text="{loc:T pos.view.payFooterNote.text}" Classes="muted small" TextWrapping="Wrap" Margin="0,0,60,0" />
+        </StackPanel>
+        <!-- Nach dem Bezahlen gibt es keine Rechnung mehr: statt der leeren, gesperrten Maske steht der Stand -->
+        <StackPanel x:Name="PaidState" DockPanel.Dock="Top" Spacing="8" IsVisible="{Binding !ShowPayForm}">
+          <TextBlock Text="{loc:T pos.view.textBlock29.text}" Classes="h2" />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource OkBrush}" Width="18" Height="18" VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1" Text="{Binding PaidText}" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}" TextWrapping="Wrap" />
+          </Grid>
+          <ItemsControl x:Name="PaidPayments" ItemsSource="{Binding PaidPayments}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReceiptRow">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                  <TextBlock Text="{Binding Label}" Classes="secondary" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num secondary" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="PaidChange" Text="{Binding PaidChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
+                     IsVisible="{Binding PaidChangeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{loc:T pos.view.textBlock30.text}" Classes="muted small" TextWrapping="Wrap" />
+        </StackPanel>
+        <ScrollViewer x:Name="PayScroll" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0" IsVisible="{Binding ShowPayForm}">
+      <StackPanel Spacing="12" Margin="0,0,0,2">
+        <TextBlock Text="{loc:T pos.view.textBlock31.text}" Classes="h2" />
+        <!-- Ohne Verbindung (ADR 0096): die Rechnung gibt es nur an diesem Gerät, bezahlt wird mit einem Ersatzbeleg -->
+        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{Binding SubstituteMessage}" IsVisible="{Binding IsSubstitute}" />
+        <ItemsControl ItemsSource="{Binding PackageHints}" IsVisible="{Binding HasPackageHints}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PackageHint">
+              <Border Background="{DynamicResource OkSoftBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                  <Button Content="{Binding ButtonText}" HorizontalAlignment="Left"
+                          ToolTip.Tip="{loc:T pos.view.button13.toolTip}"
+                          Command="{Binding #Root.((vm:PosViewModel)DataContext)?.UsePackageCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Classes="card" Padding="10,8" Background="{DynamicResource OkSoftBrush}"
+                IsVisible="{Binding PlatformPrepaidText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding PlatformPrepaidText}" TextWrapping="Wrap" />
+        </Border>
+        <ItemsControl ItemsSource="{Binding Payments}" GotFocus="OnPaymentFieldGotFocus">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PaymentEntry">
+              <StackPanel Spacing="4" Margin="0,0,0,10" IsVisible="{Binding IsOffered}">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <ui:FormField Label="{Binding Title}">
+                    <ui:MoneyField CommittedText="{Binding Amount}" PlaceholderText="0,00" IsReadOnly="{Binding IsLocked}" ToolTip.Tip="{Binding LockedHint}" />
+                  </ui:FormField>
+                  <Button Grid.Column="1" Content="{loc:T pos.view.button9.content}" VerticalAlignment="Bottom" ToolTip.Tip="{loc:T pos.view.button14.toolTip}" IsEnabled="{Binding !IsLocked}"
+                          Command="{Binding #Root.((vm:PosViewModel)DataContext)?.FillRestCommand}" CommandParameter="{Binding}" />
+                </Grid>
+                <Button HorizontalAlignment="Stretch" IsVisible="{Binding ShowTerminalButton}"
+                        ToolTip.Tip="{loc:T pos.view.button15.toolTip}"
+                        Command="{Binding #Root.((vm:PosViewModel)DataContext)?.StartCardPaymentCommand}" CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ui:Icon Data="{x:Static ui:Icons.Card}" Width="16" Height="16" />
+                    <TextBlock Text="{loc:T pos.view.textBlock32.text}" />
+                  </StackPanel>
+                </Button>
+                <ui:InfoBar Severity="{Binding TerminalSeverity}" Stacked="True" Message="{Binding TerminalText}" IsVisible="{Binding CardPayment, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            ActionText="{Binding TerminalActionText}" ActionCommand="{Binding #Root.((vm:PosViewModel)DataContext)?.CancelCardPaymentCommand}" ActionParameter="{Binding}" />
+                <!-- Sofortüberweisung (Ä290): Empfänger, IBAN, Betrag und Zahlungstext kommen vom Server; ein QR-Bild folgt erst mit einer Entscheidung über das Paket -->
+                <Button x:Name="TransferDetailsButton" HorizontalAlignment="Left" Content="{loc:T pos.view.transferDetailsButton.content}" IsVisible="{Binding IsInstantTransfer}"
+                        ToolTip.Tip="{loc:T pos.view.transferDetailsButton.toolTip}"
+                        Command="{Binding #Root.((vm:PosViewModel)DataContext)?.ShowTransferCommand}" CommandParameter="{Binding}" />
+                <Border Classes="card" Padding="10,8" IsVisible="{Binding HasTransfer}">
+                  <StackPanel Spacing="4">
+                    <ItemsControl ItemsSource="{Binding TransferLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <!-- Schwarz auf weißem, deckendem Grund mit Ruhezone: in hellem und dunklem Schema scanbar -->
+                    <Image x:Name="TransferQrImage" Source="{Binding TransferQr}" Width="200" Height="200" HorizontalAlignment="Left" Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="None" AutomationProperties.Name="{loc:T pos.view.transferQrImage.automationName}" />
+                    <ui:FormField Label="{loc:T pos.view.formField9.label}">
+                      <TextBox x:Name="TransferPayloadBox" Text="{Binding TransferPayload, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="120"
+                               AutomationProperties.Name="{loc:T pos.view.transferPayloadBox.automationName}" />
+                    </ui:FormField>
+                  </StackPanel>
+                </Border>
+                <!-- Der Knopf zur Gutscheinsuche (T-284) steht unter dem Feld: neben ihm war ein 14-stelliger Code abgeschnitten -->
+                <StackPanel Spacing="4" IsVisible="{Binding IsVoucher}">
+                  <ui:FormField Label="{loc:T pos.view.formField10.label}" IsRequired="{Binding IsVoucherCodeRequired}" Help="{Binding VoucherHelp}" Error="{Binding VoucherError}">
+                    <TextBox x:Name="VoucherCodeBox" Text="{Binding VoucherCode}" PlaceholderText="{loc:T pos.view.voucherCodeExample}" LostFocus="OnVoucherCodeLostFocus" />
+                  </ui:FormField>
+                  <Button x:Name="VoucherSearchButton" Classes="link" Content="{loc:T pos.voucherSearch.openButton}" HorizontalAlignment="Left"
+                          Command="{Binding #Root.((vm:PosViewModel)DataContext)?.OpenVoucherSearchCommand}" CommandParameter="{Binding}" />
+                  <Button x:Name="AnnouncedVoucherButton" Classes="link" HorizontalAlignment="Left"
+                          AutomationProperties.Name="{loc:T pos.voucherSearch.announcedButton}"
+                          IsVisible="{Binding ShowAnnouncedVoucher}"
+                          Command="{Binding #Root.((vm:PosViewModel)DataContext)?.UseAnnouncedVoucherCommand}" CommandParameter="{Binding}">
+                    <TextBlock Text="{loc:T pos.voucherSearch.announcedButton}" TextWrapping="Wrap" />
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Trinkgeld für das Team (ADR 0095): kommt zum offenen Betrag dazu, ist kein Umsatz; „Überschuss als Trinkgeld“ für „100, stimmt so“ mit Karte -->
+        <ui:FormField x:Name="TipField" Label="{loc:T pos.view.tipField.label}" Help="{loc:T pos.view.tipField.help}">
+          <ui:MoneyField x:Name="TipBox" CommittedText="{Binding TipText}" PlaceholderText="0,00" />
+        </ui:FormField>
+        <Button x:Name="TipFromSurplusButton" Classes="link" Content="{loc:T pos.view.tipFromSurplusButton.content}" HorizontalAlignment="Left"
+                Command="{Binding TipFromSurplusCommand}" IsVisible="{Binding HasNonCashSurplus}" />
+      </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+    <!-- Belege des Tages: ansehen, drucken, stornieren -->
+    <Grid Grid.Row="2" Grid.ColumnSpan="4" ColumnDefinitions="380,*" IsVisible="{Binding IsReceipts}">
+      <Border Classes="card" Padding="8" Margin="0,0,16,0">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+          <!-- Ersatzbelege (ADR 0096): ohne Verbindung ausgegeben und noch nicht nacherfasst; ansehen, noch einmal drucken, nach einer Ablehnung erneut senden -->
+          <StackPanel x:Name="SubstituteBlock" Margin="12,0,4,8" Spacing="4" IsVisible="{Binding HasSubstitutes}">
+            <TextBlock Text="{Binding SubstitutesTitle}" Classes="group" Margin="0,8,0,0" />
+            <ListBox x:Name="SubstituteList" Classes="plain" ItemsSource="{Binding Substitutes}" SelectedItem="{Binding SelectedSubstitute}" MaxHeight="260">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:SubstituteItem">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SubstituteItem">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock Text="{Binding Number}" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Number}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Total}" Classes="num" Margin="8,0,0,0" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Time}" Classes="muted small num" />
+                    <TextBlock Grid.Row="2" Text="{Binding State}" Classes="muted small" Classes.warn="{Binding IsRejected}" TextWrapping="Wrap" />
+                    <Button Grid.Row="2" Grid.Column="1" Classes="link" Content="{loc:T pos.view.button10.content}" Margin="8,0,0,0" VerticalAlignment="Top" IsVisible="{Binding IsRejected}"
+                            AutomationProperties.Name="{Binding Number, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.resendName}"
+                            Command="{Binding #Root.((vm:PosViewModel)DataContext)?.RetrySubstituteCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="12,0,4,0">
+            <TextBlock Text="{Binding ReceiptsTitle}" Classes="group" Margin="0,8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ShowPreviousReceiptDayCommand}" ToolTip.Tip="{loc:T pos.view.button16.toolTip}" AutomationProperties.Name="{loc:T pos.view.button5.automationName}">
+              <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" />
+            </Button>
+            <Button Grid.Column="2" Classes="icon" Command="{Binding ShowNextReceiptDayCommand}" ToolTip.Tip="{loc:T pos.view.button17.toolTip}" AutomationProperties.Name="{loc:T pos.view.button6.automationName}">
+              <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" />
+            </Button>
+          </Grid>
+          <!-- Direkt zu einem Tag springen und über alle Tage nach Belegnummer oder Gast suchen (T-287) -->
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="12,0,4,8">
+            <ui:DateField x:Name="ReceiptDateField" Value="{Binding ReceiptDate}" Maximum="{Binding ReceiptDayLimit}"
+                          AutomationProperties.Name="{loc:T pos.view.receiptDateField.automationName}" />
+            <ui:SearchField x:Name="ReceiptSearchBox" Grid.Column="1" Margin="8,0,0,0" Text="{Binding ReceiptSearch}"
+                            PlaceholderText="{loc:T pos.view.receiptSearchBox.placeholderText}"
+                            AutomationProperties.Name="{loc:T pos.view.receiptSearchBox.automationName}" ToolTip.Tip="{loc:T pos.view.receiptSearchBox.toolTip}" />
+          </Grid>
+          <StackPanel Grid.Row="3" Margin="12,0,4,4" Spacing="4">
+            <ui:InfoBar x:Name="ReceiptsErrorBar" Severity="Error" Title="{loc:T pos.view.receiptsError.title}" Message="{Binding ReceiptsError}" IsVisible="{Binding HasReceiptsError}"
+                        ActionText="{loc:T pos.view.receiptsError.actionText}" ActionCommand="{Binding RetryReceiptsCommand}" />
+            <TextBlock Text="{loc:T pos.receipts.loading}" Classes="muted" IsVisible="{Binding IsLoadingReceipts}" />
+            <TextBlock Text="{Binding ReceiptsLimitHint}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding ReceiptsLimitHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+          <ListBox Grid.Row="4" Classes="plain" ItemsSource="{Binding Receipts}" SelectedItem="{Binding SelectedReceiptItem}">
+            <ListBox.Styles>
+              <!-- Der Name der Zeile ist ihr sichtbarer Inhalt; sonst liest der Screenreader den Record-Typ -->
+              <Style Selector="ListBoxItem" x:DataType="vm:ReceiptListItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReceiptListItem">
+                <Grid ColumnDefinitions="56,*,Auto">
+                  <TextBlock Text="{Binding Time}" Classes="num" FontWeight="Medium" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Number}" FontWeight="Medium" />
+                      <Border Classes="pill crit" IsVisible="{Binding IsVoid}" ToolTip.Tip="{Binding Relation}"><TextBlock Text="{loc:T pos.view.textBlock33.text}" /></Border>
+                      <Border Classes="pill" IsVisible="{Binding IsVoided}" ToolTip.Tip="{Binding Relation}"><TextBlock Text="{loc:T pos.view.textBlock34.text}" /></Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Payments}" Classes="muted small" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Total}" Classes="num" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <TextBlock Grid.Column="1" Text="{Binding ReceiptsEmptyText}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!Receipts.Count" />
+            <Binding Path="!HasShownReceipt" />
+            <Binding Path="!IsLoadingReceipts" />
+            <Binding Path="!HasReceiptsError" />
+          </MultiBinding>
+        </TextBlock.IsVisible>
+      </TextBlock>
+      <ScrollViewer Grid.Column="1" IsVisible="{Binding HasShownReceipt}">
+        <StackPanel Spacing="12" DataContext="{Binding SelectedReceipt}" x:DataType="vm:ReceiptViewModel" HorizontalAlignment="Left">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="h2" />
+            <TextBlock Text="{Binding Subtitle}" Classes="muted small" />
+          </StackPanel>
+          <views:ReceiptPaper />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Button Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintReceiptCommand}" CommandParameter="{Binding}"
+                    IsEnabled="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}"
+                    ToolTip.Tip="{loc:T pos.view.button18.toolTip}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
+                <TextBlock Text="{loc:T pos.view.textBlock35.text}" />
+              </StackPanel>
+            </Button>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted"
+                         TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                         IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, FallbackValue=False, TargetNullValue=False}" />
+              <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small"
+                         IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
+            </StackPanel>
+          </Grid>
+          <!-- Nachdruck (ADR 0092): das PDF trägt „Kopie“; der Bondrucker bleibt der erste Knopf -->
+          <!-- Ein Ersatzbeleg (ADR 0096) hat kein PDF am Server: ohne Dokument keine Knöpfe -->
+          <Panel IsVisible="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ui:DocumentActions DataContext="{Binding Document}" />
+          </Panel>
+          <ItemsControl ItemsSource="{Binding SentMailLines}" IsVisible="{Binding HasSentMails}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="muted small" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <!-- Gutscheine dieses Belegs als Geschenk-PDF (PDF-Ausgaben E, ADR 0092): je Gutschein Drucken, PDF speichern und Per Mail senden an den Käufer oder eine eingetippte Adresse -->
+          <ItemsControl ItemsSource="{Binding VoucherDocuments}" IsVisible="{Binding HasVouchers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:VoucherDocumentItem">
+                <StackPanel x:Name="VoucherDocument" Spacing="6" Margin="0,8,0,0">
+                  <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                  <ui:DocumentActions DataContext="{Binding Document}" />
+                  <Button x:Name="VoucherHandOverButton" Content="{loc:T pos.view.voucherHandOverButton2.content}" Command="{Binding HandOverCommand}" HorizontalAlignment="Left" IsVisible="{Binding CanHandOver}"
+                          ToolTip.Tip="{loc:T pos.view.voucherHandOverButton2.toolTip}" />
+                  <TextBlock x:Name="VoucherHandedOverText" Text="{Binding HandedOverText}" Classes="secondary" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsHandedOver}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <WrapPanel x:Name="ReceiptCards" ItemSpacing="12" LineSpacing="12">
+          <Border x:Name="JournalInvoiceEntry" Classes="card" Padding="16" Width="420" IsVisible="{Binding CanAddRecipient}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:T pos.view.textBlock36.text}" Classes="h2" />
+              <ui:InfoBar Severity="Warning" Message="{Binding InvoiceHint}" IsVisible="{Binding InvoiceHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Classes="muted small" TextWrapping="Wrap"
+                         Text="{loc:T pos.view.textBlock37.text}" />
+              <Button x:Name="JournalStartInvoiceButton" Content="{loc:T pos.view.journalStartInvoiceButton.content}" HorizontalAlignment="Left"
+                      Command="{Binding #Root.((vm:PosViewModel)DataContext)?.StartInvoiceCommand}" CommandParameter="{Binding}"
+                      IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="JournalInvoiceIssued" Classes="card" Padding="16" Width="420" IsVisible="{Binding HasInvoiceNotice}">
+            <StackPanel Spacing="8">
+              <ui:InfoBar Severity="Success" Message="{Binding InvoiceNotice}" />
+              <Button x:Name="JournalPrintInvoiceButton" Content="{loc:T pos.view.journalPrintInvoiceButton.content}" HorizontalAlignment="Left"
+                      Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintInvoiceCommand}" CommandParameter="{Binding}" />
+            </StackPanel>
+          </Border>
+          <!-- Online bezahlt (Ä285): vor dem Storno der Weg des Geldes, danach der Stand der Erstattung -->
+          <Border x:Name="OnlineRefundCard" Classes="card" Padding="16" Width="420" IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasOnlineRefund, TargetNullValue=False}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.OnlineRefundTitle}" FontWeight="Medium" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.OnlineRefundText}" Classes="muted small" TextWrapping="Wrap" />
+              <ui:InfoBar Severity="Warning" Message="{Binding #Root.((vm:PosViewModel)DataContext)?.OnlineRefundProblem}" IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.OnlineRefundProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Button x:Name="RetryRefundButton" Content="{loc:T pos.view.retryRefundButton.content}" HorizontalAlignment="Left" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.RetryOnlineRefundCommand}"
+                      IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.CanRetryOnlineRefund, TargetNullValue=False}" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="VoidCard" Classes="card" Padding="16" Width="420" IsVisible="{Binding CanVoid}">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T pos.view.textBlock38.text}" Classes="h2" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="kassa-beleg-stornieren" Section="rechte" />
+              </Grid>
+              <TextBlock Classes="muted small" TextWrapping="Wrap"
+                         Text="{loc:T pos.view.textBlock39.text}" />
+              <ui:FormField Label="{loc:T pos.view.formField11.label}" IsRequired="True" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidReasonError}">
+                <TextBox x:Name="VoidReasonBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidReasonInput}" PlaceholderText="{loc:T pos.view.voidReasonBox.placeholderText}" />
+              </ui:FormField>
+              <Button x:Name="VoidButton" Classes="danger" Content="{loc:T pos.view.voidButton.content}" HorizontalAlignment="Left"
+                      Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AskVoidReceiptCommand}" ui:DisabledHint.Text="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidDisabledHint}" />
+              <!-- Ist die Rolle der Grund, steht er als Satz da: ein Tooltip am gesperrten Knopf liest nicht jeder -->
+              <TextBlock x:Name="VoidBlockedNote" Text="{loc:T pos.receipt.depositVoidBlocked}" Classes="muted small" TextWrapping="Wrap"
+                         IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidBlockedByRole, TargetNullValue=False}" />
+            </StackPanel>
+          </Border>
+          </WrapPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Kassenlade und Tagesabschluss -->
+    <Grid Grid.Row="2" Grid.ColumnSpan="4" ColumnSpacing="16" IsVisible="{Binding IsClosing}">
+      <Grid.ColumnDefinitions>
+        <!-- Die Höchstbreite steht an der Spalte, damit die Eingaben direkt neben dem Bericht stehen und nicht am rechten Rand (T-356) -->
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ScrollViewer>
+        <Border Classes="card" Padding="20" VerticalAlignment="Top" IsVisible="{Binding HasReport}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <!-- Reicht die Breite nicht, bricht die Überschrift um; Haken und Hilfe behalten ihren Platz (T-357) -->
+              <DockPanel HorizontalAlignment="Left" HorizontalSpacing="8">
+                <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource OkBrush}" Width="22" Height="22" IsVisible="{Binding IsShownReportClosed}" />
+                <ui:HelpButton DockPanel.Dock="Right" Topic="kassa-tagesabschluss" Section="schritte" />
+                <TextBlock Text="{Binding ReportTitle}" Classes="h2" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+              <Button x:Name="PastClosingsButton" Grid.Column="1" Content="{loc:T pos.pastClosings.title}" Command="{Binding OpenPastClosingsCommand}" IsVisible="{Binding !IsPastClosingsOpen}"
+                      VerticalAlignment="Center" ui:DisabledHint.Text="{Binding PastClosingsHint}" />
+            </Grid>
+            <TextBlock Text="{Binding ReportPeriod}" Classes="muted small" />
+            <ui:InfoBar x:Name="PracticeClosingBand" Severity="Warning" Title="{loc:T pos.view.practiceClosingBand.title}" Message="{loc:T pos.view.practiceClosingBand.message}"
+                        IsVisible="{Binding IsPracticeReport}" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+              <TextBlock Text="{loc:T pos.view.textBlock40.text}" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding ReportRevenue}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+            <TextBlock Text="{loc:T pos.view.textBlock41.text}" Classes="group" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding ReportPayments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReceiptRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:T pos.view.textBlock42.text}" Classes="group" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding ReportTaxes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReceiptRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" Classes="secondary" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num secondary" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:T pos.view.textBlock43.text}" Classes="group" Margin="0,8,0,0" ToolTip.Tip="{loc:T pos.view.textBlock2.toolTip}" />
+            <ItemsControl ItemsSource="{Binding ReportAccounts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReceiptRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" Classes="secondary" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num secondary" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:T pos.view.textBlock44.text}" Classes="group" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding ReportCash}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReceiptRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="divider" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T pos.view.textBlock45.text}" FontWeight="SemiBold" ToolTip.Tip="{loc:T pos.view.textBlock3.toolTip}" />
+              <TextBlock Grid.Column="1" Text="{Binding ExpectedCashText}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+            <TextBlock Text="{Binding ShownDifferenceText}" FontWeight="SemiBold" HorizontalAlignment="Right"
+                       IsVisible="{Binding IsShownReportClosed}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Frühere Abschlüsse (T-351): solange ihre Seitenleiste offen ist, weicht die Spalte; sonst stünde ein zweiter „Drucken“ für einen anderen Abschluss daneben -->
+      <ScrollViewer Grid.Column="1" IsVisible="{Binding !IsPastClosingsOpen}">
+      <StackPanel x:Name="ClosingSideColumn" Width="380" Spacing="16">
+        <!-- PDF-Ausgaben (ADR 0092): der gespeicherte Abschluss zum Abheften, Drucken und PDF speichern -->
+        <Border Classes="card" IsVisible="{Binding IsClosed}">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{loc:T pos.view.textBlock46.text}" Classes="h2" />
+            <ui:DocumentActions DataContext="{Binding ClosingDocument}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding !IsClosed}">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{loc:T pos.view.textBlock47.text}" Classes="h2" />
+            <TextBlock Text="{loc:T pos.view.textBlock48.text}"
+                       Classes="muted small" TextWrapping="Wrap" />
+            <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.countedCashLabel}" IsRequired="True" Error="{Binding CountedCashError}">
+              <ui:MoneyField x:Name="CountedCashBox" CommittedText="{Binding CountedCash}" PlaceholderText="0,00" />
+            </ui:FormField>
+            <!-- Die Zeile behält ihren Platz, auch leer: Sonst wandert der Knopf darunter, sobald der Bestand eingetragen ist (Handtest 30.11.2026). -->
+            <Panel>
+              <TextBlock Text="0" FontWeight="SemiBold" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+              <TextBlock Text="{Binding DifferenceText}" FontWeight="SemiBold" />
+            </Panel>
+            <ui:FormField Label="{loc:T pos.view.formField12.label}">
+              <TextBox Text="{Binding ClosingNote}" PlaceholderText="{loc:T pos.view.textBox.placeholderText}" />
+            </ui:FormField>
+            <Button x:Name="RunDayClosingButton" Classes="primary" Content="{loc:T pos.view.button11.content}" Command="{Binding CloseDayCommand}"
+                    HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{Binding MovementTitle}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa-einlage-entnahme" Section="rechte" />
+            </Grid>
+            <!-- L6: Entnehmen darf nur die Kassenaufsicht; der Tab fehlt sonst, statt erst beim Buchen zu scheitern.
+                 B19: Bleibt nur „Einlage“, entfällt die ganze Auswahl; die Überschrift „Einlage“ genügt. -->
+            <Border Classes="segmented" HorizontalAlignment="Left" IsVisible="{Binding MaySuperviseCash}">
+              <StackPanel Orientation="Horizontal">
+                <ui:TabButton Content="{loc:T pos.view.tabButton4.content}" IsSelected="{Binding !MovementIsWithdrawal}" Click="OnDeposit" />
+                <ui:TabButton Content="{loc:T pos.view.tabButton5.content}" IsSelected="{Binding MovementIsWithdrawal}" Click="OnWithdrawal" />
+              </StackPanel>
+            </Border>
+            <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.movementAmountLabel}" IsRequired="True" Error="{Binding MovementAmountError}">
+              <ui:MoneyField x:Name="MovementAmountBox" CommittedText="{Binding MovementAmount}" PlaceholderText="{loc:T pos.view.amountExample}" />
+            </ui:FormField>
+            <ui:FormField Label="{loc:T pos.view.formField13.label}" IsRequired="True" Error="{Binding MovementReasonError}">
+              <TextBox x:Name="MovementReasonBox" Text="{Binding MovementReason}" PlaceholderText="{loc:T pos.view.movementReasonBox.placeholderText}" />
+            </ui:FormField>
+            <Button Content="{loc:T pos.view.button12.content}" Command="{Binding AddMovementCommand}" HorizontalAlignment="Left" />
+            <TextBlock Text="{loc:T pos.view.textBlock49.text}" Classes="muted small" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+  </ScrollViewer>
+  </Panel>
+
+  <!-- Rechnung mit Empfänger als Seitenleiste (Brief 5.12): Felder rollen, „Empfänger übernehmen“ und „Abbrechen“ stehen fest im Fuß; Esc und Kreuz brechen ab -->
+  <ui:SidePanel Grid.Column="1" x:Name="RecipientPanel" Title="{loc:T pos.view.recipientPanel.title}" Subtitle="{Binding InvoiceSubtitle}" IsOpen="{Binding IsRecipientPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+    <ui:SidePanel.Body>
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <views:InvoiceRecipientForm x:Name="RecipientForm" Margin="20,12,20,16" />
+        </ScrollViewer>
+        <!-- 76 unten: die runde KI-Schaltfläche der Shell (48 hoch, 20 Abstand) liegt unten rechts über der Seitenleiste; so bleibt „Abbrechen“ frei -->
+        <StackPanel Grid.Row="1" Spacing="12" Margin="20,12,20,76">
+          <!-- Fehler des Servers stehen hier über dem Fuß (Brief 5.12), wie in den anderen Seitenleisten -->
+          <ui:InfoBar x:Name="InvoiceErrorBar" Severity="Error" Title="{loc:T pos.view.invoiceErrorBar.title}" Message="{Binding InvoiceError}" IsVisible="{Binding HasInvoiceError}"
+                      ActionText="{loc:T pos.view.invoiceErrorBar.actionText}" ActionCommand="{Binding AddRecipientCommand}" />
+          <Border Classes="divider" />
+          <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T pos.view.textBlock50.text}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="AddRecipientButton" Classes="primary" Content="{loc:T pos.view.addRecipientButton.content}" Command="{Binding AddRecipientCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{loc:T pos.view.addRecipientButton.toolTip}" />
+            <Button x:Name="CancelRecipientButton" Classes="ghost" Content="{loc:T pos.view.cancelRecipientButton.content}" Command="{Binding CancelInvoiceCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+
+  <ui:SidePanel Grid.Column="1" x:Name="VoucherSearchPanel" Title="{loc:T pos.voucherSearch.title}" IsOpen="{Binding IsVoucherSearchOpen, Mode=TwoWay}">
+    <ui:SidePanel.Body>
+      <views:VoucherSearchView DataContext="{Binding VoucherSearch}" />
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+
+  <ui:SidePanel Grid.Column="1" x:Name="ArticleFormPanel" Title="{Binding ArticleForm.Title}" IsOpen="{Binding IsArticleFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+    <ui:SidePanel.Body>
+      <views:PosArticleFormView DataContext="{Binding ArticleForm}" />
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+
+  <ui:SidePanel Grid.Column="1" x:Name="PastClosingsPanel" Title="{loc:T pos.pastClosings.title}" Subtitle="{Binding Register.Code}" IsOpen="{Binding IsPastClosingsOpen, Mode=TwoWay}">
+    <ui:SidePanel.Body>
+      <views:PastClosingsView DataContext="{Binding PastClosings}" />
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+  </Grid>
+</UserControl>

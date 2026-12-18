@@ -1,0 +1,789 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.RosterPlanView"
+             x:DataType="vm:RosterPlanViewModel">
+  <!--
+    Dienstplan einer Woche als Zeitachse (Brief 5.8, 5.32, Abschnitt 6 Punkt 8; T-346). Kopf, Zeilen und Besetzung teilen sich eine Spaltenteilung (RosterDayColumns) und eine Achse,
+    damit eine Uhrzeit überall an derselben Stelle liegt; die Breite der Namensspalte setzt nur der Stil (248, unter 1500 px Fensterbreite 200, auf der Personenkarte 88).
+    Hinter Kopf und Zeilen liegt je Tag der Hintergrund (heute surface-2, geschlossen off, 1 px line zwischen den Tagen); Stundenlinien je drei Stunden nur hinter den Zeilen und dem Profil, hinter den Zeilen die Jetzt-Linie.
+    Dienste sind Balken auf der Achse (ShiftLane), eine Abwesenheit über mehrere Tage ist ein Balken, der keine Klicks annimmt: jeder Tag darunter bleibt einzeln anklickbar.
+    Ein Klick auf eine Zelle öffnet den Tag als Popover direkt unter der Zelle (Ä370, T-017): DayHost liegt in derselben Ansicht über der Tabelle; die Lage setzt RosterPlanView.axaml.cs.
+    Farben nur über Ressourcen.
+  -->
+  <UserControl.Resources>
+    <!-- Hintergrund eines Tages vom Kopf bis unten: Fläche (heute, geschlossen) und Trennlinie links -->
+    <DataTemplate x:Key="DayBackdrop" x:DataType="vm:RosterHeadViewModel">
+      <Border Classes="dayback" Classes.first="{Binding IsFirst}" Classes.today="{Binding IsToday}" Classes.closed="{Binding IsClosed}" />
+    </DataTemplate>
+
+    <!-- Stundenlinien eines Tages auf der Achse (Innenabstand je Tag 0/6), nur hinter den Zeilen; hinter dem Profil liegen sie im Besetzungstag -->
+    <DataTemplate x:Key="DayHourLines" x:DataType="vm:RosterHeadViewModel">
+        <ItemsControl ItemsSource="{Binding Lines}" Margin="6,0" IsVisible="{Binding HasAxis}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <Panel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RosterAxisMark">
+              <Rectangle Classes="hourline" Width="1" HorizontalAlignment="Left">
+                <Rectangle.Margin>
+                  <MultiBinding Converter="{x:Static views:RosterPlanView.AxisPlace}" ConverterParameter="1">
+                    <Binding Path="$parent[ItemsControl].Bounds.Width" />
+                    <Binding Path="Offset" />
+                  </MultiBinding>
+                </Rectangle.Margin>
+              </Rectangle>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </DataTemplate>
+
+    <!-- Inhalt einer Zelle: die Dienste als Balken auf der Achse, „+“ beim Zeigen auf eine leere Zelle, das Warnsymbol mit den Warnungen des Tages -->
+    <DataTemplate x:Key="RosterCellContent" x:DataType="vm:RosterCellViewModel">
+      <Panel Classes="cellbody" Classes.today="{Binding IsToday}">
+        <ItemsControl Classes="lane" ItemsSource="{Binding Bars}" VerticalAlignment="Center" Margin="-3" Padding="3" ClipToBounds="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:ShiftLane />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ItemsControl.lane > ContentPresenter" x:DataType="vm:RosterShiftBar">
+              <Setter Property="ui:ShiftLane.Start" Value="{Binding Start}" />
+              <Setter Property="ui:ShiftLane.End" Value="{Binding End}" />
+            </Style>
+          </ItemsControl.Styles>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RosterShiftBar">
+              <Panel>
+                <Border Classes="shift" Classes.elsewhere="{Binding IsElsewhere}" ToolTip.Tip="{Binding ToolTip}">
+                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Text}" Classes="num shifttime" Classes.planned="{Binding IsPlanned}" HorizontalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    <!-- Ein Grid statt einer waagrechten Liste: nur so bekommt der Ortsname die Breite des Balkens und kürzt mit „…“ -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" HorizontalAlignment="Center" IsVisible="{Binding IsElsewhere}">
+                      <ui:Icon Data="{x:Static ui:Icons.Location}" Width="12" Height="12" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Location}" Classes="small" TextTrimming="CharacterEllipsis" MaxWidth="120" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Rectangle Classes="draft" IsVisible="{Binding IsDraft}" IsHitTestVisible="False" />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Rectangle Classes="draft" IsVisible="{Binding ShowsCellDraft}" IsHitTestVisible="False" />
+        <ui:Icon Classes="add" Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
+        <Border Classes="cellwarn" IsVisible="{Binding HasWarnings}" ToolTip.Tip="{Binding WarningsText}" ui:ToolTipBehavior.Reachable="True"
+                AutomationProperties.AccessibilityView="Raw">
+          <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" />
+        </Border>
+      </Panel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- Spaltenteilung (Brief 5.32): Namensspalte 248, unter 1500 px Fensterbreite 200; auf der Personenkarte nur Platz für die Stunden -->
+    <Style Selector="ui|RosterDayColumns">
+      <Setter Property="NameWidth" Value="248" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow ui|RosterDayColumns">
+      <Setter Property="NameWidth" Value="200" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.card ui|RosterDayColumns">
+      <Setter Property="NameWidth" Value="88" />
+    </Style>
+
+    <!-- Kopfzeile: Wochentitel Titel 2, darunter der Stand 13 fg-2, mit Entwürfen accent 600; unter 1500 px Titel 3 und die Knöpfe nur mit Symbol -->
+    <Style Selector="TextBlock.status">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="TextBlock.status.draft">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow TextBlock.weektitle">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSubheading}" />
+      <Setter Property="LineHeight" Value="{DynamicResource LineHeightSubheading}" />
+    </Style>
+    <!-- Im Mindestfenster zählt jeder Pixel für den Wochentitel: schmaleres Standortfeld, kleinere Abstände -->
+    <Style Selector="ComboBox#RosterLocation">
+      <Setter Property="MinWidth" Value="176" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow ComboBox#RosterLocation">
+      <Setter Property="MinWidth" Value="150" />
+    </Style>
+    <Style Selector="StackPanel#WeekTitleBlock">
+      <Setter Property="Margin" Value="8,0,16,0" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow StackPanel#WeekTitleBlock">
+      <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow TextBlock.btnlabel, Panel#PlanRoot.narrow Panel#RosterHourHintHost">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ui|Icon.narrowicon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow ui|Icon.narrowicon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow Button#RequestsButton, Panel#PlanRoot.narrow Button#RosterExportButton">
+      <Setter Property="MinWidth" Value="34" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="Rectangle.divider">
+      <Setter Property="Fill" Value="{DynamicResource LineStrongBrush}" />
+    </Style>
+
+    <!-- Ohne Karte auf der Personenkarte (die Karte der Person ist schon die Fläche) -->
+    <Style Selector="Border.card.plain">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <!-- Im Wochenplan des Teams füllt die Tabelle die Breite, nie ein Rollbalken; auf der Personenkarte hat sie die feste Breite 912 und rollt waagrecht -->
+    <Style Selector="ScrollViewer.planscroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ScrollViewer.planscroll.cardscroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="StackPanel.cardtable">
+      <Setter Property="Width" Value="912" />
+      <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+
+    <!-- Hintergrund je Tag: heute surface-2, geschlossen off, 1 px line zwischen den Tagen, Stundenlinien line -->
+    <Style Selector="Border.dayback">
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+    </Style>
+    <Style Selector="Border.dayback.first">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.dayback.today">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.dayback.closed">
+      <Setter Property="Background" Value="{DynamicResource OffDutyBrush}" />
+    </Style>
+    <Style Selector="Rectangle.hourline">
+      <Setter Property="Fill" Value="{DynamicResource LineBrush}" />
+    </Style>
+
+    <!-- Kopf je Tag: Wochentag und Datum 14/600, heute als Pille accent/on-accent; darunter die Uhrzeiten 13 fg-2 -->
+    <Style Selector="TextBlock.headday">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.todaypill">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.todaypill TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.todayshort">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ItemsControl.slim TextBlock.todayshort">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ItemsControl.slim TextBlock.todaylong">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.mark">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.mark.start">
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBlock.mark.end">
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <!-- Jetzt: Linie 2 px fg hinter den Balken, im Kopf die Uhrzeit fg/surface 12/600, Radius 4 -->
+    <Style Selector="Rectangle.nowline">
+      <Setter Property="Fill" Value="{DynamicResource FgBrush}" />
+    </Style>
+    <Style Selector="Border.nowmark">
+      <Setter Property="Background" Value="{DynamicResource FgBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Width" Value="44" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Border.nowmark > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Rectangle.hourpick">
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Opacity" Value="0.14" />
+    </Style>
+
+    <!-- Zeile: mindestens 50 hoch, 1 px line dazwischen; gedimmt mit Deckkraft 0,35 in 100 ms (bei „Animationen aus“ ohne Übergang, Services/ReducedMotion) -->
+    <Style Selector="Border.rrow">
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.1" Easing="{StaticResource EaseHover}" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ContentPresenter:nth-child(1) > Border.rrow">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.rrow.dimmed">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="TextBlock.hours">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Zelle: Knopf über den ganzen Tag, Innenabstand 0/6; die offene Zelle trägt 2 px accent (eigene Fläche, damit die Achse nicht verrutscht) -->
+    <Style Selector="Button.rcell, ContentControl.rcell">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="50" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    </Style>
+    <Style Selector="Border.openmark">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="ui|Icon.add">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Button.rcell:pointerover ui|Icon.add, Button.rcell:focus-visible ui|Icon.add">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Border.cellwarn">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+    <Style Selector="Border.cellwarn ui|Icon, Border.rowwarn ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    </Style>
+
+    <!-- Dienst-Balken (Brief 5.8): 30 hoch, Radius 8, accent-soft mit Rahmen accent-line, Text fg 14 (für den Tag geplant 600), heute accent mit Text on-accent -->
+    <Style Selector="Border.shift">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentLineBrush}" />
+    </Style>
+    <!-- Nur der Inhalt des Balkens: Sein Tooltip ist ein Kind des Balkens und behält die eigene Textfarbe -->
+    <Style Selector="Border.shift > StackPanel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    </Style>
+    <Style Selector="Panel.cellbody.today Border.shift">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Panel.cellbody.today Border.shift > StackPanel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}" />
+    </Style>
+    <Style Selector="TextBlock.planned">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Panel#PlanRoot.narrow TextBlock.shifttime">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+    <!-- Dienst an einem anderen Standort (Brief 5.8): 38 hoch, Fläche surface (deckt die Stundenlinien ab), fg-2, Rahmen line-strong, zwei Zeilen -->
+    <Style Selector="Border.shift.elsewhere, Panel.cellbody.today Border.shift.elsewhere">
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+    </Style>
+    <Style Selector="Border.shift.elsewhere > StackPanel TextBlock, Panel.cellbody.today Border.shift.elsewhere > StackPanel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Border.shift.elsewhere ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <!-- Entwurf: rundum gestrichelt, 1 px accent mit 2 px Abstand -->
+    <Style Selector="Rectangle.draft">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="StrokeThickness" Value="1" />
+      <Setter Property="StrokeDashArray" Value="4,3" />
+      <Setter Property="RadiusX" Value="10" />
+      <Setter Property="RadiusY" Value="10" />
+      <Setter Property="Margin" Value="-3" />
+    </Style>
+    <Style Selector="Panel.cellbody > Rectangle.draft">
+      <Setter Property="Margin" Value="0,6" />
+    </Style>
+
+    <!-- Abwesenheit (Brief 5.8): 30 hoch, Radius 8, füllt den Tag; Urlaub und übrige schraffiert mit Rahmen line-strong und dem Text auf einer Pille, Krank danger-soft/danger 600, „Frei“ Text fg-2 13 -->
+    <Style Selector="Border.absence">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Margin" Value="6,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.absence TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    </Style>
+    <Style Selector="Border.absence.hatched">
+      <Setter Property="Background" Value="{DynamicResource AbsenceHatchBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.absence.hatched Border.abspill">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="Border.absence.sick">
+      <Setter Property="Background" Value="{DynamicResource CritSoftBrush}" />
+    </Style>
+    <Style Selector="Border.absence.sick TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CritBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.absence.dayoff TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+
+    <!-- Besetzung (Brief 5.32): Personen 14/600, darunter der Hinweis 13 fg-2, eine Lücke warn 600 mit Warndreieck; ein geschlossener Tag „geschlossen“ -->
+    <Style Selector="TextBlock.people">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.staffnote TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Grid.staffnote.gap TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.staffnote ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="TextBlock.reading">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel x:Name="PlanRoot" Classes.card="{Binding IsCard}">
+  <StackPanel Spacing="12">
+    <ui:InfoBar Severity="Error" Title="{loc:T roster.plan.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T roster.plan.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+
+    <!--
+      Kopfzeile (Brief 6 Punkt 8): zwei Spalten in einer Zeile. Links Standort, Wochenwahl und der Wochentitel mit dem Stand darunter (nimmt den Rest und kürzt im Mindestfenster mit „…“, ganz im Tooltip), rechts bündig mit Entwürfen
+      „Verwerfen“ und „Veröffentlichen“ links in der Gruppe, dann „Anträge“, „Exportieren“ und die Hilfe: beim Blättern bleiben „Anträge“ und „Exportieren“ an derselben Stelle.
+    -->
+    <Grid x:Name="RosterHeader" ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="8">
+        <ComboBox x:Name="RosterLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" VerticalAlignment="Center"
+                  AutomationProperties.Name="{loc:T roster.plan.rosterLocation.automationName}" />
+        <Button x:Name="PreviousWeekButton" Grid.Column="1" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{loc:T roster.plan.previousWeekButton.automationName}" ToolTip.Tip="{loc:T roster.plan.previousWeekButton.toolTip}" />
+        <Button x:Name="ThisWeekButton" Grid.Column="2" Content="{loc:T roster.plan.thisWeekButton.content}" Command="{Binding ThisWeekCommand}" VerticalAlignment="Center" />
+        <Button x:Name="NextWeekButton" Grid.Column="3" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{loc:T roster.plan.nextWeekButton.automationName}" ToolTip.Tip="{loc:T roster.plan.nextWeekButton.toolTip}" />
+        <StackPanel x:Name="WeekTitleBlock" Grid.Column="4" VerticalAlignment="Center">
+          <TextBlock x:Name="WeekTitleText" Text="{Binding WeekTitle}" Classes="h2 num weektitle" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding WeekTitle}" />
+          <TextBlock x:Name="RosterStatus" Text="{Binding StatusLine}" Classes="num status" Classes.draft="{Binding HasDraftStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusTip}" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <StackPanel x:Name="PublishGroup" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanPublish}">
+          <Button x:Name="DiscardDraftsButton" Classes="ghost" Content="{loc:T roster.plan.discardDraftsButton.content}" Command="{Binding DiscardDraftsCommand}" />
+          <Button x:Name="PublishButton" Classes="primary" Content="{loc:T roster.plan.publishButton.content}" Command="{Binding PublishCommand}" />
+          <Rectangle Classes="divider" Width="1" Height="24" VerticalAlignment="Center" />
+        </StackPanel>
+        <!-- Anträge (ADR 0098): öffnet die Seitenleiste „Anträge“ über dem Wochenplan; die Zahl steht nur bei offenen Anträgen -->
+        <Button x:Name="RequestsButton" Command="{Binding ToggleRequestsCommand}" IsVisible="{Binding HasRequests}"
+                AutomationProperties.Name="{Binding RequestsButtonName}" ToolTip.Tip="{Binding RequestsTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:Icon Classes="narrowicon" Data="{x:Static ui:Icons.CalendarPlus}" Width="16" Height="16" VerticalAlignment="Center" />
+            <TextBlock Classes="btnlabel" Text="{loc:T roster.plan.textBlock2.text}" VerticalAlignment="Center" />
+            <Border x:Name="RequestsCount" Classes="pill warn" IsVisible="{Binding HasOpenRequests}">
+              <TextBlock Text="{Binding OpenRequests}" Classes="num" />
+            </Border>
+          </StackPanel>
+        </Button>
+        <!-- „Exportieren“ (Brief 5.27a, ADR 0123): öffnet den Dialog mit Vorschau; fehlt, wenn die Person keine Art darf -->
+        <Button x:Name="RosterExportButton" IsVisible="{Binding CanExport}" Command="{Binding OpenExportCommand}"
+                AutomationProperties.Name="{loc:T roster.plan.exportButton.text}" ToolTip.Tip="{loc:T roster.plan.exportButton.toolTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" VerticalAlignment="Center" />
+            <TextBlock Classes="btnlabel" Text="{loc:T roster.plan.exportButton.text}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <ui:HelpButton Topic="seite-roster" VerticalAlignment="Center" IsVisible="{Binding !IsCard}" />
+      </StackPanel>
+    </Grid>
+
+    <ui:InfoBar x:Name="PublishInfo" Severity="{Binding PublishSeverity}" Message="{Binding PublishMessage}" IsVisible="{Binding HasPublishMessage}"
+                CloseCommand="{Binding ClosePublishMessageCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T roster.plan.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+
+    <TextBlock Text="{loc:T roster.plan.textBlock4.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock x:Name="RosterEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
+
+    <Border x:Name="RosterCard" Classes="card" Classes.plain="{Binding IsCard}" IsVisible="{Binding IsLoaded}">
+    <ScrollViewer Classes="planscroll" Classes.cardscroll="{Binding IsCard}">
+    <StackPanel Classes.cardtable="{Binding IsCard}">
+      <!-- Kopf und Zeilen auf dem gemeinsamen Hintergrund je Tag -->
+      <Panel>
+        <ItemsControl Classes="backs" ItemsSource="{Binding Heads}" ItemTemplate="{StaticResource DayBackdrop}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ItemsControl.backs > ContentPresenter" x:DataType="vm:RosterHeadViewModel">
+              <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Day}" />
+            </Style>
+          </ItemsControl.Styles>
+        </ItemsControl>
+
+        <!-- Für Screenreader eine Tabelle: die Tage sind Spaltenköpfe, die Personen Zeilenköpfe -->
+        <StackPanel x:Name="RosterTable" AutomationProperties.Name="{loc:T roster.plan.rosterTable.automationName}" AutomationProperties.ControlTypeOverride="Table" AutomationProperties.AccessibilityView="Content">
+          <Border x:Name="RosterHead" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,0,0,1">
+            <Panel>
+              <ItemsControl Classes="heads" x:Name="HeadDays" ItemsSource="{Binding Heads}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.Styles>
+                  <Style Selector="ItemsControl.heads > ContentPresenter" x:DataType="vm:RosterHeadViewModel">
+                    <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Day}" />
+                  </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RosterHeadViewModel">
+                    <StackPanel Margin="6,4" AutomationProperties.Name="{Binding Label}" AutomationProperties.ControlTypeOverride="HeaderItem" AutomationProperties.AccessibilityView="Content">
+                      <Panel Height="24">
+                        <TextBlock Text="{Binding Text}" Classes="headday num" IsVisible="{Binding !IsToday}" AutomationProperties.AccessibilityView="Raw" />
+                        <Border Classes="todaypill" IsVisible="{Binding IsToday}">
+                          <Panel>
+                            <TextBlock Classes="todaylong num" Text="{Binding Label}" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Classes="todayshort" Text="{loc:T roster.head.todayShort}" AutomationProperties.AccessibilityView="Raw" />
+                          </Panel>
+                        </Border>
+                      </Panel>
+                      <ItemsControl ItemsSource="{Binding Marks}" Height="18" IsVisible="{Binding HasAxis}" AutomationProperties.AccessibilityView="Raw">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <Panel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:RosterAxisMark">
+                            <TextBlock Text="{Binding Text}" Classes="mark num" Classes.start="{Binding IsStart}" Classes.end="{Binding IsEnd}">
+                              <TextBlock.IsVisible>
+                                <MultiBinding Converter="{x:Static views:RosterPlanView.MarkIsClear}">
+                                  <Binding Path="$parent[ItemsControl].Bounds.Width" />
+                                  <Binding Path="Offset" />
+                                  <Binding Path="$parent[ItemsControl].((vm:RosterHeadViewModel)DataContext).Day" />
+                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext).NowDay" />
+                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext).NowOffset" />
+                                </MultiBinding>
+                              </TextBlock.IsVisible>
+                              <TextBlock.Margin>
+                                <MultiBinding Converter="{x:Static views:RosterPlanView.AxisPlace}" ConverterParameter="40">
+                                  <Binding Path="$parent[ItemsControl].Bounds.Width" />
+                                  <Binding Path="Offset" />
+                                </MultiBinding>
+                              </TextBlock.Margin>
+                            </TextBlock>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <!-- Uhrzeit der Jetzt-Linie im Kopf -->
+              <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" IsVisible="{Binding HasNow}" IsHitTestVisible="False">
+                <Border ui:RosterDayColumns.Day="{Binding NowDay}" Padding="6,0,6,4">
+                  <Panel>
+                    <Border x:Name="NowMark" Classes="nowmark">
+                      <Border.Margin>
+                        <MultiBinding Converter="{x:Static views:RosterPlanView.AxisPlace}" ConverterParameter="44">
+                          <Binding Path="$parent[Panel].Bounds.Width" />
+                          <Binding Path="NowOffset" />
+                        </MultiBinding>
+                      </Border.Margin>
+                      <TextBlock Text="{Binding NowText}" Classes="num" />
+                    </Border>
+                  </Panel>
+                </Border>
+              </ui:RosterDayColumns>
+            </Panel>
+          </Border>
+
+          <Panel>
+            <ItemsControl Classes="lines" ItemsSource="{Binding Heads}" ItemTemplate="{StaticResource DayHourLines}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.Styles>
+                <Style Selector="ItemsControl.lines > ContentPresenter" x:DataType="vm:RosterHeadViewModel">
+                  <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Day}" />
+                </Style>
+              </ItemsControl.Styles>
+            </ItemsControl>
+            <!-- Jetzt-Linie: hinter den Balken, nicht durch die Besetzung -->
+            <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" IsVisible="{Binding HasNow}" IsHitTestVisible="False">
+              <Border ui:RosterDayColumns.Day="{Binding NowDay}" Padding="6,0">
+                <Panel>
+                  <Rectangle x:Name="NowLine" Classes="nowline" Width="2" HorizontalAlignment="Left">
+                    <Rectangle.Margin>
+                      <MultiBinding Converter="{x:Static views:RosterPlanView.AxisPlace}" ConverterParameter="2">
+                        <Binding Path="$parent[Panel].Bounds.Width" />
+                        <Binding Path="NowOffset" />
+                      </MultiBinding>
+                    </Rectangle.Margin>
+                  </Rectangle>
+                </Panel>
+              </Border>
+            </ui:RosterDayColumns>
+
+            <!-- Gewählte Stunde der Besetzung im ganzen Tag (accent, Deckkraft 0,14): hinter den Balken -->
+            <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" IsVisible="{Binding HasHourSelection}" IsHitTestVisible="False">
+              <Border ui:RosterDayColumns.Day="{Binding SelectedDay}" Padding="6,0">
+                <Panel>
+                  <Rectangle Classes="hourpick">
+                    <Rectangle.Margin>
+                      <MultiBinding Converter="{x:Static views:RosterPlanView.AxisSpan}">
+                        <Binding Path="$parent[Panel].Bounds.Width" />
+                        <Binding Path="SelectedHourStart" />
+                        <Binding Path="SelectedHourEnd" />
+                      </MultiBinding>
+                    </Rectangle.Margin>
+                  </Rectangle>
+                </Panel>
+              </Border>
+            </ui:RosterDayColumns>
+            <ItemsControl x:Name="RosterRows" ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RosterRowViewModel">
+                  <Border Classes="rrow" Classes.dimmed="{Binding IsDimmed}" AutomationProperties.Name="{Binding Name}" AutomationProperties.ControlTypeOverride="DataItem" AutomationProperties.AccessibilityView="Content">
+                    <Panel>
+                      <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,12,0" VerticalAlignment="Center">
+                          <Border Classes="avatar" Background="{Binding Color}" IsVisible="{Binding ShowsName}" AutomationProperties.AccessibilityView="Raw">
+                            <TextBlock Text="{Binding Initials}" />
+                          </Border>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsName}" VerticalAlignment="Center"
+                                      AutomationProperties.Name="{Binding Name}" AutomationProperties.ControlTypeOverride="HeaderItem" AutomationProperties.AccessibilityView="Content">
+                            <Button Classes="link" Content="{Binding Name}" Command="{Binding OpenPersonCommand}" IsVisible="{Binding CanOpenPerson}"
+                                    AutomationProperties.Name="{Binding OpenPersonName}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" IsVisible="{Binding IsPlainName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Border x:Name="RosterNoteSymbol" Background="Transparent" VerticalAlignment="Center" IsVisible="{Binding HasNote}"
+                                    ToolTip.Tip="{Binding NoteText}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding NoteText, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=roster.plan.noteName}"
+                                    AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                              <ui:Icon Data="{x:Static ui:Icons.Note}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
+                            </Border>
+                            <Border x:Name="RosterRowWarning" Classes="rowwarn" Background="Transparent" VerticalAlignment="Center" IsVisible="{Binding HasWarnings}"
+                                    ToolTip.Tip="{Binding WarningsText}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding WarningsText}"
+                                    AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                              <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock x:Name="RosterHours" Grid.Column="2" Text="{Binding HoursText}" Classes="num hours" ToolTip.Tip="{Binding HoursTip}" ui:ToolTipBehavior.Reachable="True" />
+                        </Grid>
+                      </ui:RosterDayColumns>
+                      <ItemsControl Classes="cells" ItemsSource="{Binding Cells}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                          <Style Selector="ItemsControl.cells > ContentPresenter" x:DataType="vm:RosterCellViewModel">
+                            <Setter Property="ui:RosterDayColumns.Day" Value="{Binding DayIndex}" />
+                          </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:RosterCellViewModel">
+                            <Panel>
+                              <Button Classes="rcell" Classes.open="{Binding IsOpen}" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}"
+                                      AutomationProperties.Name="{Binding AutomationName}" Content="{Binding}" ContentTemplate="{StaticResource RosterCellContent}" />
+                              <!-- Ohne Recht zu planen ist die Zelle Text, kein abgeschalteter Knopf (Deckkraft 0,5): der Plan muss gut lesbar bleiben. -->
+                              <ContentControl Classes="rcell" IsVisible="{Binding !CanOpen}" AutomationProperties.Name="{Binding AutomationName}"
+                                              AutomationProperties.ControlTypeOverride="Text" Content="{Binding}" ContentTemplate="{StaticResource RosterCellContent}" />
+                              <Border Classes="openmark" IsVisible="{Binding IsOpen}" IsHitTestVisible="False" />
+                            </Panel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ItemsControl Classes="absences" ItemsSource="{Binding Bars}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                          <Style Selector="ItemsControl.absences > ContentPresenter" x:DataType="vm:RosterBarViewModel">
+                            <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Column}" />
+                            <Setter Property="ui:RosterDayColumns.DaySpan" Value="{Binding Span}" />
+                          </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:RosterBarViewModel">
+                            <Border Classes="absence" Classes.hatched="{Binding IsHatched}" Classes.sick="{Binding IsSick}" Classes.dayoff="{Binding IsDayOff}">
+                              <Border Classes="abspill" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Text}" />
+                              </Border>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Panel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+          </Panel>
+        </StackPanel>
+      </Panel>
+
+      <!-- Besetzung (Brief 5.32): letzte Zeile der Karte, je Tag ein Stufenprofil auf derselben Achse; nur im Wochenplan des Teams -->
+      <Panel x:Name="RosterStaffing" IsVisible="{Binding ShowsStaffing}">
+        <ItemsControl Classes="backs" ItemsSource="{Binding Heads}" ItemTemplate="{StaticResource DayBackdrop}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ItemsControl.backs > ContentPresenter" x:DataType="vm:RosterHeadViewModel">
+              <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Day}" />
+            </Style>
+          </ItemsControl.Styles>
+        </ItemsControl>
+        <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,1,0,0">
+          <Panel>
+            <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}">
+              <StackPanel Margin="0,12,12,8" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{loc:T roster.plan.textBlock5.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Topic="seite-roster" Section="besetzung" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="RosterHourReading" Text="{Binding HourReading}" Classes="reading num" TextWrapping="Wrap" IsVisible="{Binding HasHourSelection}" />
+                <!-- Ohne gewählte Stunde der Weg dorthin; erst ab 1500 px, darunter ist die Spalte zu schmal -->
+                <Panel x:Name="RosterHourHintHost">
+                  <TextBlock x:Name="RosterHourHint" Text="{loc:T roster.staffing.hourHint}" Classes="small muted" TextWrapping="Wrap" IsVisible="{Binding !HasHourSelection}" />
+                </Panel>
+              </StackPanel>
+            </ui:RosterDayColumns>
+            <ItemsControl Classes="staffdays" x:Name="RosterStaffingDays" ItemsSource="{Binding StaffingDays}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <ui:RosterDayColumns ClosedDays="{Binding ClosedDays}" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.Styles>
+                <Style Selector="ItemsControl.staffdays > ContentPresenter" x:DataType="vm:RosterStaffingDay">
+                  <Setter Property="ui:RosterDayColumns.Day" Value="{Binding Index}" />
+                </Style>
+              </ItemsControl.Styles>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RosterStaffingDay">
+                  <!-- Die Besetzung bleibt in ihrem Tag: nichts ragt in die Nachbarspalte -->
+                  <Panel Margin="6,0" ClipToBounds="True">
+                    <StackPanel IsVisible="{Binding HasProfile}">
+                      <Panel Margin="0,8,0,0">
+                        <ItemsControl ItemsSource="{Binding Lines}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <Panel />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RosterAxisMark">
+                              <Rectangle Classes="hourline" Width="1" HorizontalAlignment="Left">
+                                <Rectangle.Margin>
+                                  <MultiBinding Converter="{x:Static views:RosterPlanView.AxisPlace}" ConverterParameter="1">
+                                    <Binding Path="$parent[ItemsControl].Bounds.Width" />
+                                    <Binding Path="Offset" />
+                                  </MultiBinding>
+                                </Rectangle.Margin>
+                              </Rectangle>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:StaffingProfile Steps="{Binding Day.Profile.Steps}" DayIndex="{Binding Index}"
+                                            Axis="{Binding Plan.Timeline.Axis}" SelectedDay="{Binding Plan.SelectedDay}" SelectedHour="{Binding Plan.SelectedHour}"
+                                            ReadingText="{Binding Plan.HourReading}" HourCommand="{Binding Plan.PickHourCommand}"
+                                            AutomationProperties.Name="{Binding Day.AutomationName}" />
+                      </Panel>
+                      <StackPanel Margin="0,6,0,4" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding Day.Profile.PeopleText}" Classes="people num" />
+                        <Grid Classes="staffnote" Classes.gap="{Binding Day.Profile.HasGap}" ColumnDefinitions="Auto,*" HorizontalAlignment="Center" IsVisible="{Binding Day.Profile.HasNote}">
+                          <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{Binding Day.Profile.HasGap}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Day.Profile.NoteText}" Classes="num" TextWrapping="Wrap" TextAlignment="Center" />
+                        </Grid>
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:T roster.staffing.closed}" Classes="small muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsClosed}" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
+      </Panel>
+      <TextBlock x:Name="RosterStaffingHint" Text="{loc:T roster.staffing.neverOpenHint}" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding ShowsStaffingHint}" />
+    </StackPanel>
+    </ScrollViewer>
+    </Border>
+  </StackPanel>
+
+  <ContentControl x:Name="DayHost" Content="{Binding Day}" IsVisible="{Binding HasDay}" HorizontalAlignment="Left" VerticalAlignment="Top" ZIndex="1" />
+  </Panel>
+</UserControl>

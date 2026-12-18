@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.TimesheetView"
+             x:DataType="vm:TimesheetViewModel">
+  <!--
+    Zeiten einer Woche (R05 Slice 99, Ä191, Ä250), nach web/src/time/TimesheetPage.tsx: Standort, Wochenwahl, Legende, eine Zeile je Person mit sieben Zellen „Soll / Ist“ und
+    Hinweisen; der geöffnete Tag steht als Seitenleiste in TeamView. Eine Zelle ist ein Knopf; mit nur Leserecht öffnet sie den Tag zum Ansehen. Farben nur über Ressourcen.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Button.tcell">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="Foreground" Value="{DynamicResource Fg3Brush}" />
+    </Style>
+    <Style Selector="Button.tcell.recorded">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.tcell.open">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="12">
+    <ui:InfoBar Severity="Error" Title="{loc:T timesheet.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T timesheet.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+
+    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+      <ComboBox x:Name="TimesLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" MinWidth="200" VerticalAlignment="Center"
+                AutomationProperties.Name="{loc:T timesheet.view.timesLocation.automationName}" />
+      <Button x:Name="TimesPreviousWeekButton" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T timesheet.view.timesPreviousWeekButton.automationName}" ToolTip.Tip="{loc:T timesheet.view.timesPreviousWeekButton.toolTip}" />
+      <Button x:Name="TimesThisWeekButton" Content="{loc:T timesheet.view.timesThisWeekButton.content}" Command="{Binding ThisWeekCommand}" />
+      <Button x:Name="TimesNextWeekButton" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T timesheet.view.timesNextWeekButton.automationName}" ToolTip.Tip="{loc:T timesheet.view.timesNextWeekButton.toolTip}" />
+      <TextBlock x:Name="TimesWeekTitleText" Text="{Binding WeekTitle}" Classes="h3" VerticalAlignment="Center" />
+      <ui:HelpButton Topic="seite-time" VerticalAlignment="Center" IsVisible="{Binding !IsCard}" />
+      <!--
+        Menü „Ausgabe“ (T-122, Muster des Wochenplans T-101): Stundenliste (Monat der Woche, nur auf der Personenkarte, mit dem Recht, die Zeiten zu lesen) und Listen (Inhaberin und Geschäftsführung); jede Gruppe nur mit ihrem Recht, ohne beide fehlt der Knopf.
+        Die Befehle sind die bestehenden: Drucken und Speichern der Stundenliste (Document), Export der Listen (Export; Reihenfolge der Optionen: Stundenliste Excel, Stundenliste CSV, Abwesenheiten Excel, Abwesenheiten CSV).
+      -->
+      <Button x:Name="TimesOutputButton" IsVisible="{Binding HasOutput}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T timesheet.view.timesOutputButton.automationName}"
+              ToolTip.Tip="{loc:T timesheet.view.timesOutputButton.toolTip}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
+          <TextBlock Text="{loc:T timesheet.view.textBlock.text}" VerticalAlignment="Center" />
+          <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" />
+        </StackPanel>
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Classes="menugroup" Header="{loc:T timesheet.view.menuItem.header}" IsEnabled="False" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="{loc:T timesheet.view.menuItem.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesPrintItem" Header="{loc:T timesheet.view.timesPrintItem.header}" Command="{Binding Document.PrintCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T timesheet.view.timesPrintItem.automationName}">
+              <MenuItem.Icon>
+                <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesSavePdfItem" Header="{loc:T timesheet.view.timesSavePdfItem.header}" Command="{Binding Document.SaveCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T timesheet.view.timesSavePdfItem.automationName}">
+              <MenuItem.Icon>
+                <ui:Icon Data="{x:Static ui:Icons.SavePdf}" Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <Separator IsVisible="{Binding ShowsOutputSeparator}" />
+            <MenuItem Classes="menugroup" Header="{loc:T timesheet.view.menuItem2.header}" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.menuItem2.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesHoursExcelItem" Header="{loc:T timesheet.view.timesHoursExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesHoursExcelItem.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesHoursCsvItem" Header="{loc:T timesheet.view.timesHoursCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesHoursCsvItem.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesAbsencesExcelItem" Header="{loc:T timesheet.view.timesAbsencesExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesAbsencesExcelItem.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="TimesAbsencesCsvItem" Header="{loc:T timesheet.view.timesAbsencesCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesAbsencesCsvItem.automationName}">
+              <MenuItem.Icon>
+                <Border Width="16" Height="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+    </WrapPanel>
+
+    <TextBlock x:Name="TimesLegend" Text="{Binding Legend}" Classes="muted" TextWrapping="Wrap" />
+
+    <TextBlock Text="{loc:T timesheet.view.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock x:Name="TimesEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
+
+    <ScrollViewer x:Name="TimesTableScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsLoaded}">
+      <StackPanel x:Name="TimesTable" Spacing="4" AutomationProperties.Name="{loc:T timesheet.view.timesTable.automationName}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Width="176" IsVisible="{Binding ShowsNames}" />
+          <ItemsControl Grid.Column="1" MinWidth="728" ItemsSource="{Binding DayHeads}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Rows="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="group" HorizontalAlignment="Center" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Column="2" Text="{loc:T timesheet.view.textBlock3.text}" Classes="group" MinWidth="104" TextAlignment="Right" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TimesheetRowViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8" Width="176" VerticalAlignment="Top" IsVisible="{Binding ShowsName}">
+                  <Ellipse Width="8" Height="8" Fill="{Binding Color}" VerticalAlignment="Center" />
+                  <Button Classes="link" Content="{Binding Name}" Command="{Binding OpenPersonCommand}" IsVisible="{Binding CanOpenPerson}"
+                          AutomationProperties.Name="{Binding OpenPersonName}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" IsVisible="{Binding IsPlainName}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+                <ItemsControl Grid.Column="1" MinWidth="728" ItemsSource="{Binding Cells}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimesheetCellViewModel">
+                      <Button Classes="tcell" Classes.recorded="{Binding HasRecords}" Classes.open="{Binding IsOpen}"
+                              Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding AutomationName}">
+                        <StackPanel Spacing="2">
+                          <TextBlock Text="{Binding HoursText}" Classes="num small" IsVisible="{Binding HasHours}" />
+                          <TextBlock Text="–" Classes="small" IsVisible="{Binding HasNoHours}" />
+                          <TextBlock Text="{Binding WarningHint}" Classes="small" Foreground="{DynamicResource WarnBrush}" FontWeight="Medium" IsVisible="{Binding HasWarnings}"
+                                     ToolTip.Tip="{Binding WarningTip}" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Grid.Column="2" Width="104" Margin="8,4,0,0" VerticalAlignment="Top">
+                  <TextBlock Text="{Binding HoursText}" Classes="num" TextAlignment="Right" />
+                  <ItemsControl ItemsSource="{Binding Warnings}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" Classes="small" Foreground="{DynamicResource WarnBrush}" FontWeight="Medium" TextWrapping="Wrap" MaxWidth="104" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </StackPanel>
+</UserControl>

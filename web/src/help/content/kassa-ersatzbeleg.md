@@ -1,0 +1,88 @@
+---
+art: ablauf
+bereich: Kassa
+oberflaeche: windows-app
+rollen: rezeption, leitung, inhaber, manager
+seite: kassa
+stichwoerter: Ersatzbeleg, ohne Verbindung, offline, Netzausfall, Ausfall, Internet weg, Server nicht erreichbar, Nacherfassung, nacherfassen, Zweitschrift, Notbetrieb, outage, substitute receipt
+---
+# Ohne Verbindung kassieren: Ersatzbeleg
+
+Auch ohne Verbindung der App geht das Kassieren weiter. Der Gast bekommt dann einen Ersatzbeleg.
+
+Sobald die Verbindung wieder da ist, erstellt die Kassa daraus von selbst den signierten Beleg. Die Signatur ist der vorgeschriebene Prüfcode auf jedem Beleg.
+
+Das gilt für den Betrieb mit Server oder Haupt-PC (der PC im Spa mit den Daten). Im Einzelplatz liegt die Kassa auf demselben PC. Dort gibt es keinen Ersatzbeleg.
+
+## Kassieren {#kassieren}
+
+1. In der Kassa den Termin oder den Eintritt unter „Heute abzurechnen“ wählen.
+   Anderer Weg: Im Kalender am Termin **Kassieren** wählen.
+   Artikel kommen wie gewohnt dazu.
+2. Unter „Bezahlen“ steht der Hinweis „Ersatzbeleg“.
+3. Den Betrag bei **Bar gegeben** oder **Karte** eintragen. Mit Karte am eigenständigen Kartengerät kassieren.
+4. Auf **Bezahlen und Beleg erstellen** klicken.
+
+![Kassa ohne Verbindung mit dem Hinweis „Ersatzbeleg“](images/app/kassa-ersatzbeleg-bezahlen.png)
+
+Die Kassa zeigt den Ersatzbeleg mit eigener Nummer, zum Beispiel „Ersatzbeleg E-WIEN-1-20261019-114000-26“. Der Ersatzbeleg trägt den Vermerk „Ersatzbeleg, der signierte Beleg folgt“. Mit **Drucken** kommt er aus dem Bondrucker. Ein hinterlegtes [Logo](hilfe:stammdaten-logo-hinterlegen) steht nur darauf, wenn die Kassa den Server erreicht. Ohne Verbindung druckt er ohne Logo.
+
+![Ersatzbeleg nach dem Bezahlen ohne Verbindung](images/app/kassa-ersatzbeleg.png)
+
+- Nach der Rückfrage „Einchecken und kassieren?“ checkt AISPA Studio einen noch nicht eingecheckten Termin ein. AISPA Studio merkt das Einchecken vor. Beim Hinweis „Ersatzbeleg“ steht dann „Einchecken vorgemerkt“.
+- Nach dem Ersatzbeleg steht der bezahlte Termin oder Eintritt sofort unter „Erledigt“.
+- Trinkgeld wie sonst bei **Trinkgeld** eintragen.
+- Ein Eintritt (Sauna, Ruheraum) kommt mit Personenzahl auf den Ersatzbeleg. Der Preis kommt aus der zuletzt geladenen Liste „Heute abzurechnen“.
+- Kennt die Kassa den Preis nicht, steht „Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt.“ Das passiert zum Beispiel bei einem erst ohne Verbindung gebuchten Eintritt. Dann den Betrag notieren und mit Verbindung kassieren.
+- Der Ersatzbeleg nennt Beträge inklusive Umsatzsteuer. Steuersatz, Belegnummer und Signatur stehen erst auf dem signierten Beleg.
+
+## Was ohne Verbindung nicht geht {#geht-nicht}
+
+- Gutscheine verkaufen oder einlösen, Pakete, Rabatte und Anzahlungen.
+- Das angebundene Kartenterminal und die Sofortüberweisung.
+- Rechnung parken, Beleg stornieren, Rechnung mit Empfänger, Tagesabschluss.
+- Der Barzahlungsrabatt und der Rabatt aus der Kundenkartei gelten ohne Verbindung nicht. Auch die Nacherfassung zieht sie nicht ab.
+
+## Offene Ersatzbelege ansehen und noch einmal drucken {#liste}
+
+Unter **Belege** steht über den Belegen des Tages die Liste „Ersatzbelege, noch nicht nacherfasst“. Die Liste zeigt Nummer, Zeit, Betrag und Stand.
+
+1. In der Kassa **Belege** wählen.
+2. Einen Ersatzbeleg in der Liste anklicken. Er erscheint dann rechts.
+3. Auf **Drucken** klicken, um ihn noch einmal zu drucken.
+
+![Liste der offenen Ersatzbelege unter „Belege“](images/app/kassa-ersatzbelege.png)
+
+- Der Stand ist „wartet auf Nacherfassung“ oder „nicht übernommen: …“ mit dem Grund der Kassa.
+- Die Liste zeigt die Ersatzbelege dieses Geräts. Ist sie leer, ist alles nacherfasst.
+- Ein nacherfasster Ersatzbeleg verschwindet aus der Liste. Der signierte Beleg steht dann bei den Belegen seines Tages.
+
+## Nacherfassung {#nacherfassung}
+
+Die App prüft die Verbindung von selbst. Ist die Verbindung wieder da, sendet die App jeden Ersatzbeleg einzeln an die Kassa. Dort entsteht ein gewöhnlicher signierter Beleg mit dem Vermerk „Nacherfassung zu Ersatzbeleg … vom …“. Er steht unter **Belege**.
+
+- Der Ersatzbeleg bleibt verschlüsselt auf diesem Gerät, bis er nacherfasst ist. Er bleibt auch nach Abmelden und Neustart erhalten.
+- Die Kassa bucht denselben Ersatzbeleg nie zweimal.
+- Der Gast kann den signierten Beleg später bekommen: unter **Belege** öffnen und drucken oder per Mail senden.
+
+## Wenn die Kassa einen Ersatzbeleg nicht übernimmt {#abgelehnt}
+
+Stimmt etwas nicht überein, bucht die Kassa nichts. Die App zeigt dann oben „Beim Abgleich nicht übernommen“ mit dem Ersatzbeleg und dem Grund. Das Geld ist schon kassiert. Deshalb gibt es für den Eintrag kein Abhaken.
+
+1. Den Grund lesen, zum Beispiel „Dieser Termin steht schon auf einer Rechnung.“ oder „Der Ersatzbeleg … nennt 89,00 €, an der Kassa ergeben die Positionen 79,00 €“.
+2. Die Ursache an der Kassa klären, zum Beispiel eine doppelt angelegte Rechnung verwerfen.
+3. Auf **Erneut senden** klicken, oben im Hinweis oder in der Liste unter **Belege**.
+
+- Häufiger Grund: Jemand hat den Termin an einem anderen Gerät schon kassiert.
+- Häufiger Grund: Jemand hat den Preis inzwischen geändert.
+- Häufiger Grund: Auf dem Termin liegt eine Anzahlung.
+- Ist der Grund nicht zu beheben, den Umsatz an der Kassa von Hand nacherfassen. Den Ersatzbeleg dann aufbewahren. Dazu die Steuerberatung fragen.
+
+## Länger ohne Verbindung {#laenger}
+
+- Fällt die Registrierkasse mehr als 48 Stunden aus, ist in Österreich eine Meldung Pflicht. Die Meldung geht ohne unnötigen Aufschub über FinanzOnline, im Allgemeinen längstens binnen einer Woche. Auch das Ende des Ausfalls melden.
+- Die App weist auf die Meldung hin. Ist der älteste Ersatzbeleg über 48 Stunden nicht nacherfasst, zeigt der Hinweis „Keine Verbindung“ zusätzlich „Der älteste Ersatzbeleg ist vom … und seit mehr als 48 Stunden nicht nacherfasst“.
+- Mit Verbindung steht derselbe Satz unter „Beim Abgleich nicht übernommen“. Das gilt, solange ein abgelehnter Ersatzbeleg so lange wartet.
+- Nach der Nacherfassung zeigt die Kassa eine Woche lang „Die Kassa war länger als 48 Stunden nicht erreichbar“. Dabei stehen Beginn und Ende des Ausfalls. Diese beiden Zeitpunkte sind für die Meldung nötig.
+- Die gedruckten Ersatzbelege aufbewahren, bis die Nacherfassung abgeschlossen ist.
+- Siehe auch [Arbeiten ohne Verbindung](hilfe:kalender-offline) und [Bezahlen](hilfe:kassa-bezahlen).

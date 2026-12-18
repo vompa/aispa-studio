@@ -1,0 +1,310 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             xmlns:col="clr-namespace:System.Collections;assembly=System.Runtime"
+             x:Class="AispaStudio.Desktop.Views.RosterExportDialogView"
+             x:DataType="vm:RosterExportDialogViewModel">
+  <!--
+    Export-Dialog mit Vorschau (Brief 5.27a, ADR 0123): 1180 × 860, höchstens Fenster abzüglich 24 je Seite; Kopf mit Titel, Standort und Woche und dem Kreuz, links 380 die Art und
+    ihre Einstellungen (rollt für sich), rechts die Vorschau auf surface-3, unten die Aktionen und der Dateiname des Servers. Kein „Abbrechen“: Esc und das Kreuz schließen, ein Klick daneben nicht.
+  -->
+  <UserControl.Styles>
+    <!-- Art wie im Mockup: kein Kreis, die Karte ist das Ziel; Rolle Optionsfeld, Pfeiltasten und sichtbarer Fokus bleiben -->
+    <Style Selector="RadioButton.exportkind">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Background="Transparent"
+                            HorizontalContentAlignment="Stretch" />
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="10" Margin="-2" AdornerLayer.IsClipEnabled="False" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.exportkind:pointerover Border.exportkind">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.exportkind ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Border.exportkind.selected ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.exportkind">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.exportkind.selected, RadioButton.exportkind:pointerover Border.exportkind.selected">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+    <!-- Niedriges Fenster: die Arten stehen einzeilig, damit die Einstellungen darunter ohne Rollen erreichbar bleiben -->
+    <Style Selector="Border#DialogCard.low TextBlock.kinddescription">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel.kinds">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="Border#DialogCard.low StackPanel.kinds">
+      <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="Border#DialogCard.low Border.exportkind">
+      <Setter Property="Padding" Value="12,5" />
+    </Style>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="Width" Value="150" />
+      <Setter Property="Margin" Value="8,6" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Background="{DynamicResource ScrimBrush}" />
+    <Border x:Name="DialogCard" Classes="confirmdialog" Width="NaN" MaxWidth="1180" Height="860" Margin="24,0" Padding="0" HorizontalAlignment="Stretch"
+            AutomationProperties.Name="{Binding Title}" KeyboardNavigation.TabNavigation="Cycle">
+      <Panel>
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Kopf -->
+          <Grid ColumnDefinitions="*,Auto" Margin="24,20,16,16">
+            <StackPanel Spacing="2">
+              <TextBlock x:Name="DialogTitle" Text="{Binding Title}" FontSize="{DynamicResource FontSizeHeading}" LineHeight="24" FontWeight="SemiBold" />
+              <TextBlock x:Name="DialogMessage" Text="{Binding Message}" Classes="secondary" FontSize="{DynamicResource FontSizeText}" />
+            </StackPanel>
+            <Button x:Name="CancelButton" Grid.Column="1" Classes="icon" Command="{Binding CancelCommand}" VerticalAlignment="Top"
+                    AutomationProperties.Name="{loc:T roster.exportDialog.close}" ToolTip.Tip="{loc:T roster.exportDialog.close}">
+              <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+            </Button>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="380,*">
+            <!-- Links: Art und Einstellungen, rollt für sich; der Hinweis zu Entwürfen steht über dem Fuß -->
+            <Grid RowDefinitions="*,Auto">
+              <ScrollViewer x:Name="ExportSettings" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16" Margin="24,4,24,16">
+                  <StackPanel Spacing="8" IsVisible="{Binding ShowsKinds}">
+                    <TextBlock Text="{loc:T roster.exportDialog.kindLabel}" Classes="label" />
+                    <ItemsControl x:Name="ExportKinds" ItemsSource="{Binding Kinds}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Classes="kinds" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RosterExportKindChoice">
+                          <RadioButton x:Name="ExportKind" Classes="exportkind" GroupName="RosterExportKind" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding AutomationName}"
+                                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <Border Classes="exportkind" Classes.selected="{Binding IsSelected}">
+                              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <ui:Icon Data="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                  <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" />
+                                  <TextBlock Text="{Binding Description}" Classes="secondary kinddescription" TextWrapping="Wrap" />
+                                </StackPanel>
+                              </Grid>
+                            </Border>
+                          </RadioButton>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <!-- Aushang -->
+                  <StackPanel Spacing="12" IsVisible="{Binding IsNotice}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{loc:T roster.exportDialog.paperLabel}" Classes="label" />
+                      <Border Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T roster.exportDialog.paperLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:TabButton x:Name="PaperA4Button" Content="{loc:T roster.exportDialog.paperA4}" IsSelected="{Binding IsA4}" Command="{Binding ChooseA4Command}" Padding="12,3" />
+                          <ui:TabButton x:Name="PaperA3Button" Content="{loc:T roster.exportDialog.paperA3}" IsSelected="{Binding IsA3}" Command="{Binding ChooseA3Command}" Padding="12,3" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <CheckBox x:Name="ExportWithNotes" IsChecked="{Binding WithNotes}" Content="{loc:T roster.exportDialog.withNotes}" />
+                  </StackPanel>
+
+                  <!-- Persönlich -->
+                  <StackPanel Spacing="12" IsVisible="{Binding IsPersonal}">
+                    <ui:FormField Label="{loc:T roster.exportDialog.personLabel}" Size="Fill" IsVisible="{Binding ShowsPeople}">
+                      <ComboBox x:Name="ExportPerson" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}" />
+                    </ui:FormField>
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{loc:T roster.exportDialog.rangeLabel}" Classes="label" />
+                      <Border Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T roster.exportDialog.rangeLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:TabButton x:Name="OneWeekButton" Content="{loc:T roster.exportDialog.oneWeek}" IsSelected="{Binding IsOneWeek}" Command="{Binding ChooseOneWeekCommand}" Padding="12,3" />
+                          <ui:TabButton x:Name="FourWeeksButton" Content="{loc:T roster.exportDialog.fourWeeks}" IsSelected="{Binding IsFourWeeks}" Command="{Binding ChooseFourWeeksCommand}" Padding="12,3" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="EveryoneHint" Text="{loc:T roster.exportDialog.everyoneHint}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding ShowsEveryoneHint}" />
+                    <TextBlock x:Name="SendBlockedReason" Text="{Binding SendBlockedReason}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding HasSendBlockedReason}" />
+                  </StackPanel>
+
+                  <!-- Dienste am Tag -->
+                  <ui:FormField Label="{loc:T roster.exportDialog.dayLabel}" Size="Fill" IsVisible="{Binding IsDutyDay}">
+                    <ComboBox x:Name="ExportDay" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}" />
+                  </ui:FormField>
+
+                  <!-- Tabelle -->
+                  <StackPanel Spacing="12" IsVisible="{Binding IsTable}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{loc:T roster.exportDialog.contentLabel}" Classes="label" />
+                      <Border Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T roster.exportDialog.contentLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:TabButton x:Name="RosterTableButton" Content="{loc:T roster.exportDialog.contentRoster}" IsSelected="{Binding IsRosterTable}" Command="{Binding ChooseRosterTableCommand}" Padding="12,3" />
+                          <ui:TabButton x:Name="AbsenceTableButton" Content="{loc:T roster.exportDialog.contentAbsences}" IsSelected="{Binding IsAbsenceTable}" Command="{Binding ChooseAbsenceTableCommand}" Padding="12,3" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{loc:T roster.exportDialog.fileTypeLabel}" Classes="label" />
+                      <Border Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T roster.exportDialog.fileTypeLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:TabButton x:Name="TableExcelButton" Content="{loc:T roster.exportDialog.excel}" IsSelected="{Binding IsExcel}" Command="{Binding ChooseExcelCommand}" Padding="12,3" />
+                          <ui:TabButton x:Name="TableCsvButton" Content="{loc:T roster.exportDialog.csv}" IsSelected="{Binding IsCsv}" Command="{Binding ChooseCsvCommand}" Padding="12,3" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+              <StackPanel Grid.Row="1" Spacing="8" Margin="24,8,24,16">
+              <ui:InfoBar x:Name="ExportActionError" Severity="Error" Message="{Binding ActionError}" IsVisible="{Binding HasActionError}" />
+              <!-- Ohne Mailadresse: höchstens zwei Zeilen, alle Namen im Tooltip -->
+              <Border x:Name="MissingRecipients" Classes="hint warn" IsVisible="{Binding ShowsMissing}" ToolTip.Tip="{Binding MissingText}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" VerticalAlignment="Top" Foreground="{DynamicResource WarnBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding MissingText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </Border>
+              <!-- Bei der Tabelle ist der Satz eine Auskunft, keine Warnung: sie enthält die Entwürfe -->
+              <Border x:Name="DraftHint" Classes="hint" Classes.warn="{Binding IsPdf}" IsVisible="{Binding HasDraftHint}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" VerticalAlignment="Top" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsPdf}" />
+                  <ui:Icon Data="{x:Static ui:Icons.Info}" Width="16" Height="16" VerticalAlignment="Top" IsVisible="{Binding IsTable}" />
+                  <TextBlock Grid.Column="1" Text="{Binding DraftHint}" TextWrapping="Wrap" />
+                </Grid>
+              </Border>
+              </StackPanel>
+            </Grid>
+
+            <!-- Rechts: die Vorschau -->
+            <Border x:Name="PreviewArea" Grid.Column="1" Background="{DynamicResource Surface3Brush}" AutomationProperties.Name="{Binding PreviewName}" AutomationProperties.ControlTypeOverride="Group" AutomationProperties.AccessibilityView="Content">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <ProgressBar x:Name="PreviewProgress" IsIndeterminate="True" Height="4" MinHeight="4" IsVisible="{Binding ShowsProgress}"
+                             AutomationProperties.Name="{loc:T roster.exportDialog.preview}" />
+                <Border Grid.Row="1" Margin="24" Background="{DynamicResource SurfaceBrush}" BoxShadow="{DynamicResource RaisedShadow}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsVisible="{Binding HasPreviewImage}">
+                  <Image x:Name="PreviewImage" Source="{Binding PreviewImage}" Stretch="Uniform" AutomationProperties.Name="{Binding PreviewName}" />
+                </Border>
+                <StackPanel x:Name="PreviewErrorPanel" Grid.Row="1" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasPreviewError}">
+                  <ui:Icon Data="{x:Static ui:Icons.ErrorCircle}" Width="24" Height="24" HorizontalAlignment="Center" Foreground="{DynamicResource CritBrush}" />
+                  <TextBlock Text="{Binding PreviewError}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" />
+                  <Button x:Name="RetryPreviewButton" Content="{loc:T roster.exportDialog.retry}" Command="{Binding RetryCommand}" HorizontalAlignment="Center" />
+                </StackPanel>
+                <Border x:Name="TablePreview" Grid.Row="1" Margin="24" Background="{DynamicResource SurfaceBrush}" BoxShadow="{DynamicResource RaisedShadow}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                        IsVisible="{Binding ShowsTable}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                      <ItemsControl ItemsSource="{Binding TableColumns}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="cell" Text="{Binding}" FontWeight="SemiBold" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ItemsControl ItemsSource="{Binding TableRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="col:IEnumerable">
+                            <ItemsControl ItemsSource="{Binding}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="cell" Text="{Binding}" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="cell" Width="NaN" Text="{loc:T roster.exportDialog.tableEmpty}" IsVisible="{Binding IsTableEmpty}" />
+                    </StackPanel>
+                  </ScrollViewer>
+                </Border>
+                <StackPanel x:Name="PagePanel" Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,0,0,12" IsVisible="{Binding HasPages}">
+                  <Button x:Name="PreviousPageButton" Classes="icon" Command="{Binding PreviousPageCommand}" AutomationProperties.Name="{loc:T roster.exportDialog.previousPage}"
+                          ToolTip.Tip="{loc:T roster.exportDialog.previousPage}">
+                    <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
+                  </Button>
+                  <TextBlock Text="{Binding PageText}" Classes="num" VerticalAlignment="Center" />
+                  <Button x:Name="NextPageButton" Classes="icon" Command="{Binding NextPageCommand}" AutomationProperties.Name="{loc:T roster.exportDialog.nextPage}"
+                          ToolTip.Tip="{loc:T roster.exportDialog.nextPage}">
+                    <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- Fuß: links die Aktionen (die häufigste primär), rechts der Dateiname des Servers -->
+          <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+              <StackPanel x:Name="ExportActions" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="SendPlansButton" Classes="primary" Content="{loc:T roster.exportDialog.send}" Command="{Binding SendCommand}" IsVisible="{Binding ShowsSend}"
+                        ui:DisabledHint.Text="{Binding SendBlockedReason}" />
+                <Button x:Name="PrintButton" Classes.primary="{Binding !ShowsSend}" Content="{loc:T roster.exportDialog.print}" Command="{Binding PrintCommand}" IsVisible="{Binding IsPdf}"
+                        ui:DisabledHint.Text="{Binding PreviewBlockedReason}" ToolTip.ShowOnDisabled="True" />
+                <Button x:Name="SavePdfButton" Content="{loc:T roster.exportDialog.savePdf}" Command="{Binding SavePdfCommand}" IsVisible="{Binding IsPdf}"
+                        ui:DisabledHint.Text="{Binding PreviewBlockedReason}" ToolTip.ShowOnDisabled="True" />
+                <Button x:Name="CalendarFileButton" Content="{loc:T roster.exportDialog.calendarFile}" Command="{Binding SaveCalendarFileCommand}" IsVisible="{Binding ShowsCalendarFile}" />
+                <Button x:Name="SaveTableButton" Classes="primary" Content="{loc:T roster.exportDialog.save}" Command="{Binding SaveTableCommand}" IsVisible="{Binding IsTable}"
+                        ui:DisabledHint.Text="{Binding PreviewBlockedReason}" ToolTip.ShowOnDisabled="True" />
+              </StackPanel>
+              <TextBlock x:Name="ExportFileName" Grid.Column="1" Text="{Binding FileName}" Classes="secondary" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" Margin="16,0,0,0" />
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Rückfrage vor dem Senden (Brief 5.27) im selben Dialog: Esc schließt nur sie -->
+        <Panel x:Name="SendConfirmation" IsVisible="{Binding IsConfirmingSend}">
+          <Border Background="{DynamicResource ScrimBrush}" CornerRadius="12" />
+          <Border Classes="confirmdialog" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding SendTitle}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="{Binding SendTitle}" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:T roster.exportDialog.sendMessage}" TextWrapping="Wrap" />
+              <StackPanel x:Name="ConfirmMissing" IsVisible="{Binding ShowsMissing}">
+                <TextBlock Text="{loc:T roster.exportDialog.missingTitle}" Classes="label" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding MissingNames}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Classes="confirmbuttons">
+                <Button x:Name="ConfirmSendButton" Classes="primary" Content="{loc:T roster.exportDialog.sendConfirm}" Command="{Binding ConfirmSendCommand}" />
+                <Button x:Name="CancelSendButton" Classes="ghost" Content="{loc:T roster.exportDialog.sendCancel}" Command="{Binding CancelSendCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Panel>
+      </Panel>
+    </Border>
+  </Panel>
+</UserControl>

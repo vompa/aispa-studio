@@ -1,0 +1,133 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Team nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Team …"
+    },
+    "teamModes": {
+      "automationName": "Ansicht des Teams"
+    },
+    "requestsPanel": {
+      "title": "Anträge"
+    },
+    "textBlock2": {
+      "text": "Wer darf was, wer ist zuständig?"
+    },
+    "rightsLocationBox": {
+      "automationName": "Standort der Tabelle"
+    },
+    "textBlock3": {
+      "text": "Zertifikate und Liste der Zuständigkeiten"
+    },
+    "addPersonButton": {
+      "automationName": "Person hinzufügen"
+    },
+    "textBlock4": {
+      "text": "Person hinzufügen"
+    },
+    "teamSearch": {
+      "placeholderText": "Name oder E-Mail",
+      "automationName": "Team durchsuchen"
+    },
+    "locationChips": {
+      "automationName": "Standort der Liste"
+    },
+    "teamList": {
+      "automationName": "Team"
+    },
+    "teamEmpty": {
+      "text": "Niemand gefunden. Mit „Person hinzufügen“ legst du die erste Person an."
+    },
+    "onlyWithoutAccessBox": {
+      "content": "Nur ohne Zugang"
+    },
+    "showFormerBox": {
+      "content": "Ausgeschiedene zeigen"
+    },
+    "textBlock5": {
+      "text": "Keine Person gewählt."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "inviteLabel": "Zugang anlegen",
+    "inviteLabel2": "Person einladen",
+    "loadError": "Das Team wurde nicht geladen.",
+    "loadError2": "Das Team wurde nicht geladen.",
+    "loadError3": "Das Team wurde nicht geladen.",
+    "teamEntryTitle": "Person hinzufügen",
+    "teamEntryTitle2": "Zugang anlegen",
+    "teamEntryTitle3": "Person einladen",
+    "notInTeam": "Diese Person steht nicht mehr im Team und deshalb nicht in der Liste."
+  },
+  "roleHint": {
+    "owner": "Alles an allen Standorten, auch Standorte anlegen und Inhaber ernennen. Der Inhaber bleibt Eigentümer des Kontos.",
+    "generalManager": "Darf wie der Inhaber alles, legt aber keine Inhaber- und Manager-Zugänge an, ändert oder entfernt sie nicht und kündigt weder Lizenz noch Abrechnung.",
+    "manager": "Plant, pflegt Stammdaten und lädt Personen für die eigenen Standorte ein. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
+    "reception": "Bucht, verschiebt, storniert, checkt ein und legt Kunden an, liest die Anamnese. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
+    "backoffice": "Für Buchhaltung und Lohnverrechnung: liest Berichte mit Beträgen, Belege, Tagesabschlüsse, Dienstplan und Arbeitszeiten und exportiert sie. Bucht und kassiert nicht, sieht keine Kunden und ändert keine Einstellungen.",
+    "therapist": "Sieht den Kalender, liest die Anamnese und setzt den Status der eigenen Termine."
+  },
+  "workingHours": {
+    "otherLocation": "Anderer Standort"
+  },
+  "mode": {
+    "people": "Personen",
+    "roster": "Wochenplan",
+    "times": "Zeiten",
+    "payroll": "Lohn",
+    "rights": "Rechte und Zuständigkeiten"
+  },
+  "flag": {
+    "warning": "Warnung: {{text}} – {{warning}}",
+    "note": "Hinweis",
+    "rule": "Sonderregelung",
+    "power": "Vollmacht",
+    "duty": "Zuständigkeit"
+  },
+  "access": {
+    "blocked": "Gesperrt",
+    "expired": "Abgelaufen",
+    "endsSoonUntil": "Endet bald, bis {{date}}",
+    "until": "bis {{date}}"
+  },
+  "personGender": {
+    "notStated": "keine Angabe",
+    "female": "Therapeutin",
+    "male": "Therapeut"
+  },
+  "roleName": {
+    "owner": "Inhaber",
+    "generalManager": "Manager",
+    "manager": "Standortleitung",
+    "reception": "Rezeption",
+    "backoffice": "Backoffice",
+    "therapist": "Therapeut:in"
+  },
+  "workDay": {
+    "monday": "Montag",
+    "tuesday": "Dienstag",
+    "wednesday": "Mittwoch",
+    "thursday": "Donnerstag",
+    "friday": "Freitag",
+    "saturday": "Samstag",
+    "sunday": "Sonntag"
+  },
+  "context": {
+    "loadFailure": "{{reason}}. Verbindung prüfen und „Erneut laden“ wählen."
+  },
+  "locationFilter": {
+    "all": "Alle"
+  },
+  "area": {
+    "title": "Team"
+  },
+  "badge": {
+    "invited": "Eingeladen",
+    "former": "Ausgeschieden"
+  }
+}

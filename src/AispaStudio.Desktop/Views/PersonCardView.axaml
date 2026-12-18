@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonCardView"
+             x:DataType="vm:PersonCardViewModel">
+  <!--
+    Personenkarte (R05 Slice 98, ADR 0098, Nachtrag P5): Kopf mit Kürzel, Name, „Rolle · Standort“, Kennzeichen („Zugang aktiv“ …), „Verlauf“ (Seitenleiste in TeamView), Menü „⋯“
+    (Zugang sperren, Aus dem Team nehmen) und Hilfe; darunter die Kennzahl-Kacheln (seit T-109 über jedem Bereich) und eine Schiene (Brief 5.4) mit höchstens drei Bereichen: Profil (Stammdaten und Zugang und Rolle als Karten
+    nebeneinander, Qualifikationen als Chips, Zuständigkeiten) · Arbeitszeit (Dienstplan und Abwesenheit, Regelarbeitszeit, Zeiten) · Lohn und Akte, je nach Recht. Kopf und Schiene
+    bleiben beim Scrollen stehen, nur die Bereiche darunter rollen. Jeder Abschnitt ist eine eigene Karte; Karten desselben Rangs stehen gleich breit nebeneinander und bei schmaler
+    Fläche untereinander (masken.md R14). Gespeichert wird mit der Leiste im Fuß der Seite (TeamView).
+  -->
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Spacing="12" Margin="0,0,16,0">
+      <StackPanel Spacing="8" IsVisible="{Binding ShowsHeader}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+          <Border x:Name="CardAvatar" Width="44" Height="44" CornerRadius="22" Background="{DynamicResource Surface3Brush}" VerticalAlignment="Center"
+                  IsVisible="{Binding !Entry.IsNew}" AutomationProperties.AccessibilityView="Raw">
+            <TextBlock Text="{Binding Initials}" Classes="heading" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Name="CardTitle" Text="{Binding Title}" Classes="h2" TextWrapping="Wrap" />
+            <TextBlock x:Name="CardHeadLine" Text="{Binding HeadLine}" Classes="muted" IsVisible="{Binding HasHeadLine}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Border x:Name="CardPillOk" Grid.Column="2" Classes="pill ok" IsVisible="{Binding PillIsOk}"><TextBlock Text="{Binding PillText}" /></Border>
+          <Border x:Name="CardPillWarn" Grid.Column="2" Classes="pill warn" IsVisible="{Binding PillIsWarning}"><TextBlock Text="{Binding PillText}" /></Border>
+          <Border x:Name="CardPillCrit" Grid.Column="2" Classes="pill crit" IsVisible="{Binding PillIsCritical}"><TextBlock Text="{Binding PillText}" /></Border>
+          <Border x:Name="CardPillNeutral" Grid.Column="2" Classes="pill" IsVisible="{Binding PillIsNeutral}"><TextBlock Text="{Binding PillText}" /></Border>
+          <Button Grid.Column="3" x:Name="HistoryButton" Classes="ghost" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasHistory}"
+                  ToolTip.Tip="{loc:T person.card.historyButton.toolTip}" AutomationProperties.Name="{loc:T person.card.historyButton.automationName}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:Icon Data="{x:Static ui:Icons.History}" Width="16" Height="16" />
+              <TextBlock Text="{loc:T person.card.textBlock.text}" />
+            </StackPanel>
+          </Button>
+          <ui:MoreMenuButton Grid.Column="4" x:Name="CardMenu" IsVisible="{Binding HasMoreMenu}" Subject="{Binding Title}"
+                             DeactivateCommand="{Binding ToggleAccessMenu}" DeactivateText="{Binding ToggleAccessLabel}"
+                             DeleteCommand="{Binding RemoveMenu}" DeleteText="{loc:T person.card.cardMenu.deleteText}" />
+          <ui:HelpButton Topic="team" Section="person" Grid.Column="5" />
+        </Grid>
+        <TextBlock Text="{loc:T person.card.textBlock2.text}" Classes="muted" IsVisible="{Binding IsReadOnly}" />
+        <ItemsControl x:Name="CardFlags" ItemsSource="{Binding FlagItems}" IsVisible="{Binding HasFlags}" AutomationProperties.Name="{loc:T person.card.cardFlags.automationName}" Margin="0,4,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FlagLine">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" IsVisible="{Binding IsWarning}" />
+                <TextBlock Text="{Binding Text}" Classes="small" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Kennzahl-Kacheln über jedem Bereich (T-109): fest mit Kopf und Schiene, eine Zeile, die bei schmaler Fläche umbricht -->
+      <ContentControl x:Name="OverviewHost" Content="{Binding Overview}" IsVisible="{Binding ShowsOverview}" />
+
+      <!-- Schiene in einer Zeile (Brief 5.4, ADR 0098 Regel 1): ein Tab-Stopp, Pfeiltasten über TabStripBehavior -->
+      <Border Classes="segmented" x:Name="CardTabs" HorizontalAlignment="Left" IsVisible="{Binding ShowsTabs}" AutomationProperties.Name="{loc:T person.card.cardTabs.automationName}">
+        <ItemsControl ItemsSource="{Binding Tabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CardTab">
+              <ui:TabButton Content="{Binding Label}" IsSelected="{Binding IsOn}" Command="{Binding SelectCommand}" Padding="10,3" MinWidth="0"
+                            AutomationProperties.Name="{Binding Label}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+      <ui:InfoBar x:Name="CardNotice" Severity="Success" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" x:Name="CardScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16" Margin="0,12,16,16">
+
+        <!-- Profil: Stammdaten und Zugang gleichrangig nebeneinander (untereinander unter 640), darunter Qualifikationen und Zuständigkeiten in voller Breite -->
+        <ui:MainSideColumns x:Name="ProfileColumns" Share="0.5" Spacing="16" LineSpacing="16" StackBelow="860" MaxWidth="{StaticResource ListMaxWidth}" HorizontalAlignment="Left">
+          <Border x:Name="DetailsBlock" Classes="card" IsVisible="{Binding ShowsDetails}">
+            <StackPanel Spacing="12">
+              <!-- Das Fragezeichen im Kopf der Karte zeigt denselben Abschnitt (team#person); ein zweites hier wäre doppelt -->
+              <TextBlock Text="{loc:T person.card.textBlock3.text}" Classes="h3" VerticalAlignment="Center" />
+              <ContentControl x:Name="DetailsHost" Content="{Binding Details}" />
+            </StackPanel>
+          </Border>
+          <!-- Allein (Person einladen, Zugang anlegen) höchstens so breit wie das Formular (720) plus Innenabstand 2 × 20 (Brief 6 Punkt 3) -->
+          <Border x:Name="AccessHost" Classes="card" IsVisible="{Binding ShowsAccess}" MaxWidth="760">
+            <ContentControl x:Name="AccessContent" Content="{Binding Access}" />
+          </Border>
+        </ui:MainSideColumns>
+        <Border x:Name="QualificationsHost" Classes="card" IsVisible="{Binding ShowsQualifications}">
+          <ContentControl x:Name="QualificationsContent" Content="{Binding Qualifications}" />
+        </Border>
+        <Border x:Name="DutiesHost" Classes="card" IsVisible="{Binding ShowsDuties}">
+          <ContentControl x:Name="DutiesContent" Content="{Binding Duties}" />
+        </Border>
+
+        <!-- Arbeitszeit: Dienstplan und Abwesenheit (Slice 99) mit Urlaubskonto und Kalenderdatei, die Regelarbeitszeit als Wochenraster (P5), darunter die Zeiten -->
+        <!-- So breit wie die Wochentabelle (912, RosterPlanView) plus Innenabstand 2 × 20 -->
+        <Border x:Name="RosterSection" Classes="card" IsVisible="{Binding ShowsRoster}" MaxWidth="952" HorizontalAlignment="Left">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T person.card.textBlock4.text}" Classes="h3" VerticalAlignment="Center" />
+              <ui:HelpButton Topic="seite-roster" Grid.Column="1" />
+            </Grid>
+            <ContentControl x:Name="RosterHost" Content="{Binding Roster}" />
+            <!-- Urlaubskonto (ADR 0097): Anspruch, genommen, geplant und Rest des Jahres -->
+            <ContentControl x:Name="LeaveHost" Content="{Binding Leave}" IsVisible="{Binding HasLeave}" MaxWidth="760" HorizontalAlignment="Left" />
+            <ui:NoAccessHint Text="{loc:T person.card.noAccessHint.text}" IsVisible="{Binding ShowsNoCalendarFile}" />
+            <!-- Dienste und Termine als Kalenderdatei für den privaten Kalender (Export/Import, Aufgabe C): nur Leitung und die Person selbst, ohne Namen der Gäste -->
+            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasCalendarFile}">
+              <Button x:Name="CalendarFileButton" DataContext="{Binding CalendarFile}" x:DataType="vm:ExportViewModel" Command="{Binding ExportCommand}" CommandParameter="{Binding Options[0]}"
+                      ToolTip.Tip="{loc:T person.card.calendarFileButton.toolTip}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T person.card.textBlock5.text}" />
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="CalendarFileSavedText" Text="{Binding CalendarFileSaved}" Classes="muted small" VerticalAlignment="Center"
+                         IsVisible="{Binding CalendarFileSaved, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Regelarbeitszeit: eine Zeile je Arbeitszeit (Tag, von, bis, Standort); freie Tage stehen darunter. Gespeichert wird mit der Leiste der Karte, zusammen mit den Stammdaten. -->
+        <Border x:Name="WorkingHoursSection" Classes="card" IsVisible="{Binding ShowsWorkingHours}" MaxWidth="760" HorizontalAlignment="Left">
+          <StackPanel Spacing="12" DataContext="{Binding Details}" x:DataType="vm:PersonDetailsViewModel" IsEnabled="{Binding IsEditable}">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T person.card.textBlock6.text}" Classes="h3" VerticalAlignment="Center" />
+              <ui:HelpButton Topic="team" Section="wochenarbeitszeiten" Grid.Column="1" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.card.textBlock7.text}" />
+            <StackPanel Grid.IsSharedSizeScope="True" Spacing="0">
+            <Grid ColumnSpacing="8" IsVisible="{Binding HasWorkingHours}" Margin="0,0,0,4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="HoursFrom" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="HoursUntil" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="32" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:T person.card.textBlock8.text}" Classes="label" />
+              <TextBlock Grid.Column="1" Text="{loc:T person.card.textBlock9.text}" Classes="label" />
+              <TextBlock Grid.Column="2" Text="{loc:T person.card.textBlock10.text}" Classes="label" />
+              <TextBlock Grid.Column="3" Text="{loc:T person.card.textBlock11.text}" Classes="label" />
+            </Grid>
+            <ItemsControl x:Name="WorkingHoursRows" ItemsSource="{Binding WorkingHours}" AutomationProperties.Name="{loc:T person.card.workingHoursRows.automationName}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WorkingHoursRow">
+                  <Grid ColumnSpacing="8" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="HoursFrom" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="HoursUntil" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="32" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding Day}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.card.comboBox.automationName}" />
+                    <ui:TimeField Grid.Column="1" Value="{Binding Start}" AutomationProperties.Name="{loc:T person.card.timeField.automationName}" />
+                    <ui:TimeField Grid.Column="2" Value="{Binding End}" NotBefore="{Binding Start}" AutomationProperties.Name="{loc:T person.card.timeField2.automationName}" />
+                    <ComboBox Grid.Column="3" ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.card.comboBox2.automationName}" />
+                    <Button Grid.Column="4" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T person.card.button.toolTip}"
+                            AutomationProperties.Name="{loc:T person.card.button.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
+            <TextBlock x:Name="FreeDaysText" Text="{Binding FreeDaysText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasWorkingHours}" />
+            <Button x:Name="AddHoursButton" Content="{loc:T person.card.addHoursButton.content}" Command="{Binding AddHoursCommand}" IsEnabled="{Binding CanAddHours}"
+                    HorizontalAlignment="Left" ToolTip.Tip="{loc:T person.card.addHoursButton.toolTip}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Zeiten (Slice 99): die Zeiterfassung der Person, ein Tag lässt sich ansehen, nachtragen und ändern -->
+        <Border x:Name="TimesSection" Classes="card" IsVisible="{Binding ShowsTimes}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T person.card.textBlock12.text}" Classes="h3" VerticalAlignment="Center" />
+              <ui:HelpButton Topic="seite-time" Section="ablaeufe" Grid.Column="1" />
+            </Grid>
+            <ContentControl x:Name="TimesHost" Content="{Binding Times}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Lohn und Akte: Lohn (Slice 100) mit Personalnummer und Monatswerten, Personalakte (Slice 110), Regelungen und Vollmachten (Slice 111) -->
+        <Border x:Name="PayrollSection" Classes="card" IsVisible="{Binding ShowsPayroll}">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T person.card.textBlock13.text}" Classes="h3" VerticalAlignment="Center" />
+              <ui:HelpButton Topic="lohn" Section="personalnummern" Grid.Column="1" />
+            </Grid>
+            <ContentControl x:Name="PayrollHost" Content="{Binding Payroll}" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="HrFileHost" Classes="card" IsVisible="{Binding ShowsHrFile}">
+          <ContentControl x:Name="HrFileContent" Content="{Binding HrFile}" />
+        </Border>
+        <Border x:Name="RegulationsHost" Classes="card" IsVisible="{Binding ShowsRegulations}">
+          <ContentControl x:Name="RegulationsContent" Content="{Binding Regulations}" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

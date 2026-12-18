@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.CompanyView"
+             x:DataType="vm:CompanyViewModel"
+             ui:SaveShortcut.IsScope="True">
+  <!--
+    Firmendaten (ADR 0052), erste native Maske der Verwaltung (R05 Slice 93): dieselben Felder, Platzhalter, Hinweise und Hilfe wie web/src/admin/CompanyTab.tsx.
+    Aufbau nach docs/gestaltung/masken.md: Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Feld zu Feld 12, Gruppe zu Gruppe 20,
+    Überschrift zu erstem Feld 8; Leiste „Speichern / Verwerfen“ fest im Fuß, Strg+S speichert (SaveShortcut). Der Verlauf öffnet über „Verlauf“ im Kopf als Seitenleiste
+    rechts (ADR 0098, masken.md R15, Brief 5.12).
+  -->
+  <Grid ColumnDefinitions="*,Auto">
+   <Grid RowDefinitions="*,Auto">
+    <ScrollViewer x:Name="FieldsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="0,0,16,16" HorizontalAlignment="Stretch">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+        </Grid.ColumnDefinitions>
+      <StackPanel Spacing="20">
+
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{loc:T company.view.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
+            <Button Grid.Column="1" x:Name="HistoryButton" Classes="ghost" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding IsLoaded}"
+                    ToolTip.Tip="{loc:T company.view.historyButton.toolTip}" AutomationProperties.Name="{loc:T company.view.historyButton.automationName}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ui:Icon Data="{x:Static ui:Icons.History}" Width="16" Height="16" />
+                <TextBlock Text="{loc:T company.view.textBlock2.text}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <ui:HelpButton Grid.Column="2" Topic="firmendaten" Section="firmendaten" IsPageHelp="True" />
+          </Grid>
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="{loc:T company.view.textBlock3.text}" />
+        </StackPanel>
+
+        <!-- „Betrieb einrichten“ (ADR 0099): oben, solange ein Schritt offen ist; die API zählt, jeder Schritt springt in die passende Maske -->
+        <Border x:Name="SetupCard" Classes="card" IsVisible="{Binding ShowSetup}" AutomationProperties.Name="{loc:T company.view.setupCard.automationName}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{loc:T company.view.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" x:Name="SetupSummaryText" Text="{Binding SetupSummary}" Classes="muted" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            </Grid>
+            <ProgressBar x:Name="SetupProgress" Minimum="0" Maximum="100" Value="{Binding SetupPercent}" AutomationProperties.Name="{loc:T company.view.setupProgress.automationName}" />
+            <Button x:Name="SetupWizardButton" Content="{loc:T company.view.setupWizardButton.content}" Classes="primary" HorizontalAlignment="Left" Command="{Binding StartSetupWizardCommand}" />
+            <ItemsControl x:Name="SetupList" ItemsSource="{Binding SetupSteps}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SetupStepItem">
+                  <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="8" MinHeight="32" AutomationProperties.Name="{Binding AccessibleName}">
+                    <ui:Icon Data="{x:Static ui:Icons.Check}" Width="16" Height="16" IsVisible="{Binding IsDone}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Hint}" Classes="muted small" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{loc:T company.view.button.content}" Classes="ghost" IsVisible="{Binding IsOpen}" VerticalAlignment="Center"
+                            Command="{Binding $parent[UserControl].((vm:CompanyViewModel)DataContext)?.OpenSetupStepCommand}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="RegisterSetupCard" Classes="card" IsVisible="{Binding ShowRegisterSetup}" AutomationProperties.Name="{loc:T company.view.registerSetupCard.automationName}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Text="{loc:T company.view.textBlock5.text}" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding RegisterSetupState}" Classes="muted" VerticalAlignment="Center"
+                         AutomationProperties.LiveSetting="Polite" />
+              <ui:HelpButton Grid.Column="2" Topic="kassa-einrichten" />
+            </Grid>
+            <TextBlock Text="{Binding RegisterSetup?.NextStep}" TextWrapping="Wrap"
+                       IsVisible="{Binding RegisterSetupError, Converter={x:Static ObjectConverters.IsNull}}" />
+            <ui:InfoBar x:Name="RegisterSetupErrorBar" Severity="Warning" Title="{loc:T company.view.registerSetupErrorBar.title}"
+                        Message="{Binding RegisterSetupError}" IsVisible="{Binding RegisterSetupError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        ActionText="{loc:T company.view.registerSetupErrorBar.actionText}" ActionCommand="{Binding LoadRegisterSetupCommand}" Stacked="True" />
+            <Button x:Name="RegisterSetupButton" Content="{loc:T company.view.registerSetupButton.content}" HorizontalAlignment="Left"
+                    Command="{Binding StartRegisterWizardCommand}" IsVisible="{Binding ShowRegisterSetupButton}" />
+          </StackPanel>
+        </Border>
+
+        <ui:InfoBar Severity="Error" Title="{loc:T company.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T company.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T company.view.textBlock6.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+        <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
+          <StackPanel Spacing="12">
+            <ui:FormField Label="{loc:T company.view.formField.label}" IsRequired="True" Error="{Binding NameError}" Help="{loc:T company.view.formField.help}" Size="Text">
+              <TextBox x:Name="NameField" Text="{Binding Name}" />
+            </ui:FormField>
+            <ui:FormField Label="{loc:T company.view.formField2.label}" Size="Select">
+              <ComboBox x:Name="CountryField" ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" />
+            </ui:FormField>
+          </StackPanel>
+
+          <!-- Logo (ADR 0120): wirkt sofort, zählt nicht zu den ungespeicherten Änderungen -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.logoHeading.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="logo" />
+            </Grid>
+            <ui:LogoField x:Name="CompanyLogo" DataContext="{Binding Logo}" />
+          </StackPanel>
+
+          <!-- Unternehmen -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.textBlock7.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="unternehmen" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+              <ui:FormField Label="{loc:T company.view.formField3.label}" Size="Text">
+                <TextBox x:Name="LegalNameField" Text="{Binding LegalName}" PlaceholderText="{loc:T company.view.legalNameField.placeholderText}" />
+              </ui:FormField>
+              <ui:FormField Grid.Column="1" Label="{loc:T company.view.formField4.label}" Size="Text">
+                <TextBox Text="{Binding VatId}" PlaceholderText="{loc:T company.view.textBox.placeholderText}" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="1" Label="{loc:T company.view.formField5.label}" Size="Text">
+                <TextBox Text="{Binding CompanyRegisterNumber}" PlaceholderText="FN 123456a" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T company.view.formField6.label}" Size="Text">
+                <TextBox Text="{Binding CompanyRegisterCourt}" PlaceholderText="{loc:T company.view.textBox2.placeholderText}" />
+              </ui:FormField>
+            </Grid>
+          </StackPanel>
+
+          <!-- Sitz und Kontakt -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.textBlock8.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="sitz-und-kontakt" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+              <ui:FormField Grid.ColumnSpan="2" Label="{loc:T company.view.formField7.label}" Size="Fill">
+                <TextBox Text="{Binding Street}" />
+              </ui:FormField>
+              <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
+                <ui:FormField Label="{loc:T company.view.formField8.label}" Size="Zip">
+                  <TextBox Text="{Binding PostalCode}" />
+                </ui:FormField>
+                <ui:FormField Grid.Column="1" Label="{loc:T company.view.formField9.label}" Size="Text">
+                  <TextBox x:Name="CityField" Text="{Binding City}" />
+                </ui:FormField>
+              </Grid>
+              <ui:FormField Grid.Row="2" Label="{loc:T company.view.formField10.label}" Size="Text">
+                <TextBox Text="{Binding Phone}" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="2" Grid.Column="1" Label="{loc:T company.view.formField11.label}" Size="Text">
+                <TextBox Text="{Binding Email}" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="3" Grid.ColumnSpan="2" Label="{loc:T company.view.formField12.label}" Size="Fill">
+                <TextBox x:Name="WebsiteField" Text="{Binding Website}" PlaceholderText="{loc:T company.view.websiteField.placeholderText}" />
+              </ui:FormField>
+            </Grid>
+          </StackPanel>
+
+          <!-- Bankverbindung -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.textBlock9.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="bankverbindung" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T company.view.textBlock10.text}" />
+            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+              <ui:FormField Label="{loc:T company.view.formField13.label}" Size="Text">
+                <TextBox Text="{Binding AccountHolder}" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="{loc:T company.view.formField14.label}" Size="Fill">
+                <TextBox Text="{Binding Iban}" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="2" Label="{loc:T company.view.formField15.label}" Size="Text">
+                <TextBox Text="{Binding Bic}" />
+              </ui:FormField>
+            </Grid>
+          </StackPanel>
+
+          <!-- Impressum -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.textBlock11.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="impressum" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T company.view.textBlock12.text}" />
+            <StackPanel Spacing="12">
+              <ui:FormField Label="{loc:T company.view.formField16.label}" Size="Fill">
+                <TextBox Text="{Binding BusinessPurpose}" PlaceholderText="{loc:T company.view.textBox3.placeholderText}" />
+              </ui:FormField>
+              <ui:FormField Label="{loc:T company.view.formField17.label}" Size="Fill">
+                <TextBox Text="{Binding SupervisoryAuthority}" PlaceholderText="{loc:T company.view.textBox4.placeholderText}" />
+              </ui:FormField>
+              <ui:FormField Label="{loc:T company.view.formField18.label}" Size="Fill">
+                <TextBox Text="{Binding ChamberAndRules}" PlaceholderText="{loc:T company.view.textBox5.placeholderText}" />
+              </ui:FormField>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Kundenbereich einbetten (ADR 0080, Nachtrag): im Web ein eigener Abschnitt unter den Firmendaten, hier mit demselben Speichern -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T company.view.textBlock13.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="firmendaten" Section="einbetten" />
+            </Grid>
+            <ui:FormField Label="{loc:T company.view.formField19.label}" Error="{Binding EmbedError}" Help="{loc:T company.view.formField2.help}" Size="Fill">
+              <TextBox x:Name="EmbedField" Text="{Binding EmbedOrigins}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="96"
+                       PlaceholderText="{loc:T company.view.embedField.placeholderText}" />
+            </ui:FormField>
+            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasEmbedCode}">
+              <Button x:Name="CopyEmbedButton" Content="{loc:T company.view.copyEmbedButton.content}" Click="OnCopyEmbedClick" />
+              <TextBlock Text="{Binding EmbedStatus}" Classes="muted" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasEmbedCode}"
+                       Text="{loc:T company.view.textBlock14.text}" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel x:Name="Footer" Spacing="12">
+      <ui:InfoBar Severity="Error" Title="{loc:T company.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T company.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+      </StackPanel>
+    </Grid>
+   </Grid>
+
+    <ui:HistoryPanel Grid.Column="1" x:Name="CompanyHistoryPanel" Subtitle="{loc:T company.view.companyHistoryPanel.subtitle}" Sections="{Binding HistorySections}" IsOpen="{Binding IsHistoryOpen}" />
+  </Grid>
+</UserControl>

@@ -1,0 +1,6 @@
+{
+  "finder": {
+    "offline": "Ohne Verbindung lassen sich freie Zeiten nicht suchen.",
+    "failed": "Die Suche hat nicht geklappt."
+  }
+}

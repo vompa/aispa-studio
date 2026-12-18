@@ -1,0 +1,34 @@
+{
+  "view": {
+    "error": "Bitte einen Gast wählen.",
+    "personsError": "Bitte 1 bis 20 Personen eintragen.",
+    "info": "Ohne Verbindung vorgemerkt: {{name}}, {{when}}. Ob Platz ist, prüft AISPA Studio beim Abgleich.",
+    "namingTitle": "Namen nachtragen: {{name}}",
+    "error2": "Bitte einen Gast wählen.",
+    "text": "Eintritt stornieren?",
+    "info2": "Eintritt von {{customerName}} storniert.",
+    "booked": "{{name}}: {{when}} gebucht.",
+    "guestAssigned": "{{name}}: jetzt {{guest}}.",
+    "cancelMessage": "Der Eintritt von {{name}} ({{time}}) ist danach storniert.",
+    "cancelConfirm": "Stornieren",
+    "undoAdmission": "{{name}}, {{date}}: Eintritt {{when}}"
+  },
+  "card": {
+    "summaryFree_one": "{{count}} Plätze, noch frei",
+    "summaryFree_other": "{{count}} Plätze, noch frei",
+    "summaryNow_one": "jetzt {{current}} von {{count}} Plätzen belegt · höchstens {{peak}}",
+    "summaryNow_other": "jetzt {{current}} von {{count}} Plätzen belegt · höchstens {{peak}}",
+    "summaryPeak_one": "höchstens {{peak}} von {{count}} Plätzen belegt",
+    "summaryPeak_other": "höchstens {{peak}} von {{count}} Plätzen belegt",
+    "loadTip": "{{time}}: {{occupied}} von {{places}} belegt"
+  },
+  "visit": {
+    "pending": "vorgemerkt",
+    "persons_one": "{{count}} Person",
+    "persons_other": "{{count}} Personen",
+    "cancelled": "storniert"
+  },
+  "glance": {
+    "upTo": "höchstens {{occupied}} / {{places}}"
+  }
+}

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.ComplianceReportView"
+             x:DataType="vm:ComplianceReportViewModel">
+  <!-- Reiter „Pflichtberichte“ nach web/src/reports/ComplianceView.tsx. Exporte werden unverändert gespeichert. -->
+  <!-- Eine Spalte höchstens ListMaxWidth, linksbündig (E1, E2): Hinweisbänder und Karten sind nicht breiter als die Berichte darüber -->
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
+    </Grid.ColumnDefinitions>
+  <StackPanel Spacing="16">
+    <ui:InfoBar Severity="Error" Title="{loc:T compliance.report.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T compliance.report.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
+    <ui:InfoBar Severity="Info" Message="{loc:T management.report.amountsPermissionHint}" IsVisible="{Binding ShowAmountsHint}" />
+    <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+    <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
+    <ItemsControl ItemsSource="{Binding Reminders}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <ui:InfoBar Severity="Warning" Message="{Binding}" Margin="0,0,0,8" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <StackPanel Spacing="8">
+      <TextBlock Text="{loc:T compliance.report.textBlock.text}" Classes="h2" />
+      <TextBlock Text="{loc:T compliance.report.textBlock2.text}" Classes="muted" IsVisible="{Binding NoRegisters}" />
+      <ItemsControl ItemsSource="{Binding Registers}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RegisterComplianceRow">
+            <Border Classes="card" Padding="12" Margin="0,0,0,8">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                <TextBlock Text="{Binding Details}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <ItemsControl ItemsSource="{Binding Duties}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" Classes="muted" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="{Binding ExportText}" Command="{Binding ExportCommand}" IsVisible="{Binding ShowExport}" HorizontalAlignment="Left" />
+                <StackPanel Spacing="8" IsVisible="{Binding ShowTse}">
+                  <Button Content="{loc:T compliance.report.button.content}" Command="{Binding RequestTseCommand}" HorizontalAlignment="Left" />
+                  <ItemsControl ItemsSource="{Binding TseExports}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TseExportRow">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+                          <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <Button Content="{Binding SaveText}" Classes="small" Command="{Binding SaveCommand}" IsVisible="{Binding IsDone}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="{loc:T compliance.report.textBlock3.text}" Classes="h2" />
+      <TextBlock Text="{Binding Vouchers}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="{loc:T compliance.report.textBlock4.text}" Classes="h2" />
+      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" ShowsSickDays="{Binding ShowsSickDays}" />
+    </StackPanel>
+  </StackPanel>
+  </Grid>
+</UserControl>

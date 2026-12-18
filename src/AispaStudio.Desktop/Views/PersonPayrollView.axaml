@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonPayrollView"
+             x:DataType="vm:PersonPayrollViewModel">
+  <!--
+    Reiter „Lohn“ der Personenkarte (R05 Slice 100, Ä191, Ä250): die Personalnummer der Lohnverrechnung (gespeichert mit der Leiste der Karte) und die Monatswerte der Person
+    aus der Vorschau der API, nach web/src/payroll/PayrollPage.tsx. Den Export für alle gibt es im Team unter „Lohn“.
+  -->
+  <StackPanel x:Name="PersonPayrollSection" Spacing="20">
+    <ui:InfoBar Severity="Error" Title="{loc:T person.payroll.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T person.payroll.infoBar.actionText}" ActionCommand="{Binding ReloadCommand}" />
+
+    <!-- Das Fragezeichen im Kopf der Karte „Lohn“ (team, personalnummern) gilt für beide Gruppen; ein zweites mit eigener Überschrift „Personalnummer“ wäre doppelt (masken.md R9) -->
+    <StackPanel Spacing="8">
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.payroll.textBlock.text}" />
+      <ui:FormField Label="{loc:T person.payroll.formField.label}" IsEnabled="{Binding CanEditNumber}">
+        <TextBox x:Name="PersonnelNumberField" Text="{Binding PersonnelNumber}" MaxLength="20" Width="200" HorizontalAlignment="Left" />
+      </ui:FormField>
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.payroll.textBlock2.text}" IsVisible="{Binding !IsEditable}" />
+    </StackPanel>
+
+    <StackPanel Spacing="8">
+      <TextBlock Text="{loc:T person.payroll.textBlock3.text}" Classes="h3" />
+      <ui:FormField Label="{loc:T person.payroll.formField2.label}">
+        <ComboBox x:Name="PersonPayrollMonthField" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" MinWidth="200" HorizontalAlignment="Left"
+                  AutomationProperties.Name="{loc:T person.payroll.personPayrollMonthField.automationName}" />
+      </ui:FormField>
+      <TextBlock Text="{loc:T person.payroll.textBlock4.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <TextBlock Text="{loc:T person.payroll.textBlock5.text}" Classes="muted" IsVisible="{Binding ShowsEmpty}" />
+      <Grid x:Name="PersonPayrollHead" ColumnDefinitions="2*,1.2*,*" ColumnSpacing="12" Margin="0,0,0,4" IsVisible="{Binding HasRows}" AutomationProperties.AccessibilityView="Raw">
+        <TextBlock Text="{loc:T person.payroll.textBlock6.text}" Classes="label" />
+        <TextBlock Grid.Column="1" Text="{loc:T person.payroll.textBlock7.text}" Classes="label" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="{loc:T person.payroll.textBlock8.text}" Classes="label" />
+      </Grid>
+      <ItemsControl x:Name="PersonPayrollRows" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T person.payroll.personPayrollRows.automationName}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PayrollRow">
+            <Grid ColumnDefinitions="2*,1.2*,*" ColumnSpacing="12" Margin="0,0,0,4" AutomationProperties.Name="{Binding AutomationName}">
+              <TextBlock Text="{Binding Item}" />
+              <TextBlock Grid.Column="1" Text="{Binding Quantity}" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="{Binding WageType}" Classes="muted" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="muted small" TextWrapping="Wrap"
+                 Text="{loc:T person.payroll.textBlock9.text}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

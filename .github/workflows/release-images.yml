@@ -1,0 +1,59 @@
+name: Release-Images
+
+# Veröffentlicht die Images von API und Web in ghcr.io, nur bei einem Versions-Tag (v1.2.3, v1.2.3-rc.1).
+# Nie bei Push auf Branches oder Pull Requests (ADR 0016: fertige Images statt Bauen auf dem Server, T-175).
+# Ausgelöst wird der Lauf mit: git tag v1.2.3 && git push origin v1.2.3 (nach Freigabe des Auftraggebers).
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: API und Web nach ghcr.io
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # v1.2.3 wird zur Version 1.2.3; alles andere (z. B. v1.2) bricht ab, bevor etwas hochgeladen wird.
+      - name: Version aus dem Tag lesen
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if ! [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$ ]]; then
+            echo "::error::Der Tag '$tag' ist keine Version (erwartet v1.2.3 oder v1.2.3-rc.1)."
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # latest nur für endgültige Versionen, nie für Vorabversionen (-rc, -beta).
+          if [[ "$version" == *-* ]]; then echo "latest=false" >> "$GITHUB_OUTPUT"; else echo "latest=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Bei ghcr.io anmelden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: API bauen und hochladen
+        env:
+          AISPA_IMAGE_PUSH: "true"
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+        run: bash scripts/container-image.sh api "$VERSION" "$LATEST"
+
+      - name: Web bauen und hochladen
+        env:
+          AISPA_IMAGE_PUSH: "true"
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+        run: bash scripts/container-image.sh web "$VERSION" "$LATEST"

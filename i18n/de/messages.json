@@ -1,0 +1,29 @@
+{
+  "kind": {
+    "done": "Erledigt",
+    "inbox": "Posteingang",
+    "error": "Fehler",
+    "break": "Pause",
+    "stock": "Lager",
+    "roomCare": "Raumpflege",
+    "dayStart": "Tagesstart",
+    "roomsBelowMinimum": "Mindestbestand",
+    "reminder": "Handbuch",
+    "absence": "Ausfall",
+    "subscription": "Kalender-Abo",
+    "closure": "Schließzeit",
+    "roomClosure": "Raumsperre",
+    "hold": "Vormerkung",
+    "hrFollowUp": "Personalakte",
+    "certificate": "Zertifikat",
+    "stockDuty": "Lager",
+    "failedRestore": "Absage",
+    "notice": "Hinweis",
+    "nowDueMissed": "Versäumt",
+    "nowDueSoon": "Gleich fällig"
+  },
+  "detail": {
+    "subtitle": "Meldung",
+    "helpQuestion": "Was tun bei: {{title}}. {{text}}"
+  }
+}

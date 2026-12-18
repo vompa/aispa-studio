@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.StockCountSection"
+             x:DataType="vm:StockCountViewModel">
+  <!--
+    Inventur (R05 Slice 101) nach web/src/stock/StockCount.tsx: Lagerort wählen, Zählung starten, Zählfeld je Zeile mit Differenz und Wert live. Gebucht wird nur, was gezählt wurde und
+    vom Soll abweicht, nach einer Rückfrage. „Soll ausblenden“ zählt blind.
+  -->
+  <Border Classes="card">
+    <StackPanel Spacing="12" Grid.IsSharedSizeScope="True">
+      <!-- Vor der Zählung -->
+      <StackPanel Spacing="12" IsVisible="{Binding IsIdle}">
+        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+          <TextBlock Text="{loc:T stock.count.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
+          <ui:HelpButton Grid.Column="1" Topic="lager-inventur" Section="schritte" />
+        </Grid>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T stock.count.textBlock2.text}" />
+        <!-- Zählungen vom Handy (R05 Slice 116, Ä272): abgeschickt, warten auf die Leitung -->
+        <StackPanel x:Name="HandyBlock" Spacing="8" IsVisible="{Binding HasHandySessions}">
+          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+            <TextBlock Text="{Binding HandyHeading}" Classes="h3" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <ui:HelpButton Grid.Column="1" Topic="lager-inventur-handy" Section="abschliessen" />
+          </Grid>
+          <ItemsControl x:Name="HandySessionList" ItemsSource="{Binding HandySessions}" AutomationProperties.Name="{loc:T stock.count.handySessionList.automationName}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HandySessionRow">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PlaceName}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="{loc:T stock.count.button.content}" Classes="small" Command="{Binding AdoptCommand}" AutomationProperties.Name="{Binding AdoptName}" />
+                  <Button Grid.Column="2" Content="{loc:T stock.count.button2.content}" Classes="small" Command="{Binding DiscardCommand}" AutomationProperties.Name="{Binding DiscardName}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <ui:InfoBar Severity="Error" Title="{loc:T stock.count.infoBar.title}" Message="{Binding HandyError}" IsVisible="{Binding HasHandyError}" />
+        <ui:FormField Label="{loc:T stock.count.formField.label}">
+          <ComboBox x:Name="CountPlaceField" ItemsSource="{Binding PlaceOptions}" SelectedItem="{Binding SelectedPlace}" MinWidth="240" HorizontalAlignment="Left" />
+        </ui:FormField>
+        <ui:InfoBar Severity="Error" Title="{loc:T stock.count.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="StartCountButton" Classes="primary" Content="{loc:T stock.count.startCountButton.content}" Command="{Binding StartCommand}" />
+          <Button x:Name="CountDocumentButton" Content="{Binding DocumentButtonText}" Command="{Binding ToggleDocumentCommand}" Margin="8,0,0,0"
+                  ToolTip.Tip="{loc:T stock.count.countDocumentButton.toolTip}" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Während der Zählung -->
+      <StackPanel Spacing="12" IsVisible="{Binding IsCounting}">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+          <TextBlock Text="{Binding Heading}" Classes="h2" VerticalAlignment="Center" />
+          <ui:HelpButton Grid.Column="1" Topic="lager-inventur" />
+          <CheckBox Grid.Column="2" x:Name="HideTargetBox" IsChecked="{Binding HideTarget}" Content="{loc:T stock.count.hideTargetBox.content}" VerticalAlignment="Center" />
+          <Button Grid.Column="3" x:Name="LeaveAdoptedButton" Content="{loc:T stock.count.leaveAdoptedButton.content}" Command="{Binding LeaveAdoptedCommand}" IsVisible="{Binding IsAdopted}" />
+          <Button Grid.Column="4" x:Name="BookCountButton" Classes="primary" Content="{loc:T stock.count.bookCountButton.content}" Command="{Binding BookCommand}"
+                  ToolTip.Tip="{loc:T stock.count.bookCountButton.toolTip}" />
+        </Grid>
+        <Button x:Name="CountingDocumentButton" Content="{Binding DocumentButtonText}" Command="{Binding ToggleDocumentCommand}" HorizontalAlignment="Left"
+                ToolTip.Tip="{loc:T stock.count.countingDocumentButton.toolTip}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T stock.count.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+        <TextBlock Text="{loc:T stock.count.textBlock3.text}" Classes="warn" IsVisible="{Binding HasInvalid}" />
+        <TextBlock Text="{loc:T stock.count.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
+
+        <Grid AutomationProperties.AccessibilityView="Raw">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="260" MaxWidth="440" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Target" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Counted" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Unit" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Difference" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Worth" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{loc:T stock.count.textBlock5.text}" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="{loc:T stock.count.textBlock7.text}" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+          <TextBlock Grid.Column="2" Text="{loc:T stock.count.textBlock8.text}" Classes="tablehead" Width="104" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Grid.Column="3" Text="{loc:T stock.count.textBlock6.text}" Classes="tablehead" MinWidth="56" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="4" Text="{loc:T stock.count.textBlock9.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+          <TextBlock Grid.Column="5" Text="{loc:T stock.count.textBlock10.text}" Classes="tablehead" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+        </Grid>
+        <ItemsControl x:Name="CountList" ItemsSource="{Binding Rows}" IsEnabled="{Binding CanEditRows}" AutomationProperties.Name="{loc:T stock.count.countList.automationName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CountRow">
+              <Border Classes="tablerow">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="260" MaxWidth="440" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Target" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Counted" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Unit" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Difference" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Worth" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding TargetText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                  <TextBox Grid.Column="2" Text="{Binding Entered}" IsReadOnly="{Binding IsReadOnly}" Classes="num" Width="104" Margin="12,0,0,0" TextAlignment="Right" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=stock.count.countedName}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Unit}" MinWidth="56" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding DifferenceText}" Classes="num" Classes.crit="{Binding DifferenceIsNegative}" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                  <TextBlock Grid.Column="5" Text="{Binding WorthText}" Classes="num" Classes.crit="{Binding WorthIsNegative}" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowTarget}">
+          <TextBlock Text="{Binding SumText}" Classes="muted" />
+          <TextBlock Grid.Column="1" Text="{Binding WorthSumText}" Classes="num" Classes.crit="{Binding WorthSumIsNegative}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Zählliste und Inventurliste als PDF (PDF-Ausgaben F, ADR 0092): Knopfblock ohne Senden -->
+      <Border x:Name="CountDocumentCard" Classes="section" IsVisible="{Binding IsDocumentOpen}" HorizontalAlignment="Left">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding DocumentButtonText}" FontWeight="Medium" />
+          <TextBlock Text="{Binding DocumentHint}" Classes="muted small" TextWrapping="Wrap" MaxWidth="480" />
+          <ui:DocumentActions DataContext="{Binding Document}" />
+          <TextBlock Text="{Binding DocumentMessage}" Classes="secondary small" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding DocumentMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

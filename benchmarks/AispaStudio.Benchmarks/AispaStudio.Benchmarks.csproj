@@ -1,0 +1,15 @@
+<!-- Messprojekt, bewusst nicht in AispaStudio.slnx: CI und dotnet format bleiben unberührt. Aufruf: siehe docs/reviews/json-api-pruefung-2026-12-17.md -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- BenchmarkDotNet verlangt Instanzmethoden in öffentlichen, nicht versiegelten Klassen. -->
+    <NoWarn>$(NoWarn);CA1515;CA1822;CA1852;CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <ProjectReference Include="../../src/AispaStudio.Contracts/AispaStudio.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures/*.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

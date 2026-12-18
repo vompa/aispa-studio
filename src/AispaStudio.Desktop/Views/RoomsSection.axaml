@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.RoomsSection"
+             x:DataType="vm:LocationsViewModel">
+  <!--
+    Räume und Tagesstart-Kontrolle (R05 Slice 95), nach web/src/admin/LocationsTab.tsx (RoomList, RoomRow) und RoomChecklist.tsx: eine Zeile je Raum mit eigenem
+    Speichern (Knopf erst mit einer Änderung), die neue Zeile steht fest über der Liste; „Nicht mehr verwenden“ und „Löschen …“ im Menü „⋯“ der Zeile (ADR 0099). Darunter die Checkliste des gewählten Raums, ein Punkt je Zeile.
+  -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:RoomRowViewModel" x:DataType="vm:RoomRowViewModel">
+      <Grid ColumnDefinitions="*,128,72,64,170,160" ColumnSpacing="8" Margin="0,0,0,8">
+        <StackPanel Spacing="2">
+          <ui:FormField Error="{Binding NameError}" Size="Fill">
+            <TextBox x:Name="RoomNameField" Text="{Binding Name}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{loc:T rooms.section.roomNameField.automationName}" MaxLength="100" />
+          </ui:FormField>
+          <TextBlock Text="{loc:T rooms.section.textBlock.text}" Classes="small warn" Margin="2,0,0,0" IsVisible="{Binding HasPendingChanges}" />
+        </StackPanel>
+        <!-- Tabellenzellen: die Spalte bestimmt die Breite, deshalb Fill -->
+        <ui:FormField Grid.Column="1" VerticalAlignment="Top" Size="Fill" HideMessage="True">
+          <ui:NumberField Value="{Binding CleaningMinutes}" Minimum="0" Maximum="240" Increment="5" LargeIncrement="15"
+                          AutomationProperties.Name="{loc:T rooms.section.numberField.automationName}" />
+        </ui:FormField>
+        <ui:FormField Grid.Column="2" VerticalAlignment="Top" Size="Fill" HideMessage="True">
+          <ui:NumberField Value="{Binding Places}" Minimum="1" Maximum="{Binding PlacesMaximum}" AutomationProperties.Name="{loc:T rooms.section.numberField2.automationName}" />
+        </ui:FormField>
+        <CheckBox x:Name="RoomAreaField" Grid.Column="3" VerticalAlignment="Top" IsChecked="{Binding IsArea}" AutomationProperties.Name="{loc:T rooms.section.roomAreaField.automationName}" MinWidth="0" />
+        <ui:FormField Grid.Column="4" VerticalAlignment="Top" Size="Fill" HideMessage="True" IsVisible="{Binding IsArea}">
+          <ComboBox ItemsSource="{Binding Articles}" SelectedItem="{Binding Admission}"
+                    AutomationProperties.Name="{loc:T rooms.section.comboBox.automationName}" />
+        </ui:FormField>
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+          <Button Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsVisible="{Binding CanSave}" AutomationProperties.Name="{Binding SaveName}" />
+          <ui:MoreMenuButton x:Name="RoomMoreMenu" IsVisible="{Binding CanDeactivate}" Subject="{Binding Name}"
+                             DeactivateCommand="{Binding DeactivateCommand}" DeleteCommand="{Binding DeleteCommand}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <StackPanel Spacing="8" AutomationProperties.Name="{loc:T rooms.section.stackPanel.automationName}">
+    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+      <TextBlock Text="{loc:T rooms.section.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
+      <ui:HelpButton Grid.Column="1" Topic="standorte" Section="raeume" />
+    </Grid>
+    <Grid ColumnDefinitions="*,128,72,64,170,160" ColumnSpacing="8" Margin="0,4,0,0">
+      <TextBlock Text="{loc:T rooms.section.textBlock3.text}" Classes="label" />
+      <TextBlock Grid.Column="1" Text="{loc:T rooms.section.textBlock4.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock.toolTip}" />
+      <TextBlock Grid.Column="2" Text="{loc:T rooms.section.textBlock5.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock2.toolTip}" />
+      <TextBlock Grid.Column="3" Text="{loc:T rooms.section.textBlock6.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock3.toolTip}" />
+      <TextBlock Grid.Column="4" Text="{loc:T rooms.section.textBlock7.text}" Classes="label"
+                 ToolTip.Tip="{loc:T rooms.section.textBlock4.toolTip}" />
+    </Grid>
+    <!-- „Neu“ steht fest über der Liste (ADR 0099): die Zeile zum Hinzufügen vor den vorhandenen Räumen -->
+    <ContentControl x:Name="NewRoomRow" Content="{Binding NewRoom}" />
+    <TextBlock x:Name="RoomsEmpty" Text="{loc:T rooms.section.roomsEmpty.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Rooms.Count}" />
+    <ItemsControl x:Name="RoomList" ItemsSource="{Binding Rooms}" />
+    <!-- Nicht mehr verwendete (ADR 0099): gedämpft unter den aktiven, im Menü „⋯“ nur „Wieder verwenden“ -->
+    <ItemsControl x:Name="FormerRoomList" ItemsSource="{Binding FormerRooms}" IsVisible="{Binding ShowFormerRooms}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="4" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:FormerRowViewModel">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" AutomationProperties.Name="{Binding RowName}">
+            <TextBlock Text="{Binding Name}" Classes="muted" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+            <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+              <TextBlock Text="{loc:T rooms.section.textBlock8.text}" />
+            </Border>
+            <ui:MoreMenuButton Grid.Column="2" Subject="{Binding Name}" DeactivateText="{loc:T rooms.section.moreMenuButton.deactivateText}" DeactivateCommand="{Binding ReactivateCommand}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <CheckBox x:Name="ShowFormerRoomsBox" Content="{loc:T rooms.section.showFormerRoomsBox.content}" IsChecked="{Binding ShowFormerRooms}" IsVisible="{Binding CanShowFormer}" />
+    <ui:InfoBar Severity="Success" Message="{Binding RoomNotice}" IsVisible="{Binding HasRoomNotice}" CloseCommand="{Binding CloseRoomNoticeCommand}" />
+    <ui:InfoBar Severity="Error" Message="{Binding RoomMessage}" IsVisible="{Binding HasRoomMessage}" />
+  </StackPanel>
+</UserControl>

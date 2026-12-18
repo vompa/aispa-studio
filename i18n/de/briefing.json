@@ -1,0 +1,45 @@
+{
+  "report": {
+    "infoBar": {
+      "title": "Tagesstart nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Die KI fasst den Tag zusammen …"
+    },
+    "textBlock2": {
+      "text": "Personal"
+    },
+    "textBlock3": {
+      "text": "Kassa"
+    },
+    "textBlock4": {
+      "text": "Wichtig laut Handbuch"
+    },
+    "textBlock5": {
+      "text": "Bereitstellen"
+    },
+    "loadError": "Der Tagesstart konnte nicht geladen werden.",
+    "reportValueLabel": "Kassa {{code}}: Anfangsbestand",
+    "reportValueText": "kein Abschluss",
+    "section": {
+      "guests": "Gäste",
+      "rooms": "Räume und Geräte"
+    },
+    "nothingUrgent": "Nichts Dringendes offen",
+    "actionNeeded_one": "{{count}} Punkt braucht Aufmerksamkeit",
+    "actionNeeded_other": "{{count}} Punkte brauchen Aufmerksamkeit",
+    "tile": {
+      "treatments": "Behandlungen",
+      "utilization": "Auslastung",
+      "onDuty": "Im Dienst",
+      "absent": "Abwesend"
+    },
+    "wish": "Wunsch: {{wishes}}",
+    "anamnesis": "Anamnese beachten",
+    "registerWarning": "Kassa {{code}}: {{warning}}"
+  },
+  "staffBar": {
+    "spokenName": "{{name}}, Dienst {{times}}"
+  }
+}

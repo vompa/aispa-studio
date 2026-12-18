@@ -1,0 +1,845 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:c="using:AispaStudio.Contracts"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:local="using:AispaStudio.Desktop.Views"
+             xmlns:design="using:AispaStudio.Desktop.Design"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="AispaStudio.Desktop.Views.CustomersView"
+             x:Name="Root"
+             x:DataType="vm:CustomersViewModel">
+
+  <!-- Beispieldaten nur für die Vorschau im Designer (Design/DesignData.cs); der Compiler entfernt sie aus der App. -->
+  <Design.DataContext>
+    <x:Static Member="design:DesignData.Customers" />
+  </Design.DataContext>
+
+  <Grid ColumnDefinitions="380,*" RowDefinitions="Auto,*" Margin="16">
+    <!-- Kopfzeile -->
+    <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="{loc:T customers.view.textBlock.text}" Classes="h1" />
+        <TextBlock Text="{loc:T customers.view.textBlock2.text}" Classes="muted" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <!-- Export der gefilterten Liste (Excel, CSV, Portal-CSV, vCard, Leitung: Newsletter-Liste), ADR 0091 -->
+        <ui:ExportButton x:Name="ExportButton" DataContext="{Binding Export}" />
+        <!-- „…“ › „Kunden importieren …“ nur für die Leitung (Export/Import, Aufgabe E) -->
+        <Button x:Name="ImportMoreButton" Classes="ghost icon" Content="…" ToolTip.Tip="{loc:T customers.view.importMoreButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.importMoreButton.automationName}" IsVisible="{Binding CanImport}">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem x:Name="ImportItem" Header="{loc:T customers.view.importItem.header}" Command="{Binding ImportCustomersCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button x:Name="NewButton" Classes.primary="{Binding IsNewPrimary}" Command="{Binding StartNewCommand}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+            <TextBlock Text="{loc:T customers.view.textBlock3.text}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Suche und Trefferliste -->
+    <Border Grid.Row="1" Classes="card" Padding="12" Margin="0,0,16,0">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <ui:SearchField Text="{Binding Query}" PlaceholderText="{loc:T customers.view.searchField.placeholderText}" AutomationProperties.Name="{loc:T customers.view.searchField.automationName}" />
+        <StackPanel Grid.Row="1">
+          <ui:InfoBar Severity="Error" Margin="0,10,0,0" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ui:InfoBar Severity="Warning" Margin="0,10,0,0" Message="{Binding Notice}" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <!-- Zählerzeile (Design-Brief 5.16): alle Treffer der Suche, nicht nur die geladenen -->
+          <TextBlock x:Name="HitCountText" Text="{Binding HitCountText}" Classes="muted small" Margin="0,10,0,0" IsVisible="{Binding HasHits}" />
+        </StackPanel>
+        <!-- Keine Treffer: „Neue Kundin ‚…‘ anlegen“ mit dem Suchtext als Namen -->
+        <StackPanel Grid.Row="2" Margin="0,10,0,0" Spacing="8" IsVisible="{Binding ShowCreateFromSearch}">
+          <TextBlock Text="{loc:T customers.view.textBlock4.text}" Classes="muted" />
+          <Button Content="{Binding CreateFromSearchText}" Command="{Binding StartNewCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+        <ListBox Grid.Row="2" Classes="plain" Margin="0,10,0,0" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}">
+          <ListBox.Styles>
+            <!-- Der Name der Zeile ist ihr sichtbarer Inhalt; sonst liest der Screenreader den Record-Typ -->
+            <Style Selector="ListBoxItem" x:DataType="c:CustomerDto">
+              <Setter Property="AutomationProperties.Name" Value="{Binding Converter={x:Static vm:Converters.CustomerListName}}" />
+              <Setter Property="AutomationProperties.HelpText" Value="{Binding Phone}" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="c:CustomerDto">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="avatar soft" Width="34" Height="34" CornerRadius="17">
+                  <TextBlock Text="{Binding Converter={x:Static vm:Converters.CustomerInitials}}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Converter={x:Static vm:Converters.CustomerListName}}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Converter={x:Static vm:Converters.CustomerDetailLine}}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button x:Name="MoreHitsButton" Grid.Row="3" Content="{loc:T customers.view.moreButton.content}" Command="{Binding LoadMoreCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                IsVisible="{Binding ShowMore}" />
+      </Grid>
+    </Border>
+
+    <!-- Neue Kundin / neuer Kunde: Name und Telefon zuerst, der Rest zugeklappt (R07 Slice 140); Enter legt an, Esc bricht ab -->
+    <Border x:Name="NewMask" Grid.Row="1" Grid.Column="1" Classes="card" Padding="24" IsVisible="{Binding ShowNew}" VerticalAlignment="Top" MaxWidth="640"
+            HorizontalAlignment="Left">
+      <StackPanel Spacing="12" Width="520" ui:FormField.FillsWidth="True">
+        <TextBlock Text="{loc:T customers.view.textBlock5.text}" Classes="h2" />
+        <TextBlock Text="{loc:T customers.view.textBlock6.text}" Classes="muted small" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <ui:FormField Label="{loc:T customers.view.formField.label}" Size="Text" Error="{Binding NewNameError}">
+            <TextBox x:Name="NewFirstNameBox" Text="{Binding NewFirstName}" AutomationProperties.Name="{loc:T customers.view.newFirstNameBox.automationName}" />
+          </ui:FormField>
+          <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField2.label}" Size="Text">
+            <TextBox x:Name="NewLastNameBox" Text="{Binding NewLastName}" AutomationProperties.Name="{loc:T customers.view.newLastNameBox.automationName}" />
+          </ui:FormField>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <ui:FormField Label="{loc:T customers.view.formField3.label}" Size="Text">
+            <TextBox Text="{Binding NewPhone}" PlaceholderText="{loc:T customers.view.phoneExample}" MaxLength="40" AutomationProperties.Name="{loc:T customers.view.textBox.automationName}"
+                     LostFocus="OnNewPhoneLostFocus" />
+          </ui:FormField>
+          <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField4.label}" Size="Text" Error="{Binding NewEmailError}">
+            <TextBox x:Name="NewEmailBox" Text="{Binding NewEmail}" PlaceholderText="{loc:T customers.view.newEmailBox.placeholderText}" AutomationProperties.Name="{loc:T customers.view.newEmailBox.automationName}"
+                     LostFocus="OnNewEmailLostFocus" />
+          </ui:FormField>
+        </Grid>
+        <Border Classes="card" Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" Padding="12,10"
+                IsVisible="{Binding Matches.HasOptions}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{loc:T customers.view.textBlock7.text}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Matches.Options}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CustomerMatchOption">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,0,0,4">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                      <TextBlock Text="{Binding Phone, FallbackValue=''}" Classes="muted small" />
+                      <!-- Der Grund der Erkennung, wie im Kalender: „gleiche Telefonnummer“ (L13) -->
+                      <TextBlock Text="{Binding Reason}" Classes="small" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" IsVisible="{Binding HasReason}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{loc:T customers.view.button.content}" Command="{Binding TakeCommand}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Weitere Angaben: zugeklappt, damit die Maske mit vier Feldern beginnt -->
+        <Grid ColumnDefinitions="*,Auto">
+          <ui:AccordionHeader x:Name="NewMoreToggle" Classes="more" IsChecked="{Binding NewMoreOpen, Mode=TwoWay}" HorizontalAlignment="Left" Padding="0,4,10,4"
+                              HorizontalContentAlignment="Left" AutomationProperties.Name="{loc:T customers.view.newMoreToggle.automationName}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T customers.view.textBlock8.text}" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T customers.view.textBlock9.text}" Classes="muted small" VerticalAlignment="Center" />
+            </StackPanel>
+            <ui:AccordionHeader.Styles>
+              <Style Selector="ui|Icon.chevron">
+                <Setter Property="RenderTransform" Value="rotate(0deg)" />
+              </Style>
+              <Style Selector="ToggleButton:checked ui|Icon.chevron">
+                <Setter Property="RenderTransform" Value="rotate(90deg)" />
+              </Style>
+            </ui:AccordionHeader.Styles>
+          </ui:AccordionHeader>
+          <ui:HelpButton Grid.Column="1" Topic="kunden-name-und-anrede" Section="weitere-angaben" VerticalAlignment="Center" />
+        </Grid>
+        <StackPanel Spacing="12" IsVisible="{Binding NewMoreOpen}">
+          <Grid ColumnDefinitions="160,*,*" ColumnSpacing="12">
+            <ui:FormField Label="{loc:T customers.view.formField5.label}" Size="Salutation">
+              <ComboBox ItemsSource="{Binding Salutations}" SelectedItem="{Binding NewSalutation}" AutomationProperties.Name="{loc:T customers.view.comboBox.automationName}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField6.label}" Size="Text">
+              <TextBox Text="{Binding NewTitlesBefore}" PlaceholderText="{loc:T customers.view.textBox.placeholderText}" AutomationProperties.Name="{loc:T customers.view.textBox2.automationName}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="2" Label="{loc:T customers.view.formField7.label}" Size="Text">
+              <TextBox Text="{Binding NewPreferredName}" PlaceholderText="{loc:T customers.view.textBox2.placeholderText}" AutomationProperties.Name="{loc:T customers.view.textBox3.automationName}" />
+            </ui:FormField>
+          </Grid>
+          <ui:FormField Label="{loc:T customers.view.formField8.label}" Size="Fill" Help="{loc:T customers.view.formField.help}">
+            <TextBox Text="{Binding NewNote}" MaxLength="500" AutomationProperties.Name="{loc:T customers.view.textBox4.automationName}" />
+          </ui:FormField>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="primary" Content="{loc:T customers.view.button2.content}" Command="{Binding CreateAndBookCommand}" />
+          <Button Content="{loc:T customers.view.button3.content}" Command="{Binding CreateCommand}" />
+          <Button Classes="ghost" Content="{loc:T customers.view.button4.content}" Command="{Binding CancelNewCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Kundenkarte -->
+    <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:T customers.view.textBlock10.text}" Classes="muted"
+               HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="!HasSelection" />
+          <Binding Path="!ShowNew" />
+        </MultiBinding>
+      </TextBlock.IsVisible>
+    </TextBlock>
+    <!-- Kundenkarte (R07 Slice 141, Ä349): eine ruhige Fläche; oben Gast, Kontakt und „Termin buchen“, darunter links „Gut zu wissen“, rechts der Verlauf.
+         Unten 72 px Innenabstand: mit dem Seitenrand 16 endet die letzte Zeile über dem Knopf „KI und Hilfe“ (48 hoch, Rand 20) -->
+    <ScrollViewer x:Name="CardScroll" Grid.Row="1" Grid.Column="1" Padding="0,0,0,72" IsVisible="{Binding HasSelection}">
+      <Grid VerticalAlignment="Top">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
+        </Grid.ColumnDefinitions>
+      <Border x:Name="CustomerCard" Classes="card" Classes.anonymized="{Binding IsAnonymized}" Padding="24,20">
+        <Border.Styles>
+          <!-- Anonymisierter Gast: die Stifte in den Abschnitten sind gesperrt (die API lehnt Änderungen mit 404 ab) -->
+          <Style Selector="Border#CustomerCard.anonymized Button.edit">
+            <Setter Property="IsEnabled" Value="False" />
+          </Style>
+        </Border.Styles>
+        <StackPanel Spacing="16">
+          <ui:InfoBar x:Name="AnonymizedNotice" Severity="Info" Message="{Binding AnonymizedNotice}" IsVisible="{Binding IsAnonymized}" />
+          <!-- Kopf: Avatar, Name, Stammgast; Telefon und E-Mail als schlichte Zeile (Klick kopiert); rechts „Kassieren“, „Termin buchen“, „…“ und ein Fragezeichen -->
+          <Grid x:Name="CardHead" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+            <Border Classes="avatar" Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentGradientBrush}" VerticalAlignment="Top">
+              <TextBlock Text="{Binding SelectedInitials}" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource AccentFgBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="6" IsVisible="{Binding !IsEditingContact}">
+              <WrapPanel>
+                <TextBlock x:Name="CardName" Text="{Binding SelectedName}" Classes="h1 value" Margin="0,0,8,0" VerticalAlignment="Center" ui:ToolTipBehavior.Reachable="True"
+                           ToolTip.Tip="{Binding SelectedGreeting, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.greetingTip}" />
+                <ui:Icon Data="{Binding SelectedSymbolIcon}" Width="18" Height="18" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" Margin="0,0,8,0"
+                         ToolTip.Tip="{Binding SelectedSymbolText}" AutomationProperties.Name="{Binding SelectedSymbolText}" ui:ToolTipBehavior.Reachable="True"
+                         IsVisible="{Binding SelectedSymbolIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{Binding SelectedPronouns}" Classes="secondary" VerticalAlignment="Center" Margin="0,0,8,0"
+                           IsVisible="{Binding SelectedPronouns, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <!-- Der Rahmen trägt Namen und Tooltip, weil ein TextBlock dem Screenreader immer seinen Text als Namen nennt -->
+                <Border x:Name="StarsChip" Classes="tag" VerticalAlignment="Center" IsVisible="{Binding HasStars}" ToolTip.Tip="{Binding Insights?.StarsText, TargetNullValue=''}"
+                        ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding StarsName}" AutomationProperties.ControlTypeOverride="Text"
+                        AutomationProperties.AccessibilityView="Content">
+                  <TextBlock Text="{Binding StarsChipText}" AutomationProperties.AccessibilityView="Raw" />
+                </Border>
+              </WrapPanel>
+              <!-- Gültiger Name mit Titeln (Belege, Nachrichten); Tab-Stopp, damit der Tooltip auch per Tastatur erscheint (W-Muster 12). Die Anrede steht im Tooltip am Namen (ADR 0094: der Name nicht dreimal) -->
+              <TextBlock Text="{Binding SelectedAddressLine}" Classes="secondary" ToolTip.Tip="{loc:T customers.view.textBlock.toolTip}"
+                         IsVisible="{Binding SelectedAddressLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ui:ToolTipBehavior.Reachable="True" />
+              <WrapPanel x:Name="ContactLine">
+                <Button Classes="copy" Command="{Binding CopyPhoneCommand}" ToolTip.Tip="{loc:T customers.view.button.toolTip}"
+                        AutomationProperties.Name="{Binding Selected?.Phone, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.copyPhoneName}"
+                        IsVisible="{Binding Selected?.Phone, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ui:Icon Data="{x:Static ui:Icons.Phone}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                    <TextBlock Text="{Binding Selected?.Phone, TargetNullValue=''}" Classes="value" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="copy" Command="{Binding CopyEmailCommand}" ToolTip.Tip="{loc:T customers.view.button2.toolTip}"
+                        AutomationProperties.Name="{Binding Selected?.Email, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.copyEmailName}"
+                        IsVisible="{Binding Selected?.Email, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                    <TextBlock Text="{Binding Selected?.Email, TargetNullValue=''}" Classes="value" />
+                  </StackPanel>
+                </Button>
+                <!-- T-024: kurze Bestätigung nach dem Kopieren, vom Bildschirmleser angesagt (LiveSetting am TextBlock, dessen Text sich ändert). -->
+                <TextBlock Text="{Binding Copy.Text}" Classes="secondary small" Margin="0,0,20,6" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"
+                           IsVisible="{Binding Copy.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,6" VerticalAlignment="Center"
+                            IsVisible="{Binding SelectedPostalAddress, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ui:Icon Data="{x:Static ui:Icons.Location}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                  <SelectableTextBlock Text="{Binding SelectedPostalAddress}" Classes="value" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,6" VerticalAlignment="Center"
+                            IsVisible="{Binding SelectedBirthday, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ui:Icon Data="{x:Static ui:Icons.Calendar}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                  <TextBlock Text="{Binding SelectedBirthday}" Classes="value" />
+                  <TextBlock Text="{Binding BirthdayInfo, StringFormat='· {0}'}" Classes="secondary" AutomationProperties.Name="{Binding BirthdayInfo}"
+                             IsVisible="{Binding BirthdayInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,6" VerticalAlignment="Center"
+                            IsVisible="{Binding SelectedLanguage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                  <TextBlock Text="{Binding SelectedLanguage}" Classes="value" />
+                </StackPanel>
+              </WrapPanel>
+              <Border Classes="pill warn" HorizontalAlignment="Left" IsVisible="{Binding CreatedFromText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                      ToolTip.Tip="{loc:T customers.view.border.toolTip}">
+                <StackPanel>
+                  <TextBlock Text="{Binding CreatedFromText}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" IsVisible="{Binding IsEditingContact}" HorizontalAlignment="Left">
+              <local:CustomerContactForm x:Name="ContactForm" DataContext="{Binding Contact}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+              <Button x:Name="CheckoutButton" Content="{loc:T customers.view.checkoutButton.content}" Command="{Binding CheckoutCommand}" IsVisible="{Binding CanCheckout}"
+                      ToolTip.Tip="{loc:T customers.view.checkoutButton.toolTip}" />
+              <Button x:Name="BookButton" Classes.primary="{Binding IsBookPrimary}" Command="{Binding BookCommand}" IsVisible="{Binding CanBook}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ui:Icon Data="{x:Static ui:Icons.CalendarPlus}" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T customers.view.textBlock11.text}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="MoreButton" Classes="ghost icon" Content="…" ToolTip.Tip="{loc:T customers.view.moreButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.moreButton.automationName}" IsVisible="{Binding CanBook}">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="{loc:T customers.view.menuItem.header}" Command="{Binding EditContactCommand}" />
+                    <MenuItem Header="{loc:T customers.view.menuItem2.header}" Command="{Binding StartAddEmailCommand}" />
+                    <MenuItem Header="{loc:T customers.view.menuItem3.header}" Command="{Binding EditBillingCommand}" />
+                    <MenuItem Header="{loc:T customers.view.menuItem4.header}" Command="{Binding EditDiscountCommand}" />
+                    <MenuItem x:Name="MasterSheetMenuItem" Header="{loc:T customers.view.masterSheetMenuItem.header}" Command="{Binding ToggleMasterSheetCommand}" />
+                    <MenuItem x:Name="DataAccessMenuItem" Header="{loc:T customers.view.dataAccessMenuItem.header}" Command="{Binding ToggleDataAccessCommand}" />
+                    <MenuItem x:Name="DataExportMenuItem" Header="{loc:T customers.view.dataExportMenuItem.header}" Command="{Binding SaveDataExportCommand}" />
+                    <MenuItem Header="{loc:T customers.view.menuItem5.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding VCardOption}" />
+                    <Separator IsVisible="{Binding MayManage}" />
+                    <MenuItem Classes="manage" Header="{loc:T customers.view.menuItem6.header}" Command="{Binding AddManagementFlagCommand}"
+                              CommandParameter="{x:Static c:CustomerFlagKind.InformManagement}" IsVisible="{Binding MayManage}" />
+                    <MenuItem Classes="manage" Header="{loc:T customers.view.menuItem7.header}" Command="{Binding AddManagementFlagCommand}"
+                              CommandParameter="{x:Static c:CustomerFlagKind.DoNotBook}" IsVisible="{Binding MayManage}" />
+                    <Separator IsVisible="{Binding MayAnonymize}" />
+                    <MenuItem x:Name="AnonymizeItem" Classes="manage" Header="{loc:T customers.view.anonymizeItem.header}" Command="{Binding AskAnonymizeCommand}" IsVisible="{Binding MayAnonymize}"
+                              AutomationProperties.Name="{loc:T customers.view.anonymizeItem.automationName}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <ui:HelpButton Topic="kunden-kundenkarte" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Datenschutz-Auskunft (PDF-Ausgaben C): „…“ › „Auskunft als PDF“ öffnet den Knopfblock ohne Senden; Gesundheitsangaben nur, wenn die API das Recht sieht -->
+          <Border x:Name="DataAccessCard" Classes="section" IsVisible="{Binding IsDataAccessOpen}" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:T customers.view.textBlock12.text}" FontWeight="Medium" />
+              <TextBlock Text="{Binding DataAccessNotice}" Classes="muted small" TextWrapping="Wrap" MaxWidth="480" />
+              <ui:DocumentActions DataContext="{Binding DataAccessDocument}" />
+              <TextBlock Text="{Binding DataAccessMessage}" Classes="secondary small" AutomationProperties.LiveSetting="Polite"
+                         IsVisible="{Binding DataAccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Stammblatt (PDF-Ausgaben E): „…“ › „Stammblatt als PDF“ öffnet den Knopfblock ohne Senden; Kontakt, Wünsche, nächste Termine, letzte Besuche, keine Gesundheitsdaten -->
+          <Border x:Name="MasterSheetCard" Classes="section" IsVisible="{Binding IsMasterSheetOpen}" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:T customers.view.textBlock13.text}" FontWeight="Medium" />
+              <TextBlock Text="{loc:T customers.view.textBlock14.text}" Classes="muted small" TextWrapping="Wrap" MaxWidth="480" />
+              <ui:DocumentActions DataContext="{Binding MasterSheetDocument}" />
+              <TextBlock Text="{Binding MasterSheetMessage}" Classes="secondary small" AutomationProperties.LiveSetting="Polite"
+                         IsVisible="{Binding MasterSheetMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Warnstreifen über der oberen Drittellinie der Karte (masken.md R14, ADR 0094): was vor der Behandlung gelesen werden muss, als ein Hinweis „Warnung“ (Brief 5.9) mit einem Dreieck -->
+          <Border x:Name="AttentionHint" Classes="hint warn" IsVisible="{Binding HasAttention}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock x:Name="AvoidWarning" Text="{Binding AvoidWarning?.Text, TargetNullValue=''}" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" TextWrapping="Wrap"
+                           ToolTip.Tip="{Binding AvoidWarning?.Tip}" ui:ToolTipBehavior.Reachable="True"
+                           IsVisible="{Binding AvoidWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel x:Name="StatsWarning" ToolTip.Tip="{Binding StatsWarningTip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding StatsWarning, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.reliabilityName}"
+                            IsVisible="{Binding StatsWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <!-- Wie „Nicht behandeln: …“ mit eigener Überschrift, damit klar ist, worum es geht -->
+                  <TextBlock Text="{loc:T customers.view.textBlock15.text}" Classes="warn" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding StatsWarning}" Classes="warn" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <ui:InfoBar x:Name="CardLoadErrorBar" Severity="Warning" Message="{Binding CardLoadError}" IsVisible="{Binding HasCardLoadError}"
+                      ActionText="{loc:T customers.view.cardLoadError.actionText}" ActionCommand="{Binding ReloadCardCommand}" />
+
+          <!-- Kennzahlen als eine Zeile; der nächste Termin steht im Verlauf unter „Demnächst“, gebucht wird mit „Termin buchen“ im Kopf -->
+          <TextBlock x:Name="StatsLine" Text="{Binding StatsLine}" Classes="value" TextWrapping="Wrap" />
+
+          <!-- „Gut zu wissen“ und „Verlauf“ im Verhältnis 3 : 2 (masken.md R14); unter 720 untereinander, damit der Verlauf nicht in einer schmalen Spalte umbricht -->
+          <ui:MainSideColumns x:Name="CardColumns" Spacing="32" LineSpacing="32" StackBelow="720">
+            <!-- Links „Gut zu wissen“: ein Abschnitt nur, wenn etwas gesetzt ist oder gerade bearbeitet wird; der Stift erscheint beim Überfahren und bei Fokus -->
+            <StackPanel x:Name="GoodToKnow">
+              <TextBlock Text="{loc:T customers.view.textBlock16.text}" Classes="h2" Margin="0,0,0,8" />
+
+              <Border x:Name="WishesSection" Classes="section" IsVisible="{Binding WishesSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock17.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditWishesButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditWishesCommand}" IsVisible="{Binding !IsEditingWishes}"
+                            ToolTip.Tip="{loc:T customers.view.editWishesButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editWishesButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <ItemsControl x:Name="WishChipList" ItemsSource="{Binding WishChips}" IsVisible="{Binding !IsEditingWishes}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PreferenceChip">
+                        <Border Classes="tag" Classes.warn="{Binding IsWarning}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Text}" AutomationProperties.HelpText="{Binding Tip}" AutomationProperties.ControlTypeOverride="Text"
+                                AutomationProperties.AccessibilityView="Content">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsWarning}" />
+                            <TextBlock Text="{Binding Text}" AutomationProperties.AccessibilityView="Raw" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Spacing="6" IsVisible="{Binding IsEditingWishes}" MaxWidth="560" HorizontalAlignment="Left" ui:FormField.FillsWidth="True">
+                    <UniformGrid Columns="2" ColumnSpacing="8" RowSpacing="6">
+                      <ui:FormField Label="{loc:T customers.view.formField9.label}" Size="Text">
+                        <TextBox x:Name="WishPressureBox" Text="{Binding WishPressure}" PlaceholderText="{loc:T customers.view.wishPressureBox.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField10.label}" Size="Text">
+                        <TextBox Text="{Binding WishScent}" PlaceholderText="{loc:T customers.view.textBox3.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField11.label}" Size="Text">
+                        <TextBox Text="{Binding WishTemperature}" PlaceholderText="{loc:T customers.view.textBox4.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField12.label}" Size="Text">
+                        <TextBox Text="{Binding WishMusic}" PlaceholderText="{loc:T customers.view.textBox5.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField13.label}" Size="Text">
+                        <TextBox Text="{Binding WishFocus}" PlaceholderText="{loc:T customers.view.textBox6.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField14.label}" Size="Text">
+                        <TextBox Text="{Binding WishAvoid}" PlaceholderText="{loc:T customers.view.textBox7.placeholderText}" />
+                      </ui:FormField>
+                    </UniformGrid>
+                    <ui:FormField Label="{loc:T customers.view.formField15.label}" Size="Fill">
+                      <TextBox Text="{Binding WishOther}" PlaceholderText="{loc:T customers.view.textBox8.placeholderText}" />
+                    </ui:FormField>
+                    <CheckBox Content="{loc:T customers.view.checkBox.content}" IsChecked="{Binding WishQuiet}" />
+                    <ui:InfoBar Severity="Warning" Message="{Binding WishesWarning}" IsVisible="{Binding WishesWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button5.content}" Command="{Binding SaveWishesCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button6.content}" Command="{Binding CancelWishesCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="FlagsSection" Classes="section" IsVisible="{Binding FlagsSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock18.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="AddFlagButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding AddFlagCommand}" IsVisible="{Binding !IsAddingFlag}"
+                            ToolTip.Tip="{loc:T customers.view.addFlagButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.addFlagButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Flags}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:FlagRow">
+                        <!-- Wirkung und Grund im Tooltip; „Aufheben“ als Kreuz am Chip, nur wer es darf -->
+                        <Border Classes="tag" ToolTip.Tip="{Binding Tip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding Title}"
+                                AutomationProperties.HelpText="{Binding Tip}">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            <Button Classes="ghost chipx" VerticalAlignment="Center" IsVisible="{Binding MayRemove}" ToolTip.Tip="{loc:T customers.view.button3.toolTip}"
+                                    AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.removeFlagName}"
+                                    Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.RemoveFlagCommand}" CommandParameter="{Binding}">
+                              <ui:Icon Data="{x:Static ui:Icons.Close}" Width="12" Height="12" />
+                            </Button>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <!-- Vorschläge aus dem Verlauf: gesetzt wird erst mit „Übernehmen“ (ADR 0008) -->
+                  <ItemsControl x:Name="FlagSuggestionList" ItemsSource="{Binding FlagSuggestions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:FlagSuggestionRow">
+                        <StackPanel Spacing="4" Margin="0,0,0,8" MaxWidth="560" HorizontalAlignment="Left">
+                          <TextBlock Text="{Binding Heading}" FontWeight="Medium" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Evidence}" Classes="secondary small" TextWrapping="Wrap" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="AcceptFlagSuggestionButton" Content="{loc:T customers.view.acceptFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.acceptSuggestionName}"
+                                    Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.AcceptFlagSuggestionCommand}" CommandParameter="{Binding}" />
+                            <Button x:Name="DismissFlagSuggestionButton" Classes="ghost" Content="{loc:T customers.view.dismissFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.dismissSuggestionName}"
+                                    Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.DismissFlagSuggestionCommand}" CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Spacing="6" IsVisible="{Binding IsAddingFlag}" MaxWidth="560" HorizontalAlignment="Left">
+                    <TextBlock Text="{loc:T customers.view.textBlock19.text}" Classes="secondary small" IsVisible="{Binding !CanAddFlag}" />
+                    <ui:FormField Label="{loc:T customers.view.formField16.label}" Size="Text" IsVisible="{Binding CanAddFlag}" Error="{Binding FlagError}">
+                      <ComboBox x:Name="FlagBox" ItemsSource="{Binding FlagChoices}" SelectedItem="{Binding NewFlag}" />
+                    </ui:FormField>
+                    <TextBlock Text="{Binding FlagHint}" Classes="secondary" TextWrapping="Wrap" />
+                    <ui:FormField Label="{loc:T customers.view.formField17.label}" Size="Fill" IsRequired="{Binding IsReasonRequired}" Help="{loc:T customers.view.formField2.help}" IsVisible="{Binding CanAddFlag}" Error="{Binding FlagReasonError}">
+                      <TextBox x:Name="FlagReasonBox" Text="{Binding NewFlagReason}" MaxLength="500" />
+                    </ui:FormField>
+                    <ui:InfoBar Severity="Warning" Message="{Binding FlagReasonWarning}" IsVisible="{Binding FlagReasonWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button7.content}" Command="{Binding SaveFlagCommand}" IsDefault="True" IsVisible="{Binding CanAddFlag}" />
+                      <Button x:Name="CancelFlagButton" Classes="ghost" Content="{loc:T customers.view.cancelFlagButton.content}" Command="{Binding CancelFlagCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="NoteSection" Classes="section" IsVisible="{Binding NoteSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock20.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditContactCommand}" ToolTip.Tip="{loc:T customers.view.button4.toolTip}" AutomationProperties.Name="{loc:T customers.view.button.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding Selected?.Note, TargetNullValue=''}" Classes="value" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="ReceptionNoteSection" Classes="section" IsVisible="{Binding ReceptionNoteSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock21.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditReceptionNoteButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditReceptionNoteCommand}" IsVisible="{Binding !IsEditingReceptionNote}"
+                            ToolTip.Tip="{loc:T customers.view.editReceptionNoteButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editReceptionNoteButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding ReceptionNoteText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingReceptionNote}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding IsEditingReceptionNote}" MaxWidth="560" HorizontalAlignment="Left">
+                    <ui:FormField Size="Fill" HideMessage="True">
+                      <TextBox x:Name="ReceptionNoteBox" Text="{Binding ReceptionNoteDraft}" AcceptsReturn="True" MaxLength="1000" AutomationProperties.Name="{loc:T customers.view.receptionNoteBox.automationName}"
+                               PlaceholderText="{loc:T customers.view.receptionNoteBox.placeholderText}" />
+                    </ui:FormField>
+                    <ui:InfoBar Severity="Warning" Message="{Binding ReceptionNoteWarning}" IsVisible="{Binding ReceptionNoteWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button8.content}" Command="{Binding SaveReceptionNoteCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button9.content}" Command="{Binding CancelReceptionNoteCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="BookingSection" Classes="section" IsVisible="{Binding BookingSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock22.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditBookingButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditBookingCommand}" IsVisible="{Binding !IsEditingBooking}"
+                            ToolTip.Tip="{loc:T customers.view.editBookingButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editBookingButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Text="{Binding BookingText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingBooking}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsEditingBooking}">
+                    <TextBlock Text="{Binding Suggestion?.Text, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.fromVisits}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="small" Content="{loc:T customers.view.button10.content}" Command="{Binding TakeSuggestionCommand}" />
+                  </Grid>
+                  <StackPanel Spacing="8" IsVisible="{Binding IsEditingBooking}" MaxWidth="520" HorizontalAlignment="Left">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <ui:FormField Label="{loc:T customers.view.formField18.label}" Size="Text">
+                        <ComboBox x:Name="BookingEmployeeBox" ItemsSource="{Binding EmployeeChoices}" SelectedItem="{Binding BookingEmployee}" />
+                      </ui:FormField>
+                      <CheckBox Grid.Column="1" Content="{loc:T customers.view.checkBox2.content}" IsChecked="{Binding BookingFixed}" IsEnabled="{Binding CanBeFixed}" VerticalAlignment="Bottom" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <ui:FormField Label="{loc:T customers.view.formField19.label}" Size="Select">
+                        <ComboBox ItemsSource="{Binding BookingGenders}" SelectedItem="{Binding BookingGender}" />
+                      </ui:FormField>
+                      <ui:HelpButton Topic="kunden-termine-am-liebsten" Section="therapeutin" VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Weekdays}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WeekdayChoice">
+                          <ToggleButton Classes="day" Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <ui:FormField Label="{loc:T customers.view.formField20.label}" Size="Time" Error="{Binding BookingFromError}">
+                        <ui:TimeField x:Name="BookingFromBox" CommittedText="{Binding BookingFrom}" PlaceholderText="{loc:T customers.view.fromExample}" />
+                      </ui:FormField>
+                      <ui:FormField Label="{loc:T customers.view.formField21.label}" Size="Time" Error="{Binding BookingUntilError}">
+                        <ui:TimeField x:Name="BookingUntilBox" CommittedText="{Binding BookingUntil}" NotBefore="{Binding #BookingFromBox.Value}" PlaceholderText="{loc:T customers.view.untilExample}" />
+                      </ui:FormField>
+                    </StackPanel>
+                    <TextBlock Text="{loc:T customers.view.textBlock23.text}"
+                               Classes="secondary small" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button11.content}" Command="{Binding SaveBookingCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button12.content}" Command="{Binding CancelBookingCommand}" />
+                      <Button Classes="danger" Content="{loc:T customers.view.button13.content}" Command="{Binding AskRemoveBookingCommand}"
+                              IsVisible="{Binding Selected?.Booking, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="EmailsSection" Classes="section" IsVisible="{Binding EmailsSectionVisible}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{loc:T customers.view.textBlock24.text}" Classes="group" />
+                  <ItemsControl ItemsSource="{Binding OtherEmails}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:OtherEmailRow">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
+                          <SelectableTextBlock Text="{Binding Address}" Classes="value" VerticalAlignment="Center" />
+                          <Button Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T customers.view.button5.toolTip}"
+                                  AutomationProperties.Name="{Binding Address, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.removeAddressName}">
+                            <ui:Icon Data="{x:Static ui:Icons.Close}" Width="14" Height="14" />
+                          </Button>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Spacing="6" IsVisible="{Binding IsAddingEmail}" MaxWidth="420" HorizontalAlignment="Left">
+                    <ui:FormField Error="{Binding OtherEmailError}" Size="Fill">
+                      <TextBox x:Name="OtherEmailBox" Text="{Binding NewOtherEmail}" PlaceholderText="{loc:T customers.view.otherEmailBox.placeholderText}" AutomationProperties.Name="{loc:T customers.view.otherEmailBox.automationName}" />
+                    </ui:FormField>
+                    <TextBlock Text="{loc:T customers.view.textBlock25.text}" Classes="secondary small" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button14.content}" Command="{Binding AddEmailCommand}" IsDefault="True" />
+                      <Button x:Name="CancelEmailButton" Classes="ghost" Content="{loc:T customers.view.cancelEmailButton.content}" Command="{Binding CancelAddEmailCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Werbe-Einwilligung: Stand der bestehenden Einwilligung (ADR 0040); am Empfang als Ja, Nein oder nicht gefragt erfasst (Export/Import, Aufgabe B) -->
+              <Border x:Name="ConsentSection" Classes="section" IsVisible="{Binding ConsentSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock26.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditConsentButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditConsentCommand}" IsVisible="{Binding !IsEditingConsent}"
+                            ToolTip.Tip="{loc:T customers.view.editConsentButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editConsentButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <TextBlock x:Name="ConsentText" Text="{Binding ConsentText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingConsent}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding IsEditingConsent}" MaxWidth="480" HorizontalAlignment="Left">
+                    <ui:FormField Label="{loc:T customers.view.formField22.label}" Size="Text">
+                      <ComboBox x:Name="ConsentBox" ItemsSource="{Binding ConsentChoices}" SelectedItem="{Binding ConsentChoice}" AutomationProperties.Name="{loc:T customers.view.consentBox.automationName}" />
+                    </ui:FormField>
+                    <TextBlock Text="{loc:T customers.view.textBlock27.text}" Classes="secondary small" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button15.content}" Command="{Binding SaveConsentCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button16.content}" Command="{Binding CancelConsentCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="BillingSection" Classes="section" IsVisible="{Binding BillingSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock28.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditBillingButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditBillingCommand}" IsVisible="{Binding !IsEditingBilling}"
+                            ToolTip.Tip="{loc:T customers.view.editBillingButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editBillingButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding BillingText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingBilling}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding IsEditingBilling}" MaxWidth="480" HorizontalAlignment="Left">
+                    <ui:FormField Label="{loc:T customers.view.formField23.label}" Size="Text" IsRequired="True" Error="{Binding BillingNameError}">
+                      <TextBox x:Name="BillingNameBox" Text="{Binding BillingName}" PlaceholderText="{loc:T customers.view.billingNameBox.placeholderText}" />
+                    </ui:FormField>
+                    <ui:FormField Label="{loc:T customers.view.formField24.label}" Size="Fill" IsRequired="True" Error="{Binding BillingAddressError}">
+                      <TextBox x:Name="BillingAddressBox" Text="{Binding BillingAddress}" AcceptsReturn="True" />
+                    </ui:FormField>
+                    <ui:FormField Label="{loc:T customers.view.formField25.label}" Size="Text">
+                      <TextBox Text="{Binding BillingVatId}" PlaceholderText="{loc:T customers.view.textBox9.placeholderText}" />
+                    </ui:FormField>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button17.content}" Command="{Binding SaveBillingCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button18.content}" Command="{Binding CancelBillingCommand}" />
+                      <Button Classes="danger" Content="{loc:T customers.view.button19.content}" Command="{Binding AskRemoveBillingCommand}"
+                              IsVisible="{Binding Selected?.Billing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border x:Name="DiscountSection" Classes="section" IsVisible="{Binding DiscountSectionVisible}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:T customers.view.textBlock29.text}" Classes="group" VerticalAlignment="Center" />
+                    <Button x:Name="EditDiscountButton" Grid.Column="1" Classes="ghost icon edit" Command="{Binding EditDiscountCommand}" IsVisible="{Binding !IsEditingDiscount}"
+                            ToolTip.Tip="{loc:T customers.view.editDiscountButton.toolTip}" AutomationProperties.Name="{loc:T customers.view.editDiscountButton.automationName}">
+                      <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Text="{Binding DiscountText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingDiscount}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding IsEditingDiscount}" MaxWidth="480" HorizontalAlignment="Left">
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12" HorizontalAlignment="Left">
+                      <ui:FormField Label="{loc:T customers.view.formField26.label}" Size="Number" Error="{Binding DiscountPercentError}">
+                        <ui:NumberField x:Name="DiscountPercentBox" CommittedText="{Binding DiscountPercent}" Minimum="0.01" Maximum="99.99" DecimalPlaces="2" PlaceholderText="{loc:T customers.view.discountExample}" />
+                      </ui:FormField>
+                      <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField27.label}" Size="Select">
+                        <ComboBox ItemsSource="{Binding DiscountScopes}" SelectedItem="{Binding DiscountScope}" />
+                      </ui:FormField>
+                    </Grid>
+                    <TextBlock Text="{loc:T customers.view.textBlock30.text}"
+                               Classes="secondary small" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DiscountLimitHint}" Classes="secondary small" TextWrapping="Wrap"
+                               IsVisible="{Binding DiscountLimitHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Grid ColumnDefinitions="280,140" ColumnSpacing="8" HorizontalAlignment="Left" IsVisible="{Binding NeedsApproval}">
+                      <ui:FormField Label="{loc:T customers.view.formField28.label}" Size="Text" IsRequired="True" Error="{Binding ApproverError}">
+                        <ComboBox x:Name="DiscountApproverBox" ItemsSource="{Binding Approvers}" SelectedItem="{Binding Approver}">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="c:QuickSwitchPerson">
+                              <TextBlock Text="{Binding DisplayName}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </ui:FormField>
+                      <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField29.label}" Size="Number" IsRequired="True" Error="{Binding ApprovalPinError}">
+                        <TextBox x:Name="DiscountApprovalPinBox" Text="{Binding ApprovalPin}" PasswordChar="•" MaxLength="8" Classes="num" />
+                      </ui:FormField>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="primary" Content="{loc:T customers.view.button20.content}" Command="{Binding SaveDiscountCommand}" IsDefault="True" ui:DisabledHint.Text="{loc:T controls.saveBar.saveDisabled}" />
+                      <Button Classes="ghost" Content="{loc:T customers.view.button21.content}" Command="{Binding CancelDiscountCommand}" />
+                      <Button Classes="danger" Content="{loc:T customers.view.button22.content}" Command="{Binding AskRemoveDiscountCommand}"
+                              IsVisible="{Binding Selected?.Discount, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Nicht Erfasstes in einer Zeile; was es bewirkt, sagen Tooltip und Hilfe -->
+              <StackPanel x:Name="MissingBlock" Margin="0,12,0,0" Spacing="4" IsVisible="{Binding HasMissing}">
+                <TextBlock Text="{loc:T customers.view.textBlock31.text}" Classes="secondary" />
+                <WrapPanel x:Name="MissingLine">
+                <Button x:Name="AddWishesLink" Classes="link" Content="{loc:T customers.view.addWishesLink.content}" Command="{Binding EditWishesCommand}" IsVisible="{Binding MissingWishes}" Margin="0,0,16,4"
+                        ToolTip.Tip="{loc:T customers.view.addWishesLink.toolTip}" />
+                <Button x:Name="AddFlagLink" Classes="link" Content="{loc:T customers.view.addFlagLink.content}" Command="{Binding AddFlagCommand}" IsVisible="{Binding MissingFlags}" Margin="0,0,16,4"
+                        ToolTip.Tip="{loc:T customers.view.addFlagLink.toolTip}" />
+                <Button x:Name="AddReceptionNoteLink" Classes="link" Content="{loc:T customers.view.addReceptionNoteLink.content}" Command="{Binding EditReceptionNoteCommand}" IsVisible="{Binding MissingReceptionNote}" Margin="0,0,16,4"
+                        ToolTip.Tip="{loc:T customers.view.addReceptionNoteLink.toolTip}" />
+                <Button x:Name="AddBookingLink" Classes="link" Content="{loc:T customers.view.addBookingLink.content}" Command="{Binding EditBookingCommand}" IsVisible="{Binding MissingBooking}" Margin="0,0,16,4"
+                        ToolTip.Tip="{loc:T customers.view.addBookingLink.toolTip}" />
+                </WrapPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Rechts der Verlauf (Variante C): nächster Termin als Kachel, „Zuletzt“ kurz mit der Stammperson einmal, Pakete, Gutscheine und Käufe als Chips, darunter alle Termine und die Änderungen -->
+            <StackPanel x:Name="Timeline" Spacing="12">
+              <TextBlock Text="{loc:T customers.view.textBlock32.text}" Classes="h2" />
+              <TextBlock Text="{loc:T customers.view.textBlock33.text}" Classes="secondary" IsVisible="{Binding !Visits.Count}" />
+              <StackPanel Spacing="6" IsVisible="{Binding NoUpcomingPlanned}">
+                <TextBlock Text="{loc:T customers.view.textBlock34.text}" Classes="group" />
+                <TextBlock x:Name="NoUpcomingLine" Text="{loc:T customers.view.noUpcomingLine.text}" Classes="secondary" />
+              </StackPanel>
+              <!-- Kachel wie eine verschachtelte Karte (Brief 1: surface-2, Radius 8, Innenabstand 12/16); weitere Termine kurz darunter -->
+              <StackPanel Spacing="8" IsVisible="{Binding NextVisit, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border x:Name="NextVisitTile" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="16,12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding NextVisit?.Relative, FallbackValue='', Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.nextVisit}" Classes="secondary" />
+                    <TextBlock Text="{Binding NextVisit?.When, FallbackValue='', TargetNullValue=''}" Classes="value num" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" Classes="value" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" />
+                  </StackPanel>
+                </Border>
+                <ItemsControl x:Name="LaterList" ItemsSource="{Binding LaterEntries}" IsVisible="{Binding LaterEntries.Count}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimelineEntry">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                        <TextBlock Text="{Binding When}" Classes="secondary num" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="value" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel Spacing="6" IsVisible="{Binding RecentEntries.Count}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:T customers.view.textBlock35.text}" Classes="group" />
+                  <TextBlock x:Name="MainPersonLine" Grid.Column="1" Text="{Binding MainPersonText}" Classes="secondary"
+                             IsVisible="{Binding MainPersonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Grid>
+                <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentEntries}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimelineEntry">
+                      <!-- Nur Datum und Behandlung: die schmale Spalte (3 : 2, ADR 0094) bricht so nicht um; die Pille steht dahinter und rutscht bei Bedarf als Ganzes in die nächste Zeile -->
+                      <Grid ColumnDefinitions="64,*" Margin="0,2">
+                        <TextBlock Text="{Binding When}" Classes="secondary num" VerticalAlignment="Center" />
+                        <WrapPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Text}" Classes="value" Margin="0,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                          <Border Classes="pill" Classes.crit="{Binding IsProblem}" VerticalAlignment="Center"
+                                  IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding Status}" />
+                          </Border>
+                        </WrapPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <ItemsControl x:Name="SideChipList" ItemsSource="{Binding SideChips}" IsVisible="{Binding HasSideChips}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PreferenceChip">
+                    <Border Classes="tag" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Text}" AutomationProperties.HelpText="{Binding Tip}"
+                            AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                      <TextBlock Text="{Binding Text}" AutomationProperties.AccessibilityView="Raw" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <!-- Alle Termine (höchstens die letzten 100) mit Status und Preis, aufgeklappt mit „Alle Termine“ -->
+              <Button x:Name="AllVisitsToggle" Classes="link" Command="{Binding ToggleAllVisitsCommand}" IsVisible="{Binding Visits.Count}" HorizontalAlignment="Left">
+                <Button.Styles>
+                  <Style Selector="ui|Icon.chevron">
+                    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                  </Style>
+                  <Style Selector="ui|Icon.chevron.open">
+                    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                  </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding AppointmentTotal, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
+                  <ui:Icon Classes="chevron" Classes.open="{Binding ShowAllVisits}" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="VisitsCutHint" Text="{Binding VisitsCutHint}" Classes="muted small" TextWrapping="Wrap"
+                         IsVisible="{Binding VisitsCutHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ItemsControl ItemsSource="{Binding Visits}" IsVisible="{Binding ShowAllVisits}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CustomerVisit">
+                    <Grid ColumnDefinitions="96,52,*,Auto,72" Margin="0,3">
+                      <TextBlock Text="{Binding Date}" Classes="value num" />
+                      <TextBlock Grid.Column="1" Text="{Binding Time}" Classes="secondary num" />
+                      <TextBlock Grid.Column="2" Text="{Binding Treatment}" Classes="value" TextTrimming="CharacterEllipsis" />
+                      <Border Grid.Column="3" Classes="pill" Classes.crit="{Binding IsProblem}" Classes.accent="{Binding IsUpcoming}" Margin="8,0" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding Status}" />
+                      </Border>
+                      <TextBlock Grid.Column="4" Text="{Binding Price}" Classes="value num" TextAlignment="Right" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ContentControl Content="{Binding HistorySection}" IsVisible="{Binding HasSelection}" />
+            </StackPanel>
+          </ui:MainSideColumns>
+        </StackPanel>
+      </Border>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

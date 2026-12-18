@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Controls.TreatmentPicker"
+             x:DataType="vm:TreatmentPickerViewModel">
+  <!-- Behandlung wählen: nach Kategorie gruppiert, mit Tippfilter; die Daten kommen vom Besitzer (DataContext) -->
+  <StackPanel Spacing="8">
+    <!-- Die Kopfzeile sieht aus wie die übrigen Auswahlfelder daneben -->
+    <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" IsVisible="{Binding Collapsible}">
+      <ui:AccordionHeader x:Name="TreatmentHeader" Classes="more" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          IsChecked="{Binding IsOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding HeaderName}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding HeaderText}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" Text="{Binding HeaderFacts}" Classes="small muted num" VerticalAlignment="Center" />
+          <ui:Icon Grid.Column="2" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" />
+        </Grid>
+        <ui:AccordionHeader.Styles>
+          <Style Selector="ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+          </Style>
+          <Style Selector="ToggleButton:checked ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+          </Style>
+        </ui:AccordionHeader.Styles>
+      </ui:AccordionHeader>
+    </Border>
+    <StackPanel x:Name="TreatmentList" Spacing="4" IsVisible="{Binding ShowList}">
+      <ui:SearchField x:Name="TreatmentFilter" Text="{Binding Filter}" KeyDown="OnFilterKeyDown"
+                      PlaceholderText="{loc:T controls.treatmentPicker.search}" AutomationProperties.Name="{loc:T controls.treatmentPicker.filterName}" />
+      <TextBlock Text="{loc:T controls.treatmentPicker.noMatch}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasNoMatch}" />
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TreatmentGroup">
+            <StackPanel>
+              <ui:AccordionHeader Classes="more" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsChecked="{Binding IsOpen, Mode=TwoWay}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Header}" FontWeight="Medium" />
+                  <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" />
+                </Grid>
+                <ui:AccordionHeader.Styles>
+                  <Style Selector="ui|Icon.chevron">
+                    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                  </Style>
+                  <Style Selector="ToggleButton:checked ui|Icon.chevron">
+                    <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+                  </Style>
+                </ui:AccordionHeader.Styles>
+              </ui:AccordionHeader>
+              <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding IsOpen}" Margin="0,2,0,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TreatmentCard">
+                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6" Click="OnItemClick"
+                            AutomationProperties.Name="{Binding AccessibleName}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Facts}" Classes="small muted num" Margin="8,0,0,0" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

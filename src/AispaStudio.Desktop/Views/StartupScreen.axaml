@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:svc="using:AispaStudio.Desktop.Services"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.StartupScreen"
+             x:DataType="vm:MainViewModel"
+             AutomationProperties.Name="{loc:T startup.screenName}">
+  <!-- Startbildschirm (Design-Brief 5.31): die Petrolfläche wird nach dem Start zur Navigationsleiste bzw. zur Markenspalte der Anmeldung -->
+  <UserControl.Styles>
+    <!-- Auf Petrol: accent wäre nicht zu sehen, deshalb rail-mark für den Knopf und rail-hover für Hover -->
+    <Style Selector="ToggleButton.startup-details /template/ ContentPresenter, Button.startup-details /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource RailFgBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.startup-details:pointerover /template/ ContentPresenter, Button.startup-details:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RailHoverBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.startup-details:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RailHoverBrush}" />
+    </Style>
+    <Style Selector="Button.startup-retry /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RailMarkBrush}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource RailBrush}" />
+    </Style>
+    <Style Selector="Button.startup-retry:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RailFgBrush}" />
+    </Style>
+    <!-- Unbestimmter Balken: das Segment läuft in 1400 ms durch die Spur, solange die Klasse gesetzt ist (nie bei „Animationen aus“) -->
+    <Style Selector="Border#BarSegment.running">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" Easing="0.33,0,0.67,1">
+          <KeyFrame Cue="0%">
+            <Setter Property="TranslateTransform.X" Value="-56" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="TranslateTransform.X" Value="160" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <Border x:Name="Surface" Background="{DynamicResource RailBrush}" />
+
+    <!-- Wie in der Vorschau: die Kachel steht über der Mitte, Name und Stand darunter -->
+    <StackPanel x:Name="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-96,0,0"
+                IsVisible="{Binding StartupLog, Converter={x:Static ObjectConverters.IsNull}}">
+      <Border x:Name="Tile" Width="96" Height="96" CornerRadius="28" Background="{DynamicResource RailMarkBrush}" HorizontalAlignment="Center"
+              BoxShadow="{DynamicResource RaisedShadow}" RenderTransformOrigin="0,0">
+        <!-- Das Logo (Icons.Logo) in drei Pfaden, damit sich die Wellen einzeln zeichnen -->
+        <Viewbox Width="55" Height="55">
+          <Canvas Width="24" Height="24">
+            <Path x:Name="Wave1" Data="M3 17c3-1 4.5-4 9-4s6 3 9 4" Stroke="{DynamicResource RailBrush}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round" />
+            <Path x:Name="Wave2" Data="M3 21c3-1 4.5-3 9-3s6 2 9 3" Stroke="{DynamicResource RailBrush}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round" />
+            <Path x:Name="Drop" Data="M12 3c2 2.5 2 5.5 0 8c-2-2.5-2-5.5 0-8z" Stroke="{DynamicResource RailBrush}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round" />
+          </Canvas>
+        </Viewbox>
+      </Border>
+      <TextBlock x:Name="BrandName" Text="AISPA Studio" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}"
+                 HorizontalAlignment="Center" Margin="0,24,0,0" RenderTransformOrigin="0,0" />
+
+      <StackPanel x:Name="Status" Spacing="12" Margin="0,20,0,0" HorizontalAlignment="Center">
+        <TextBlock x:Name="StatusLine" Text="{Binding StartupStatus}" Foreground="{DynamicResource RailFg2Brush}" HorizontalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite" />
+        <Border x:Name="Bar" Width="160" Height="4" CornerRadius="4" Background="{DynamicResource RailHoverBrush}" ClipToBounds="True"
+                HorizontalAlignment="Center">
+          <Border x:Name="BarSegment" Width="56" CornerRadius="4" Background="{DynamicResource RailMarkBrush}" HorizontalAlignment="Left">
+            <Border.RenderTransform>
+              <TranslateTransform X="-56" />
+            </Border.RenderTransform>
+          </Border>
+        </Border>
+        <StackPanel Spacing="6" HorizontalAlignment="Center" IsVisible="{Binding IsSlowStart}">
+          <TextBlock Text="{loc:T startup.slow}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" HorizontalAlignment="Center" />
+          <ToggleButton x:Name="DetailsToggle" Classes="startup-details small" Content="{loc:T startup.details.toggle}" HorizontalAlignment="Center" />
+          <Border Background="{DynamicResource RailHoverBrush}" CornerRadius="8" Padding="12,8" HorizontalAlignment="Center"
+                  IsVisible="{Binding #DetailsToggle.IsChecked}">
+            <Grid x:Name="Details" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+              <TextBlock Text="{loc:T startup.details.address}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
+              <TextBlock Grid.Column="1" Text="{Binding ApiAddress}" Classes="small" Foreground="{DynamicResource RailFgBrush}" />
+              <TextBlock Grid.Row="1" Text="{loc:T startup.details.phase}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StartupStep}" Classes="small" Foreground="{DynamicResource RailFgBrush}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Server nicht erreichbar: die heutige Karte, auf der Petrolfläche -->
+      <Border Width="480" Padding="24,20" Margin="0,20,0,0" CornerRadius="12" Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding HasLocalSessionFailure}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding LocalFailureTitle}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding LocalFailureMessage}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+          <Button x:Name="LocalQuit" Classes="startup-retry" Content="{loc:T startup.quit}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+      <StackPanel Spacing="12" Margin="0,20,0,0" IsVisible="{Binding IsOffline}">
+        <Border x:Name="DeviceAccessCard" MaxWidth="480" Margin="16,0" Padding="24,20" CornerRadius="12"
+                Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding IsDeviceAccessBlocked}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:T startup.device.title}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DeviceAccessMessage}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Assertive" />
+            <Button x:Name="DeviceRecoveryLogin" Classes="startup-retry" Content="{loc:T startup.device.signInOnline}"
+                    Command="{Binding BeginDeviceRecoveryCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="12" IsVisible="{Binding !IsDeviceAccessBlocked}">
+        <!-- Startauswahl (ADR 0104): auf einem PC ohne Einrichtung statt „Keine Verbindung“; die Wege führen zu den vorhandenen Ansichten -->
+        <Border x:Name="StartChoiceCard" Classes="card" Width="480" Padding="24" IsVisible="{Binding IsStartChoiceShown}">
+          <StackPanel Spacing="12" DataContext="{Binding StartChoice}" x:DataType="vm:StartChoiceViewModel">
+            <TextBlock Text="{loc:T startup.choice.title}" Classes="h1" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T startup.choice.question}" Classes="muted" TextWrapping="Wrap" />
+            <Button x:Name="ChoiceSetUp" Classes="primary" Content="{loc:T startup.choice.setUp}" Command="{Binding SetUpCommand}" IsDefault="True"
+                    AutomationProperties.Name="{loc:T startup.choice.setUp}" HorizontalAlignment="Stretch" />
+            <StackPanel Spacing="4">
+              <Button x:Name="ChoiceDemo" Classes="ghost" Content="{loc:T startup.choice.demo}" Command="{Binding ShowDemoCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.demo}" HorizontalAlignment="Left" />
+              <Button x:Name="ChoiceRestore" Classes="ghost" Content="{loc:T startup.choice.restore}" Command="{Binding RestoreCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.restore}" HorizontalAlignment="Left" />
+              <Button x:Name="ChoiceConnect" Classes="ghost" Content="{loc:T startup.choice.connect}" Command="{Binding ConnectToExistingCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.connect}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="12" IsVisible="{Binding !IsStartChoiceShown}">
+        <Border x:Name="OfflineCard" Width="480" Padding="24,20" CornerRadius="12" Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding !IsBlocked}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding ConnectionTitle}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" />
+            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+            <!-- Adresse auf diesem PC und kein Server: der Weg dorthin (Startprüfung) -->
+            <TextBlock x:Name="OfflineAdvice" Text="{Binding OfflineAdvice}" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding OfflineAdvice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding ApiAddress}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+              <Button x:Name="Retry" Classes="startup-retry" Command="{Binding StartCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
+                  <TextBlock Text="{loc:T startup.retry}" />
+                </StackPanel>
+              </Button>
+              <!-- Einzelplatz startet nicht: die Protokolle dieses PCs ohne Anmeldung -->
+              <Button x:Name="ViewLog" Classes="startup-details" Command="{Binding ShowStartupLogCommand}" IsVisible="{Binding CanViewStartupLog}"
+                      AutomationProperties.Name="{loc:T startup.log.view}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:Icon Data="{x:Static ui:Icons.Note}" />
+                  <TextBlock Text="{loc:T startup.log.view}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="12" IsVisible="{Binding !IsBlocked}">
+          <!-- Die zwei Wege zu einem Server nebeneinander, damit der Bildschirm bei 1366 × 768 reicht -->
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <!-- Weiterer PC im Spa: mit dem Haupt-PC im Netz verbinden -->
+            <Border Classes="card" Width="480" Padding="24" VerticalAlignment="Top" IsVisible="{Binding Connect, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ContentControl Content="{Binding Connect}" />
+            </Border>
+            <!-- Verwalten von zu Hause: Adresse eines Servers eintragen -->
+            <Border Classes="card" Width="480" Padding="24" VerticalAlignment="Top" IsVisible="{Binding ServerConnect, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ContentControl Content="{Binding ServerConnect}" />
+            </Border>
+          </StackPanel>
+          <!-- Einzelplatz: Zugangsdaten unlesbar oder neuer PC -->
+          <Border Classes="card" Width="480" Padding="24" IsVisible="{Binding Restore, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Restore}" />
+          </Border>
+        </StackPanel>
+        </StackPanel>
+        <!-- Startprüfung: ein Fund verhindert den Start; es gibt nur „Beenden“ -->
+        <Border x:Name="BlockedCard" Width="480" Padding="24,20" CornerRadius="12" Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding IsBlocked}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:T startup.blocked}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Assertive" />
+            <ItemsControl x:Name="BlockedList" ItemsSource="{Binding BlockedFindings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:StartupFinding">
+                  <StackPanel Spacing="2" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Text}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Name="Quit" Classes="startup-retry" Content="{loc:T startup.quit}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Protokoll ohne Anmeldung: die Maske „Protokolle“ über der Startseite, „Zurück“ (oder Esc) führt wieder zur Karte -->
+    <DockPanel x:Name="StartupLogPage" Background="{DynamicResource BgBrush}" IsVisible="{Binding StartupLog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Button x:Name="StartupLogBack" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="16,16,16,0" Command="{Binding CloseStartupLogCommand}"
+              AutomationProperties.Name="{loc:T startup.log.back}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
+          <TextBlock Text="{loc:T startup.log.back}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <ContentControl Content="{Binding StartupLog}" />
+    </DockPanel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.RosterDayEditorView"
+             x:DataType="vm:RosterDayEditorViewModel">
+  <!--
+    Tag planen (R05 Slice 99), nach DayEditor in web/src/roster/RosterPage.tsx: Art, Dienste mit Standort, Beginn und Ende, Notiz, „Sofort gültig, ohne Veröffentlichen“ und
+    „Wie Wochenarbeitszeit“. Die Leiste „Speichern / Verwerfen“ gehört zum Tag; Strg+S gilt über den Bereich Team (TeamView), der Fokus entscheidet, welche Leiste gemeint ist. Nach dem Speichern stehen
+    Warnungen der API und die Zahl der Termine außerhalb des Dienstes darunter; „Ersatz vorschlagen“ öffnet den Ausfall-Assistenten.
+  -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.concealed">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
+  </UserControl.Styles>
+  <!-- Als Popover an der Zelle (Ä370): der Schatten hebt den Tag über die Tabelle -->
+  <Border x:Name="DayEditor" Classes="card" Padding="16" BoxShadow="{DynamicResource RaisedShadow}" AutomationProperties.Name="{loc:T roster.dayEditor.dayEditorElement.automationName}">
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="DayHeading" Text="{Binding Heading}" Classes="h3" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" x:Name="CloseDayButton" Content="{loc:T roster.dayEditor.closeDayButton.content}" Command="{Binding CloseCommand}" Classes="small" ToolTip.Tip="{loc:T roster.dayEditor.closeDayButton.toolTip}" />
+      </Grid>
+
+      <Border Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T roster.dayEditor.border.automationName}">
+        <ItemsControl x:Name="KindList" ItemsSource="{Binding Kinds}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RosterKindOption">
+              <ui:TabButton Content="{Binding Label}" IsSelected="{Binding IsOn}" Command="{Binding SelectCommand}" Padding="10,3" MinWidth="0"
+                            AutomationProperties.Name="{Binding Label}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <StackPanel x:Name="ShiftSection" Spacing="8" IsVisible="{Binding ShowsShifts}">
+        <ItemsControl x:Name="ShiftList" ItemsSource="{Binding Shifts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShiftRow">
+              <StackPanel Spacing="4" Margin="0,0,0,8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                  <ComboBox ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding LocationName}" />
+                  <ui:TimeField Grid.Column="1" Value="{Binding Start}" AutomationProperties.Name="{Binding StartName}" />
+                  <ui:TimeField Grid.Column="2" Value="{Binding End}" NotBefore="{Binding Start}" AutomationProperties.Name="{Binding EndName}" />
+                  <Button Grid.Column="3" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T roster.dayEditor.button.toolTip}"
+                          AutomationProperties.Name="{Binding RemoveName}">
+                    <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                  </Button>
+                </Grid>
+                <TextBlock Text="{Binding FieldError}" Classes="small error" IsVisible="{Binding HasFieldError}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="AddShiftButton" Content="{loc:T roster.dayEditor.addShiftButton.content}" Command="{Binding AddShiftCommand}" IsEnabled="{Binding CanAddShift}" HorizontalAlignment="Left" />
+        <TextBlock Text="{loc:T roster.dayEditor.textBlock.text}" Classes="muted small" IsVisible="{Binding HasNoShifts}" />
+      </StackPanel>
+
+      <ui:FormField Label="{loc:T roster.dayEditor.formField.label}">
+        <TextBox x:Name="DayNote" Text="{Binding Note}" PlaceholderText="{loc:T roster.dayEditor.dayNote.placeholderText}" />
+      </ui:FormField>
+
+      <StackPanel Spacing="4">
+        <CheckBox x:Name="ImmediateBox" Content="{loc:T roster.dayEditor.immediateBox.content}" IsChecked="{Binding IsImmediate}" IsEnabled="{Binding CanChooseImmediate}" />
+        <TextBlock x:Name="SickHint" Text="{loc:T roster.dayEditor.sickHint.text}" Classes="muted small" IsVisible="{Binding ShowsSickHint}" />
+        <!-- Der Hinweis behält seinen Platz und wird nur unsichtbar: Sonst wandert die Leiste darunter, sobald der Haken gesetzt ist (Handtest 30.11.2026). -->
+        <TextBlock x:Name="DraftHint" Text="{loc:T roster.dayEditor.draftHint.text}" Classes="muted small" TextWrapping="Wrap"
+                   Classes.concealed="{Binding IsImmediate}" />
+      </StackPanel>
+
+      <ui:InfoBar Severity="Error" Title="{loc:T roster.dayEditor.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar x:Name="RuleWarningInfo" Severity="Warning" Title="{loc:T roster.dayEditor.ruleWarningInfo.title}" Message="{Binding RuleWarning}" IsVisible="{Binding HasRuleWarning}"
+                  ActionText="{loc:T roster.dayEditor.ruleWarningInfo.actionText}" ActionCommand="{Binding SaveAnywayCommand}" />
+
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <ui:SaveBar ShowRule="False" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+        <Button x:Name="ResetButton" Content="{loc:T roster.dayEditor.resetButton.content}" Command="{Binding ResetCommand}" IsVisible="{Binding CanReset}"
+                ToolTip.Tip="{loc:T roster.dayEditor.resetButton.toolTip}" />
+      </StackPanel>
+
+      <StackPanel Spacing="8" IsVisible="{Binding ShowsOpenWeekPlan}">
+        <ui:InfoBar Severity="Info" Message="{loc:T roster.dayEditor.infoBar.message}" />
+        <Button x:Name="OpenWeekPlanButton" Content="{loc:T roster.dayEditor.openWeekPlanButton.content}" Command="{Binding OpenWeekPlanCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <ui:InfoBar x:Name="DayWarnings" Severity="Warning" Title="{loc:T roster.dayEditor.dayWarnings.title}" Message="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" />
+
+      <StackPanel Spacing="8" IsVisible="{Binding HasOutside}">
+        <ui:InfoBar x:Name="OutsideInfo" Severity="Warning" Message="{Binding OutsideText}" />
+        <Button x:Name="SuggestButton" Content="{loc:T roster.dayEditor.suggestButton.content}" Command="{Binding SuggestReplacementCommand}" IsVisible="{Binding CanSuggestReplacement}"
+                HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <ContentControl x:Name="AssistantHost" Content="{Binding Assistant}" IsVisible="{Binding HasAssistant}" />
+    </StackPanel>
+  </Border>
+</UserControl>

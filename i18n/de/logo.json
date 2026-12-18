@@ -1,0 +1,29 @@
+{
+  "field": {
+    "empty": "Kein Logo hinterlegt.",
+    "inherited": "Es gilt das Logo des Betriebs.",
+    "own": "Eigenes Logo dieses Standorts.",
+    "notLoaded": "Das Logo konnte nicht geladen werden.",
+    "notSaved": "Das Logo konnte nicht gespeichert werden.",
+    "notRemoved": "Das Logo konnte nicht entfernt werden.",
+    "tooLarge": "Die Datei ist zu groß. Das Logo darf höchstens 2 MB haben.",
+    "pickerTitle": "Logo wählen",
+    "pickerType": "Bilder (PNG, JPEG)",
+    "removeTitle": "Logo entfernen?",
+    "removeCompanyText": "Der Betrieb hat danach kein Logo mehr. Standorte ohne eigenes Logo zeigen dann ebenfalls keines.",
+    "removeLocationText": "Der Standort verwendet danach wieder das Logo des Betriebs.",
+    "removed": "Logo entfernt."
+  },
+  "view": {
+    "chooseButton": {
+      "content": "Logo wählen …"
+    },
+    "removeButton": {
+      "content": "Entfernen"
+    },
+    "hint": "PNG oder JPEG, höchstens 2 MB.",
+    "preview": {
+      "automationName": "Vorschau des Logos"
+    }
+  }
+}

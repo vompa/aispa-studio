@@ -1,0 +1,122 @@
+{
+  "view": {
+    "title": "Protokolle",
+    "subtitle": "Einträge von App und Server auf diesem PC",
+    "refreshButton": {
+      "content": "Aktualisieren",
+      "toolTip": "Protokolle neu lesen (F5)"
+    },
+    "exportButton": {
+      "content": "Exportieren",
+      "toolTip": "Alle Protokolldateien als ZIP-Datei speichern"
+    },
+    "searchBox": {
+      "placeholderText": "Meldung, Fehler oder Wert",
+      "automationName": "Protokolle durchsuchen",
+      "toolTip": "Sucht in Meldung, Fehler und allen Feldern"
+    },
+    "periodBar": {
+      "automationName": "Zeitraum"
+    },
+    "periodHour": {
+      "content": "Letzte Stunde"
+    },
+    "periodToday": {
+      "content": "Heute"
+    },
+    "periodWeek": {
+      "content": "7 Tage"
+    },
+    "periodMonth": {
+      "content": "30 Tage"
+    },
+    "periodCustom": {
+      "content": "Zeitraum wählen"
+    },
+    "fromField": {
+      "automationName": "Erster Tag"
+    },
+    "untilField": {
+      "automationName": "Letzter Tag"
+    },
+    "rangeSeparator": {
+      "text": "bis"
+    },
+    "levelBox": {
+      "automationName": "Mindeststufe"
+    },
+    "sourceBox": {
+      "automationName": "Quelle"
+    },
+    "fieldChip": {
+      "toolTip": "Filter entfernen"
+    },
+    "resetButton": {
+      "content": "Filter zurücksetzen"
+    },
+    "loading": {
+      "text": "Protokolle werden gelesen …"
+    },
+    "timeHead": {
+      "text": "Zeit"
+    },
+    "levelHead": {
+      "text": "Stufe"
+    },
+    "sourceHead": {
+      "text": "Quelle"
+    },
+    "messageHead": {
+      "text": "Meldung"
+    },
+    "list": {
+      "automationName": "Protokolleinträge"
+    },
+    "panelHeader": {
+      "closeTip": "Schließen (Esc)"
+    },
+    "errorHeading": {
+      "text": "Fehler"
+    },
+    "fieldsHeading": {
+      "text": "Felder"
+    },
+    "onlyThisButton": {
+      "content": "Nur diesen Wert",
+      "toolTip": "Nur Einträge mit genau diesem Wert zeigen"
+    }
+  },
+  "filter": {
+    "allLevels": "Alle Stufen",
+    "fromInformation": "Ab Information",
+    "fromWarning": "Ab Warnung",
+    "fromError": "Nur Fehler",
+    "allSources": "App und Server",
+    "field": "{{name}}: {{value}}"
+  },
+  "source": {
+    "app": "App",
+    "api": "Server"
+  },
+  "level": {
+    "verbose": "Ausführlich",
+    "debug": "Diagnose",
+    "information": "Information",
+    "warning": "Warnung",
+    "error": "Fehler",
+    "fatal": "Schwerer Fehler"
+  },
+  "state": {
+    "empty": "Im Zeitraum gibt es keine Einträge.",
+    "emptyFiltered": "Keine Einträge passen zu den Filtern.",
+    "limit": "Es stehen nur die neuesten {{count}} Einträge da. Filter grenzen die Liste ein.",
+    "unreadable": "Einige Dateien sind nicht lesbar und fehlen in der Liste: {{files}}",
+    "error": "Die Protokolle lassen sich nicht lesen ({{files}}). Später mit Aktualisieren erneut versuchen."
+  },
+  "export": {
+    "saved": "Gespeichert: {{name}}",
+    "savedIncomplete_one": "Gespeichert, ohne {{count}} nicht lesbare Datei",
+    "savedIncomplete_other": "Gespeichert, ohne {{count}} nicht lesbare Dateien",
+    "failed": "Die ZIP-Datei ließ sich nicht speichern. Anderen Ort wählen und erneut exportieren."
+  }
+}

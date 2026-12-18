@@ -1,0 +1,51 @@
+{
+  "page": {
+    "border": {
+      "automationName": "Gruppen der Verwaltung"
+    },
+    "border2": {
+      "automationName": "Masken der Gruppe"
+    },
+    "noRightNotice": "Diese Maske lässt sich mit der eigenen Rolle nicht öffnen. Das Recht vergibt die Leitung im Bereich „Team“.",
+    "unknownNotice": "Diese Stelle gibt es in der Windows-App nicht. Die passende Maske oben im Balken der Verwaltung wählen.",
+    "noRightToast": "Diese Maske braucht ein Recht, das die Leitung vergibt",
+    "unknownToast": "Diese Stelle gibt es in der Windows-App nicht",
+    "moduleOffNotice": "Dieses Webmodul ist in dieser Installation ausgeschaltet. Einschalten lässt es sich in den Einstellungen von AISPA Studio (Hilfe „Einzelplatz“).",
+    "moduleOffToast": "Dieses Webmodul ist ausgeschaltet"
+  },
+  "overflow": {
+    "title": "Mehr",
+    "tip": "Weitere Einträge",
+    "chosen": "{{title}}, gewählt: {{name}}"
+  },
+  "area": {
+    "company": "Firmendaten",
+    "locations": "Standorte & Räume",
+    "closures": "Schließzeiten",
+    "subscriptions": "Kalender-Abos",
+    "handbook": "Handbuch",
+    "treatments": "Behandlungen",
+    "team": "Team",
+    "reminders": "Erinnerungen",
+    "intake": "Postfach & Nummern",
+    "payments": "Zahlungen",
+    "kassa": "Kassa",
+    "registers": "Kassen",
+    "ai": "KI",
+    "stock": "Lager",
+    "promotions": "Aktionen",
+    "reports": "Zahlen",
+    "costs": "Kosten",
+    "accounting": "Buchhaltung"
+  },
+  "group": {
+    "operations": "Betrieb",
+    "treatments": "Behandlungen",
+    "promotions": "Aktionen",
+    "team": "Team",
+    "stock": "Lager",
+    "money": "Kassa & Geld",
+    "contact": "Kontakt",
+    "reports": "Zahlen"
+  }
+}

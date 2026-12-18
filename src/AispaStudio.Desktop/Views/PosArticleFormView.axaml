@@ -1,0 +1,53 @@
+<views:FocusRequestView xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:vmp="using:AispaStudio.Desktop.ViewModels.Pos"
+                        xmlns:ui="using:AispaStudio.Desktop.Controls"
+                        xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
+                        x:Class="AispaStudio.Desktop.Views.PosArticleFormView"
+                        x:DataType="vmp:PosArticleFormViewModel">
+  <!-- „Artikel anlegen“ (T-373), Inhalt der Seitenleiste der Kassa: die Felder rollen, Fehler und SaveBar stehen fest im Fuß. -->
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="20" Margin="20,12,20,16">
+        <ui:FormField Label="{loc:T pos.articleForm.articleChoice}" Help="{loc:T pos.articleForm.articleChoiceHelp}" Size="Fill" IsVisible="{Binding IsEditing}">
+          <AutoCompleteBox x:Name="ArticleChoiceField" ItemsSource="{Binding ArticleChoices}" SelectedItem="{Binding SelectedArticle, Mode=TwoWay}"
+                           MinimumPrefixLength="0" FilterMode="Contains" IsEnabled="{Binding !IsDirty}" />
+        </ui:FormField>
+        <StackPanel Spacing="12" IsVisible="{Binding ShowFields}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="h3" Text="{loc:T pos.articleForm.groupArticle}" VerticalAlignment="Center" />
+            <ui:HelpButton Topic="kassa-artikel-verkaufen" Section="artikel-anlegen" IsVisible="{Binding !IsEditing}" />
+            <ui:HelpButton Topic="kassa-artikel-verkaufen" Section="artikel-bearbeiten" IsVisible="{Binding IsEditing}" />
+          </StackPanel>
+          <ui:FormField Label="{loc:T pos.articleForm.name}" IsRequired="True" Error="{Binding NameError}" Size="Fill">
+            <TextBox x:Name="ArticleNameField" Text="{Binding ArticleName}" MaxLength="200" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T pos.articleForm.category}" Help="{loc:T pos.articleForm.categoryHelp}" Size="Fill" IsVisible="{Binding !IsEditing}">
+            <TextBox x:Name="ArticleCategoryField" Text="{Binding Category}" MaxLength="60" />
+          </ui:FormField>
+        </StackPanel>
+        <StackPanel Spacing="12" IsVisible="{Binding ShowFields}">
+          <TextBlock Classes="h3" Text="{loc:T pos.articleForm.groupSale}" />
+          <ui:FormField Label="{loc:T pos.articleForm.price}" IsRequired="True" Error="{Binding PriceError}" Size="Money">
+            <ui:MoneyField x:Name="ArticlePriceField" CommittedText="{Binding Price}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T pos.articleForm.taxCategory}" IsRequired="True" Size="Fill">
+            <ComboBox x:Name="ArticleTaxField" ItemsSource="{Binding TaxChoices}" SelectedItem="{Binding SelectedTax}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T pos.articleForm.revenueAccount}" IsRequired="True" Error="{Binding AccountError}" Size="Fill">
+            <ComboBox x:Name="ArticleAccountField" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" IsEnabled="{Binding !IsEditing}" />
+          </ui:FormField>
+          <CheckBox x:Name="ArticleStopSellingField" IsChecked="{Binding StopSelling}" Content="{loc:T pos.articleForm.stopSelling}" IsVisible="{Binding IsEditing}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- 76 unten: dort liegt die runde KI-Schaltfläche der Shell -->
+    <StackPanel Grid.Row="1" Spacing="12" Margin="20,12,20,76">
+      <ui:InfoBar x:Name="ArticleLoadErrorBar" Severity="Error" Title="{loc:T pos.articleForm.loadErrorTitle}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T pos.articleForm.reload}" ActionCommand="{Binding ReloadCommand}" />
+      <ui:InfoBar x:Name="ArticleErrorBar" Severity="Error" Title="{Binding ErrorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding IsDirty}" SaveAlways="True" />
+    </StackPanel>
+  </Grid>
+</views:FocusRequestView>

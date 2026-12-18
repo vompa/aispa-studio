@@ -1,0 +1,388 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Auf main nie mittendrin abbrechen: ein halber Upload ins Release windows-setup wäre ein halber Stand.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  backend:
+    name: Backend (.NET, Tests mit PostgreSQL, Gruppe ${{ matrix.group }})
+    runs-on: ubuntu-latest
+    # 2026-10-23: 20 Minuten reichten nach Runde 5b nicht mehr (Testlauf nach 13 min abgebrochen,
+    # StartupStateTests spielt die Beispieldaten über die Dienste ein); Grenze dient nur gegen Hängen.
+    # 2026-11-07: Die ganze Suite in einem Job brach seit T-046 dreimal ohne roten Test ab (SIGTERM, Läufer beendet, Zeitlimit);
+    # deshalb zwei Gruppen (scripts/api-tests.sh), jede auf einem eigenen Läufer.
+    # 2026-12-14: drei Gruppen, Gruppe 1 brach nach 30 min ab (Beispiel-Fälle machen jedes Einspielen rund eine halbe Minute länger).
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pakete wiederherstellen
+        run: dotnet restore AispaStudio.slnx
+
+      - name: Formatierung prüfen
+        if: matrix.group == 0
+        run: dotnet format AispaStudio.slnx --verify-no-changes --no-restore
+
+      - name: Bauen (Warnungen sind Fehler)
+        run: dotnet build AispaStudio.slnx -c Release --no-restore
+
+      - name: OpenAPI-Dokument ist aktuell
+        if: matrix.group == 0
+        run: |
+          git diff --exit-code -- web/openapi/ || {
+            echo "::error::web/openapi/aispa-api.json ist veraltet. Lokal 'dotnet build' ausführen und die Datei committen."
+            exit 1
+          }
+
+      # Nur die API: die Desktop-Tests laufen vollständig unter Windows (Jobs desktop und desktop-views).
+      # Eigene, kürzere Grenze als der Job: Bricht der Testlauf ab, laufen die Schritte danach noch und das Protokoll bleibt erhalten
+      # (bei einem Abbruch am Job-Zeitlimit liefert GitHub kein Log).
+      - name: Testen
+        timeout-minutes: 30
+        # shell: bash setzt pipefail; ohne das liefert die Pipe den Exitcode von tee und ein roter Testlauf fiele durch.
+        shell: bash
+        run: scripts/api-tests.sh ${{ matrix.group }} 2>&1 | tee api-tests.log
+
+      - name: Protokoll der Tests sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-tests-gruppe-${{ matrix.group }}
+          path: api-tests.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  web:
+    name: Web (React, TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: API-Typen sind aktuell
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/schema.d.ts || {
+            echo "::error::src/api/schema.d.ts ist veraltet. 'npm run gen:api' ausführen und committen."
+            exit 1
+          }
+
+      - name: Formatierung
+        run: npm run format:check
+
+      - run: npm run lint
+      - run: npm run typecheck
+
+      - name: Kein neuer unbenutzter Code
+        run: npm run knip:check
+
+      - run: npm test
+      - run: npm run build
+
+      - name: Kundenbereich bleibt klein
+        run: npm run check:bundle
+
+  avalonia-lint:
+    name: Windows-App (Avalonia-Linter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Der Linter kommt aus dem öffentlichen Skill-Repository, fest auf einen Commit gesetzt. Unter .claude/, weil der
+      # Linter diesen Ordner überspringt und die absichtlich fehlerhaften Beispiele des Skills sonst mitprüfen würde.
+      - uses: actions/checkout@v7
+        with:
+          repository: vompa/avalonia-lint-skill
+          ref: 6abc956c00d5d588ac07ace99267aca062cbe899
+          path: .claude/avalonia-lint-skill
+
+      # Prüft AXAML, C# und Projektdateien gegen die Avalonia-Dokumentation (Skill avalonia-lint, nur Standardbibliothek von Python).
+      # Nur Regeln der Stufe error brechen den Lauf; Warnungen und Hinweise stehen im Protokoll. Gewollte Abweichungen mit Begründung in .avalonia-lint.json.
+      - name: Avalonia-Linter
+        run: python .claude/avalonia-lint-skill/avalonia-lint/scripts/avalonia_lint.py . --fail-on error
+
+  desktop:
+    name: Windows-App (Avalonia)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Läufer
+        shell: pwsh
+        run: |
+          "Kerne: $([Environment]::ProcessorCount)"
+          "Arbeitsspeicher: $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)) GB"
+
+      # 04.11.2026: Die ganze Suite in einem Prozess riss die 30 Minuten (2728 Tests nach 26m 59s);
+      # die Ansichtstests laufen deshalb im Job desktop-views auf vier Läufern.
+      - name: Tests ohne Ansichtstests
+        run: dotnet test --project tests/AispaStudio.Desktop.Tests -c Release -- --filter-not-class "AispaStudio.Desktop.Tests.ViewTests"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Für Windows veröffentlichen
+        # win-x64 und selbstständig stehen in der Projektdatei (ADR 0078).
+        # Die Fassung 1.0.<Laufnummer> steht nur hier und in vpk pack, nicht im Repository (ADR 0104).
+        run: dotnet publish src/AispaStudio.Desktop -c Release -p:Version=1.0.${{ github.run_number }} -o publish/desktop
+
+      # Einzelplatz-Betrieb (ADR 0041): API, Web-Oberfläche und PostgreSQL kommen mit ins Paket.
+      - name: Einzelplatz-Teile ins Paket
+        shell: pwsh
+        run: |
+          dotnet publish src/AispaStudio.Api -c Release -r win-x64 --self-contained -o publish/desktop/api
+          Push-Location web; npm ci; npm run build; Pop-Location
+          Copy-Item web/dist publish/desktop/web -Recurse
+          # PostgreSQL des Runner-Images (EDB-Build); nur bin, lib und share werden gebraucht.
+          if (-not $env:PGROOT -or -not (Test-Path (Join-Path $env:PGROOT 'bin/pg_ctl.exe'))) { throw "PostgreSQL des Runners nicht gefunden (PGROOT=$env:PGROOT)" }
+          New-Item publish/desktop/postgres -ItemType Directory | Out-Null
+          foreach ($part in 'bin', 'lib', 'share') { Copy-Item (Join-Path $env:PGROOT $part) publish/desktop/postgres -Recurse }
+          # StackBuilder (Installer für Zusatzpakete) braucht als Einziges wxWidgets; der Einzelplatz nutzt beides nicht.
+          Remove-Item publish/desktop/postgres/bin/stackbuilder.exe, publish/desktop/postgres/bin/wx*.dll
+          & publish/desktop/postgres/bin/postgres.exe --version
+          # Vorhandene Einzelplätze starten nur mit der Hauptversion, die ihren Datenordner angelegt hat (LocalServer.cs).
+          # Hebt das Runner-Image die Version an, bricht der Paketbau ab; ein Wechsel braucht einen eigenen Umzug der Daten.
+          $expectedPostgresMajor = 17
+          $postgresVersion = (& publish/desktop/postgres/bin/postgres.exe --version) -join ' '
+          if ($postgresVersion -notmatch '\(PostgreSQL\) (?<major>\d+)\.' -or [int]$Matches.major -ne $expectedPostgresMajor) {
+            throw "Das Paket braucht PostgreSQL $expectedPostgresMajor, der Runner liefert '$postgresVersion'. Ein Wechsel der Hauptversion braucht einen eigenen Umzug der Daten."
+          }
+
+      # Lizenzhinweise (ADR 0088): aus den echten Abhängigkeiten dieses Stands erzeugt, nicht aus der Datei im Repository,
+      # damit ein Paket-Update (Dependabot) die CI nicht rot macht.
+      - name: Lizenzhinweise ins Paket
+        shell: pwsh
+        run: |
+          python scripts/third-party-notices.py --postgres-bin publish/desktop/postgres/bin
+          if ($LASTEXITCODE -ne 0) { throw "Lizenzhinweise nicht erzeugt" }
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/desktop
+
+      - name: Einzelplatz mit dem echten Paket starten
+        timeout-minutes: 10
+        env:
+          AISPA_LOCAL_PACKAGE: ${{ github.workspace }}/publish/desktop
+        run: dotnet test --project tests/AispaStudio.Desktop.Tests -c Release --filter-class "*LocalServerPackageTests"
+
+      # Nur Ausgabe für die Entscheidung, ob das Setup die VC++-Laufzeit (vcredist143-x64) wirklich braucht (Probe T-130):
+      # welche DLLs postgres.exe beim Start verlangt. Bricht nie ab.
+      - name: Importe von postgres.exe ins Protokoll
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Recurse -Filter dumpbin.exe | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1
+          & $dumpbin.FullName /dependents publish/desktop/postgres/bin/postgres.exe
+
+      # Setup und Updates (ADR 0104, Entscheidung 1): Velopack, ohne Signatur. Die ZIP-Datei bleibt daneben.
+      - name: Setup mit Velopack packen
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE -ne 0) { throw "dotnet tool restore fehlgeschlagen" }
+          # Die Datenordner liegen unter %LOCALAPPDATA%\AispaStudio, das Programm unter %LOCALAPPDATA%\AispaStudioApp: andere packId
+          # nur mit Umzug der Daten (docs/umsetzung/velopack-probe.md). --noPortable: die ZIP-Datei bleibt der zweite Weg.
+          # --delta None: zum Start keine Delta-Pakete, es liegt immer nur das Vollpaket der neuesten Fassung im Release.
+          dotnet tool run vpk pack --packId AispaStudioApp --packVersion 1.0.${{ github.run_number }} --packDir publish/desktop `
+            --mainExe AispaStudio.Desktop.exe --packTitle "AISPA Studio" --icon src/AispaStudio.Desktop/Assets/aispa.ico `
+            --runtime win-x64 --framework webview2,vcredist143-x64 --shortcuts StartMenuRoot --noPortable --delta None --outputDir publish/setup
+          if ($LASTEXITCODE -ne 0) { throw "vpk pack fehlgeschlagen" }
+          Get-ChildItem publish/setup | Select-Object Name, Length
+
+      - name: Setup als Artefakt
+        uses: actions/upload-artifact@v7
+        with:
+          name: aispa-setup-win-x64
+          path: publish/setup
+          retention-days: 14
+
+      - name: Protokolle des Einzelplatzes zeigen
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path $env:TEMP -Filter 'aispa-einzelplatz-*' -Directory | ForEach-Object {
+            Get-ChildItem -Path (Join-Path $_.FullName 'protokolle') -File -ErrorAction SilentlyContinue | ForEach-Object {
+              Write-Host "===== $($_.FullName)"
+              Get-Content $_.FullName -Tail 80
+            }
+          }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aispa-desktop-win-x64
+          path: publish/desktop
+          retention-days: 14
+
+  desktop-views:
+    name: Windows-App, Ansichtstests (Gruppe ${{ matrix.group }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Bauen
+        run: dotnet build tests/AispaStudio.Desktop.Tests -c Release
+
+      # Die Aufteilung nach Anfangsbuchstaben steht allein im Skript.
+      - name: Ansichtstests
+        run: pwsh scripts/view-tests.ps1 -Group ${{ matrix.group }}
+
+  windows-download:
+    name: Windows-App zum Herunterladen
+    needs: [backend, web, avalonia-lint, desktop, desktop-views, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # Nur die Startanleitung für die Release-Seite, nicht das ganze Repository.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/release-notes
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: aispa-desktop-win-x64
+          path: AispaStudio-Windows
+
+      # Immer derselbe Link: Release "windows-app" zeigt den letzten grünen Stand von main.
+      - name: Release aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          zip -qr AispaStudio-Windows.zip AispaStudio-Windows
+          sed "s/{{SHA}}/${GITHUB_SHA::7}/g" .github/release-notes/windows-app.md > release-notes.md
+          gh release delete windows-app --yes --cleanup-tag || true
+          gh release create windows-app AispaStudio-Windows.zip --prerelease --target "$GITHUB_SHA" \
+            --title "Windows-App (Prototyp, neuester Stand)" \
+            --notes-file release-notes.md
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: aispa-setup-win-x64
+          path: AispaStudio-Setup
+
+      # Setup und Updates (ADR 0104): Release "windows-setup" bleibt bestehen, die App holt ihre Updates von dieser festen
+      # Adresse (AppUpdate.ReleaseUrl). Es liegt immer nur die neueste Fassung darin (Vollpaket, Setup, Index); Delta-Pakete
+      # gibt es zum Start nicht. Ein älterer Lauf überschreibt keine neuere Fassung. Dateien ersetzt --clobber, damit auch ein
+      # wiederholter Lauf mit derselben Nummer durchläuft. Reihenfolge: Paket, Setup, zuletzt der Index, damit er nie auf
+      # fehlende Pakete zeigt; erst danach fallen die älteren Pakete weg.
+      - name: Setup-Release aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="1.0.${{ github.run_number }}"
+          full="AispaStudioApp-${version}-full.nupkg"
+          if ! gh release view windows-setup > /dev/null 2>&1; then
+            gh release create windows-setup --prerelease --target "$GITHUB_SHA" \
+              --title "Windows-Setup (Prototyp, Updates)" \
+              --notes-file .github/release-notes/windows-setup.md
+          fi
+          existing=$(gh release view windows-setup --json assets --jq '.assets[].name')
+          for name in $(echo "$existing" | grep -E '^AispaStudioApp-.*-full\.nupkg$' || true); do
+            other=${name#AispaStudioApp-}
+            other=${other%-full.nupkg}
+            if [ "$other" != "$version" ] && [ "$(printf '%s\n%s\n' "$other" "$version" | sort -V | tail -n 1)" = "$other" ]; then
+              echo "::notice::Das Release trägt schon die neuere Fassung $other; Fassung $version wird nicht hochgeladen."
+              exit 0
+            fi
+          done
+          cd AispaStudio-Setup
+          gh release upload windows-setup "$full" --clobber
+          gh release upload windows-setup AispaStudioApp-win-Setup.exe --clobber
+          gh release upload windows-setup RELEASES releases.win.json assets.win.json --clobber
+          for name in $(echo "$existing" | grep -E '\.nupkg$' || true); do
+            if [ "$name" != "$full" ]; then
+              gh release delete-asset windows-setup "$name" --yes
+            fi
+          done
+
+  docker:
+    name: Lokaler Testbetrieb (Docker Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bauen und starten
+        run: |
+          docker compose up -d --build
+          # Beim ersten Start legt die API den Testdatensatz an (einige Minuten) und hört erst danach.
+          for i in $(seq 1 300); do curl -sf http://localhost:5086/health && exit 0; sleep 2; done
+          exit 1
+
+      - name: Beispiel-Spa, Testkonten, Web und Anmeldung der Windows-App
+        run: |
+          curl -sf http://localhost:5086/health
+          curl -sf http://localhost:5173/anmelden/ > /dev/null
+          curl -sf http://localhost:5173/buchen/ > /dev/null
+          curl -sf http://localhost:8025/ > /dev/null
+          accounts=$(curl -sf http://localhost:5173/api/auth/dev/accounts | jq length)
+          echo "Testkonten: $accounts"
+          test "$accounts" -ge 17
+          curl -sf -c web.txt -H 'Content-Type: application/json' \
+            -d '{"email":"empfang.wien@demo.aispa.test"}' http://localhost:5173/api/auth/dev/login > /dev/null
+          code=$(curl -sf -b web.txt -X POST http://localhost:5173/api/auth/device-code | jq -r .code)
+          curl -sf -c app.txt -H 'Content-Type: application/json' -d "{\"code\":\"$code\"}" \
+            http://localhost:5086/api/auth/device-code/redeem > /dev/null
+          count=$(curl -sf -b app.txt http://localhost:5086/api/locations | jq length)
+          echo "Standorte im Beispiel-Spa: $count"
+          test "$count" -ge 1
+
+      - name: Protokoll der API
+        if: failure()
+        run: docker compose logs api

@@ -1,0 +1,16 @@
+{
+  "section": {
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "infoBar": {
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Noch keine Einträge."
+    },
+    "error": "Der Verlauf konnte nicht geladen werden.",
+    "title": "Verlauf",
+    "notLoaded": "Der Verlauf wurde nicht geladen."
+  }
+}

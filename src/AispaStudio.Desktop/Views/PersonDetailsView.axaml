@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonDetailsView"
+             x:DataType="vm:PersonDetailsViewModel">
+  <!--
+    Abschnitt „Stammdaten“ (R05 Slice 98, P5): dieselben Felder, Grenzen und Texte wie EmployeeForm in web/src/admin/TeamTab.tsx ohne die Qualifikationen und die
+    Regelarbeitszeit (beide eigene Abschnitte der Karte). Feld zu Feld 12, Gruppe zu Gruppe 20 (masken.md), Fragezeichen am Gruppentitel (Brief 5.11); Sprachen als Auswahl-Chips.
+  -->
+  <StackPanel x:Name="DetailsSection" Spacing="20" IsEnabled="{Binding IsEditable}">
+    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+      <ui:FormField Grid.ColumnSpan="2" Label="{loc:T person.details.formField.label}" IsRequired="True" Error="{Binding NameError}" Size="Text">
+        <TextBox x:Name="PersonNameField" Text="{Binding Name}" MaxLength="100" />
+      </ui:FormField>
+      <ui:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="{loc:T person.details.formField2.label}" Help="{loc:T person.details.formField.help}" Size="Text">
+        <TextBox x:Name="PreferredNameField" Text="{Binding PreferredName}" MaxLength="40" />
+      </ui:FormField>
+      <ui:FormField Grid.Row="2" Label="{loc:T person.details.formField3.label}" Size="Date">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <Border Width="24" Height="24" CornerRadius="4" Background="{Binding ColorSwatch}" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1"
+                  VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" x:Name="ColorField" Text="{Binding Color}" MaxLength="7"
+                   PlaceholderText="{x:Static vm:PersonDetailsViewModel.ColorExample}" AutomationProperties.Name="{loc:T person.details.colorField.automationName}" />
+        </Grid>
+      </ui:FormField>
+      <ui:FormField Grid.Row="2" Grid.Column="1" Label="{loc:T person.details.formField4.label}" Size="Select">
+        <ComboBox x:Name="GenderField" ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" />
+      </ui:FormField>
+    </Grid>
+
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+        <TextBlock Text="{loc:T person.details.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
+        <ui:HelpButton Topic="team" Section="sprachen" Grid.Column="1" />
+      </Grid>
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.details.textBlock2.text}" />
+      <ItemsControl x:Name="LanguagesField" ItemsSource="{Binding Languages}" AutomationProperties.Name="{loc:T person.details.languagesField.automationName}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LanguageOption">
+            <ToggleButton Classes="choicechip" Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Werkzeug zur Umstellung fester C#-Texte auf Katalogschlüssel (ADR 0112, i18n/README.md). Nicht in AispaStudio.slnx, nicht ausgeliefert. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="I18nMigrateCs.Tests" />
+  </ItemGroup>
+
+</Project>

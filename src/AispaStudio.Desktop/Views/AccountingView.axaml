@@ -1,0 +1,212 @@
+<views:FocusRequestView xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+                        xmlns:contracts="using:AispaStudio.Contracts"
+                        xmlns:ui="using:AispaStudio.Desktop.Controls"
+                        xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
+                        x:Class="AispaStudio.Desktop.Views.AccountingView"
+                        x:DataType="vm:AccountingViewModel"
+                        ui:SaveShortcut.IsScope="True">
+  <!--
+    Buchhaltung (R05 Slice 102), native Maske nach web/src/accounting/AccountingPage.tsx: Export für die Steuerberatung, Erlöskonten und Kontenzuordnung untereinander.
+    Die Exportdatei kommt unverändert von der API; „Speichern / Verwerfen“ gilt nur für die Kontenzuordnung (Strg+S).
+  -->
+  <Grid RowDefinitions="*,Auto">
+  <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <Grid Margin="0,0,16,16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+    <StackPanel Spacing="24">
+      <ui:InfoBar Severity="Error" Title="{loc:T accounting.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T accounting.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T accounting.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+      <!-- Export -->
+      <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
+        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+          <TextBlock Text="{loc:T accounting.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
+          <ui:HelpButton Grid.Column="1" Topic="buchhaltung" Section="export" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <ui:FormField Label="{loc:T accounting.view.formField.label}" IsRequired="True" Error="{Binding FromError}" Size="Date">
+            <ui:DateField x:Name="AccountingFromField" Value="{Binding From}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T accounting.view.formField2.label}" IsRequired="True" Error="{Binding UntilError}" Size="Date">
+            <ui:DateField x:Name="AccountingUntilField" Value="{Binding Until}" />
+          </ui:FormField>
+        </StackPanel>
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <Button x:Name="ShowPostingsButton" Content="{loc:T accounting.view.showPostingsButton.content}" Command="{Binding ShowPostingsCommand}" />
+          <Button x:Name="ExportDatevButton" Content="{loc:T accounting.view.exportDatevButton.content}" Command="{Binding ExportDatevCommand}" />
+          <Button x:Name="ExportBmdButton" Content="{loc:T accounting.view.exportBmdButton.content}" Command="{Binding ExportBmdCommand}" />
+          <Button x:Name="ExportRzlButton" Content="{loc:T accounting.view.exportRzlButton.content}" Command="{Binding ExportRzlCommand}" />
+          <Button x:Name="ExportSwissButton" Content="{loc:T accounting.view.exportSwissButton.content}" Command="{Binding ExportSwissCommand}" />
+        </WrapPanel>
+        <ui:InfoBar Severity="Error" Title="{loc:T accounting.view.infoBar2.title}" Message="{Binding ExportError}" IsVisible="{Binding HasExportError}" CloseCommand="{Binding CloseExportErrorCommand}" />
+        <ui:InfoBar Severity="Success" Message="{Binding ExportMessage}" IsVisible="{Binding HasExportMessage}" CloseCommand="{Binding CloseExportMessageCommand}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="{loc:T accounting.view.textBlock3.text}" />
+        <TextBlock Classes="muted" Text="{loc:T accounting.view.textBlock4.text}" IsVisible="{Binding ShowNoPostings}" />
+        <Border Classes="card" Padding="12" IsVisible="{Binding ShowPostings}">
+          <StackPanel Grid.IsSharedSizeScope="True" Spacing="4">
+            <Grid AutomationProperties.AccessibilityView="Raw" ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Date" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Document" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Debit" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Credit" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Amount" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Tax" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Center" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:T accounting.view.textBlock5.text}" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="{loc:T accounting.view.textBlock6.text}" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="{loc:T accounting.view.textBlock7.text}" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="{loc:T accounting.view.textBlock8.text}" Classes="tablehead" />
+              <TextBlock Grid.Column="4" Text="{loc:T accounting.view.textBlock9.text}" Classes="tablehead" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="5" Text="{loc:T accounting.view.textBlock10.text}" Classes="tablehead" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="6" Text="{loc:T accounting.view.textBlock11.text}" Classes="tablehead" />
+              <TextBlock Grid.Column="7" Text="{loc:T accounting.view.textBlock12.text}" Classes="tablehead" />
+            </Grid>
+            <ItemsControl x:Name="PostingList" ItemsSource="{Binding Postings}" AutomationProperties.Name="{loc:T accounting.view.postingList.automationName}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PostingRow">
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12" AutomationProperties.Name="{Binding SpokenName}">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Date" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Document" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Debit" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Credit" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Amount" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Tax" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Center" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Date}" Classes="num" />
+                      <TextBlock Grid.Column="1" Text="{Binding Document}" />
+                      <TextBlock Grid.Column="2" Text="{Binding DebitAccount}" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding CreditAccount}" Classes="num" />
+                      <TextBlock Grid.Column="4" Text="{Binding Amount}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="5" Text="{Binding Tax}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="6" Text="{Binding CostCenter}" />
+                      <TextBlock Grid.Column="7" Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding DatevHint}" IsVisible="{Binding HasDatevHint}" />
+      </StackPanel>
+
+      <!-- Erlöskonten -->
+      <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
+        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+          <TextBlock Text="{loc:T accounting.view.textBlock13.text}" Classes="h2" VerticalAlignment="Center" />
+          <ui:HelpButton Grid.Column="1" Topic="buchhaltung" Section="erloeskonten" />
+        </Grid>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T accounting.view.textBlock14.text}" />
+        <!-- „Neu“ steht fest über der Liste (ADR 0099): erst das Formular zum Anlegen, darunter die Erlöskonten -->
+        <StackPanel Spacing="12" IsVisible="{Binding CanAddAccount}">
+          <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="12" HorizontalAlignment="Left">
+            <ui:FormField Label="{loc:T accounting.view.formField3.label}" IsRequired="True" Error="{Binding AccountCodeError}" Size="Number">
+              <TextBox x:Name="RevenueAccountCodeField" Text="{Binding AccountCode}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="1" Label="{loc:T accounting.view.formField4.label}" IsRequired="True" Error="{Binding AccountNameError}" Size="Text">
+              <TextBox x:Name="RevenueAccountNameField" Text="{Binding AccountName}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="2" Label="{loc:T accounting.view.formField5.label}" Size="Salutation">
+              <TextBox x:Name="RevenueAccountCenterField" Text="{Binding AccountCostCenter}" />
+            </ui:FormField>
+          </Grid>
+          <Button x:Name="AddAccountButton" Content="{loc:T accounting.view.addAccountButton.content}" Command="{Binding AddAccountCommand}" HorizontalAlignment="Left" />
+          <ui:InfoBar Severity="Error" Title="{loc:T accounting.view.infoBar3.title}" Message="{Binding AccountError}" IsVisible="{Binding HasAccountError}" CloseCommand="{Binding CloseAccountErrorCommand}" />
+          <ui:InfoBar Severity="Success" Message="{Binding AccountMessage}" IsVisible="{Binding HasAccountMessage}" CloseCommand="{Binding CloseAccountMessageCommand}" />
+        </StackPanel>
+        <ItemsControl x:Name="AccountList" ItemsSource="{Binding Accounts}" AutomationProperties.Name="{loc:T accounting.view.accountList.automationName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="contracts:RevenueAccountDto">
+              <Grid Margin="0,4" ColumnDefinitions="96,*,160" ColumnSpacing="12">
+                <TextBlock Text="{Binding Code}" Classes="num" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding CostCenter}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Kontenzuordnung -->
+      <StackPanel Spacing="12" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" IsVisible="{Binding IsLoaded}">
+        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+          <TextBlock Text="{loc:T accounting.view.textBlock15.text}" Classes="h2" VerticalAlignment="Center" />
+          <ui:HelpButton Grid.Column="1" Topic="buchhaltung" Section="kontenzuordnung" />
+        </Grid>
+        <ui:FormField Label="{loc:T accounting.view.formField6.label}" HorizontalAlignment="Left" Size="Select">
+          <ComboBox x:Name="AccountingCountryField" ItemsSource="{Binding Countries}" SelectedItem="{Binding SelectedCountry}" />
+        </ui:FormField>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding CountryHint}" />
+        <StackPanel Spacing="12" IsEnabled="{Binding CanEditSettings}">
+          <ItemsControl ItemsSource="{Binding MappingFields}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemWidth="280" ItemSpacing="12" LineSpacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AccountMappingField">
+                <ui:FormField Label="{Binding Label}" Help="{Binding Help}" Size="Number">
+                  <TextBox Text="{Binding Value}" AutomationProperties.Name="{Binding Label}" />
+                </ui:FormField>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="280,280" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12" HorizontalAlignment="Left">
+            <ui:FormField Label="{loc:T accounting.view.formField7.label}" Size="Number">
+              <TextBox x:Name="DatevConsultantField" Text="{Binding ConsultantNumber}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="1" Label="{loc:T accounting.view.formField8.label}" Size="Number">
+              <TextBox x:Name="DatevClientField" Text="{Binding ClientNumber}" />
+            </ui:FormField>
+            <ui:FormField Grid.Row="1" Label="{loc:T accounting.view.formField9.label}" IsRequired="True" Error="{Binding AccountLengthError}" Size="Number">
+              <ui:NumberField x:Name="AccountLengthField" Value="{Binding AccountLength}" Minimum="4" Maximum="8" DecimalPlaces="0" />
+            </ui:FormField>
+            <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T accounting.view.formField10.label}" IsRequired="True" Error="{Binding FiscalYearError}" Size="Number">
+              <ui:NumberField x:Name="FiscalYearStartField" Value="{Binding FiscalYearStart}" Minimum="1" Maximum="12" DecimalPlaces="0" />
+            </ui:FormField>
+          </Grid>
+          <ui:FormField Label="{loc:T accounting.view.formField11.label}" Help="{loc:T accounting.view.formField.help}" Size="Fill">
+            <TextBox x:Name="DatevTaxKeysField" Text="{Binding TaxKeys}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T accounting.view.formField12.label}" Help="{loc:T accounting.view.formField2.help}" Size="Fill">
+            <TextBox x:Name="SwissTaxCodesField" Text="{Binding SwissCodes}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T accounting.view.formField13.label}" Help="{loc:T accounting.view.formField3.help}" Size="Fill">
+            <TextBox x:Name="RevenueCodesField" Text="{Binding RevenueCodes}" />
+          </ui:FormField>
+        </StackPanel>
+        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowReadOnlyHint}" Text="{loc:T accounting.view.textBlock16.text}" />
+        <Button x:Name="ResetCountryButton" Content="{loc:T accounting.view.resetCountryButton.content}" Command="{Binding ResetCountryCommand}" IsVisible="{Binding CanResetCountry}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+  <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
+  <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+    </Grid.ColumnDefinitions>
+    <StackPanel x:Name="Footer" Spacing="12">
+      <ui:InfoBar Severity="Error" Title="{loc:T accounting.view.infoBar4.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T accounting.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}"
+                  IsVisible="{Binding CanEditSettings}" />
+    </StackPanel>
+  </Grid>
+  </Grid>
+</views:FocusRequestView>

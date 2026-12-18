@@ -1,0 +1,77 @@
+{
+  "view": {
+    "newEntryButton": {
+      "content": "Neuen Eintrag anlegen"
+    },
+    "infoBar": {
+      "title": "Handbuch nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Noch kein Eintrag im Handbuch."
+    },
+    "entryList": {
+      "automationName": "Handbucheinträge"
+    },
+    "formField": {
+      "label": "Titel"
+    },
+    "formField2": {
+      "label": "Bereich"
+    },
+    "areaField": {
+      "placeholderText": "z. B. Empfang, Sauna, Hygiene"
+    },
+    "formField3": {
+      "label": "Text"
+    },
+    "remindBox": {
+      "content": "Wichtig – am Tagesstart erinnern"
+    },
+    "stackPanel": {
+      "automationName": "Wochentage der Erinnerung"
+    },
+    "textBlock3": {
+      "text": "Wochentage"
+    },
+    "daysHelp": {
+      "text": "Erinnert nur an diesen Tagen; ohne Auswahl täglich."
+    },
+    "activeBox": {
+      "content": "Gilt"
+    },
+    "activeHelp": {
+      "text": "Ausgeschaltete Einträge erinnern nicht mehr."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "deleteButton": {
+      "content": "Löschen"
+    }
+  },
+  "heading": {
+    "newEntry": "Neuer Eintrag"
+  },
+  "error": {
+    "titleMissing": "Der Titel fehlt. Trage ihn ein.",
+    "textMissing": "Der Text fehlt. Trage ihn ein.",
+    "notSaved": "Der Eintrag wurde nicht gespeichert.",
+    "notDeleted": "Der Eintrag wurde nicht gelöscht.",
+    "notLoaded": "Das Handbuch wurde nicht geladen."
+  },
+  "delete": {
+    "title": "Eintrag löschen?",
+    "message": "Der Eintrag „{{title}}“ steht danach nicht mehr im Handbuch und erinnert nicht mehr am Tagesstart."
+  },
+  "message": {
+    "deleted": "Gelöscht."
+  },
+  "area": {
+    "title": "Handbuch"
+  }
+}

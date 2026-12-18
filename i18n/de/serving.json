@@ -1,0 +1,6 @@
+{
+  "panel": {
+    "wishesText": "Wunsch des Gastes: {{wishes}}",
+    "error": "Nicht abgehakt: {{error}}"
+  }
+}

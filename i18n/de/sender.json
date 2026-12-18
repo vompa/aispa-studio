@@ -1,0 +1,92 @@
+{
+  "rules": {
+    "stackPanel": {
+      "automationName": "Absenderregeln"
+    },
+    "textBlock": {
+      "text": "Absender-Regeln"
+    },
+    "textBlock2": {
+      "text": "Hier steht, welche Absender Buchungsplattformen sind und was mit ihren Mails geschieht. Eine Mailadresse gilt genau, eine Domain auch für ihre Unterdomains. Treatwell ist vorbelegt. „Automatisch übernehmen“ gilt nur, wenn das Postfach den Absender bestätigt hat (SPF/DKIM); sonst bleibt die Buchung als Vorschlag im Posteingang."
+    },
+    "infoBar": {
+      "title": "Regeln nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Lade Regeln …"
+    },
+    "textBlock4": {
+      "text": "Regel hinzufügen"
+    },
+    "formField": {
+      "label": "Adresse oder Domain"
+    },
+    "rulePatternField": {
+      "placeholderText": "buchungen@plattform.example oder plattform.example"
+    },
+    "formField2": {
+      "label": "Plattform"
+    },
+    "formField3": {
+      "label": "Verarbeitung"
+    },
+    "formField4": {
+      "label": "Notiz"
+    },
+    "addRuleButton": {
+      "content": "Regel hinzufügen"
+    },
+    "textBlock5": {
+      "text": "Keine Regel. Mails aller Absender bearbeitet die Terminannahme wie normale Anfragen."
+    },
+    "ruleList": {
+      "automationName": "Absenderregeln"
+    },
+    "checkBox": {
+      "content": "Aktiv"
+    },
+    "deleteRuleButton": {
+      "content": "Löschen"
+    },
+    "formField5": {
+      "label": "Plattform"
+    },
+    "formField6": {
+      "label": "Verarbeitung"
+    },
+    "formField7": {
+      "label": "Notiz"
+    },
+    "error": {
+      "notLoaded": "Die Absenderregeln wurden nicht geladen.",
+      "patternMissing": "Bitte eine Adresse oder Domain eintragen, z. B. plattform.example.",
+      "notCreated": "Die Regel wurde nicht angelegt.",
+      "notSaved": "Die Regel wurde nicht gespeichert.",
+      "notDeleted": "Die Regel wurde nicht gelöscht."
+    },
+    "message": {
+      "created": "Regel für {{pattern}} angelegt.",
+      "deleted": "Regel für {{pattern}} gelöscht."
+    },
+    "delete": {
+      "title": "Regel löschen?",
+      "message": "Mails von {{pattern}} bearbeitet die Terminannahme danach wieder wie normale Anfragen."
+    }
+  },
+  "ruleRow": {
+    "platformName": "Plattform von {{pattern}}",
+    "handlingName": "Verarbeitung von {{pattern}}",
+    "activeName": "{{pattern}} aktiv",
+    "noteName": "Notiz zu {{pattern}}",
+    "deleteName": "Regel für {{pattern}} löschen"
+  },
+  "platform": {
+    "other": "Andere Plattform"
+  },
+  "handling": {
+    "automatic": "Buchung automatisch übernehmen",
+    "suggest": "Nur als Vorschlag in den Posteingang",
+    "ignore": "Ignorieren"
+  }
+}

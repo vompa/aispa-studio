@@ -1,0 +1,100 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Zeiten nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "timesLocation": {
+      "automationName": "Standort"
+    },
+    "timesPreviousWeekButton": {
+      "automationName": "Vorherige Woche",
+      "toolTip": "Vorherige Woche"
+    },
+    "timesThisWeekButton": {
+      "content": "Diese Woche"
+    },
+    "timesNextWeekButton": {
+      "automationName": "Nächste Woche",
+      "toolTip": "Nächste Woche"
+    },
+    "timesOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Stundenliste drucken oder als PDF speichern, Listen als Excel oder CSV speichern"
+    },
+    "textBlock": {
+      "text": "Ausgabe"
+    },
+    "menuItem": {
+      "header": "Stundenliste · Monat der Woche",
+      "automationName": "Stundenliste, Monat der Woche"
+    },
+    "timesPrintItem": {
+      "header": "Drucken …",
+      "automationName": "Stundenliste drucken"
+    },
+    "timesSavePdfItem": {
+      "header": "Als PDF speichern",
+      "automationName": "Stundenliste als PDF speichern"
+    },
+    "menuItem2": {
+      "header": "Liste · Monat der Woche",
+      "automationName": "Liste, Monat der Woche"
+    },
+    "timesHoursExcelItem": {
+      "header": "Stundenliste als Excel",
+      "automationName": "Stundenliste als Excel speichern"
+    },
+    "timesHoursCsvItem": {
+      "header": "Stundenliste als CSV",
+      "automationName": "Stundenliste als CSV speichern"
+    },
+    "timesAbsencesExcelItem": {
+      "header": "Abwesenheiten als Excel",
+      "automationName": "Abwesenheiten als Excel speichern"
+    },
+    "timesAbsencesCsvItem": {
+      "header": "Abwesenheiten als CSV",
+      "automationName": "Abwesenheiten als CSV speichern"
+    },
+    "textBlock2": {
+      "text": "Lade Zeiten …"
+    },
+    "timesTable": {
+      "automationName": "Zeiten"
+    },
+    "textBlock3": {
+      "text": "Woche"
+    },
+    "emptyText": "Es gibt noch keinen Standort.",
+    "emptyText2": "An diesem Standort ist niemand eingeteilt und niemand hat gestempelt.",
+    "loadError": "Die Zeiten wurden nicht geladen.",
+    "openPersonName": "Karte von {{name}} öffnen",
+    "weekTitle": "Zeiten ab {{day}}",
+    "legend": "Soll / Ist in Stunden",
+    "legendReadOnly": "Soll / Ist in Stunden · Hinweise nach {{country}}",
+    "legendEditable": "Soll / Ist in Stunden · Hinweise nach {{country}} · Zelle anklicken zum Nachtragen"
+  },
+  "cell": {
+    "noTimes": "{{name}}, {{day}}: keine Zeiten",
+    "plannedOnly": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist keine Zeiten",
+    "running": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist {{actual}} Stunden, läuft",
+    "recorded": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist {{actual}} Stunden",
+    "warning": ". Warnung: {{warning}}",
+    "hints_one": "Hinweis",
+    "hints_other": "{{count}} Hinweise"
+  },
+  "country": {
+    "at": "Österreich (Arbeitszeitgesetz, Arbeitsruhegesetz)",
+    "de": "Deutschland (Arbeitszeitgesetz)",
+    "ch": "Schweiz (Arbeitsgesetz)"
+  },
+  "hoursList": {
+    "title": "Stundenliste {{month}}",
+    "notAllowed": "Die Stundenliste druckt nur, wer die Zeiten lesen darf."
+  },
+  "export": {
+    "hours": "Stundenliste",
+    "absences": "Abwesenheiten"
+  }
+}

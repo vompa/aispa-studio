@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.ReceiptPaper"
+             x:DataType="vm:ReceiptViewModel">
+  <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur; darunter, nicht auf dem Papier, der Hinweis zur UID-Prüfung -->
+  <!-- Das Papier füllt die Spalte bis 420 und bleibt links; eine feste Breite schnitte die Beträge in schmaler Spalte ab (masken.md R16) -->
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="420" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+  <StackPanel Spacing="6">
+    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="6">
+        <TextBlock x:Name="PracticeReceiptHeading" Text="{x:Static vm:ReceiptViewModel.PracticeLabel}" IsVisible="{Binding IsPractice}"
+                   HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Header}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" HorizontalAlignment="Center" Classes="small secondary" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding CompanyLines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" HorizontalAlignment="Center" Classes="small secondary" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel IsVisible="{Binding HasRecipient}" Margin="0,6,0,0">
+          <TextBlock Text="{loc:T receipt.paper.textBlock.text}" Classes="muted small" />
+          <ItemsControl ItemsSource="{Binding RecipientLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontWeight="Medium" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl x:Name="RecipientProof" ItemsSource="{Binding RecipientProofLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Border Classes="divider" Margin="0,4" />
+        <ItemsControl ItemsSource="{Binding Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReceiptRow">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" Margin="12,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Classes="divider" Margin="0,4" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:T receipt.paper.textBlock2.text}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
+          <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" Classes="num" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Payments}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReceiptRow">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                <TextBlock Text="{Binding Label}" Classes="secondary" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num secondary" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasChange}">
+          <TextBlock Text="{loc:T receipt.paper.textBlock3.text}" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="1" Text="{Binding Change}" FontWeight="SemiBold" Classes="num" />
+        </Grid>
+        <StackPanel IsVisible="{Binding HasVouchers}" Margin="0,6,0,0" Spacing="2">
+          <TextBlock Text="{loc:T receipt.paper.textBlock4.text}" Classes="label" />
+          <ItemsControl ItemsSource="{Binding Vouchers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReceiptRow">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+                  <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Taxes}" Margin="0,6,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReceiptRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Label}" Classes="muted small" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num muted small" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="SubstituteNote" Text="{Binding SubstituteNote}" Classes="muted small" TextWrapping="Wrap" Margin="0,6,0,0"
+                   IsVisible="{Binding SubstituteNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Border Classes="pill" Classes.ok="{Binding !HasPracticeSignature}" Classes.warn="{Binding IsSubstitute}"
+                Classes.crit="{Binding SignatureFailed}" Margin="0,8,0,0" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding SignatureText}" />
+        </Border>
+      </StackPanel>
+    </Border>
+    <TextBlock x:Name="VatIdUnverifiedNote" Text="{loc:T receipt.paper.vatIdUnverifiedNote.text}" Classes="small" Foreground="{DynamicResource Fg2Brush}"
+               IsVisible="{Binding VatIdUnverified}" TextWrapping="Wrap" />
+  </StackPanel>
+  </Grid>
+</UserControl>

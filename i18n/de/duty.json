@@ -1,0 +1,71 @@
+{
+  "overview": {
+    "infoBar": {
+      "title": "Nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Was läuft bald ab?"
+    },
+    "textBlock2": {
+      "text": "Kein Zertifikat ist in der Erinnerungsfrist oder abgelaufen."
+    },
+    "expiringRows": {
+      "automationName": "Was läuft bald ab?"
+    },
+    "button": {
+      "content": "Karte öffnen",
+      "toolTip": "Zuständigkeiten und Zertifikate der Person auf ihrer Karte öffnen"
+    },
+    "textBlock3": {
+      "text": "Liste der Zuständigkeiten"
+    },
+    "textBlock4": {
+      "text": "Vorgaben lassen sich umbenennen und ausblenden, nicht löschen. Das Programm prüft keine Rechtsvorschrift."
+    },
+    "dutyTypeRows": {
+      "automationName": "Liste der Zuständigkeiten"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "dutyTypeNameField": {
+      "automationName": "Name der Zuständigkeit"
+    },
+    "formField2": {
+      "label": "Verlangtes Zertifikat"
+    },
+    "requiredCertificateField": {
+      "placeholderText": "z. B. Erste-Hilfe-Kurs",
+      "automationName": "Verlangtes Zertifikat"
+    },
+    "formField3": {
+      "label": "Mindestzahl im Dienst"
+    },
+    "minimumOnDutyField": {
+      "automationName": "Mindestzahl Ersthelferinnen im Dienst"
+    },
+    "checkBox": {
+      "content": "Ausblenden"
+    },
+    "addDutyTypeButton": {
+      "content": "Eintrag hinzufügen"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert"
+    },
+    "title": "Zuständigkeiten",
+    "error": {
+      "notLoaded": "Die Zuständigkeiten wurden nicht geladen.",
+      "nameMissing": "Bitte einen Namen eingeben.",
+      "minimumRange": "Bitte 0 bis 20 eingeben."
+    },
+    "expiring": {
+      "expired": "{{person}}: {{name}}, abgelaufen am {{day}}",
+      "expiresOn": "{{person}}: {{name}}, läuft am {{day}} ab"
+    },
+    "openName": "Karte von {{name}} öffnen",
+    "warningName": "Warnung: {{text}}",
+    "hideName": "Ausblenden: {{value}}"
+  }
+}

@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PosSettingsView"
+             x:DataType="vm:PosSettingsViewModel"
+             ui:SaveShortcut.IsScope="True">
+  <!--
+    Kassa-Einstellungen (R05 Slice 96): dieselben Felder, Texte und Hilfe wie web/src/admin/PosTab.tsx. Aufbau nach docs/gestaltung/masken.md wie die Firmendaten:
+    Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Leiste „Speichern / Verwerfen“ fest im Fuß, Strg+S speichert.
+  -->
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+        <ui:InfoBar Severity="Error" Title="{loc:T pos.settings.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T pos.settings.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T pos.settings.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+        <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.settings.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa" Section="rabatte" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T pos.settings.textBlock3.text}" />
+            <ui:FormField Label="{loc:T pos.settings.formField.label}" IsRequired="True" Error="{Binding LimitError}" Size="Number">
+              <ui:NumberField x:Name="LimitField" Value="{Binding DiscountLimit}" Minimum="0" Maximum="100" DecimalPlaces="2" />
+            </ui:FormField>
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.settings.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa" Section="barzahlungsrabatt" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T pos.settings.textBlock5.text}" />
+            <ui:FormField Label="{loc:T pos.settings.formField2.label}" Help="{loc:T pos.settings.formField.help}" Size="Number">
+              <ui:NumberField x:Name="CashDiscountField" Value="{Binding CashDiscount}" Minimum="0" Maximum="100" DecimalPlaces="2" />
+            </ui:FormField>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel x:Name="Footer" Spacing="12">
+      <ui:InfoBar Severity="Error" Title="{loc:T pos.settings.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T pos.settings.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

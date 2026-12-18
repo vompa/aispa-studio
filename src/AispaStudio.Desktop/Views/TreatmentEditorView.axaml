@@ -1,0 +1,539 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:vmp="using:AispaStudio.Desktop.ViewModels.Pos"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:contracts="using:AispaStudio.Contracts"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.TreatmentEditorView"
+             x:DataType="vm:TreatmentEditorViewModel">
+  <!--
+    Eine Behandlung (R05 Slice 94, Aufbau nach ADR 0098): dieselben Felder, Grenzen, Platzhalter und Hilfen wie web/src/admin/TreatmentsTab.tsx und seine Abschnitte
+    (PriceRules, PreparationSection, MaterialSection, ExtrasSection). Über der Schiene die Kennzahl-Kacheln (T-109), drei Bereiche in einer segmentierten Schiene (masken.md R15), darin Gruppen untereinander, Fragezeichen am Gruppentitel
+    (Brief 5.11), Feld zu Feld 12, Gruppe zu Gruppe 20 (masken.md). Gespeichert wird alles mit der Leiste im Fuß der Seite.
+  -->
+  <UserControl.Styles>
+    <!-- Die Kacheln als Raster; im kleinen Fenster ersetzt die flache Leiste es (T-304) -->
+    <Style Selector="ItemsControl#OverviewTiles:not(.flat)">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <ui:TileGrid MinColumnWidth="160" Spacing="12" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*">
+    <!-- Kopf und Schiene stehen fest über dem rollenden Teil: Bereiche, „Speichern“ und „Verlauf“ bleiben erreichbar, auch wenn zu einer unteren Gruppe gerollt ist.
+         Eine Spalte mit Höchstbreite 760, linksbündig: die Karte ist in jedem Bereich gleich breit, der Kopf springt nicht. Speichern und Verwerfen stehen an der Karte
+         (Nachtrag zu ADR 0098, 17.11.2026), nicht in einer Leiste am Fuß der Seite; eine nicht mehr angebotene Behandlung zeigt dort „Wieder anbieten“. -->
+    <Grid x:Name="CardHead" Margin="0,0,16,20">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="12">
+        <!-- Reicht die Breite nicht für Titel und Knöpfe nebeneinander, stehen die Knöpfe in einer zweiten Zeile, damit der Titel nie mitten im Wort bricht (T-301, PlaceTitleActions) -->
+        <Grid x:Name="TitleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" MinHeight="34">
+          <StackPanel x:Name="TitleBlock" Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="TitleText" Text="{Binding Title}" Classes="h2" TextWrapping="Wrap" />
+            <TextBlock x:Name="NotOfferedLabel" Text="{loc:T treatment.editor.notOfferedLabel.text}" Classes="muted" IsVisible="{Binding IsInactive}" />
+          </StackPanel>
+          <StackPanel x:Name="TitleActions" Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <ui:SaveBar x:Name="CardSaveBar" ShowRule="False" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" SaveAlways="{Binding IsNew}"
+                        IsVisible="{Binding CanEdit}" VerticalAlignment="Center" />
+            <Button x:Name="ReactivateButton" Classes="primary" Content="{loc:T treatment.editor.reactivateButton.content}" Command="{Binding ReactivateCommand}" IsVisible="{Binding IsInactive}"
+                    ToolTip.Tip="{loc:T treatment.editor.reactivateButton.toolTip}" VerticalAlignment="Center" />
+            <Button x:Name="HistoryButton" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasHistory}"
+                    ToolTip.Tip="{loc:T treatment.editor.historyButton.toolTip}" AutomationProperties.Name="{loc:T treatment.editor.historyButton.automationName}" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ui:Icon Data="{x:Static ui:Icons.Clock}" Width="16" Height="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T treatment.editor.textBlock.text}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <!-- „⋯“ › „Nicht mehr anbieten …“: selten und folgenreich, darum im gemeinsamen Menü (ADR 0099) und mit Rückfrage; gelöscht wird eine Behandlung nie -->
+            <ui:MoreMenuButton x:Name="MoreButton" Subject="{Binding Title}" DeactivateText="{loc:T treatment.editor.moreButton.deactivateText}" DeactivateCommand="{Binding DeactivateCommand}"
+                               IsVisible="{Binding CanDeactivate}" VerticalAlignment="Center" />
+            <ui:HelpButton Topic="behandlungen" Section="behandlung" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="ValidityHint" Text="{loc:T treatment.editor.validityHint.text}" Classes="muted" />
+        <ui:InfoBar Severity="Error" Title="{loc:T treatment.editor.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                    ActionText="{loc:T treatment.editor.infoBar.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+
+        <!-- Kennzahl-Kacheln über jedem Bereich (Brief 5.5, T-109): eine Zeile, die bei schmaler Fläche umbricht; jede springt in ihren Bereich -->
+        <ItemsControl x:Name="OverviewTiles" ItemsSource="{Binding Tiles}" IsVisible="{Binding ShowsOverview}" AutomationProperties.Name="{loc:T treatment.editor.overviewTiles.automationName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:OverviewTile">
+              <ui:StatTile Label="{Binding Label}" Value="{Binding Value}" Hint="{Binding Hint}" State="{Binding State}" Command="{Binding Command}"
+                           VerticalAlignment="Stretch" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="segmented" x:Name="SectionTabs" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T treatment.editor.sectionTabs.automationName}">
+          <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TreatmentSection">
+                <ui:TabButton Content="{Binding Label}" IsSelected="{Binding IsOn}" Command="{Binding SelectCommand}" Padding="10,3"
+                              AutomationProperties.Name="{Binding Label}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" x:Name="FieldsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="0,0,16,16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="760" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="20">
+
+          <ui:InfoBar Severity="Error" Title="{loc:T treatment.editor.infoBar2.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                      ActionText="{loc:T treatment.editor.infoBar2.actionText}" ActionCommand="{Binding LoadCommand}" />
+
+          <!-- Grunddaten und Preis: Name und Kategorie je halbe Breite, Dauer und Preis je Viertel; darunter Hinweis, Anamnese, „Passt dazu“ und, eingeklappt, die selteneren Preisangaben -->
+          <StackPanel x:Name="BasicsSection" Spacing="20" IsVisible="{Binding ShowsBasics}" IsEnabled="{Binding CanEdit}">
+            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+              <ui:FormField Grid.ColumnSpan="2" Label="{loc:T treatment.editor.formField.label}" IsRequired="True" Error="{Binding NameError}">
+                <TextBox x:Name="NameField" Text="{Binding Name}" />
+              </ui:FormField>
+              <ui:FormField Grid.Column="2" Grid.ColumnSpan="2" Label="{loc:T treatment.editor.formField2.label}">
+                <TextBox x:Name="CategoryField" Text="{Binding Category}" PlaceholderText="{loc:T treatment.editor.categoryField.placeholderText}" MaxLength="60" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="1" Label="{loc:T treatment.editor.formField3.label}">
+                <ui:NumberField x:Name="DurationField" Value="{Binding Duration}" Minimum="1" Maximum="600" Increment="5" LargeIncrement="30" Width="NaN" HorizontalAlignment="Stretch" />
+              </ui:FormField>
+              <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T treatment.editor.formField4.label}" IsRequired="True" Error="{Binding PriceError}">
+                <ui:MoneyField x:Name="PriceField" Value="{Binding Price}" Minimum="0" Width="NaN" HorizontalAlignment="Stretch" />
+              </ui:FormField>
+            </Grid>
+            <!-- Kassa (T-373): Steuersatz und Erlöskonto; die Felder erscheinen erst, wenn der gespeicherte Stand geladen ist -->
+            <StackPanel x:Name="PosSettingsGroup" Spacing="8" DataContext="{Binding PosSettings}" x:DataType="vmp:TreatmentPosSettingsViewModel">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T treatment.posSettings.title}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="steuersatz-und-erloeskonto" />
+              </Grid>
+              <ui:InfoBar Severity="Warning" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                          ActionText="{loc:T treatment.editor.infoBar3.actionText}" ActionCommand="{Binding ReloadCommand}" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding IsLoaded}">
+                <ui:FormField Label="{loc:T pos.articleForm.taxCategory}" Size="Fill">
+                  <ComboBox x:Name="TreatmentTaxField" ItemsSource="{Binding TaxChoices}" SelectedItem="{Binding SelectedTax}" />
+                </ui:FormField>
+                <ui:FormField Grid.Column="1" Label="{loc:T pos.articleForm.revenueAccount}" Size="Fill">
+                  <ComboBox x:Name="TreatmentAccountField" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" />
+                </ui:FormField>
+              </Grid>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T treatment.editor.textBlock2.text}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="hinweis-fuer-gaeste" />
+              </Grid>
+              <!-- Höchstens FormMaxWidth (720), auch wenn die Karte 760 breit ist (E3) -->
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding GuestHint}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="300" MinHeight="56"
+                         PlaceholderText="{loc:T treatment.editor.textBox.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.textBox.automationName}" />
+              </Grid>
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <CheckBox Content="{loc:T treatment.editor.checkBox.content}" IsChecked="{Binding CheckAnamnesis}" />
+                <ui:HelpButton Topic="behandlungen" Section="anamnese-pruefen" />
+              </StackPanel>
+              <TextBlock x:Name="AnamnesisHelp" Text="{loc:T treatment.editor.anamnesisHelp.text}" Classes="muted small" Margin="28,0,0,0" />
+            </StackPanel>
+
+            <!-- Verkauf (Slice 115): „Passt dazu“, höchstens fünf Kassa-Artikel -->
+            <StackPanel x:Name="SalesGroup" Spacing="8" IsVisible="{Binding !IsNew}">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T treatment.editor.textBlock3.text}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="passt-dazu" />
+              </Grid>
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T treatment.editor.textBlock4.text}" />
+              <ui:InfoBar Severity="Warning" Message="{loc:T treatment.editor.infoBar.message}" IsVisible="{Binding HasSalesLoadError}"
+                          ActionText="{loc:T treatment.editor.infoBar3.actionText}" ActionCommand="{Binding ReloadSalesCommand}" />
+              <ItemsControl ItemsSource="{Binding RecommendedArticles}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RecommendedArticleRow">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button.toolTip}"
+                              AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=treatment.editor.removeName}">
+                        <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <ui:FormField Error="{Binding ArticleToAddError}">
+                  <ComboBox x:Name="RecommendedArticlePicker" ItemsSource="{Binding ArticleChoices}" SelectedItem="{Binding ArticleToAdd}" HorizontalAlignment="Stretch"
+                            PlaceholderText="{loc:T treatment.editor.recommendedArticlePicker.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.recommendedArticlePicker.automationName}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="contracts:ArticleDto">
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </ui:FormField>
+                <Button Grid.Column="1" Content="{loc:T treatment.editor.button.content}" Command="{Binding AddRecommendedArticleCommand}" VerticalAlignment="Top"
+                        ui:DisabledHint.Text="{loc:T treatment.editor.button.uiDisabledHintText}" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Weitere Angaben: eingeklappt, offen, wenn die Behandlung eine abweichende Preisangabe, Ausfallgebühr oder Anzahlung hat (masken.md R2) -->
+            <StackPanel Spacing="8">
+              <ui:AccordionHeader x:Name="MoreToggle" Classes="more" IsChecked="{Binding MoreOpen, Mode=TwoWay}" HorizontalAlignment="Left" Padding="0,4,10,4"
+                                  HorizontalContentAlignment="Left" AutomationProperties.Name="{loc:T treatment.editor.moreToggle.automationName}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:T treatment.editor.textBlock5.text}" Classes="h3" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:T treatment.editor.textBlock6.text}" Classes="muted small" VerticalAlignment="Center" />
+                </StackPanel>
+                <ui:AccordionHeader.Styles>
+                  <Style Selector="ui|Icon.chevron">
+                    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                  </Style>
+                  <Style Selector="ToggleButton:checked ui|Icon.chevron">
+                    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                  </Style>
+                </ui:AccordionHeader.Styles>
+              </ui:AccordionHeader>
+              <StackPanel Spacing="20" IsVisible="{Binding MoreOpen}">
+                <StackPanel x:Name="PricesGroup" Spacing="20">
+                  <StackPanel Spacing="8" IsVisible="{Binding HasSeveralLocations}">
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                      <TextBlock Text="{loc:T treatment.editor.textBlock7.text}" Classes="h3" VerticalAlignment="Center" />
+                      <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="preis-je-standort" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T treatment.editor.textBlock8.text}" />
+                    <ItemsControl ItemsSource="{Binding LocationPrices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="12" LineSpacing="12" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LocationPriceRow">
+                          <ui:FormField Label="{Binding Name}">
+                            <ui:MoneyField Value="{Binding Price}" Minimum="0" PlaceholderText="{loc:T treatment.editor.moneyField.placeholderText}" />
+                          </ui:FormField>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <StackPanel Spacing="8" IsVisible="{Binding !IsNew}">
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                      <TextBlock Text="{loc:T treatment.editor.textBlock9.text}" Classes="h3" VerticalAlignment="Center" />
+                      <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="preise-nach-zeit" />
+                    </Grid>
+                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                               Text="{loc:T treatment.editor.textBlock10.text}" />
+                    <ItemsControl ItemsSource="{Binding PriceRules}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PriceRuleRow">
+                          <Border Classes="card" Padding="12" Margin="0,0,0,12">
+                            <StackPanel Spacing="12">
+                              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+                                <ui:FormField Label="{loc:T treatment.editor.formField5.label}">
+                                  <TextBox Text="{Binding Name}" PlaceholderText="{loc:T treatment.editor.textBox2.placeholderText}" />
+                                </ui:FormField>
+                                <ui:FormField Grid.Column="1" Label="{loc:T treatment.editor.formField6.label}">
+                                  <ui:TimeField Value="{Binding From}" />
+                                </ui:FormField>
+                                <ui:FormField Grid.Column="2" Label="{loc:T treatment.editor.formField7.label}">
+                                  <ui:TimeField Value="{Binding Until}" NotBefore="{Binding From}" />
+                                </ui:FormField>
+                                <ui:FormField Grid.Column="3" Label="{loc:T treatment.editor.formField8.label}" IsRequired="True">
+                                  <ui:MoneyField Value="{Binding Price}" Minimum="0" />
+                                </ui:FormField>
+                              </Grid>
+                              <ui:FormField Label="{loc:T treatment.editor.formField9.label}" IsVisible="{Binding HasLocations}">
+                                <ComboBox ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" MinWidth="200" />
+                              </ui:FormField>
+                              <Grid ColumnDefinitions="*,Auto">
+                                <ItemsControl ItemsSource="{Binding Days}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                      <WrapPanel ItemSpacing="12" />
+                                    </ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DayOption">
+                                      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" />
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button2.toolTip}"
+                                        AutomationProperties.Name="{loc:T treatment.editor.button.automationName}">
+                                  <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                                </Button>
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{loc:T treatment.editor.button2.content}" Command="{Binding AddPriceRuleCommand}" HorizontalAlignment="Left" />
+                  </StackPanel>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                  <ui:FormField Label="{loc:T treatment.editor.formField10.label}">
+                    <ui:NumberField Value="{Binding NoShowFeePercent}" Minimum="0" Maximum="100" PlaceholderText="{loc:T treatment.editor.numberField.placeholderText}" Width="200" />
+                  </ui:FormField>
+                  <ui:FormField Grid.Column="1" Label="{loc:T treatment.editor.formField11.label}">
+                    <ui:NumberField Value="{Binding DepositPercent}" Minimum="0" Maximum="100" PlaceholderText="{loc:T treatment.editor.numberField2.placeholderText}" Width="200" />
+                  </ui:FormField>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+
+          <!-- Durchführung: Ablauf, Material und Bereitstellen als Gruppen untereinander (ADR 0098) -->
+          <StackPanel x:Name="ExecutionSection" Spacing="20" IsEnabled="{Binding CanEdit}" IsVisible="{Binding ShowsExecution}">
+            <StackPanel x:Name="ProcessGroup" Spacing="20">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T treatment.editor.textBlock11.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="ablauf" />
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T treatment.editor.textBlock12.text}" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                  <ui:FormField Label="{loc:T treatment.editor.formField12.label}">
+                    <ui:NumberField x:Name="PreparationField" Value="{Binding PreparationMinutes}" Minimum="0" Maximum="120" Increment="5" />
+                  </ui:FormField>
+                  <ui:FormField Grid.Column="1" Label="{loc:T treatment.editor.formField13.label}">
+                    <ui:NumberField x:Name="FollowUpField" Value="{Binding FollowUpMinutes}" Minimum="0" Maximum="120" Increment="5" />
+                  </ui:FormField>
+                  <ui:FormField Grid.Row="1" Label="{loc:T treatment.editor.formField14.label}" Help="{loc:T treatment.editor.formField.help}">
+                    <ui:NumberField Value="{Binding HandsOnMinutes}" Minimum="0" Maximum="120" Increment="5" />
+                  </ui:FormField>
+                  <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T treatment.editor.formField15.label}" Help="{loc:T treatment.editor.formField2.help}">
+                    <ui:NumberField Value="{Binding ProcessingMinutes}" Minimum="0" Maximum="120" Increment="5" />
+                  </ui:FormField>
+                </Grid>
+              </StackPanel>
+
+              <StackPanel Spacing="8" IsVisible="{Binding !IsNew}">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T treatment.editor.textBlock13.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="vorbereitungsschritte" />
+                </Grid>
+                <Grid x:Name="StepHeader" ColumnDefinitions="*,100,200,Auto" ColumnSpacing="8" IsVisible="{Binding PreparationSteps.Count}">
+                  <TextBlock Text="{loc:T treatment.editor.textBlock14.text}" Classes="label" />
+                  <TextBlock Grid.Column="1" Text="{loc:T treatment.editor.textBlock15.text}" Classes="label" />
+                  <TextBlock Grid.Column="2" Text="{loc:T treatment.editor.textBlock16.text}" Classes="label" />
+                  <Border Grid.Column="3" MinWidth="{DynamicResource ControlMinHeight}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding PreparationSteps}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PreparationStepRow">
+                      <Grid ColumnDefinitions="*,100,200,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                        <TextBox Text="{Binding Text}" PlaceholderText="{loc:T treatment.editor.textBox3.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.textBox2.automationName}" />
+                        <ui:NumberField Grid.Column="1" Value="{Binding MinutesBefore}" Minimum="0" Maximum="240" PlaceholderText="{loc:T treatment.editor.numberField3.placeholderText}" Width="NaN"
+                                        AutomationProperties.Name="{loc:T treatment.editor.numberField.automationName}" />
+                        <StackPanel Grid.Column="2" Spacing="4">
+                          <ComboBox ItemsSource="{Binding Stock}" SelectedItem="{Binding StockItem}" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="{loc:T treatment.editor.comboBox.automationName}" />
+                          <TextBlock Text="{Binding QuantityText}" IsVisible="{Binding HasQuantity}" Classes="muted small" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button3.toolTip}"
+                                AutomationProperties.Name="{loc:T treatment.editor.button2.automationName}" VerticalAlignment="Top">
+                          <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="AddStepButton" Content="{loc:T treatment.editor.addStepButton.content}" Command="{Binding AddStepCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Material: nur mit dem Recht auf Berichte mit Beträgen -->
+            <StackPanel x:Name="MaterialGroup" Spacing="8" IsVisible="{Binding HasMaterial}">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T treatment.editor.textBlock17.text}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="material" />
+              </Grid>
+              <Grid x:Name="MaterialHeader" ColumnDefinitions="180,*,80,110,90,Auto" ColumnSpacing="8" IsVisible="{Binding Materials.Count}">
+                <TextBlock Text="{loc:T treatment.editor.textBlock18.text}" Classes="label" />
+                <TextBlock Grid.Column="1" Text="{loc:T treatment.editor.textBlock19.text}" Classes="label" />
+                <TextBlock Grid.Column="2" Text="{loc:T treatment.editor.textBlock20.text}" Classes="label" />
+                <TextBlock Grid.Column="3" Text="{loc:T treatment.editor.textBlock21.text}" Classes="label" />
+                <TextBlock Grid.Column="4" Text="{loc:T treatment.editor.textBlock22.text}" Classes="label" />
+                <Border Grid.Column="5" MinWidth="{DynamicResource ControlMinHeight}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Materials}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MaterialRow">
+                    <Grid ColumnDefinitions="180,*,80,110,90,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                      <ComboBox ItemsSource="{Binding Stock}" SelectedItem="{Binding StockItem}" HorizontalAlignment="Stretch" IsVisible="{Binding HasStockChoice}"
+                                AutomationProperties.Name="{loc:T treatment.editor.comboBox2.automationName}" />
+                      <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="{loc:T treatment.editor.textBox4.placeholderText}" IsReadOnly="{Binding IsFromStock}"
+                               AutomationProperties.Name="{loc:T treatment.editor.textBox3.automationName}" />
+                      <TextBox Grid.Column="2" Text="{Binding Unit}" PlaceholderText="ml" IsReadOnly="{Binding IsFromStock}" AutomationProperties.Name="{loc:T treatment.editor.textBox4.automationName}" />
+                      <ui:NumberField Grid.Column="3" Value="{Binding UnitCost}" Minimum="0" DecimalPlaces="4" IsVisible="{Binding IsFree}" PlaceholderText="{loc:T treatment.editor.numberField4.placeholderText}" Width="NaN"
+                                      AutomationProperties.Name="{loc:T treatment.editor.numberField2.automationName}" />
+                      <TextBlock Grid.Column="3" Text="{Binding UnitCostText}" Classes="num" VerticalAlignment="Center" IsVisible="{Binding IsFromStock}" />
+                      <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" PlaceholderText="{loc:T treatment.editor.numberField5.placeholderText}" Width="NaN" AutomationProperties.Name="{loc:T treatment.editor.numberField3.automationName}" />
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button4.toolTip}"
+                              AutomationProperties.Name="{loc:T treatment.editor.button3.automationName}">
+                        <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="{loc:T treatment.editor.button3.content}" Command="{Binding AddMaterialCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <!-- Zum Termin bereitstellen -->
+            <StackPanel x:Name="ProvideGroup" Spacing="8" IsVisible="{Binding !IsNew}">
+              <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{loc:T treatment.editor.textBlock23.text}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="zum-termin-bereitstellen" />
+              </Grid>
+              <Grid x:Name="ExtraHeader" ColumnDefinitions="*,190,80,160,90,Auto" ColumnSpacing="8" IsVisible="{Binding Extras.Count}">
+                <TextBlock Text="{loc:T treatment.editor.textBlock24.text}" Classes="label" />
+                <TextBlock Grid.Column="1" Text="{loc:T treatment.editor.textBlock25.text}" Classes="label" />
+                <TextBlock Grid.Column="2" Text="{loc:T treatment.editor.textBlock26.text}" Classes="label" />
+                <TextBlock Grid.Column="3" Text="{loc:T treatment.editor.textBlock27.text}" Classes="label" />
+                <TextBlock Grid.Column="4" Text="{loc:T treatment.editor.textBlock28.text}" Classes="label" />
+                <Border Grid.Column="5" MinWidth="{DynamicResource ControlMinHeight}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Extras}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ExtraRow">
+                    <Grid ColumnDefinitions="*,190,80,160,90,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                      <TextBox Text="{Binding Name}" PlaceholderText="{loc:T treatment.editor.textBox5.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.textBox5.automationName}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Timings}" SelectedItem="{Binding Timing}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{loc:T treatment.editor.comboBox3.automationName}" />
+                      <ui:NumberField Grid.Column="2" Value="{Binding MinutesBeforeEnd}" Minimum="0" Maximum="240" IsVisible="{Binding IsBeforeEnd}" Width="NaN"
+                                      PlaceholderText="{loc:T treatment.editor.numberField6.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.numberField4.automationName}" />
+                      <ComboBox Grid.Column="3" ItemsSource="{Binding Stock}" SelectedItem="{Binding StockItem}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{loc:T treatment.editor.comboBox4.automationName}" />
+                      <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" IsVisible="{Binding HasStock}" PlaceholderText="{loc:T treatment.editor.numberField7.placeholderText}" Width="NaN"
+                                      AutomationProperties.Name="{loc:T treatment.editor.numberField5.automationName}" />
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button5.toolTip}"
+                              AutomationProperties.Name="{loc:T treatment.editor.button4.automationName}">
+                        <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="{loc:T treatment.editor.button4.content}" Command="{Binding AddExtraCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Qualifikationen, Räume und Geräte; „Wer kann das?“ steht als Nebeninhalt 3 : 2 daneben (masken.md R14) -->
+          <StackPanel x:Name="ResourcesSection" Spacing="20" IsEnabled="{Binding CanEdit}" IsVisible="{Binding ShowsResources}">
+            <ui:InfoBar x:Name="QualificationBar" Severity="Warning" Message="{Binding QualificationNotice}" IsVisible="{Binding HasQualificationNotice}"
+                        ActionText="{loc:T treatment.editor.qualificationBar.actionText}" ActionCommand="{Binding SaveCommand}" />
+            <ui:MainSideColumns Spacing="20" LineSpacing="20" StackBelow="600">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T treatment.editor.textBlock29.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="noetige-qualifikationen" />
+                </Grid>
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T treatment.editor.textBlock30.text}" />
+                <ItemsControl x:Name="QualificationsField" ItemsSource="{Binding Qualifications}" AutomationProperties.Name="{loc:T treatment.editor.qualificationsField.automationName}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="16" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CheckOption">
+                      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel x:Name="WhoCanDoSection" Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T treatment.editor.textBlock31.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="wer-kann-das" />
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T treatment.editor.textBlock32.text}" />
+                <TextBlock Text="{loc:T treatment.editor.textBlock33.text}" IsVisible="{Binding HasNobody}" />
+                <ItemsControl ItemsSource="{Binding WhoCanDo}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PersonEntry">
+                      <Button Classes="chip" Content="{Binding Name}" Command="{Binding Open}" Margin="0,0,6,6" ToolTip.Tip="{loc:T treatment.editor.button6.toolTip}"
+                              AutomationProperties.Name="{Binding OpenName}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ui:MainSideColumns>
+
+            <ItemsControl ItemsSource="{Binding LocationGroups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LocationResourceGroup">
+                  <StackPanel Spacing="8" Margin="0,0,0,20">
+                    <TextBlock Text="{Binding Name}" Classes="h3" />
+                    <TextBlock Text="{loc:T treatment.editor.textBlock34.text}" Classes="label" />
+                    <TextBlock Text="{loc:T treatment.editor.textBlock35.text}" Classes="muted" IsVisible="{Binding HasNoRooms}" />
+                    <ItemsControl ItemsSource="{Binding Rooms}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="16" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CheckOption">
+                          <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{loc:T treatment.editor.textBlock36.text}" Classes="label" IsVisible="{Binding HasEquipment}" />
+                    <ItemsControl ItemsSource="{Binding Equipment}" IsVisible="{Binding HasEquipment}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="16" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CheckOption">
+                          <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Text="{loc:T treatment.editor.textBlock37.text}" />
+              <ui:HelpButton Topic="behandlungen" Section="raeume-und-geraete" />
+            </StackPanel>
+          </StackPanel>
+
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+    <!-- Verlauf als Seitenleiste (masken.md R15, ADR 0098): rechts angelegt; ist Platz, rückt die Karte daneben (Code-Behind), sonst liegt die Leiste über ihrem rechten Teil -->
+    <ui:HistoryPanel x:Name="HistorySide" Grid.RowSpan="2" HorizontalAlignment="Right" Sections="{Binding HistorySections}" Subtitle="{Binding Title}"
+                     IsOpen="{Binding IsHistoryOpen}" />
+  </Grid>
+</UserControl>
