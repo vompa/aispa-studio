@@ -254,8 +254,9 @@ public sealed partial class ViewTests
 
     /// <summary>
     /// KI-Knöpfe der Absage-Rückfrage (W-Muster 13: Verb und Kennzeichen „(KI)“, Wortlaut der Befundliste, Auftraggeber 25.10.2026): sie stehen in einem <c>WrapPanel</c>, das bei Platzmangel umbricht.
+    /// Der Gutschein-Link der Kassa (T-382) bricht in seinem <c>TextBlock</c> um; Wortlaut und Umbruch hat der Auftraggeber im Handtest abgenommen (17.12.2026).
     /// </summary>
-    private static readonly string[] LongButtonTextsWrapping = ["Freundlicher formulieren (KI)", "Förmlicher formulieren (KI)"];
+    private static readonly string[] LongButtonTextsWrapping = ["Freundlicher formulieren (KI)", "Förmlicher formulieren (KI)", "Beim Buchen angegebenen Gutschein übernehmen"];
 
     [Fact]
     public void Knopfbeschriftungen_haben_hoechstens_26_Zeichen()

@@ -525,8 +525,8 @@
                                   <Binding Path="$parent[ItemsControl].Bounds.Width" />
                                   <Binding Path="Offset" />
                                   <Binding Path="$parent[ItemsControl].((vm:RosterHeadViewModel)DataContext).Day" />
-                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext).NowDay" />
-                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext).NowOffset" />
+                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext)?.NowDay" />
+                                  <Binding Path="$parent[UserControl].((vm:RosterPlanViewModel)DataContext)?.NowOffset" />
                                 </MultiBinding>
                               </TextBlock.IsVisible>
                               <TextBlock.Margin>

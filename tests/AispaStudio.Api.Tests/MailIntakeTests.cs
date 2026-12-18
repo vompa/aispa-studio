@@ -16,8 +16,15 @@ namespace AispaStudio.Api.Tests;
 /// Jeder Test hat einen eigenen Standort, eine eigene Behandlung und einen eigenen Gast mit eindeutigen Namen,
 /// damit die Erkennung nicht auf Daten anderer Tests in derselben Datenbank trifft.
 /// </summary>
-public sealed partial class MailIntakeTests(ApiFixture fixture)
+public sealed partial class MailIntakeTests(MailIntakeTests.OwnApi fixture) : IClassFixture<MailIntakeTests.OwnApi>
 {
+    /// <summary>
+    /// Eigene API mit eigener Datenbank und damit eigenem Wolverine-Speicher. Geplante Aufträge wie <see cref="AiRetryRequested"/> liegen
+    /// sonst in der gemeinsamen Datenbank, und ein paralleler Test-Host mit fester Uhr im März 2027 führte sie aus: Er fand die Wartezeit
+    /// über <see cref="MailIntakeOptions.AiGiveUpHours"/> und gab die Nachricht an die Rezeption (CI-Gruppe 1, 18.12.2026).
+    /// </summary>
+    public sealed class OwnApi : ApiFixture;
+
     /// <summary>Ein Donnerstag vor dem Testmontag; Mails kommen „heute“ an.</summary>
     private static readonly DateTimeOffset Received = TestSpa.At(8, 0, TestSpa.Monday.AddDays(-4));
 

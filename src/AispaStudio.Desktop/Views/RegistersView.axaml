@@ -55,7 +55,7 @@
         </ListBox>
       </Border>
 
-      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ScrollViewer Grid.Column="1" Margin="0,0,0,72" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Grid Margin="0,0,8,16">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
@@ -80,35 +80,35 @@
             </StackPanel>
           </Border>
           <Border Classes="card" Padding="16" IsVisible="{Binding BankAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <StackPanel Spacing="12">
+            <StackPanel Spacing="12" DataContext="{Binding BankAccount}" x:DataType="vm:RegisterBankAccountViewModel">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="{loc:T registers.bank.title}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Topic="kassa-einrichten" Section="sofortueberweisung" VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock Text="{loc:T registers.bank.text}" Classes="muted" TextWrapping="Wrap" />
-              <ui:InfoBar Severity="Error" Message="{Binding BankAccount.Error}"
-                          IsVisible="{Binding BankAccount.Error, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+              <ui:InfoBar Severity="Error" Message="{Binding Error}"
+                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
               <Button x:Name="EditBankAccountButton" Content="{loc:T registers.bank.edit}" Classes="secondary" HorizontalAlignment="Left"
-                      Command="{Binding BankAccount.EditCommand}" IsVisible="{Binding !BankAccount.IsEditing, FallbackValue=False}" />
-              <StackPanel Spacing="12" IsVisible="{Binding BankAccount.IsEditing, FallbackValue=False}">
+                      Command="{Binding EditCommand}" IsVisible="{Binding !IsEditing, FallbackValue=False}" />
+              <StackPanel Spacing="12" IsVisible="{Binding IsEditing, FallbackValue=False}">
                 <StackPanel Spacing="4">
                   <TextBlock Text="{loc:T registers.bank.payee}" Classes="label" />
-                  <TextBox x:Name="RegisterPayeeBox" Text="{Binding BankAccount.PayeeName}" MaxLength="70"
+                  <TextBox x:Name="RegisterPayeeBox" Text="{Binding PayeeName}" MaxLength="70"
                            AutomationProperties.Name="{loc:T registers.bank.payee}" />
                 </StackPanel>
                 <StackPanel Spacing="4">
                   <TextBlock Text="{loc:T registers.bank.iban}" Classes="label" />
-                  <TextBox x:Name="RegisterIbanBox" Text="{Binding BankAccount.Iban}" MaxLength="42"
+                  <TextBox x:Name="RegisterIbanBox" Text="{Binding Iban}" MaxLength="42"
                            AutomationProperties.Name="{loc:T registers.bank.iban}" />
                 </StackPanel>
                 <StackPanel Spacing="4">
                   <TextBlock Text="{loc:T registers.bank.bic}" Classes="label" />
-                  <TextBox x:Name="RegisterBicBox" Text="{Binding BankAccount.Bic}" MaxLength="11"
+                  <TextBox x:Name="RegisterBicBox" Text="{Binding Bic}" MaxLength="11"
                            AutomationProperties.Name="{loc:T registers.bank.bic}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="{loc:T registers.bank.save}" Classes="primary" Command="{Binding BankAccount.SaveCommand}" />
-                  <Button Content="{loc:T registers.bank.cancel}" Classes="secondary" Command="{Binding BankAccount.CancelCommand}" />
+                  <Button Content="{loc:T registers.bank.save}" Classes="primary" Command="{Binding SaveCommand}" />
+                  <Button Content="{loc:T registers.bank.cancel}" Classes="secondary" Command="{Binding CancelCommand}" />
                 </StackPanel>
               </StackPanel>
             </StackPanel>

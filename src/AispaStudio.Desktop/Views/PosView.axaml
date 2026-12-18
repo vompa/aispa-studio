@@ -1620,7 +1620,7 @@
     </ui:SidePanel.Body>
   </ui:SidePanel>
 
-  <ui:SidePanel Grid.Column="1" x:Name="ArticleFormPanel" Title="{Binding ArticleForm.Title}" IsOpen="{Binding IsArticleFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+  <ui:SidePanel Grid.Column="1" x:Name="ArticleFormPanel" Title="{Binding ArticleForm?.Title}" IsOpen="{Binding IsArticleFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
     <ui:SidePanel.Body>
       <views:PosArticleFormView DataContext="{Binding ArticleForm}" />
     </ui:SidePanel.Body>

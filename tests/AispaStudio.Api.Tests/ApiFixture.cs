@@ -25,7 +25,7 @@ namespace AispaStudio.Api.Tests;
 /// Startet einmal pro Testlauf PostgreSQL im Container und die API dagegen (Umgebung Development).
 /// Ohne Docker: <c>AISPA_TEST_POSTGRES</c> auf einen vorhandenen Server setzen; jeder Lauf bekommt dort eine eigene Datenbank.
 /// </summary>
-public sealed class ApiFixture : IAsyncLifetime
+public class ApiFixture : IAsyncLifetime
 {
     private static readonly string? ExternalServer = Environment.GetEnvironmentVariable("AISPA_TEST_POSTGRES");
 
@@ -174,6 +174,8 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             await _postgres.DisposeAsync();
         }
+
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>Client ohne automatische Cookies, damit Tests das Anmelde-Cookie gezielt setzen können.</summary>
