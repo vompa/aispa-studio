@@ -105,6 +105,31 @@ describe('Inventur am Handy', () => {
     expect(screen.getByRole('button', { name: 'Abschicken' }).getAttribute('aria-disabled')).toBeNull()
   })
 
+  it('Given_kein_Netz_beim_Zaehlen_When_es_im_selben_Moment_zurueckkommt_Then_geht_die_gemerkte_Menge_trotzdem_hinaus', async () => {
+    // CI 18.12.2026: Kam „online“ gleich nach dem Zeichnen des Wartehinweises, las das Nachsenden noch den alten Zeilenstand.
+    let offline = true
+    stubApi(therapist, {
+      [START]: () => ({ status: 200, body: countSession('Open') }),
+      [LINE(oil.id)]: () => {
+        if (offline) throw new TypeError('Failed to fetch')
+        return { status: 200, body: countSession('Open', [countLine(oil, 120)]) }
+      },
+    })
+    await openCount()
+    const observer = new MutationObserver(() => {
+      if (!offline || !document.body.textContent?.includes('1 Menge wartet auf Verbindung.')) return
+      offline = false
+      window.dispatchEvent(new Event('online'))
+    })
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+
+    fireEvent.change(screen.getByLabelText(/Massageöl neutral/), { target: { value: '120' } })
+
+    expect(await screen.findByText('Gespeichert', {}, SAVE_WAIT)).toBeTruthy()
+    observer.disconnect()
+    expect(calls('PUT', `${LINES}/m-1`)).toHaveLength(2)
+  })
+
   it('Given_eine_gemerkte_Menge_When_die_Zaehlung_fortgesetzt_wird_Then_steht_sie_im_Feld_und_geht_gleich_an_die_API', async () => {
     // Dasselbe Handy, dieselbe Person: Nur dann bleiben gemerkte Mengen über die Anmeldung hinweg stehen.
     localStorage.setItem('aispa-mein-tag-owner', therapist.id)

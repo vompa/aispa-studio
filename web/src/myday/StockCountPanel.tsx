@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api, type StockCountSessionDto, type StockItemDto, type StoragePlaceDto } from '../api/client'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { BarcodeScan } from './BarcodeScan'
@@ -46,7 +46,8 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
   const sessionRef = useRef(session)
   const linesRef = useRef(lines)
 
-  useEffect(() => {
+  // Noch im Commit nachziehen: Ein „online“ gleich nach dem Zeichnen fände sonst die wartenden Zeilen nicht und sendete nichts nach.
+  useLayoutEffect(() => {
     sessionRef.current = session
     linesRef.current = lines
   })
