@@ -42,10 +42,23 @@ function Get-Arguments([int]$index, [string]$trx) {
 }
 
 if ($Group -ge 0) {
-    $process = Start-Process $exe -PassThru -NoNewWindow -WorkingDirectory $root -ArgumentList (Get-Arguments $Group '')
-    $null = $process.Handle
-    $process.WaitForExit()
-    exit $process.ExitCode
+    # Windows nimmt höchstens 32.767 Zeichen je Befehlszeile: Eine große Gruppe (CI: vier Gruppen) läuft deshalb in mehreren Aufrufen nacheinander.
+    $chunks = [Collections.Generic.List[string]]::new()
+    $line = ''
+    foreach ($method in $parts[$Group]) {
+        $argument = "-method `"$method`""
+        if ($line.Length + $argument.Length -gt 24000) { $chunks.Add($line); $line = '' }
+        $line = "$line $argument".Trim()
+    }
+    if ($line) { $chunks.Add($line) }
+    $failed = 0
+    foreach ($chunk in $chunks) {
+        $process = Start-Process $exe -PassThru -NoNewWindow -WorkingDirectory $root -ArgumentList "$chunk -noLogo -noColor"
+        $null = $process.Handle
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { $failed++ }
+    }
+    exit $failed
 }
 
 Get-ChildItem $logs -Filter 'view-tests-*' | Remove-Item -Force
