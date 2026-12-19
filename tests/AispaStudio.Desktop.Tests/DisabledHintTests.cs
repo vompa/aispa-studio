@@ -54,7 +54,7 @@ public sealed partial class ViewTests
         Assert.False(button.IsEffectivelyEnabled);
         var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.Equal("Verfügbar ab dem Tag des Termins.", ToolTip.GetTip(button));
         Assert.True(ToolTip.GetIsOpen(button), "Der Grund erscheint beim Daraufzeigen");
         return calendar;
@@ -70,7 +70,7 @@ public sealed partial class ViewTests
         Assert.False(button.IsEffectivelyEnabled);
         var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.True(ToolTip.GetIsOpen(button), "Der Grund erscheint beim Daraufzeigen");
         return shell.AdminPage;
     }, ReportsApi());

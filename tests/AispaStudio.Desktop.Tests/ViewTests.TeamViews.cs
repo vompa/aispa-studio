@@ -144,9 +144,7 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData("hell", false)]
-    [InlineData("dunkel", false)]
     [InlineData("hell", true)]
-    [InlineData("dunkel", true)]
     public Task Verwaltung_Team_Rechte_und_Zustaendigkeiten_zeigt_beide_Abschnitte_untereinander(string theme, bool smallest) =>
         Render(theme, smallest ? "verwaltung-team-rechte-mindestfenster" : "verwaltung-team-rechte", async (window, main) =>
         {

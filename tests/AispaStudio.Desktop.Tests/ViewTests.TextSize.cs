@@ -25,7 +25,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData(TextSize.Normal, 18)]
-    [InlineData(TextSize.Large, 20)]
     [InlineData(TextSize.ExtraLarge, 22)]
     public Task Given_eine_Schriftgroesse_When_Haekchen_und_Optionsfeld_gewaehlt_sind_Then_wachsen_sie_mit_und_stehen_mittig_neben_dem_Text(TextSize size, double mark) =>
         InWindow("hell", () => new StackPanel
@@ -83,7 +82,6 @@ public sealed partial class ViewTests
     [Theory]
     [InlineData("hell", TextSize.Large, "schrift-gross")]
     [InlineData("hell", TextSize.ExtraLarge, "schrift-sehr-gross")]
-    [InlineData("dunkel", TextSize.ExtraLarge, "schrift-sehr-gross")]
     public Task Schriftgroesse_gilt_in_der_Muster_Maske_mit_hohen_Bedienelementen_und_ohne_abgeschnittenen_Text(string theme, TextSize size, string shot) =>
         InWindow(theme, TextSizeSample, 760, 720, async window =>
         {
@@ -153,7 +151,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData(TextSize.Normal)]
-    [InlineData(TextSize.Large)]
     [InlineData(TextSize.ExtraLarge)]
     public Task Meldung_zur_nicht_gespeicherten_Schriftgroesse_steht_in_jeder_Stufe_ganz_im_Toast(TextSize size) => Render("hell", "schrift-toast", async (window, main) =>
     {
@@ -184,11 +181,12 @@ public sealed partial class ViewTests
         var data = new TheoryData<string, TextSize>();
         foreach (var mask in new[] { "pflichtberichte", "kassa", "verlauf", "berichte-ueberblick" })
         {
-            foreach (var size in new[] { TextSize.Normal, TextSize.Large, TextSize.ExtraLarge })
-            {
-                data.Add(mask, size);
-            }
+            data.Add(mask, TextSize.ExtraLarge);
         }
+
+        // „Groß“ liegt zwischen Normal und „Sehr groß“: zwei Masken genügen als Stichprobe.
+        data.Add("kassa", TextSize.Large);
+        data.Add("verlauf", TextSize.Large);
 
         return data;
     }

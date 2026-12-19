@@ -105,39 +105,19 @@ public sealed partial class ViewTests
         // Ferien stehen nicht im Titel.
         Assert.DoesNotContain("Herbstferien", facts.Text, StringComparison.Ordinal);
         Assert.Equal("Nationalfeiertag", calendar.DayFactsText);
-    });
 
-    [Fact]
-    public Task Ohne_Tagesfakten_fehlt_die_Zeile_und_der_Hinweis_bleibt_Datum_waehlen() => Render("hell", "kalender-abos-ohne-fakten", async (window, main) =>
-    {
-        var calendar = await SignedInCalendar(main);
-        await Pump();
-
-        Assert.False(Named<TextBlock>(window, "DateFacts").IsEffectivelyVisible);
-        Assert.Equal("Datum wählen (G)", ToolTip.GetTip(Named<Button>(window, "DateButton")));
-        Assert.False(calendar.HasOverviewDayLine);
-        Assert.False(calendar.HasSubscriptions);
-        Assert.False(Named<Button>(window, "HeadSubscriptions").IsEffectivelyVisible);
-        return calendar;
-    });
-
-    [Theory]
-    [MemberData(nameof(ImageThemes))]
-    public Task Der_Tagesueberblick_nennt_Feiertag_und_Ferien_in_der_ersten_Zeile(string theme) => WithSubscriptions(theme, "kalender-abos-tagesueberblick", async (window, calendar) =>
-    {
+        // Tagesüberblick: Feiertag und Ferien in der ersten Zeile, eine Zeile, nichts gekürzt.
         var chip = Named<Button>(window, "OverviewChip");
         chip.Flyout!.ShowAt(chip);
         await Pump(Settling);
         var content = (Panel)((Flyout)chip.Flyout).Content!;
-
-        var line = content.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "OverviewDayLine");
-        Assert.Equal("Heute: Nationalfeiertag · Herbstferien bis 2.11.", line.Text);
-        Assert.Same(line, content.Children[0]);
-        Assert.Equal(FontWeight.SemiBold, line.FontWeight);
+        var overview = content.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "OverviewDayLine");
+        Assert.Equal("Heute: Nationalfeiertag · Herbstferien bis 2.11.", overview.Text);
+        Assert.Same(overview, content.Children[0]);
+        Assert.Equal(FontWeight.SemiBold, overview.FontWeight);
         Assert.Equal(420, content.Bounds.Width, 0.5);
-        // Eine Zeile, nichts gekürzt.
-        Assert.True(line.Bounds.Height <= 20, $"Höhe {line.Bounds.Height}");
-        Assert.Equal(calendar.OverviewDayLine, line.Text);
+        Assert.True(overview.Bounds.Height <= 20, $"Höhe {overview.Bounds.Height}");
+        Assert.Equal(calendar.OverviewDayLine, overview.Text);
     });
 
     // ---------- Chip „Kalender“ ----------
@@ -189,6 +169,12 @@ public sealed partial class ViewTests
         Assert.Contains(rows[2].GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Zeitüberschreitung beim Abruf.");
         Assert.All(rows, r => Assert.Contains(r.GetVisualDescendants().OfType<Button>(), b => b.Name == "ReportButton" && b.IsEffectivelyVisible));
         Assert.True(calendar.HasSubscriptions);
+
+        // Im Überlauf-Menü heißt der Eintrag „Kalender“ und trägt das Symbol, auch wenn der Chip nur das Symbol zeigt.
+        var strip = Named<OverflowStrip>(window, "HeaderRow2");
+        var overflowItem = strip.Children.OfType<Border>().Single(b => ReferenceEquals(b.Child, chip));
+        Assert.Equal("Kalender", OverflowStrip.GetHeader(overflowItem));
+        Assert.Equal(Icons.CalendarSync, OverflowStrip.GetIcon(overflowItem));
     });
 
     [Fact]
@@ -268,18 +254,5 @@ public sealed partial class ViewTests
         main.DialogHost.Current!.CancelCommand.Execute(null);
         await Pump();
         Assert.False(main.DialogHost.HasDialog);
-    });
-
-    [Fact]
-    public Task Im_Ueberlauf_Menue_heisst_der_Eintrag_Kalender_und_traegt_das_Symbol() => WithSubscriptions("hell", "kalender-abos-ueberlauf", (window, calendar) =>
-    {
-        var strip = Named<OverflowStrip>(window, "HeaderRow2");
-        var chip = strip.Children.OfType<Border>().Single(b => ReferenceEquals(b.Child, Named<Button>(window, "HeadSubscriptions")));
-
-        Assert.Equal("Kalender", OverflowStrip.GetHeader(chip));
-        Assert.Equal(Icons.CalendarSync, OverflowStrip.GetIcon(chip));
-        // Im Menü steht der volle Text, auch wenn der Chip nur das Symbol zeigt.
-        Assert.True(calendar.HasSubscriptions);
-        return Task.CompletedTask;
     });
 }

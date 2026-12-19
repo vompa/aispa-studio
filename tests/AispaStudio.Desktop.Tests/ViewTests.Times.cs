@@ -160,13 +160,19 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_ein_Abschnitt_When_die_Managerin_ohne_Grund_Strg_S_drueckt_Then_steht_die_Meldung_am_Feld_und_es_geht_kein_Aufruf_raus()
+    public Task Given_ein_Abschnitt_When_die_Managerin_den_Verlauf_oeffnet_und_ohne_Grund_Strg_S_drueckt_Then_steht_die_Meldung_am_Feld_und_es_geht_kein_Aufruf_raus()
     {
         var (api, _, _) = TimesApi();
         return Render("hell", "verwaltung-team-zeiten-grund", async (window, main) =>
         {
             var team = await OpenTimes(window, main);
             await ClickTimesCell(window, "Lena Huber", "Di.");
+
+            // Der Verlauf eines nachgetragenen Abschnitts steht als Protokoll unter dem Abschnitt.
+            var history = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Verlauf von Abschnitt 13:00–17:30");
+            await ClickButton(window, history);
+            Assert.True(Shows(window, "Marco Berger nachgetragen: Stempeln vergessen"));
+
             var change = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Abschnitt 09:00–12:30 ändern");
             await ClickButton(window, change);
 
@@ -182,9 +188,9 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_ein_Tag_ohne_Zeiten_When_die_Managerin_22_bis_2_Uhr_mit_Grund_eintippt_und_Strg_S_drueckt_Then_endet_der_Abschnitt_am_Folgetag()
+    public Task Given_ein_Tag_ohne_Zeiten_When_die_Managerin_22_bis_2_Uhr_mit_Grund_eintippt_und_Strg_S_drueckt_Then_endet_der_Abschnitt_am_Folgetag_und_Entfernen_schickt_DELETE_mit_dem_Grund()
     {
-        var (api, roster, _) = TimesApi();
+        var (api, roster, manual) = TimesApi();
         return Render("hell", "verwaltung-team-zeiten-folgetag", async (window, main) =>
         {
             var team = await OpenTimes(window, main);
@@ -207,50 +213,21 @@ public sealed partial class ViewTests
             Assert.False(team.HasUnsavedChanges);
             Assert.True(Shows(window, "22:00–02:00"));
             Assert.Single(roster.Records, r => r.End - r.Start == TimeSpan.FromHours(4));
-            return team;
-        }, api);
-    }
 
-    [Fact]
-    public Task Given_ein_Abschnitt_mit_Grund_When_die_Managerin_Entfernen_klickt_und_bestaetigt_Then_geht_DELETE_mit_dem_Grund_raus()
-    {
-        var (api, _, manual) = TimesApi();
-        return Render("hell", "verwaltung-team-zeiten-entfernen", async (window, main) =>
-        {
-            var team = await OpenTimes(window, main);
+            // Ein Abschnitt mit Grund: Entfernen fragt nach, danach geht DELETE mit dem Grund raus.
             await ClickTimesCell(window, "Lena Huber", "Di.");
             var change = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Abschnitt 13:00–17:30 ändern");
             await ClickButton(window, change);
             await TypeIntoReason(window, "doppelt gestempelt");
-
             await ClickButton(window, VisibleNamed<Button>(window, "RemoveTimeButton"));
-
             var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
             Assert.Equal("Abschnitt entfernen?", dialog.Title);
             Assert.Contains("13:00–17:30", dialog.Message, StringComparison.Ordinal);
             dialog.ConfirmCommand.Execute(null);
             await Pump(Settling);
-
             var call = Assert.Single(api.Calls, c => c.Route == $"DELETE /api/locations/{SpaSample.LocationId}/time-records/{manual.Id}");
             Assert.Equal("doppelt gestempelt", JsonSerializer.Deserialize<TimeRecordDeletion>(call.Body!, ApiClient.Json)!.Reason);
             Assert.False(Shows(window, "13:00–17:30"));
-            return team;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_ein_nachgetragener_Abschnitt_When_die_Managerin_Verlauf_klickt_Then_steht_das_Protokoll_unter_dem_Abschnitt()
-    {
-        var (api, _, _) = TimesApi();
-        return Render("hell", "verwaltung-team-zeiten-verlauf", async (window, main) =>
-        {
-            var team = await OpenTimes(window, main);
-            await ClickTimesCell(window, "Lena Huber", "Di.");
-            var history = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Verlauf von Abschnitt 13:00–17:30");
-
-            await ClickButton(window, history);
-
-            Assert.True(Shows(window, "Marco Berger nachgetragen: Stempeln vergessen"));
             return team;
         }, api);
     }
@@ -322,7 +299,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_Lena_gewaehlt_When_der_Reiter_Zeiten_geklickt_wird_Then_zeigt_die_Karte_nur_ihre_Woche()
+    public Task Given_Lena_gewaehlt_When_der_Reiter_Zeiten_geklickt_wird_Then_zeigt_die_Karte_nur_ihre_Woche_und_ein_ungespeicherter_Abschnitt_fragt_beim_Personenwechsel()
     {
         var (api, _, _) = TimesApi();
         return Render("hell", "verwaltung-team-karte-zeiten", async (window, main) =>
@@ -338,6 +315,15 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "8 / 8"));
             Assert.Contains(api.Calls, c => c.Route == $"GET /api/locations/{SpaSample.LocationId}/timesheet?from=2026-10-19&employeeId={RosterLena.Id}");
             Assert.False(card.HasSaveBar);
+
+            // Ein ungespeicherter Abschnitt auf der Karte: eine andere Person anklicken fragt die Maske.
+            await ClickTimesCell(window, "Lena Huber", "Mi.");
+            await TypeIntoReason(window, "Nachtrag");
+            await ClickRow(window, "Marco Berger");
+            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
+            Assert.Equal("Änderungen speichern?", dialog.Title);
+            Assert.Contains("Lena Huber", dialog.Message, StringComparison.Ordinal);
+            Assert.Equal("Lena Huber", team.Card?.Title);
             return team;
         }, api);
     }
@@ -358,28 +344,6 @@ public sealed partial class ViewTests
             Assert.Equal("Änderungen speichern?", dialog.Title);
             Assert.Contains("Zeiten", dialog.Message, StringComparison.Ordinal);
             Assert.True(team.ShowsTimes);
-            return team;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_ein_ungespeicherter_Abschnitt_auf_der_Karte_When_eine_andere_Person_angeklickt_wird_Then_fragt_die_Maske()
-    {
-        var (api, _, _) = TimesApi();
-        return Render("hell", "verwaltung-team-karte-zeiten-frage", async (window, main) =>
-        {
-            var team = await OpenTeam(window, main);
-            await ClickRow(window, "Lena Huber");
-            await ClickCardTab(window, "Zeiten");
-            await ClickTimesCell(window, "Lena Huber", "Mi.");
-            await TypeIntoReason(window, "Nachtrag");
-
-            await ClickRow(window, "Marco Berger");
-
-            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
-            Assert.Equal("Änderungen speichern?", dialog.Title);
-            Assert.Contains("Lena Huber", dialog.Message, StringComparison.Ordinal);
-            Assert.Equal("Lena Huber", team.Card?.Title);
             return team;
         }, api);
     }

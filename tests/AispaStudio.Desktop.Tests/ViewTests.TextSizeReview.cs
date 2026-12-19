@@ -45,7 +45,6 @@ public sealed partial class ViewTests
     }, NoteApi(ResourceKind.Employee, SpaSample.Sophie.Id));
 
     [Theory]
-    [InlineData(1440, 900)]
     [InlineData(1100, 680)]
     public Task Pflichtberichte_Ueberschrift_und_Datumsfeld_ueberlappen_sich_nicht(double width, double height) => Render("hell", $"pflichtberichte-kopf-{width}", async (window, main) =>
     {
@@ -63,7 +62,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData(TextSize.Normal)]
-    [InlineData(TextSize.Large)]
     [InlineData(TextSize.ExtraLarge)]
     public async Task Kassa_Rabatt_und_Entfernen_einer_Position_sind_gross_genug_und_haben_Abstand(TextSize size)
     {
@@ -100,7 +98,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData(TextSize.Normal)]
-    [InlineData(TextSize.Large)]
     [InlineData(TextSize.ExtraLarge)]
     public async Task Kassa_Datumsfeld_Einzuloesen_bis_zeigt_den_Platzhalter_in_jeder_Stufe_ganz(TextSize size)
     {

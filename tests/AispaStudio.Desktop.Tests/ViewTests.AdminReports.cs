@@ -251,13 +251,7 @@ public sealed partial class ViewTests
         var shell = await OpenArea(window, main, "Buchhaltung");
         Assert.Same(shell.AdminPage.Accounting, shell.AdminPage.Content);
         Assert.True(Shows(window, "Export für die Buchhaltung"));
-        return shell.AdminPage;
-    }, ReportsApi());
-
-    [Fact]
-    public Task Fragezeichen_der_Buchhaltung_steht_direkt_neben_der_Ueberschrift() => Render("hell", "verwaltung-buchhaltung-fragezeichen", async (window, main) =>
-    {
-        var shell = await OpenArea(window, main, "Buchhaltung");
+        // Das Fragezeichen steht direkt neben der Überschrift.
         var title = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Export für die Buchhaltung");
         var help = window.GetVisualDescendants().OfType<Controls.HelpButton>().First(h => h.Topic == "buchhaltung" && h.Section == "export");
         var gap = Avalonia.VisualExtensions.TranslatePoint(help, default, window)!.Value.X - Avalonia.VisualExtensions.TranslatePoint(title, new Avalonia.Point(title.Bounds.Width, 0), window)!.Value.X;

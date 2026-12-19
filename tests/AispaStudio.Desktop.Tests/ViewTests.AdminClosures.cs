@@ -178,173 +178,6 @@ public sealed partial class ViewTests
     }, ClosuresApi());
 
     [Fact]
-    public Task Verwaltung_Schliesszeiten_Formular_bei_Mindestbreite() => Render("hell", "verwaltung-schliesszeiten-schmal", async (window, main) =>
-    {
-        var shell = await OpenClosures(window, main);
-        await SetSize(window, 1100, 680);
-        await Pump(Settling);
-        var page = shell.AdminPage.ClosuresPage!;
-
-        await ClickRow(window, "UpcomingList", 1);
-        Assert.True(page.IsPanelOpen);
-        var panel = Named<SidePanel>(window, "EditPanel");
-        var list = Named<ListBox>(window, "UpcomingList");
-
-        // Beim Mindestfenster bleibt neben der Leiste eine lesbare Liste, und nichts ragt über den Rand.
-        Assert.True(list.Bounds.Width >= 480, $"Liste {list.Bounds.Width:0} px");
-        Assert.True(BottomOf(window, panel) <= window.Bounds.Height + 0.5);
-        Assert.True(panel.Bounds.Right <= window.Bounds.Width + 0.5);
-        foreach (var field in PanelFields)
-        {
-            var control = Named<Control>(window, field);
-            control.BringIntoView();
-            await Pump(Settling);
-            // Wie in der Seitenleiste der Erinnerungen (P8): die rechte Kante jedes Felds liegt 20 px vor dem Rand der Leiste, sonst schneidet die Bildlaufleiste es an.
-            Assert.True(control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X <= panel.TranslatePoint(new Point(panel.Bounds.Width, 0), window)!.Value.X - 20 + 0.5,
-                $"{field} ragt in den Rand der Leiste");
-        }
-
-        return shell.AdminPage;
-    }, ClosuresApi());
-
-    [Fact]
-    public Task Schliesszeit_anlegen_ueber_Klick_und_Speichern()
-    {
-        var api = ClosuresApi();
-        return Render("hell", "verwaltung-schliesszeiten-anlegen", async (window, main) =>
-        {
-            var shell = await OpenClosures(window, main);
-            var page = shell.AdminPage.ClosuresPage!;
-            var closures = page.ClosureEditor;
-
-            ClickCenter(window, Named<Button>(window, "NewButton"));
-            await Pump(Settling);
-            Assert.True(closures.IsCreating);
-            Assert.True(Shows(window, "Neue Schließzeit"));
-            // Bei einem neuen Eintrag wählt man oben „Ganzer Standort“ oder „Einzelner Raum“.
-            Assert.True(Named<StackPanel>(window, "NewKindChoice").IsEffectivelyVisible);
-            Assert.True(Named<RadioButton>(window, "NewKindLocation").IsChecked);
-
-            await TypeInto(window, "FromDateField", "24.12.2026");
-            await TypeInto(window, "UntilDateField", "26.12.2026");
-            await TypeInto(window, "GuestTextField", "Frohe Weihnachten");
-            await ClickScrolled(window, "SaveButton");
-
-            var post = Assert.Single(api.Calls, c => c.Route == $"POST {ClosureRoute()}");
-            Assert.Equal(new ClosureInput(new(2026, 12, 24), null, new(2026, 12, 26), null, ClosureKind.Vacation, null, "Frohe Weihnachten"), JsonSerializer.Deserialize<ClosureInput>(post.Body!, ApiClient.Json));
-            Assert.False(closures.IsCreating);
-            Assert.False(closures.HasUnsavedChanges);
-            // Nach dem Speichern ein Toast unten, kein Balken; die neue Zeile ist gewählt.
-            Assert.Equal("Schließzeit gespeichert", page.Toast.Text);
-            Assert.Equal(3, page.Upcoming.Count);
-            Assert.NotNull(page.SelectedUpcoming);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Bis_vor_Von_und_Strg_S_zeigt_den_Fehler_am_Feld_und_sendet_nichts()
-    {
-        var api = ClosuresApi();
-        return Render("hell", "verwaltung-schliesszeiten-fehler", async (window, main) =>
-        {
-            var shell = await OpenClosures(window, main);
-            ClickCenter(window, Named<Button>(window, "NewButton"));
-            await Pump(Settling);
-
-            await TypeInto(window, "FromDateField", "26.12.2026");
-            await TypeInto(window, "UntilDateField", "24.12.2026");
-            PressSave(window);
-            await Pump(Settling);
-
-            Assert.Equal(0, CallsTo(api, $"POST {ClosureRoute()}"));
-            Assert.True(Shows(window, "Das Ende darf nicht vor dem Beginn liegen."));
-            Assert.Same(Named<TextBox>(window, "UntilDateField"), Focused(window));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Termine_absagen_oeffnet_die_Rueckfrage_und_Loeschen_fragt_nach()
-    {
-        var api = ClosuresApi();
-        return Render("hell", "verwaltung-schliesszeiten-absagen", async (window, main) =>
-        {
-            var shell = await OpenClosures(window, main);
-            await ClickRow(window, "UpcomingList", 1);
-
-            await ClickScrolled(window, "CancelAppointmentsButton");
-            var dialog = Assert.IsType<CancelClosureDialogViewModel>(main.DialogHost.Current);
-            Assert.Equal("Termine absagen?", dialog.Title);
-            Assert.Equal(0, CallsTo(api, $"POST {ClosureRoute("/" + VacationId + "/cancellation")}"));
-            Press(window, Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
-            await Pump(Settling);
-
-            await ClickScrolled(window, "DeleteButton");
-            Assert.Equal("Schließzeit löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
-            ClickCenter(window, DialogButton(window, "ConfirmButton"));
-            await Pump(Settling);
-            Assert.Equal(1, CallsTo(api, $"DELETE {ClosureRoute("/" + VacationId)}"));
-            // Statt „Gelöscht.“ als Balken ein Toast; die Seitenleiste ist zu.
-            Assert.Equal("Schließzeit gelöscht", shell.AdminPage.ClosuresPage!.Toast.Text);
-            Assert.False(Named<SidePanel>(window, "EditPanel").IsVisible);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Vergangene_klappt_auf_und_das_Protokoll_der_Absagen_zeigt_den_Gast_ohne_Loeschen() => Render("hell", "verwaltung-schliesszeiten-protokoll", async (window, main) =>
-    {
-        var shell = await OpenClosures(window, main);
-        var page = shell.AdminPage.ClosuresPage!;
-
-        // When „Vergangene (1)“ angeklickt wird, Then stehen die beendeten unter den kommenden, mit dem Wort „Beendet“.
-        await ClickScrolled(window, "PastToggle");
-        Assert.True(page.IsPastOpen);
-        Assert.True(Named<ListBox>(window, "PastList").IsEffectivelyVisible);
-        Assert.Equal(["Ausfall"], page.Past.Select(r => r.Title));
-        Assert.Contains(Named<ListBox>(window, "PastList").GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Beendet");
-
-        // When die beendete Schließzeit gewählt wird, Then ist ihr Formular da, ohne Löschen (es wurden Termine abgesagt).
-        await ClickRow(window, "PastList", 0);
-        Assert.Equal("Beendet", page.ClosureEditor.PhaseText);
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "DeleteButton" && b.IsEffectivelyVisible);
-
-        var help = Assert.Single(window.GetVisualDescendants().OfType<HelpButton>(), b => b.Topic == "schliesszeiten" && b.Section == "protokoll");
-        Assert.DoesNotContain(help.GetVisualAncestors(), a => a is Avalonia.Controls.Primitives.ToggleButton);
-        Assert.Equal("Hilfe zu Protokoll der Absagen", AutomationProperties.GetName(help));
-
-        await ClickScrolled(window, "ProtocolHeader");
-        Assert.True(Shows(window, "Eva Müller"));
-
-        // When „Vergangene“ wieder zugeklappt wird, Then bleibt die Liste der kommenden.
-        await ClickScrolled(window, "PastToggle");
-        Assert.False(page.IsPastOpen);
-        Assert.Empty(page.Past);
-        return shell.AdminPage;
-    }, ClosuresApi());
-
-    [Fact]
-    public Task Der_Filter_zeigt_nur_Raumsperren_oder_nur_Schliesszeiten() => Render("hell", "verwaltung-schliesszeiten-filter", async (window, main) =>
-    {
-        var shell = await OpenClosures(window, main);
-        var page = shell.AdminPage.ClosuresPage!;
-        var bar = Named<Border>(window, "FilterBar");
-        var buttons = bar.GetVisualDescendants().OfType<TabButton>().ToList();
-        Assert.Equal(["Alle 2", "Standort geschlossen 1", "Raum gesperrt 1"], buttons.Select(b => b.Content as string));
-
-        ClickCenter(window, buttons[2]);
-        await Pump(Settling);
-        Assert.Equal(["Raum Zeder, Wartung"], page.Upcoming.Select(r => r.Title));
-        Assert.Single(Named<ListBox>(window, "UpcomingList").GetVisualDescendants().OfType<ListBoxItem>());
-
-        ClickCenter(window, buttons[0]);
-        await Pump(Settling);
-        Assert.Equal(2, page.Upcoming.Count);
-        return shell.AdminPage;
-    }, ClosuresApi());
-
-    [Fact]
     public Task Einrichtung_oeffnet_die_Wartezeit_als_Seitenleiste_und_speichert_sie()
     {
         var api = ClosuresApi().OnJson($"PUT /api/locations/{SpaSample.LocationId}/guest-message-delay", body => JsonSerializer.Deserialize<GuestMessageDelayDto>(body!, ApiClient.Json)!);
@@ -374,24 +207,6 @@ public sealed partial class ViewTests
             return shell.AdminPage;
         }, api);
     }
-
-    [Fact]
-    public Task Das_Kreuz_schliesst_die_Einrichtung() => Render("hell", "verwaltung-schliesszeiten-einrichtung-zu", async (window, main) =>
-    {
-        var shell = await OpenClosures(window, main);
-        var page = shell.AdminPage.ClosuresPage!;
-        ClickCenter(window, Named<Button>(window, "SetupButton"));
-        await Pump(Settling);
-        await Pump(Settling);
-        Assert.True(page.IsSetupOpen);
-
-        ClickCenter(window, Named<SidePanel>(window, "SetupPanel").GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Schließen (Esc)"));
-        await Pump(Settling);
-
-        Assert.False(page.IsSetupOpen);
-        Assert.False(Named<SidePanel>(window, "SetupPanel").IsVisible);
-        return shell.AdminPage;
-    }, ClosuresApi());
 
     [Fact]
     public Task Ohne_Eintrag_zeigt_die_Seite_den_Leerzustand_mit_den_ersten_Aktionen() => Render("hell", "verwaltung-schliesszeiten-leer", async (window, main) =>
@@ -439,74 +254,209 @@ public sealed partial class ViewTests
     }, ReceptionApi());
 
     [Fact]
-    public Task Schliesszeiten_melden_keine_Bindungsfehler() => Render("hell", "bindungen-schliesszeiten", async (window, main) =>
+    public Task Schliesszeiten_Filter_Einrichtung_schliessen_und_Vergangene_mit_Protokoll_als_ein_Ablauf() => Render("hell", "verwaltung-schliesszeiten-ablauf", async (window, main) =>
     {
-        await WithBindingLog(async log =>
+        var shell = await OpenClosures(window, main);
+        var page = shell.AdminPage.ClosuresPage!;
+
+        // Der Filter zeigt nur Raumsperren oder nur Schließzeiten.
+        var bar = Named<Border>(window, "FilterBar");
+        var buttons = bar.GetVisualDescendants().OfType<TabButton>().ToList();
+        Assert.Equal(["Alle 2", "Standort geschlossen 1", "Raum gesperrt 1"], buttons.Select(b => b.Content as string));
+
+        ClickCenter(window, buttons[2]);
+        await Pump(Settling);
+        Assert.Equal(["Raum Zeder, Wartung"], page.Upcoming.Select(r => r.Title));
+        Assert.Single(Named<ListBox>(window, "UpcomingList").GetVisualDescendants().OfType<ListBoxItem>());
+
+        ClickCenter(window, buttons[0]);
+        await Pump(Settling);
+        Assert.Equal(2, page.Upcoming.Count);
+
+        // Das Kreuz schließt die Einrichtung.
+        ClickCenter(window, Named<Button>(window, "SetupButton"));
+        await Pump(Settling);
+        await Pump(Settling);
+        Assert.True(page.IsSetupOpen, "Einrichtung offen");
+        ClickCenter(window, Named<SidePanel>(window, "SetupPanel").GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Schließen (Esc)"));
+        await Pump(Settling);
+        Assert.False(page.IsSetupOpen, "Einrichtung zu");
+        Assert.False(Named<SidePanel>(window, "SetupPanel").IsVisible);
+
+        // When „Vergangene (1)“ angeklickt wird, Then stehen die beendeten unter den kommenden, mit dem Wort „Beendet“.
+        await ClickScrolled(window, "PastToggle");
+        Assert.True(page.IsPastOpen);
+        Assert.True(Named<ListBox>(window, "PastList").IsEffectivelyVisible);
+        Assert.Equal(["Ausfall"], page.Past.Select(r => r.Title));
+        Assert.Contains(Named<ListBox>(window, "PastList").GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Beendet");
+
+        // When die beendete Schließzeit gewählt wird, Then ist ihr Formular da, ohne Löschen (es wurden Termine abgesagt).
+        await ClickRow(window, "PastList", 0);
+        Assert.Equal("Beendet", page.ClosureEditor.PhaseText);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "DeleteButton" && b.IsEffectivelyVisible);
+
+        var help = Assert.Single(window.GetVisualDescendants().OfType<HelpButton>(), b => b.Topic == "schliesszeiten" && b.Section == "protokoll");
+        Assert.DoesNotContain(help.GetVisualAncestors(), a => a is Avalonia.Controls.Primitives.ToggleButton);
+        Assert.Equal("Hilfe zu Protokoll der Absagen", AutomationProperties.GetName(help));
+
+        await ClickScrolled(window, "ProtocolHeader");
+        Assert.True(Shows(window, "Eva Müller"));
+
+        // When „Vergangene“ wieder zugeklappt wird, Then bleibt die Liste der kommenden.
+        await ClickScrolled(window, "PastToggle");
+        Assert.False(page.IsPastOpen);
+        Assert.Empty(page.Past);
+        return shell.AdminPage;
+    }, ClosuresApi());
+
+    [Fact]
+    public Task Neue_Schliesszeit_Bis_vor_Von_zeigt_den_Fehler_am_Feld_und_nach_der_Korrektur_legt_Speichern_sie_an()
+    {
+        var api = ClosuresApi();
+        return Render("hell", "verwaltung-schliesszeiten-anlegen", async (window, main) =>
         {
-            var shell = await OpenAdminPage(window, main);
-            await AssertNoBindingErrors(log, "Schließzeiten", () =>
-            {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "closures");
-                return Task.CompletedTask;
-            });
+            var shell = await OpenClosures(window, main);
             var page = shell.AdminPage.ClosuresPage!;
             var closures = page.ClosureEditor;
-            await AssertNoBindingErrors(log, "Neue Schließzeit", async () => await page.NewCommand.ExecuteAsync(null));
-            await AssertNoBindingErrors(log, "Eingabe", () => { closures.Period.IsPartial = true; closures.Period.FromTime = "13:00"; closures.GuestText = "x"; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Verworfen", () => { closures.Discard(); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, UiText.T("closures.page.newKindRoom.content"), () => { page.NewIsRoom = true; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Zeile", async () => await page.OpenRowAsync(page.Upcoming[0]));
-            await AssertNoBindingErrors(log, "Vergangene", async () => await page.TogglePastCommand.ExecuteAsync(null));
-            await AssertNoBindingErrors(log, "Filter", () => { page.Filters[1].SelectCommand.Execute(null); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Einrichtung", async () => await page.OpenSetupCommand.ExecuteAsync(null));
-            await AssertNoBindingErrors(log, "Anderer Standort", () => { page.SelectedLocation = page.Locations[1]; return Task.CompletedTask; });
+
+            ClickCenter(window, Named<Button>(window, "NewButton"));
+            await Pump(Settling);
+            Assert.True(closures.IsCreating);
+            Assert.True(Shows(window, "Neue Schließzeit"));
+            // Bei einem neuen Eintrag wählt man oben „Ganzer Standort“ oder „Einzelner Raum“.
+            Assert.True(Named<StackPanel>(window, "NewKindChoice").IsEffectivelyVisible);
+            Assert.True(Named<RadioButton>(window, "NewKindLocation").IsChecked);
+
+            // Bis vor Von und Strg+S: der Fehler steht am Feld, der Fokus dort, nichts wird gesendet.
+            await TypeInto(window, "FromDateField", "26.12.2026");
+            await TypeInto(window, "UntilDateField", "24.12.2026");
+            PressSave(window);
+            await Pump(Settling);
+            Assert.Equal(0, CallsTo(api, $"POST {ClosureRoute()}"));
+            Assert.True(Shows(window, "Das Ende darf nicht vor dem Beginn liegen."));
+            Assert.Same(Named<TextBox>(window, "UntilDateField"), Focused(window));
+
+            await TypeInto(window, "FromDateField", "24.12.2026");
+            await TypeInto(window, "UntilDateField", "26.12.2026");
+            await TypeInto(window, "GuestTextField", "Frohe Weihnachten");
+            await ClickScrolled(window, "SaveButton");
+
+            var post = Assert.Single(api.Calls, c => c.Route == $"POST {ClosureRoute()}");
+            Assert.Equal(new ClosureInput(new(2026, 12, 24), null, new(2026, 12, 26), null, ClosureKind.Vacation, null, "Frohe Weihnachten"), JsonSerializer.Deserialize<ClosureInput>(post.Body!, ApiClient.Json));
+            Assert.False(closures.IsCreating);
+            Assert.False(closures.HasUnsavedChanges);
+            // Nach dem Speichern ein Toast unten, kein Balken; die neue Zeile ist gewählt.
+            Assert.Equal("Schließzeit gespeichert", page.Toast.Text);
+            Assert.Equal(3, page.Upcoming.Count);
+            Assert.NotNull(page.SelectedUpcoming);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Fact]
+    public Task Formular_bei_Mindestbreite_bleibt_lesbar_dann_Termine_absagen_fragt_und_Loeschen_fragt_nach()
+    {
+        var api = ClosuresApi();
+        return Render("hell", "verwaltung-schliesszeiten-schmal", async (window, main) =>
+        {
+            var shell = await OpenClosures(window, main);
+            await SetSize(window, 1100, 680);
+            await Pump(Settling);
+            var page = shell.AdminPage.ClosuresPage!;
+
+            await ClickRow(window, "UpcomingList", 1);
+            Assert.True(page.IsPanelOpen);
+            var panel = Named<SidePanel>(window, "EditPanel");
+            var list = Named<ListBox>(window, "UpcomingList");
+
+            // Beim Mindestfenster bleibt neben der Leiste eine lesbare Liste, und nichts ragt über den Rand.
+            Assert.True(list.Bounds.Width >= 480, $"Liste {list.Bounds.Width:0} px");
+            Assert.True(BottomOf(window, panel) <= window.Bounds.Height + 0.5);
+            Assert.True(panel.Bounds.Right <= window.Bounds.Width + 0.5);
+            foreach (var field in PanelFields)
+            {
+                var control = Named<Control>(window, field);
+                control.BringIntoView();
+                await Pump(Settling);
+                // Wie in der Seitenleiste der Erinnerungen (P8): die rechte Kante jedes Felds liegt 20 px vor dem Rand der Leiste, sonst schneidet die Bildlaufleiste es an.
+                Assert.True(control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X <= panel.TranslatePoint(new Point(panel.Bounds.Width, 0), window)!.Value.X - 20 + 0.5,
+                    $"{field} ragt in den Rand der Leiste");
+            }
+
+            await ClickScrolled(window, "CancelAppointmentsButton");
+            var dialog = Assert.IsType<CancelClosureDialogViewModel>(main.DialogHost.Current);
+            Assert.Equal("Termine absagen?", dialog.Title);
+            Assert.Equal(0, CallsTo(api, $"POST {ClosureRoute("/" + VacationId + "/cancellation")}"));
+            Press(window, Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+            await Pump(Settling);
+
+            await ClickScrolled(window, "DeleteButton");
+            Assert.Equal("Schließzeit löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
+            ClickCenter(window, DialogButton(window, "ConfirmButton"));
+            await Pump(Settling);
+            Assert.Equal(1, CallsTo(api, $"DELETE {ClosureRoute("/" + VacationId)}"));
+            // Statt „Gelöscht.“ als Balken ein Toast; die Seitenleiste ist zu.
+            Assert.Equal("Schließzeit gelöscht", page.Toast.Text);
+            Assert.False(panel.IsVisible);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Fact]
+    public Task Jede_Seite_Schliesszeiten_hat_lesbare_Namen_und_meldet_keine_Bindungsfehler() => Render("hell", "namen-schliesszeiten", async (window, main) =>
+    {
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
+        return await WithBindingLog(async log =>
+        {
+            ShellViewModel? shell = null;
+            await AssertNoBindingErrors(log, "Schließzeiten", async () => shell = await OpenClosures(window, main));
+            var page = shell!.AdminPage.ClosuresPage!;
+
+            async Task Step(string state, Func<Task> act)
+            {
+                await AssertNoBindingErrors(log, state, act);
+                ScanNames(window, state, problems, onlyEnabled: true);
+            }
+
+            ScanNames(window, "Liste", problems, onlyEnabled: true);
+            await Step("Schließzeit", async () => await page.OpenRowAsync(page.Upcoming.Single(r => !r.IsRoom)));
+            await Step("Teil-Tage", () =>
+            {
+                page.ClosureEditor.Period.IsPartial = true;
+                page.ClosureEditor.GuestText = "Text";
+                return Task.CompletedTask;
+            });
+            await AssertNoBindingErrors(log, "Verworfen", () =>
+            {
+                page.ClosureEditor.Discard();
+                return Task.CompletedTask;
+            });
+            await Step("Neue Schließzeit", async () => await page.NewCommand.ExecuteAsync(null));
+            await Step("Neue Raumsperre", () =>
+            {
+                page.NewIsRoom = true;
+                return Task.CompletedTask;
+            });
+            await Step("Vergangene", async () => await page.TogglePastCommand.ExecuteAsync(null));
+            await AssertNoBindingErrors(log, "Filter", () =>
+            {
+                page.Filters[1].SelectCommand.Execute(null);
+                return Task.CompletedTask;
+            });
+            await Step("Einrichtung", async () => await page.OpenSetupCommand.ExecuteAsync(null));
+            await AssertNoBindingErrors(log, "Anderer Standort", () =>
+            {
+                page.SelectedLocation = page.Locations[1];
+                return Task.CompletedTask;
+            });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
                 shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
+            Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
             return shell.AdminPage;
         });
-        return true;
-    }, ClosuresApi());
-
-    [Fact]
-    public Task Jede_Seite_Schliesszeiten_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen() => Render("hell", "namen-schliesszeiten", async (window, main) =>
-    {
-        var shell = await OpenClosures(window, main);
-        var page = shell.AdminPage.ClosuresPage!;
-        var problems = new SortedSet<string>(StringComparer.Ordinal);
-
-        void Scan(string state)
-        {
-            ScanNames(window, state, problems, onlyEnabled: true);
-        }
-
-        Scan("Liste");
-        await page.OpenRowAsync(page.Upcoming.Single(r => !r.IsRoom));
-        await Pump(Settling);
-        Scan("Schließzeit");
-        page.ClosureEditor.Period.IsPartial = true;
-        page.ClosureEditor.GuestText = "Text";
-        await Pump(Settling);
-        Scan("Teil-Tage");
-        page.ClosureEditor.Discard();
-        await page.NewCommand.ExecuteAsync(null);
-        await Pump(Settling);
-        Scan("Neue Schließzeit");
-        page.NewIsRoom = true;
-        await Pump(Settling);
-        await Pump(Settling);
-        Scan("Neue Raumsperre");
-        await page.TogglePastCommand.ExecuteAsync(null);
-        await Pump(Settling);
-        Scan("Vergangene");
-        await page.OpenSetupCommand.ExecuteAsync(null);
-        await Pump(Settling);
-        Scan("Einrichtung");
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return shell.AdminPage;
     }, ClosuresApi());
 }

@@ -17,19 +17,19 @@ internal static class ActivityExportEndpoints
 
     public static IEndpointRouteBuilder MapActivityExportEndpoints(this IEndpointRouteBuilder routes)
     {
-        routes.MapGet("/api/locations/{locationId:guid}/history/export", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
+        routes.MapGet("/api/locations/{locationId:guid}/history/export", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
                 Guid locationId, string? format, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
                 TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
-            await ExportAsync([locationId], format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct))
+            await ExportAsync([locationId], format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct)))
             .WithTags("Verlauf")
             .WithName("ExportLocationHistory")
             .WithSummary("Verlauf eines Standorts als Datei. " + Summary)
             .RequirePermission(AccessRight.ViewCalendar);
 
-        routes.MapGet("/api/history/export", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
+        routes.MapGet("/api/history/export", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
                 string? format, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
                 TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
-            await ExportAsync(null, format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct))
+            await ExportAsync(null, format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct)))
             .WithTags("Verlauf")
             .WithName("ExportHistory")
             .WithSummary("Verlauf aller Standorte mit Zugriff als Datei. " + Summary)

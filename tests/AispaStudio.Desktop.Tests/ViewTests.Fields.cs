@@ -142,7 +142,7 @@ public sealed partial class ViewTests
         // Hover: Rahmen und Unterkante fg-2.
         var at = input.TranslatePoint(new Point(40, 17), window)!.Value;
         window.MouseMove(at);
-        await Pump(Settling);
+        await PumpRealTime();
         Assert.Contains("hover", edge.Classes);
         Assert.Equal(Resolve(input, "Fg2Brush"), ((ISolidColorBrush)edge.BorderBrush!).Color);
         var surface = input.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_BorderElement");
@@ -153,7 +153,7 @@ public sealed partial class ViewTests
         window.MouseMove(new Point(380, 540));
         anchor.Focus(NavigationMethod.Pointer);
         input.Focus(NavigationMethod.Tab);
-        await Pump(Settling);
+        await PumpRealTime();
         Assert.Contains("on", underline.Classes);
         Assert.Equal(Resolve(input, "AccentBrush"), ((ISolidColorBrush)surface.BorderBrush!).Color);
         Assert.Equal(1.0, underline.RenderTransform!.Value.M11, 3);

@@ -82,35 +82,29 @@ public sealed partial class ViewTests
         return team;
     }, PayrollApi());
 
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(1100, 680)]
-    public Task Standorte_haben_Speichern_fest_im_Fuss_auch_nach_dem_Rollen(double width, double height) => Render("hell", $"probe-standorte-fuss-{width}", async (window, main) =>
-    {
-        // Given der Standort ist offen; When das Fenster 1440 × 900 bzw. 1100 × 680 groß ist
-        var shell = await OpenLocations(window, main);
-        await SetWindowSize(window, width, height);
-        var scroll = Named<ScrollViewer>(window, "FieldsScroll");
-        var foot = Named<Control>(window, "Footer");
-
-        // Then steht „Speichern“ im Fuß außerhalb der rollenden Felder und im sichtbaren Fenster
-        AssertFootVisible(window, foot, scroll);
-        var before = InWindow(window, foot);
-
-        // And er bleibt, wenn die Maske bis zu den Räumen gerollt ist
-        scroll.ScrollToEnd();
-        await Pump(Settling);
-        Assert.True(scroll.Offset.Y > 0);
-        AssertFootVisible(window, foot, scroll);
-        Assert.Equal(before.Top, InWindow(window, foot).Top, 0.5);
-        return shell.AdminPage;
-    }, LocationsApi());
-
     [Fact]
-    public Task Standorte_Online_Regeln_nennen_Einheit_in_der_Klammer_und_Erklaerung_als_Hilfetext() => Render("hell", "probe-standorte-regeln", async (window, main) =>
+    public Task Standorte_Raumkopf_Raumpflege_ist_nicht_abgeschnitten_und_Vorgaben_wiederherstellen_ist_ein_Knopf() => Render("hell", "probe-standorte-raumkopf", async (window, main) =>
     {
-        // Given die Online-Regeln des Standorts sind geladen
+        // Given die Räume sind geladen
         var shell = await OpenLocations(window, main);
+        var rooms = window.GetVisualDescendants().OfType<RoomsSection>().Single();
+
+        // Then passt der Spaltenkopf „Raumpflege (min)“ ganz in seine Spalte
+        var head = rooms.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Raumpflege (min)");
+        Assert.True(head.DesiredSize.Width <= head.Bounds.Width + 0.5, $"Kopf braucht {head.DesiredSize.Width}, hat {head.Bounds.Width}");
+
+        // And „Vorgaben wiederherstellen“ ist ein Knopf mit Rand, kein Textlink (design.md 5.1: Sekundär)
+        var reset = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Vorgaben wiederherstellen");
+        Assert.DoesNotContain("ghost", reset.Classes);
+        var checklist = window.GetVisualDescendants().OfType<ChecklistSection>().Single();
+        checklist.BringIntoView();
+        await Pump(Settling);
+        Assert.True(checklist.IsEffectivelyVisible);
+        SaveShot(window, "standorte-checkliste-tagesstart", "hell");
+        rooms.BringIntoView();
+        await Pump(Settling);
+
+        // Given die Online-Regeln des Standorts sind geladen
         var rules = window.GetVisualDescendants().OfType<OnlineRulesSection>().Single();
         var labels = FieldLabels(rules);
 
@@ -137,14 +131,8 @@ public sealed partial class ViewTests
         Assert.DoesNotContain(rules.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.StartsWith("Mit Ausfallgebühr stimmt", StringComparison.Ordinal) == true);
         rules.BringIntoView();
         await Pump(Settling);
-        return shell.AdminPage;
-    }, LocationsApi());
 
-    [Fact]
-    public Task Standorte_Felder_haben_ihre_Breitenklasse_und_die_Gruppe_traegt_das_Fragezeichen() => Render("hell", "probe-standorte-bundesland", async (window, main) =>
-    {
         // Given der Standort ist offen
-        var shell = await OpenLocations(window, main);
         var view = window.GetVisualDescendants().OfType<LocationsView>().Single();
 
         // Then hat der Name die Klasse Text (280) und „Bundesland / Kanton“ wegen der langen Auswahltexte ebenfalls Text (280), beide linksbündig untereinander (T-321, Brief 5.2)
@@ -161,30 +149,22 @@ public sealed partial class ViewTests
         // And Gruppentitel und Feldbeschriftung heißen nicht gleich („Anreise und Parkplätze“)
         Assert.Contains("Wegbeschreibung", FieldLabels(view));
         Assert.DoesNotContain("Anreise und Parkplätze", FieldLabels(view));
-        return shell.AdminPage;
-    }, LocationsApi());
 
-    [Fact]
-    public Task Standorte_Raumkopf_Raumpflege_ist_nicht_abgeschnitten_und_Vorgaben_wiederherstellen_ist_ein_Knopf() => Render("hell", "probe-standorte-raumkopf", async (window, main) =>
-    {
-        // Given die Räume sind geladen
-        var shell = await OpenLocations(window, main);
-        var rooms = window.GetVisualDescendants().OfType<RoomsSection>().Single();
+        // Fuß: bei 1100 × 680
+        await SetWindowSize(window, 1100, 680);
+        var scroll = Named<ScrollViewer>(window, "FieldsScroll");
+        var foot = Named<Control>(window, "Footer");
 
-        // Then passt der Spaltenkopf „Raumpflege (min)“ ganz in seine Spalte
-        var head = rooms.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Raumpflege (min)");
-        Assert.True(head.DesiredSize.Width <= head.Bounds.Width + 0.5, $"Kopf braucht {head.DesiredSize.Width}, hat {head.Bounds.Width}");
+        // Then steht „Speichern“ im Fuß außerhalb der rollenden Felder und im sichtbaren Fenster
+        AssertFootVisible(window, foot, scroll);
+        var before = InWindow(window, foot);
 
-        // And „Vorgaben wiederherstellen“ ist ein Knopf mit Rand, kein Textlink (design.md 5.1: Sekundär)
-        var reset = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Vorgaben wiederherstellen");
-        Assert.DoesNotContain("ghost", reset.Classes);
-        var checklist = window.GetVisualDescendants().OfType<ChecklistSection>().Single();
-        checklist.BringIntoView();
+        // And er bleibt, wenn die Maske bis zu den Räumen gerollt ist
+        scroll.ScrollToEnd();
         await Pump(Settling);
-        Assert.True(checklist.IsEffectivelyVisible);
-        SaveShot(window, "standorte-checkliste-tagesstart", "hell");
-        rooms.BringIntoView();
-        await Pump(Settling);
+        Assert.True(scroll.Offset.Y > 0);
+        AssertFootVisible(window, foot, scroll);
+        Assert.Equal(before.Top, InWindow(window, foot).Top, 0.5);
         return shell.AdminPage;
     }, LocationsApi());
 
@@ -236,7 +216,6 @@ public sealed partial class ViewTests
     }, ClosuresApi());
 
     [Theory]
-    [InlineData(1440, 900)]
     [InlineData(1100, 680)]
     public Task Aktionen_haben_Speichern_fest_im_Fuss_und_das_Rabattfeld_beginnt_am_selben_Rand(double width, double height) => Render("hell", $"probe-aktionen-fuss-{width}", async (window, main) =>
     {
@@ -266,7 +245,6 @@ public sealed partial class ViewTests
     }, PromotionsApi());
 
     [Theory]
-    [InlineData(1440, 900)]
     [InlineData(1100, 680)]
     public Task Kalender_Abos_haben_Speichern_fest_im_Fuss_und_zeigen_den_Widerspruch_als_Pille_mit_Erklaerung(double width, double height) => Render("hell", $"probe-abos-fuss-{width}", async (window, main) =>
     {

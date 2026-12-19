@@ -240,7 +240,7 @@ public sealed class PaymentRecoveryTests(ApiFixture fixture)
         await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(new SendMail(new OutgoingMail(email, "Test", "Test")));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+        timeout.CancelAfter(TimeSpan.FromSeconds(180));
         while (fixture.Mailbox.AttemptsFor(email) < 4
             || (await operatorClient.GetFromJsonAsync<OperatorQueueHealth>("/api/operator/queue-health", TestSpa.Json, Ct))!.DeadLetters <= before.DeadLetters)
         {

@@ -177,12 +177,14 @@ public sealed partial class ViewTests
 
     private static IEnumerable<TextBlock> VisibleBlocks(Control root) => root.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible);
 
-    [Fact]
-    public Task Management_Ueberblick_zeigt_Auffaelligkeiten_und_fuenf_Leitkennzahlen_aber_keine_Detailtabellen() => Render("hell", "berichte-dashboard-ueberblick", async (window, main) =>
+    [Theory]
+    [MemberData(nameof(ImageThemes))]
+    public Task Management_Ueberblick_Auffaelligkeiten_Karten_Pflichtkarten_Reiter_Verlauf_Gaeste_und_Bildlauf_ohne_Ueberdeckung_des_KI_Knopfs(string theme) => Render(theme, "berichte-dashboard-ueberblick", async (window, main) =>
     {
         // Given der Bericht der Inhaberin mit drei Auffälligkeiten; When der Überblick offen ist (Vorgabe)
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         await Pump(Settling);
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
 
         // Then stehen „Das fällt auf“ mit drei Zeilen und fünf gleich breite Leitkennzahlen da, die Tabellen der Reiter aber nicht
         var insights = Named<Border>(window, "ManagementInsights");
@@ -191,7 +193,6 @@ public sealed partial class ViewTests
         Assert.Equal(["Umsatz ohne Gutscheinverkauf", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
         Assert.Equal("ganzer Betrieb, Stand heute", tiles[4].Hint);
         Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
-        var scroll = Named<ScrollViewer>(window, "FormScroll");
         // Die Zeilen A und B liegen bei 1440 × 900 vollständig im sichtbaren Bereich; Zeile C beginnt dort mit Überschrift und ersten Zeilen, ihr Rest braucht rund 30 px Rollen,
         // seit der Bericht rechts 76 px für den Knopf „KI und Hilfe“ frei lässt (Entscheidung des Auftraggebers vom 30.11.2026: der Knopf verdeckt keine Werte)
         string[] rows = ["OverviewRowA", "ManagementLeadTiles"];
@@ -200,16 +201,95 @@ public sealed partial class ViewTests
         Assert.All(started, name => Assert.True(TopOf(window, Named<Control>(window, name)) + 120 <= BottomOf(window, scroll), $"{name} beginnt bei {TopOf(window, Named<Control>(window, name)):F0}, Bereich endet bei {BottomOf(window, scroll):F0}"));
         Assert.Single(tiles.Select(t => Math.Round(t.Bounds.Width)).Distinct());
         Assert.All(DetailTabs, name => Assert.False(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
-        Assert.False(Shows(window, "Umsatz nach Erlöskonto"));
-        return shell.AdminPage;
-    }, DashboardApi());
+        Assert.False(Shows(window, "Umsatz nach Erlöskonto"), "Überblick ohne Erlöskonto-Tabelle");
 
-    [Fact]
-    public Task Management_Klick_auf_eine_Auffaelligkeit_oeffnet_den_Reiter_mit_seiner_Tabelle() => Render("hell", "berichte-dashboard-auffaelligkeit-reiter", async (window, main) =>
-    {
-        // Given der Überblick, vom Boden der Seite aus gesehen; When man den Link der zweiten Auffälligkeit anklickt („No-Shows und Stornos“)
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        // And die Kopfzeile verweist beim Fragezeichen der KI-Auswertung auf deren Hilfe
+        var analyze = Named<Button>(window, "ManagementAnalyzeButton");
+        var help = ((Panel)analyze.GetVisualParent()!).Children.OfType<Controls.HelpButton>().Single();
+        Assert.Equal("berichte-mit-ki-auswerten", help.Topic);
+
+        // And in keiner Karte ragt ein Text über den rechten Rand, und kein Text ohne Kürzung ist schmaler als sein Inhalt
+        var cards = Named<Controls.CardColumns>(window, "OverviewCards");
+        var blocks = VisibleBlocks(cards).Where(t => !string.IsNullOrEmpty(t.Text)).ToList();
+        Assert.NotEmpty(blocks);
+        var overhang = blocks.Select(t => (Block: t, Card: t.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"))))
+            .Where(p => RightOf(window, p.Block) > RightOf(window, p.Card) + 0.5 || (p.Block.TextTrimming == TextTrimming.None && p.Block.Bounds.Width < p.Block.DesiredSize.Width - 0.5))
+            .Select(p => $"{p.Block.Text} {RightOf(window, p.Block):F0} > {RightOf(window, p.Card):F0}").ToList();
+        Assert.Empty(overhang);
+
+        // And jede Zeile der Standorte hat einen sichtbaren Namen (Breite über 0), mit Wien und Salzburg
+        var locations = Named<Border>(window, "OverviewLocations");
+        Assert.True(locations.IsEffectivelyVisible);
+        var names = VisibleBlocks(locations).Where(t => t.Text is "Wien" or "Salzburg").ToList();
+        Assert.NotEmpty(names);
+        Assert.All(names, t => Assert.True(t.Bounds.Width > 0, t.Text));
+
+        // And die Pflichtkarten zeigen Gutscheine und Arbeitszeit mit denselben Zahlen wie die Pflichtberichte unten
+        Assert.Same(reports.Compliance, reports.Management.Compliance);
+        var vouchers = Named<Border>(window, "OverviewVoucherCard");
+        var working = Named<Border>(window, "OverviewWorkingTimeCard");
+        Assert.True(vouchers.IsEffectivelyVisible);
+        Assert.True(working.IsEffectivelyVisible);
+        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
+        Assert.Contains(reports.Compliance.OpenVoucherText, voucherTexts);
+        Assert.Contains(reports.Compliance.VoucherAmountText, voucherTexts);
+        Assert.Contains(reports.Compliance.PackageUnitsText, voucherTexts);
+        var row = reports.Compliance.WorkingTime.Single();
+        Assert.Contains(row.Name, VisibleBlocks(working).Select(t => t.Text));
+        Assert.Contains(row.Hours, VisibleBlocks(working).Select(t => t.Text));
+        Assert.Equal(2, Controls.CardColumns.GetColumnSpan(working));
+        Assert.Contains(VisibleBlocks(working), t => t.Text?.Contains("Oktober 2026", StringComparison.Ordinal) == true);
+        ScrollToTopOf(scroll, vouchers);
+        await Pump(Settling);
+        SaveShot(window, "berichte-dashboard-ueberblick-pflichtkarten", theme);
+
+        // Bildschirmfotos (nur mit AISPA_SCREENSHOTS): unteres Ende bei 1440
+        ScrollToTopOf(scroll, cards);
+        await Pump(Settling);
+        SaveShot(window, "berichte-dashboard-ueberblick-karten-unten", "hell");
+        scroll.Offset = default;
+        await Pump(Settling);
+
+        // And im Überblick steht links des kompakten Verlaufs nur der Höchstwert, und unter dem Umsatzverlauf (1. bis 19.10.2026) steht je Montag eine Marke samt erstem und letztem Tag
+        var compact = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Classes.Contains("compact") && c.Title is null);
+        Assert.Equal(["1.180 €"], ScaleOf(compact));
+        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(compact));
+        var rooms = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Title is { } t && t.StartsWith("Auslastung der Räume", StringComparison.Ordinal));
+        Assert.Single(ScaleOf(rooms));
+        Assert.EndsWith(" %", ScaleOf(rooms)[0], StringComparison.Ordinal);
+        AssertAxisInside(compact);
+        AssertAxisInside(rooms);
+        SaveShot(window, "berichte-verlauf-ueberblick", "hell");
+
+        // And die Reiterleiste hat einen Tab-Stopp, Pfeil rechts bewegt den Fokus ohne zu wählen, und Enter wählt
+        var strip = Named<Border>(window, "ManagementSections");
+        var tabs = strip.GetVisualDescendants().OfType<Controls.TabButton>().ToList();
+        Assert.Equal(7, tabs.Count);
+        Assert.Equal(["Überblick"], tabs.Where(t => t.IsTabStop).Select(t => t.Content as string));
+        tabs[0].Focus(NavigationMethod.Tab);
+        Press(window, PhysicalKey.ArrowRight, RawInputModifiers.None);
+        await Pump(Settling);
+        Assert.Same(tabs[1], TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
+        Assert.Equal(ReportArea.Overview, reports.Management.SelectedSection);
+        Press(window, PhysicalKey.Enter, RawInputModifiers.None);
+        await Pump(Settling);
+        Assert.Equal(ReportArea.Revenue, reports.Management.SelectedSection);
+        Assert.True(tabs[1].IsSelected);
+
+        // And im Reiter Umsatz stehen links Höchstwert, Mitte und 0, und die Marken liegen im Diagramm und berühren sich nicht
+        var revenue = Named<Controls.TrendBars>(window, "TrendRevenueChart");
+        revenue.BringIntoView();
+        await Pump(Settling);
+        Assert.Equal(["1.180 €", "590 €", "0 €"], ScaleOf(revenue));
+        // (die Karten stehen bei 1440 px in zwei Spalten, seit der Bericht rechts 76 px frei lässt; im Diagramm von rund 590 px Breite haben alle vier Marken Platz)
+        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(revenue));
+        AssertAxisInside(revenue);
+        Assert.Equal(["17", "9", "0"], ScaleOf(Named<Controls.TrendBars>(window, "TrendAppointmentsChart")));
+        SaveShot(window, "berichte-verlauf-umsatz", "hell");
+
+        // When man vom Überblick, vom Boden der Seite aus gesehen, den Link der ersten Auffälligkeit anklickt („No-Shows und Stornos“)
+        reports.Management.SelectedSection = ReportArea.Overview;
+        await Pump(Settling);
         scroll.Offset = new Avalonia.Vector(0, 40);
         var link = Named<Border>(window, "ManagementInsights").GetVisualDescendants().OfType<Button>().Where(b => b.Name == "InsightLink").ElementAt(0);
         await ClickScrolled(window, link);
@@ -254,8 +334,70 @@ public sealed partial class ViewTests
                     scroll.Offset = default;
                 }
             }
+
+            reports.Management.Compare = false;
         }
 
+        // And im Reiter Gäste ist die Kanalkarte nicht auf die Höhe der Nachbarkarte gezogen, sondern endet nahe unter der letzten Zeile
+        reports.Management.SelectedSection = ReportArea.Guests;
+        await Pump(Settling);
+        await Pump(Settling);
+        var channels = Named<StackPanel>(window, "ManagementChannels");
+        var channelCard = channels.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+        var neighbour = Named<StackPanel>(window, "ManagementTopGuests").GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+        Assert.True(neighbour.Bounds.Height > channelCard.Bounds.Height + 20, $"Kanalkarte {channelCard.Bounds.Height:F0} hoch, Nachbarkarte {neighbour.Bounds.Height:F0}");
+        Assert.True(BottomOf(window, channelCard) - BottomOf(window, channels) <= channelCard.Padding.Bottom + 1, $"Karte endet {BottomOf(window, channelCard) - BottomOf(window, channels):F0} unter dem Inhalt");
+
+        // And am Minimum 1100 × 680 liegt nichts rechts vom sichtbaren Bereich (kein waagrechter Rollbalken) und nichts ragt aus der Ansicht
+        reports.Management.SelectedSection = ReportArea.Overview;
+        scroll.Offset = default;
+        window.MinWidth = window.MinHeight = 0;
+        (window.Width, window.Height) = (1100, 680);
+        await Pump(Settling);
+        await Pump(Settling);
+        var view = window.GetVisualDescendants().OfType<Views.ManagementReportView>().Single();
+        Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 0.5, $"Inhalt {scroll.Extent.Width} breiter als der Bereich {scroll.Viewport.Width}");
+        var limit = RightOf(window, view) + 1.5;
+        var outside = view.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0 && c.GetVisualAncestors().All(a => a is not (Controls.Icon or ComboBox)) && RightOf(window, c) > limit)
+            .Select(c => $"{c.GetType().Name} {c.Name} {RightOf(window, c):F0} > {limit:F0}").ToList();
+        Assert.Empty(outside);
+
+        // And „Das fällt auf“ und die Leitkennzahlen liegen vollständig im sichtbaren Bereich (Reihenfolge Auffälligkeiten, Kennzahlen, Verlauf)
+        Assert.True(BottomOf(window, Named<Control>(window, "ManagementInsights")) <= BottomOf(window, scroll) + 0.5, "Das fällt auf");
+        // Der Bildlauf endet 72 px über dem Fensterrand (Platz für „KI und Hilfe“, T-327); die Kennzahlen dürfen in diesen Streifen hineinragen, aber nicht darüber hinaus
+        Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 72 + 0.5, $"Leitkennzahlen enden bei {BottomOf(window, Named<Control>(window, "ManagementLeadTiles")):F0}, Bereich bei {BottomOf(window, scroll):F0}, Tiles {Named<Control>(window, "ManagementLeadTiles").Bounds.Height:F0}, Auffälligkeiten {Named<Control>(window, "ManagementInsights").Bounds.Height:F0}");
+
+        // And die Hinweise der Leitkennzahlen sind auf zwei Zeilen gekürzt, der volle Text steht im Tooltip
+        var hints = Named<Control>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "StatTileHint" && t.IsEffectivelyVisible).ToList();
+        Assert.NotEmpty(hints);
+        Assert.All(hints, t => Assert.Equal((2, t.Text), (t.MaxLines, ToolTip.GetTip(t))));
+
+        // And in jeder Bildlaufstellung (Überblick und Gäste, Minimum und 1440, Anfang, Mitte und Ende) überschneidet kein sichtbarer Text des Berichts den Knopf „KI und Hilfe“
+        var covered = new List<string>();
+        foreach (var area in new[] { ReportArea.Overview, ReportArea.Guests })
+        {
+            reports.Management.SelectedSection = area;
+            foreach (var (width, height) in LossWindowSizes)
+            {
+                (window.Width, window.Height) = (width, height);
+                await Pump(Settling);
+                await Pump(Settling);
+                var maxOffset = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
+                foreach (var offset in new[] { 0, maxOffset / 2, maxOffset })
+                {
+                    scroll.Offset = new Vector(0, offset);
+                    await Pump(Settling);
+
+                    var knob = InWindow(window, Named<Button>(window, "CompanionFab"));
+                    var area2 = InWindow(window, scroll);
+                    covered.AddRange(VisibleBlocks(scroll).Where(t => !string.IsNullOrWhiteSpace(t.Text))
+                        .Where(t => InWindow(window, t) is var r && r.Intersects(area2) && r.Intersects(knob))
+                        .Select(t => $"{area} {width}x{height} @{offset:F0}: „{t.Text}“ {InWindow(window, t)}"));
+                }
+            }
+        }
+
+        Assert.True(covered.Count == 0, $"Der Knopf verdeckt Text: {string.Join("; ", covered)}");
         return shell.AdminPage;
     }, DashboardApi());
 
@@ -347,13 +489,21 @@ public sealed partial class ViewTests
         // Given 100 geladene offene Gutscheine bei 132 insgesamt; When der Reiter Umsatz offen ist
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         reports.Management.SelectedSection = ReportArea.Revenue;
-        await Pump(Settling);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
         var vouchers = Named<ContentControl>(window, "ManagementOpenVouchers");
         var toggle = Named<Button>(window, "ManagementVoucherToggle");
-        ScrollToTopOf(scroll, vouchers);
-        await Pump(Settling);
         int Rows() => VisibleBlocks(vouchers).Count(t => t.Text?.StartsWith("••••", StringComparison.Ordinal) == true);
+
+        // Erst wenn der Reiter mit seinen Zeilen steht, hält ein Rollversatz; sonst klemmt ihn die noch wachsende Tabelle wieder auf 0.
+        await PumpUntil(() => Rows() == 10 && toggle.IsEffectivelyVisible && scroll.Extent.Height > scroll.Viewport.Height + 100);
+        // Ein später Fokus- oder Anzeigeschritt der Seite setzt den Rollbereich einmal nach oben; der Versatz gilt, sobald er nach einer vollen Wartezeit noch steht.
+        for (var attempt = 0; attempt < 5 && scroll.Offset.Y == 0; attempt++)
+        {
+            ScrollToTopOf(scroll, vouchers);
+            await PumpRealTime();
+        }
+
+        Assert.True(scroll.Offset.Y > 0, $"Der Rollbereich steht bei {scroll.Offset.Y}, die Tabelle liegt darunter");
 
         // Then stehen zuerst zehn Zeilen da, der Knopf heißt „Alle zeigen“ und der Hinweis nennt zehn von 132
         Assert.Equal(10, Rows());
@@ -393,31 +543,6 @@ public sealed partial class ViewTests
         });
 
     [Fact]
-    public Task Management_Reiterleiste_hat_einen_Tab_Stopp_Pfeil_rechts_bewegt_den_Fokus_und_Enter_waehlt() => Render("hell", "berichte-dashboard-reiterleiste", async (window, main) =>
-    {
-        // Given der Überblick und der Fokus auf dem gewählten Reiter
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        var strip = Named<Border>(window, "ManagementSections");
-        var tabs = strip.GetVisualDescendants().OfType<Controls.TabButton>().ToList();
-        Assert.Equal(7, tabs.Count);
-        Assert.Equal(["Überblick"], tabs.Where(t => t.IsTabStop).Select(t => t.Content as string));
-        tabs[0].Focus(NavigationMethod.Tab);
-
-        // When Pfeil rechts gedrückt wird; Then wandert der Fokus zum nächsten Reiter, ohne zu wählen
-        Press(window, PhysicalKey.ArrowRight, RawInputModifiers.None);
-        await Pump(Settling);
-        Assert.Same(tabs[1], TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
-        Assert.Equal(ReportArea.Overview, reports.Management.SelectedSection);
-
-        // And Enter wählt ihn
-        Press(window, PhysicalKey.Enter, RawInputModifiers.None);
-        await Pump(Settling);
-        Assert.Equal(ReportArea.Revenue, reports.Management.SelectedSection);
-        Assert.True(tabs[1].IsSelected);
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Fact]
     public Task Management_ohne_Betragsrecht_zeigt_fuenf_Kacheln_ohne_Euro_und_keine_Umsatzspalten() => Render("hell", "berichte-dashboard-ohne-betraege", async (window, main) =>
     {
         // Given eine Person ohne das Recht „Berichte mit Beträgen“, die den Bericht sieht
@@ -449,79 +574,8 @@ public sealed partial class ViewTests
         .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(hidden: true))
         .On(ComplianceRoute, Compliance(hidden: true)));
 
-    [Fact]
-    public Task Management_Ueberblick_schneidet_bei_1440_mal_900_in_keiner_Karte_einen_Text_ab() => Render("hell", "berichte-dashboard-ueberblick-karten", async (window, main) =>
-    {
-        // Given der Überblick mit zwei Standorten bei 1440 × 900
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        await Pump(Settling);
-        await Pump(Settling);
-
-        // Then ragt kein sichtbarer Text über den rechten Rand seiner Karte, und kein Text ohne Kürzung ist schmaler als sein Inhalt
-        var cards = Named<Controls.CardColumns>(window, "OverviewCards");
-        var blocks = VisibleBlocks(cards).Where(t => !string.IsNullOrEmpty(t.Text)).ToList();
-        Assert.NotEmpty(blocks);
-        var overhang = blocks.Select(t => (Block: t, Card: t.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"))))
-            .Where(p => RightOf(window, p.Block) > RightOf(window, p.Card) + 0.5 || (p.Block.TextTrimming == TextTrimming.None && p.Block.Bounds.Width < p.Block.DesiredSize.Width - 0.5))
-            .Select(p => $"{p.Block.Text} {RightOf(window, p.Block):F0} > {RightOf(window, p.Card):F0}").ToList();
-        Assert.Empty(overhang);
-
-        // And jede Zeile der Standorte hat einen sichtbaren Namen (Breite über 0), mit Wien und Salzburg
-        var locations = Named<Border>(window, "OverviewLocations");
-        Assert.True(locations.IsEffectivelyVisible);
-        var names = VisibleBlocks(locations).Where(t => t.Text is "Wien" or "Salzburg").ToList();
-        Assert.NotEmpty(names);
-        Assert.All(names, t => Assert.True(t.Bounds.Width > 0, t.Text));
-
-        // Bildschirmfotos (nur mit AISPA_SCREENSHOTS): unteres Ende bei 1440 und die breite Anordnung bei 2000
-        var scroll = Named<ScrollViewer>(window, "FormScroll");
-        ScrollToTopOf(scroll, cards);
-        await Pump(Settling);
-        SaveShot(window, "berichte-dashboard-ueberblick-karten-unten", "hell");
-        window.MinWidth = window.MinHeight = 0;
-        (window.Width, window.Height) = (2000, 1000);
-        await Pump(Settling);
-        await Pump(Settling);
-        ScrollToTopOf(scroll, cards);
-        await Pump(Settling);
-        SaveShot(window, "berichte-dashboard-ueberblick-karten-2000", "hell");
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Fact]
-    public Task Management_Ueberblick_haelt_bei_1100_mal_680_die_Breite_ein() => Render("hell", "berichte-dashboard-ueberblick-1100", async (window, main) =>
-    {
-        // Given das Fenster am Minimum und der Überblick mit Beträgen
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        window.MinWidth = window.MinHeight = 0;
-        (window.Width, window.Height) = (1100, 680);
-        await Pump(Settling);
-        await Pump(Settling);
-
-        // Then liegt nichts rechts vom sichtbaren Bereich (kein waagrechter Rollbalken) und nichts ragt aus der Ansicht
-        var scroll = Named<ScrollViewer>(window, "FormScroll");
-        var view = window.GetVisualDescendants().OfType<Views.ManagementReportView>().Single();
-        Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 0.5, $"Inhalt {scroll.Extent.Width} breiter als der Bereich {scroll.Viewport.Width}");
-        var limit = RightOf(window, view) + 1.5;
-        var outside = view.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0 && c.GetVisualAncestors().All(a => a is not (Controls.Icon or ComboBox)) && RightOf(window, c) > limit)
-            .Select(c => $"{c.GetType().Name} {c.Name} {RightOf(window, c):F0} > {limit:F0}").ToList();
-        Assert.Empty(outside);
-
-        // And „Das fällt auf“ und die Leitkennzahlen liegen vollständig im sichtbaren Bereich (Reihenfolge Auffälligkeiten, Kennzahlen, Verlauf)
-        Assert.True(BottomOf(window, Named<Control>(window, "ManagementInsights")) <= BottomOf(window, scroll) + 0.5, "Das fällt auf");
-        // Der Bildlauf endet 72 px über dem Fensterrand (Platz für „KI und Hilfe“, T-327); die Kennzahlen dürfen in diesen Streifen hineinragen, aber nicht darüber hinaus
-        Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 72 + 0.5, $"Leitkennzahlen enden bei {BottomOf(window, Named<Control>(window, "ManagementLeadTiles")):F0}, Bereich bei {BottomOf(window, scroll):F0}, Tiles {Named<Control>(window, "ManagementLeadTiles").Bounds.Height:F0}, Auffälligkeiten {Named<Control>(window, "ManagementInsights").Bounds.Height:F0}");
-
-        // And die Hinweise der Leitkennzahlen sind auf zwei Zeilen gekürzt, der volle Text steht im Tooltip
-        var hints = Named<Control>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "StatTileHint" && t.IsEffectivelyVisible).ToList();
-        Assert.NotEmpty(hints);
-        Assert.All(hints, t => Assert.Equal((2, t.Text), (t.MaxLines, ToolTip.GetTip(t))));
-        return shell.AdminPage;
-    }, DashboardApi());
-
     [Theory]
     [InlineData(TextSize.Normal)]
-    [InlineData(TextSize.Large)]
     [InlineData(TextSize.ExtraLarge)]
     public async Task Management_Ausfaelle_halten_beide_Tabellen_bei_1100_und_1440_innerhalb_der_Karte(TextSize size)
     {
@@ -574,103 +628,6 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Management_Berichte_lassen_in_jeder_Bildlaufstellung_den_KI_Knopf_frei() => Render("hell", "berichte-ki-knopf-bildlauf", async (window, main) =>
-    {
-        // Given Überblick und Gäste bei Minimum und 1440, jeweils am Anfang, in der Mitte und am Ende des Bildlaufs
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        window.MinWidth = window.MinHeight = 0;
-        var scroll = Named<ScrollViewer>(window, "FormScroll");
-        var covered = new List<string>();
-        foreach (var area in new[] { ReportArea.Overview, ReportArea.Guests })
-        {
-            reports.Management.SelectedSection = area;
-            foreach (var (width, height) in LossWindowSizes)
-            {
-                (window.Width, window.Height) = (width, height);
-                await Pump(Settling);
-                await Pump(Settling);
-                var maxOffset = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
-                foreach (var offset in new[] { 0, maxOffset / 2, maxOffset })
-                {
-                    scroll.Offset = new Vector(0, offset);
-                    await Pump(Settling);
-
-                    // Then überschneidet kein sichtbarer Text des Berichts den Knopf
-                    var knob = InWindow(window, Named<Button>(window, "CompanionFab"));
-                    var area2 = InWindow(window, scroll);
-                    covered.AddRange(VisibleBlocks(scroll).Where(t => !string.IsNullOrWhiteSpace(t.Text))
-                        .Where(t => InWindow(window, t) is var r && r.Intersects(area2) && r.Intersects(knob))
-                        .Select(t => $"{area} {width}x{height} @{offset:F0}: „{t.Text}“ {InWindow(window, t)}"));
-                }
-            }
-        }
-
-        Assert.True(covered.Count == 0, $"Der Knopf verdeckt Text: {string.Join("; ", covered)}");
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Fact]
-    public Task Management_Gaeste_Kanalkarte_endet_nahe_unter_ihrer_letzten_Zeile() => Render("hell", "berichte-dashboard-gaeste-kanaele", async (window, main) =>
-    {
-        // Given der Reiter „Gäste“ mit der kurzen Karte „Buchungen nach Kanal“ neben „Beste Gäste“
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        reports.Management.SelectedSection = ReportArea.Guests;
-        await Pump(Settling);
-        await Pump(Settling);
-
-        // Then ist die Kanalkarte nicht auf die Höhe der Nachbarkarte gezogen, sondern endet nahe unter der letzten Zeile
-        var channels = Named<StackPanel>(window, "ManagementChannels");
-        var card = channels.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
-        var neighbour = Named<StackPanel>(window, "ManagementTopGuests").GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
-        Assert.True(neighbour.Bounds.Height > card.Bounds.Height + 20, $"Kanalkarte {card.Bounds.Height:F0} hoch, Nachbarkarte {neighbour.Bounds.Height:F0}");
-        Assert.True(BottomOf(window, card) - BottomOf(window, channels) <= card.Padding.Bottom + 1, $"Karte endet {BottomOf(window, card) - BottomOf(window, channels):F0} unter dem Inhalt");
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Fact]
-    public Task Management_Kopfzeile_verweist_beim_Fragezeichen_der_KI_Auswertung_auf_deren_Hilfe() => Render("hell", "berichte-dashboard-hilfe-ki", async (window, main) =>
-    {
-        // Given der Management-Bericht mit dem Knopf „Mit KI auswerten“
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        var button = Named<Button>(window, "ManagementAnalyzeButton");
-
-        // Then öffnet das Fragezeichen direkt daneben das Hilfethema zur KI-Auswertung
-        var help = ((Panel)button.GetVisualParent()!).Children.OfType<Controls.HelpButton>().Single();
-        Assert.Equal("berichte-mit-ki-auswerten", help.Topic);
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Theory]
-    [MemberData(nameof(ImageThemes))]
-    public Task Management_Ueberblick_zeigt_Gutscheine_und_Arbeitszeit_mit_denselben_Zahlen_wie_die_Pflichtberichte(string theme) => Render(theme, "berichte-dashboard-ueberblick-pflichtkarten", async (window, main) =>
-    {
-        // Given der Überblick mit den Pflichtberichten, die die Karten mit der Pflichtberichts-Ansicht teilen
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        Assert.Same(reports.Compliance, reports.Management.Compliance);
-
-        // Then zeigen die Karten Anzahl und Betrag der Gutscheine, die Pakete und die Zeile der Arbeitszeit wie die Pflichtberichte unten
-        var vouchers = Named<Border>(window, "OverviewVoucherCard");
-        var working = Named<Border>(window, "OverviewWorkingTimeCard");
-        Assert.True(vouchers.IsEffectivelyVisible);
-        Assert.True(working.IsEffectivelyVisible);
-        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
-        Assert.Contains(reports.Compliance.OpenVoucherText, voucherTexts);
-        Assert.Contains(reports.Compliance.VoucherAmountText, voucherTexts);
-        Assert.Contains(reports.Compliance.PackageUnitsText, voucherTexts);
-        var row = reports.Compliance.WorkingTime.Single();
-        Assert.Contains(row.Name, VisibleBlocks(working).Select(t => t.Text));
-        Assert.Contains(row.Hours, VisibleBlocks(working).Select(t => t.Text));
-        Assert.Equal(2, Controls.CardColumns.GetColumnSpan(working));
-
-        // And die Karte nennt den Monat
-        Assert.Contains(VisibleBlocks(working), t => t.Text?.Contains("Oktober 2026", StringComparison.Ordinal) == true);
-        ScrollToTopOf(Named<ScrollViewer>(window, "FormScroll"), vouchers);
-        await Pump(Settling);
-        SaveShot(window, "berichte-dashboard-ueberblick-pflichtkarten", theme);
-        return shell.AdminPage;
-    }, DashboardApi());
-
-    [Fact]
     public Task Management_Ueberblick_blendet_Krank_ohne_das_Recht_darauf_aus() => Render("hell", "berichte-dashboard-ueberblick-ohne-krank", async (window, main) =>
     {
         // Given Pflichtberichte, in denen der Server den Krankenstand zurückhält
@@ -695,39 +652,6 @@ public sealed partial class ViewTests
         Assert.Contains(VisibleBlocks(Named<Border>(window, "OverviewWorkingTimeCard")), t => t.Text == "Keine Dienste im Zeitraum.");
         return shell.AdminPage;
     }, DashboardApi().On(ComplianceRoute, Compliance() with { OpenVouchers = 0, VoucherLiabilities = 0m, OpenPackages = 0, PackageUnitsLeft = 0, WorkingTime = [] }));
-
-    [Fact]
-    public Task Management_Verlauf_zeigt_Datumsmarken_ohne_Ueberlappung_und_Skala_im_Reiter_Umsatz_und_kompakt_im_Ueberblick() => Render("hell", "berichte-verlauf-achsen", async (window, main) =>
-    {
-        // Given der Überblick mit den kompakten Diagrammen
-        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        await Pump(Settling);
-
-        // Then steht links nur der Höchstwert, und unter dem Umsatzverlauf (1. bis 19.10.2026) steht je Montag eine Marke samt erstem und letztem Tag
-        var compact = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Classes.Contains("compact") && c.Title is null);
-        Assert.Equal(["1.180 €"], ScaleOf(compact));
-        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(compact));
-        var rooms = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Title is { } t && t.StartsWith("Auslastung der Räume", StringComparison.Ordinal));
-        Assert.Single(ScaleOf(rooms));
-        Assert.EndsWith(" %", ScaleOf(rooms)[0], StringComparison.Ordinal);
-        AssertAxisInside(compact);
-        AssertAxisInside(rooms);
-        SaveShot(window, "berichte-verlauf-ueberblick", "hell");
-
-        // And im Reiter Umsatz stehen links Höchstwert, Mitte und 0, und die Marken liegen im Diagramm und berühren sich nicht
-        reports.Management.SelectedSection = ReportArea.Revenue;
-        await Pump(Settling);
-        var revenue = Named<Controls.TrendBars>(window, "TrendRevenueChart");
-        revenue.BringIntoView();
-        await Pump(Settling);
-        Assert.Equal(["1.180 €", "590 €", "0 €"], ScaleOf(revenue));
-        // (die Karten stehen bei 1440 px in zwei Spalten, seit der Bericht rechts 76 px frei lässt; im Diagramm von rund 590 px Breite haben alle vier Marken Platz)
-        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(revenue));
-        AssertAxisInside(revenue);
-        Assert.Equal(["17", "9", "0"], ScaleOf(Named<Controls.TrendBars>(window, "TrendAppointmentsChart")));
-        SaveShot(window, "berichte-verlauf-umsatz", "hell");
-        return shell.AdminPage;
-    }, DashboardApi());
 
     private static List<string> ScaleOf(Controls.TrendBars chart) =>
         [.. chart.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "TrendScale").Children.OfType<TextBlock>().Select(t => t.Text ?? "")];

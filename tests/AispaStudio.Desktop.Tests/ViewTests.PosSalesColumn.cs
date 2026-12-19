@@ -441,16 +441,25 @@ public sealed partial class ViewTests
     });
 
     [Fact]
-    public Task Uebersicht_mit_54_Artikeln_im_dunklen_Thema() => Render("dunkel", "kassa-artikel-54", async (window, main) =>
+    public Task Uebersicht_mit_54_Artikeln_im_dunklen_Thema()
     {
-        var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: true, width: 1920);
-        window.Height = 1080;
-        ShowShop(shell, 54);
-        await Pump(Settling);
-        var scroll = Named<ScrollViewer>(page, "SalesScroll");
-        Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5);
-        return shell.Pos;
-    });
+        // Das Thema ändert nichts am Aufbau (die Höhe prüft der helle Test); der Test erzeugt nur das dunkle Bild und läuft deshalb nur im Bildlauf.
+        if (!TakesPictures)
+        {
+            return Task.CompletedTask;
+        }
+
+        return Render("dunkel", "kassa-artikel-54", async (window, main) =>
+        {
+            var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: true, width: 1920);
+            window.Height = 1080;
+            ShowShop(shell, 54);
+            await Pump(Settling);
+            var scroll = Named<ScrollViewer>(page, "SalesScroll");
+            Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5);
+            return shell.Pos;
+        });
+    }
 
     [Fact]
     public Task Mengenknoepfe_sind_bei_1_und_bei_gesperrter_Zeile_gesperrt_samt_Grund_und_die_letzte_Zeile_ist_hervorgehoben() => Render("hell", "kassa-artikel-menge", async (window, main) =>

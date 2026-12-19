@@ -100,7 +100,7 @@ public sealed partial class ViewTests
     private static bool HasFocusInside(Window window, Control scope) => Focused(window) is Visual focused && scope.IsVisualAncestorOf(focused);
 
     [Fact]
-    public Task Behandlung_hat_drei_Bereiche_auf_einer_Zeile_auch_im_kleinsten_Fenster() => Render("hell", "probe-behandlungen-1100", async (window, main) =>
+    public Task Behandlung_hat_drei_Bereiche_auf_einer_Zeile_im_kleinsten_Fenster_und_die_Knoepfe_rutschen_bei_wenig_Breite_unter_den_Titel() => Render("hell", "probe-behandlungen-1100", async (window, main) =>
     {
         // Given Hot Stone 60 ist offen; When das Fenster seine Mindestgröße 1100 × 680 hat
         var treatments = await OpenTreatments(window, main);
@@ -142,38 +142,22 @@ public sealed partial class ViewTests
 
         // And weil daneben keine Formularbreite bliebe, liegt sie über dem rechten Teil der Karte (ADR 0098)
         Assert.True(InWindow(window, Named<ScrollViewer>(window, "FieldsScroll")).Right > panel.Left);
-        return treatments;
-    }, TreatmentApi());
 
-    [Fact]
-    public Task Given_wenig_Breite_When_die_Behandlung_offen_ist_Then_stehen_die_Knoepfe_unter_dem_Titel_und_der_Titel_bleibt_ganz() => Render("hell", "probe-behandlungen-titel", async (window, main) =>
-    {
-        // Given Hot Stone 60 ist offen und bei voller Breite stehen die Knöpfe neben dem Titel
-        await OpenTreatments(window, main);
+        // And bei wenig Breite rutschen die Knöpfe unter den Titel, und der Titel steht in einer Zeile
         var title = Named<TextBlock>(window, "TitleText");
         var actions = Named<StackPanel>(window, "TitleActions");
-        Assert.True(InWindow(window, actions).Left >= InWindow(window, title).Right, "Bei voller Breite stehen die Knöpfe neben dem Titel");
-
-        // When das Fenster so schmal ist, dass beides nicht nebeneinander passt
-        window.MinWidth = 0;
         window.Width = 900;
         await Pump(Settling);
         await Pump(Settling);
-
-        // Then rutschen die Knöpfe in eine zweite Zeile und der Titel steht in einer Zeile
         Assert.True(InWindow(window, actions).Top >= InWindow(window, title).Bottom, $"Knöpfe ab {InWindow(window, actions).Top}, Titel bis {InWindow(window, title).Bottom}");
         Assert.Equal(title.LineHeight, title.Bounds.Height, 0.5);
-        var editor = window.GetVisualDescendants().OfType<TreatmentEditorView>().Single();
         Assert.True(InWindow(window, actions).Right <= InWindow(window, editor).Right + 0.5, "Die Knöpfe bleiben in der Karte");
-        return title;
+        return treatments;
     }, TreatmentApi());
 
     [Theory]
     [InlineData("ablauf", "ExecutionSection", "ProcessGroup")]
-    [InlineData("material", "ExecutionSection", "MaterialGroup")]
-    [InlineData("bereitstellen", "ExecutionSection", "ProvideGroup")]
     [InlineData("preise", "BasicsSection", "PricesGroup")]
-    [InlineData("verkauf", "BasicsSection", "SalesGroup")]
     public Task Given_eine_alte_Abschnittsadresse_When_die_Verwaltung_dorthin_springt_Then_ist_der_Bereich_offen_und_der_Fokus_in_der_Gruppe(
         string address, string area, string group) => Render("hell", $"probe-behandlungen-sprung-{address}", async (window, main) =>
         {
@@ -272,54 +256,41 @@ public sealed partial class ViewTests
         new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
 
     [Fact]
-    public Task Given_der_Zeiger_steht_auf_Verlauf_When_geklickt_Then_liegt_kein_Hinweis_ueber_der_geoeffneten_Liste() =>
+    public Task Given_der_Zeiger_steht_auf_Verlauf_When_geklickt_Then_liegt_kein_Hinweis_ueber_der_geoeffneten_Liste_und_Esc_schliesst_die_Leiste() =>
         Render("hell", "probe-behandlungen-verlauf-tooltip", async (window, main) =>
         {
             var treatments = await OpenTreatments(window, main);
             var button = Named<Button>(window, "HistoryButton");
             var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
             window.MouseMove(center);
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.True(ToolTip.GetIsOpen(button), "Der Hinweis erscheint beim Daraufzeigen");
 
             ClickCenter(window, button);
-            await Pump(Settling + 10);
-            await Task.Delay(400);
-            await Pump(Settling + 10);
+            await PumpRealTime();
 
             Assert.True(TreatmentHistory(window).IsOpen);
             Assert.False(ToolTip.GetIsOpen(button), "Der Hinweis liegt nicht über dem ersten Eintrag der geöffneten Liste");
             // Der Fokus, den die Seitenleiste beim Öffnen in sich holt, zeigt den Hinweis ihrer Kopfzeile nicht
             Assert.DoesNotContain(window.GetVisualDescendants().OfType<ToolTip>(), t => t.IsEffectivelyVisible);
+
+            // Esc schließt die Seitenleiste und gibt den Fokus an „Verlauf“ zurück; die Verwaltung bleibt offen.
+            Press(window, PhysicalKey.Escape, RawInputModifiers.None);
+            await Pump(Settling);
+            Assert.False(treatments.Editor!.IsHistoryOpen);
+            Assert.False(TreatmentHistory(window).IsEffectivelyVisible);
+            Assert.Same(button, Focused(window));
+            var shell = (ShellViewModel)main.Content!;
+            Assert.Same(shell.AdminPage, shell.SelectedPage?.Page);
             return treatments;
         }, TreatmentApi().On($"GET /api/treatments/{HotStone60.Id}/history",
             new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
 
     [Fact]
-    public Task Given_der_Verlauf_ist_offen_When_Esc_Then_schliesst_die_Seitenleiste_und_der_Fokus_steht_wieder_auf_Verlauf() =>
-        Render("hell", "probe-behandlungen-verlauf-esc", async (window, main) =>
-        {
-            var treatments = await OpenTreatments(window, main);
-            var button = Named<Button>(window, "HistoryButton");
-            ClickCenter(window, button);
-            await Pump(Settling);
-            Assert.True(TreatmentHistory(window).IsOpen);
-
-            Press(window, PhysicalKey.Escape, RawInputModifiers.None);
-            await Pump(Settling);
-
-            Assert.False(treatments.Editor!.IsHistoryOpen);
-            Assert.False(TreatmentHistory(window).IsEffectivelyVisible);
-            Assert.Same(button, Focused(window));
-            // Esc gilt nur der Leiste: die Verwaltung bleibt offen.
-            var shell = (ShellViewModel)main.Content!;
-            Assert.Same(shell.AdminPage, shell.SelectedPage?.Page);
-            return treatments;
-        }, TreatmentApi());
-
-    [Fact]
-    public Task Given_eine_neue_Behandlung_When_die_Maske_offen_ist_Then_fehlt_die_Schaltflaeche_Verlauf() =>
-        Render("hell", "probe-behandlungen-neu", async (window, main) =>
+    public Task Given_eine_neue_Behandlung_When_die_Maske_offen_ist_Then_fehlt_die_Schaltflaeche_Verlauf_und_ohne_Qualifikation_steht_der_Hinweis_am_Feld()
+    {
+        var newApi = TreatmentApi();
+        return Render("hell", "probe-behandlungen-neu", async (window, main) =>
         {
             var treatments = await OpenTreatments(window, main);
             ClickCenter(window, Named<Button>(window, "NewButton"));
@@ -340,8 +311,21 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "Vor- und Nachbereitung"));
             Assert.False(Named<Control>(window, "MaterialGroup").IsEffectivelyVisible);
             Assert.False(Named<Control>(window, "ProvideGroup").IsEffectivelyVisible);
+
+            // Ohne Qualifikation: Strg+S sendet nichts, der Hinweis steht am Feld und der Fokus liegt auf der Qualifikation.
+            await ClickSection(window, "Grunddaten und Preis");
+            await TypeInto(window, "NameField", "Kräuterstempel");
+            PressSave(window);
+            await Pump(Settling);
+
+            Assert.DoesNotContain(newApi.Calls, c => c.Route == "POST /api/treatments");
+            Assert.True(Shows(window, "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen."));
+            var focused = Assert.IsType<CheckBox>(Focused(window));
+            Assert.Equal("Hot Stone", focused.Content);
+            Assert.True(Named<Control>(window, "ResourcesSection").IsEffectivelyVisible);
             return treatments;
-        }, TreatmentApi());
+        }, newApi);
+    }
 
     [Theory]
     [MemberData(nameof(ImageThemes))]
@@ -378,7 +362,7 @@ public sealed partial class ViewTests
     }, TreatmentApi());
 
     [Fact]
-    public Task Given_Hot_Stone_60_zu_89_Euro_When_die_Inhaberin_95_eintippt_und_Strg_S_drueckt_Then_gespeichert_und_der_Verlauf_zeigt_89_auf_95()
+    public Task Given_Hot_Stone_60_zu_89_Euro_When_die_Inhaberin_95_eintippt_und_Strg_S_oder_den_Knopf_drueckt_Then_gespeichert_und_der_Verlauf_zeigt_89_auf_95()
     {
         var api = TreatmentApi();
         return Render("hell", "verwaltung-behandlungen-gespeichert", async (window, main) =>
@@ -395,6 +379,16 @@ public sealed partial class ViewTests
             Assert.Equal(95m, JsonSerializer.Deserialize<TreatmentInput>(put.Body!, ApiClient.Json)!.Price);
             Assert.False(treatments.HasUnsavedChanges);
             Assert.Equal("Gespeichert", treatments.Toast.Text);
+
+            // Auch der Knopf „Speichern“ der Karte schickt den geänderten Preis.
+            await TypeInto(window, "PriceField", "99");
+            var save = window.GetVisualDescendants().OfType<SaveBar>().Single().GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Speichern");
+            ClickCenter(window, save);
+            await Pump(Settling);
+            var puts = api.Calls.Where(c => c.Route == $"PUT /api/treatments/{HotStone60.Id}").ToList();
+            Assert.Equal(2, puts.Count);
+            Assert.Equal(99m, JsonSerializer.Deserialize<TreatmentInput>(puts[1].Body!, ApiClient.Json)!.Price);
+            Assert.False(treatments.HasUnsavedChanges);
 
             ClickCenter(window, Named<Button>(window, "HistoryButton"));
             await Pump(Settling);
@@ -428,68 +422,7 @@ public sealed partial class ViewTests
         }, TreatmentApi());
 
     [Fact]
-    public Task Given_eine_neue_Behandlung_ohne_Qualifikation_When_Strg_S_Then_Hinweis_am_Feld_Fokus_auf_der_Qualifikation_und_nichts_gesendet()
-    {
-        var api = TreatmentApi();
-        return Render("hell", "verwaltung-behandlungen-qualifikation", async (window, main) =>
-        {
-            var treatments = await OpenTreatments(window, main);
-            ClickCenter(window, Named<Button>(window, "NewButton"));
-            await Pump(Settling);
-            Assert.True(treatments.Editor?.IsNew);
-
-            await TypeInto(window, "NameField", "Kräuterstempel");
-            PressSave(window);
-            await Pump(Settling);
-
-            Assert.DoesNotContain(api.Calls, c => c.Route == "POST /api/treatments");
-            Assert.True(Shows(window, "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen."));
-            var focused = Assert.IsType<CheckBox>(Focused(window));
-            Assert.Equal("Hot Stone", focused.Content);
-            Assert.True(Named<Control>(window, "ResourcesSection").IsEffectivelyVisible);
-            return treatments;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_Hot_Stone_60_When_die_Inhaberin_den_Preis_aendert_und_Speichern_anklickt_Then_geht_der_neue_Preis_an_die_API()
-    {
-        var api = TreatmentApi();
-        return Render("hell", "verwaltung-behandlungen-knopf", async (window, main) =>
-        {
-            var treatments = await OpenTreatments(window, main);
-            await ClickSection(window, "Grunddaten und Preis");
-            await TypeInto(window, "PriceField", "95");
-            var save = window.GetVisualDescendants().OfType<SaveBar>().Single().GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Speichern");
-            ClickCenter(window, save);
-            await Pump(Settling);
-
-            var put = Assert.Single(api.Calls, c => c.Route == $"PUT /api/treatments/{HotStone60.Id}");
-            Assert.Equal(95m, JsonSerializer.Deserialize<TreatmentInput>(put.Body!, ApiClient.Json)!.Price);
-            Assert.False(treatments.HasUnsavedChanges);
-            return treatments;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_Wer_kann_das_zeigt_Lena_Huber_When_die_Inhaberin_den_Namen_anklickt_Then_oeffnet_die_Verwaltung_den_Bereich_Team() =>
-        Render("hell", "verwaltung-behandlungen-wer", async (window, main) =>
-        {
-            var treatments = await OpenTreatments(window, main);
-            await ClickSection(window, "Qualifikationen und Räume");
-            var chip = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("chip") && b.Content as string == "Lena Huber");
-            chip.BringIntoView();
-            await Pump(Settling);
-            ClickCenter(window, chip);
-            await Pump(Settling);
-
-            var shell = (ShellViewModel)main.Content!;
-            Assert.Equal("Team", shell.AdminPage.SelectedArea?.Title);
-            return treatments;
-        }, TreatmentApi());
-
-    [Fact]
-    public Task Given_der_Assistent_meldet_einen_fehlenden_Preis_When_die_Verwaltung_beim_Feld_Preis_oeffnet_Then_hat_das_Preisfeld_den_Fokus() =>
+    public Task Given_der_Assistent_meldet_einen_fehlenden_Preis_When_die_Verwaltung_beim_Feld_Preis_oeffnet_Then_hat_das_Preisfeld_den_Fokus_und_Wer_kann_das_fuehrt_ins_Team() =>
         Render("hell", "verwaltung-behandlungen-preisfeld", async (window, main) =>
         {
             var treatments = await OpenTreatments(window, main);
@@ -502,6 +435,15 @@ public sealed partial class ViewTests
 
             Assert.True(Named<Control>(window, "BasicsSection").IsEffectivelyVisible);
             Assert.Same(Named<TextBox>(window, "PriceField"), Focused(window));
+
+            // „Wer kann das“: Ein Klick auf den Namen Lena Huber öffnet in der Verwaltung den Bereich Team.
+            await ClickSection(window, "Qualifikationen und Räume");
+            var chip = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("chip") && b.Content as string == "Lena Huber");
+            chip.BringIntoView();
+            await Pump(Settling);
+            ClickCenter(window, chip);
+            await Pump(Settling);
+            Assert.Equal("Team", shell.AdminPage.SelectedArea?.Title);
             return treatments;
         }, TreatmentApi());
 

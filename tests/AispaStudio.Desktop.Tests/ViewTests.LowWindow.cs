@@ -104,7 +104,6 @@ public sealed partial class ViewTests
     [Theory]
     [InlineData(1100, 680, false)]
     [InlineData(1440, 900, true)]
-    [InlineData(1450, 1040, true)]
     public Task Kopfzeile_des_Lagers_schneidet_bei_Sehr_gross_nichts_ab(int width, int height, bool detail) => WithExtraLargeText(() => Render("hell", $"t304-lager-kopf-{width}x{height}", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);

@@ -239,32 +239,6 @@ public sealed partial class ViewTests
         return problems;
     }
 
-    [Fact]
-    public Task Jede_Seite_Tab_und_Umschalt_Tab_erreichen_jedes_bedienbare_Element_genau_einmal() => Session.Dispatch(async () =>
-    {
-        var problems = new List<string>();
-        await WithApp(async (window, shell) =>
-        {
-            shell.Companion.IsOpen = false;
-            await Pump(Settling);
-            foreach (var page in shell.Pages)
-            {
-                shell.SelectedPage = page;
-                await Pump(Settling);
-                problems.AddRange(await TabProblems(window, page.Title));
-            }
-
-            // KI und Hilfe rechts steht auf jeder Seite; einmal offen im Kalender.
-            shell.SelectedPage = shell.Pages[0];
-            shell.Companion.IsOpen = true;
-            await Pump(Settling);
-            problems.AddRange(await TabProblems(window, $"{shell.Pages[0].Title}, KI und Hilfe"));
-        });
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Abweichungen:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return true;
-    }, CancellationToken.None);
-
     /// <summary>Die Seitenleisten des Kalenders, wie die Rezeption sie öffnet; „Neuer Termin“ mit einem in der Trefferliste angeklickten Gast (Ä146).</summary>
     private static readonly (string Name, Func<Window, CalendarViewModel, Task> Open)[] CalendarPanels =
     [
@@ -306,21 +280,34 @@ public sealed partial class ViewTests
     public Task Jede_Seite_Seitenleisten_und_Dialog_Tab_und_Umschalt_Tab_erreichen_jedes_bedienbare_Element_genau_einmal() => Session.Dispatch(async () =>
     {
         var problems = new List<string>();
-        foreach (var (name, open) in CalendarPanels)
+        // Ein Fensteraufbau für alle Seiten, alle Seitenleisten des Kalenders (jeder Opener schließt die vorige), die Kundendaten und den Rückfragedialog.
+        await WithApp(async (window, shell) =>
         {
-            await WithApp(async (window, shell) =>
+            shell.Companion.IsOpen = false;
+            await Pump(Settling);
+            foreach (var page in shell.Pages)
             {
-                shell.Companion.IsOpen = false;
+                shell.SelectedPage = page;
+                await Pump(Settling);
+                problems.AddRange(await TabProblems(window, page.Title));
+            }
+
+            // KI und Hilfe rechts steht auf jeder Seite; einmal offen im Kalender.
+            shell.SelectedPage = shell.Pages[0];
+            shell.Companion.IsOpen = true;
+            await Pump(Settling);
+            problems.AddRange(await TabProblems(window, $"{shell.Pages[0].Title}, KI und Hilfe"));
+
+            shell.Companion.IsOpen = false;
+            foreach (var (name, open) in CalendarPanels)
+            {
+                shell.SelectedPage = shell.Pages[0];
                 await Pump(Settling);
                 await open(window, shell.Calendar);
                 await Pump(Settling);
                 problems.AddRange(await TabProblems(window, $"Kalender, {name}"));
-            });
-        }
+            }
 
-        await WithApp(async (window, shell) =>
-        {
-            shell.Companion.IsOpen = false;
             await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
             await Pump();
             shell.Customers.EditContactCommand.Execute(null);

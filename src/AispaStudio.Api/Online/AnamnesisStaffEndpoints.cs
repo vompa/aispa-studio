@@ -150,7 +150,7 @@ internal static class AnamnesisStaffEndpoints
             .WithName("CreateAnamnesisPaperSheet")
             .WithSummary("Papierbogen zum Drucken, mit QR-Code für alle, die lieber am Handy ausfüllen.");
 
-        write.MapPost("/scans", async Task<Results<Accepted<AnamnesisScanDto>, NotFound, ValidationProblem>> (
+        write.MapPost("/scans", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<Accepted<AnamnesisScanDto>, NotFound, ValidationProblem>> (
                 Guid customerId, IFormFile file, [Microsoft.AspNetCore.Mvc.FromForm] Guid? appointmentId,
                 [Microsoft.AspNetCore.Mvc.FromForm] string? language, ClaimsPrincipal principal, AispaDbContext db, OnlineDbContext store,
                 HealthDataProtector protector, IMessageBus bus, TimeProvider time, CancellationToken ct) =>
@@ -200,7 +200,7 @@ internal static class AnamnesisStaffEndpoints
                 await store.SaveChangesAsync(ct);
                 await bus.PublishAsync(new ReadAnamnesisScan(scan.Id));
                 return TypedResults.Accepted($"/api/customers/{customerId}/anamnesis/scans/{scan.Id}", AnamnesisScanData.ToDto(scan, protector));
-            })
+            }))
             .DisableAntiforgery()
             .WithName("UploadAnamnesisScan")
             .WithSummary("Foto eines ausgefüllten Papierbogens hochladen; die KI liest es im Hintergrund.");

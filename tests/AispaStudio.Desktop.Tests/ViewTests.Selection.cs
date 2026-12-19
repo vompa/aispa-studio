@@ -186,11 +186,11 @@ public sealed partial class ViewTests
             // Hover: Rand fg-2 (aus) bzw. Fläche accent-hover (an).
             var at = off.TranslatePoint(new Point(10, 10), window)!.Value;
             window.MouseMove(at);
-            await Pump(Settling);
+            await PumpRealTime();
             Assert.Equal(ColorOf(window, "Fg2Brush"), ColorOf(track.BorderBrush));
             var atOn = on.TranslatePoint(new Point(10, 10), window)!.Value;
             window.MouseMove(atOn);
-            await Pump(Settling);
+            await PumpRealTime();
             Assert.Equal(ColorOf(window, "AccentHoverBrush"), ColorOf(onTrack.Background));
 
             // Klick und Leertaste schalten; Fokus zeigt den Ring.
@@ -200,7 +200,7 @@ public sealed partial class ViewTests
             Assert.False(on.IsChecked);
             off.Focus(NavigationMethod.Tab);
             Press(window, PhysicalKey.Space);
-            await Pump(Settling);
+            await PumpRealTime();
             Assert.True(off.IsChecked);
             Assert.Equal(21, Part(off, "Thumb").TranslatePoint(new Point(0, 0), Part(off, "Track"))!.Value.X, 0.5);
             Assert.Equal(0.5, panel.Children[2].Opacity);

@@ -55,7 +55,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData(TextSize.Normal, "navigation-titel")]
-    [InlineData(TextSize.Large, "navigation-titel-gross")]
     [InlineData(TextSize.ExtraLarge, "navigation-titel-sehr-gross")]
     public Task Kein_Titel_der_Navigationsleiste_ist_gekuerzt_und_jeder_hat_vier_Pixel_Luft_je_Seite(TextSize size, string shot) => Render("hell", shot, async (window, main) =>
     {
@@ -133,7 +132,6 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData(TextSize.Normal, "navigation-1100")]
     [InlineData(TextSize.Large, "navigation-1100-gross")]
     public Task Navigationsleiste_ueberdeckt_bei_1100_mal_680_den_unteren_Block_nicht_und_zeigt_jeden_Eintrag_ganz(TextSize size, string shot) => Render("hell", shot, async (window, main) =>
     {

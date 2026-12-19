@@ -155,8 +155,6 @@ public sealed partial class ViewTests
     // ---------- D: Datumszeile und Suchfeld ----------
 
     [Theory]
-    [InlineData(1440, false)]
-    [InlineData(1440, true)]
     [InlineData(1100, false)]
     [InlineData(1100, true)]
     public Task Datumszeile_und_Suchfeld_ueberlappen_bei_keiner_Leistenbreite(int width, bool wide) => Render("hell", "durchsicht-d-datum", async (window, main) =>

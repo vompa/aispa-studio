@@ -46,7 +46,7 @@ public sealed partial class ViewTests
         // Hover: Rahmen und Unterkante fg-2.
         var at = combo.TranslatePoint(new Point(40, 17), window)!.Value;
         window.MouseMove(at);
-        await Pump(Settling);
+        await PumpRealTime();
         Assert.Equal(Resolve(combo, "Fg2Brush"), ((ISolidColorBrush)surface.BorderBrush!).Color);
         Assert.Equal(Resolve(combo, "Fg2Brush"), ((ISolidColorBrush)edge.BorderBrush!).Color);
         SaveFieldShot(window, $"aufklappliste-hover-{theme}");
@@ -55,7 +55,7 @@ public sealed partial class ViewTests
         window.MouseMove(new Point(380, 540));
         anchor.Focus(NavigationMethod.Pointer);
         combo.Focus(NavigationMethod.Tab);
-        await Pump(Settling);
+        await PumpRealTime();
         Assert.Contains("on", underline.Classes);
         Assert.Equal(Resolve(combo, "AccentBrush"), ((ISolidColorBrush)surface.BorderBrush!).Color);
         Assert.Equal(Resolve(combo, "SurfaceBrush"), ((ISolidColorBrush)surface.Background!).Color);

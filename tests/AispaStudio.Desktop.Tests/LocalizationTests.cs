@@ -16,7 +16,18 @@ using I18Next.Net.Backends;
 
 namespace AispaStudio.Desktop.Tests;
 
+/// <summary>
+/// Läuft für sich, nach allen parallelen Klassen: Vier Tests schalten kurz die gemeinsame Sprache der App auf die Prüfsprache um.
+/// Parallel laufende Tests, die Meldungstexte vergleichen (Bondrucker), sahen sonst die Prüfsprache und wurden rot.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class LanguageAlone
+{
+    public const string Name = "LanguageAlone";
+}
+
 /// <summary>Mehrsprachigkeit nach ADR 0112: Katalog, erzeugte Wörterbücher, Übersetzer und Sprachwechsel zur Laufzeit.</summary>
+[Collection(LanguageAlone.Name)]
 public sealed partial class LocalizationTests
 {
     private static readonly string Catalog = Path.Combine(ArchitectureScan.RepoRoot, "i18n", "de.json");

@@ -147,6 +147,11 @@ public sealed partial class ViewTests
         return Render("hell", "netz-verbinden", async (window, main) =>
         {
             await main.StartAsync();
+            // Keine Verbindung: der Befund steht nur im Titel, darunter der Weg.
+            Assert.False(main.IsConnected);
+            Assert.Equal("Keine Verbindung", main.ConnectionTitle);
+            Assert.Equal("Adresse und Netzwerk prüfen, dann „Erneut versuchen“.", main.StatusText);
+            Assert.DoesNotContain("nicht erreichbar", main.StatusText, StringComparison.Ordinal);
             await connect.ConnectCommand.ExecuteAsync(null);
             await Pump();
 
@@ -165,17 +170,6 @@ public sealed partial class ViewTests
         stub.Down = true;
         return stub;
     }
-
-    [Fact]
-    public Task Keine_Verbindung_nennt_den_Befund_nur_im_Titel_und_darunter_den_Weg() => Render("hell", "netz-verbinden-meldung", async (window, main) =>
-    {
-        await main.StartAsync();
-        Assert.False(main.IsConnected);
-        Assert.Equal("Keine Verbindung", main.ConnectionTitle);
-        Assert.Equal("Adresse und Netzwerk prüfen, dann „Erneut versuchen“.", main.StatusText);
-        Assert.DoesNotContain("nicht erreichbar", main.StatusText, StringComparison.Ordinal);
-        return main;
-    }, DownApi());
 
     [Fact]
     public Task Netz_im_Server_Betrieb_erklaert_die_Folge_von_Verbindung_loesen() => Render("hell", "netz-server", async (window, main) =>

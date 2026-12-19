@@ -185,7 +185,7 @@ public sealed partial class ViewTests
     };
 
     [Fact]
-    public Task Given_die_Tabelle_Verbrauch_When_sie_laedt_Then_heisst_die_Spalte_wie_die_Kachel_einzeilig_und_der_Pfeil_hat_einen_Hinweis() =>
+    public Task Given_die_Tabelle_Verbrauch_When_sie_laedt_Then_heisst_die_Spalte_wie_die_Kachel_einzeilig_der_Pfeil_hat_einen_Hinweis_und_ein_Fund_steht_in_der_Gefahrenfarbe() =>
         Render("hell", "verwaltung-lager-verbrauch-begriff", async (window, main) =>
         {
             var (shell, stock) = await OpenStockOverview(window, main);
@@ -202,19 +202,9 @@ public sealed partial class ViewTests
             // Und der Pfeil vor dem Material nennt im Hinweis, was er tut
             var toggle = UsageRowButtons(window)[0];
             Assert.Equal("Behandlungen zeigen", Avalonia.Controls.ToolTip.GetTip(toggle));
-            return shell.AdminPage;
-        }, UsageApi(UsageWithDeviations));
 
-    [Fact]
-    public Task Given_ein_Fund_in_der_Inventur_When_die_Tabelle_Verbrauch_laedt_Then_steht_der_negative_Betrag_in_der_Gefahrenfarbe() =>
-        Render("hell", "verwaltung-lager-verbrauch-fund", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStockOverview(window, main);
-            stock.SetTab(StockTab.Usage);
-            await Pump(Settling);
-            await Pump(Settling);
+            // Und ein Fund in der Inventur steht mit dem negativen Betrag in der Gefahrenfarbe
             await ClickButton(window, "Alle zeigen");
-
             Assert.True(stock.Usage.Rows.Single(r => r.Material == "Kerzen").ValueIsNegative);
             var crit = CritColor(window);
             var negative = Assert.Single(VisibleTexts(window), t => t.Classes.Contains("num") && t.Text == "-5,00 €");
@@ -225,7 +215,7 @@ public sealed partial class ViewTests
         }, UsageApi(UsageWithFind()));
 
     [Fact]
-    public Task Given_die_Einrichtung_der_Lagerorte_When_das_Hauptlager_gewaehlt_ist_Then_nennt_die_Art_ihren_Grund_und_der_Hinweis_zu_den_Mindestmengen_ist_eine_Zeile() =>
+    public Task Given_die_Einrichtung_der_Lagerorte_When_das_Hauptlager_gewaehlt_ist_Then_nennt_die_Art_ihren_Grund_die_Felder_beginnen_am_selben_Rand_wie_beim_Lieferanten_und_ein_gespeicherter_Lieferant_zeigt_den_Toast() =>
         Render("hell", "verwaltung-lager-lagerorte-hauptlager", async (window, main) =>
         {
             var (shell, stock) = await OpenStock(window, main);
@@ -245,43 +235,25 @@ public sealed partial class ViewTests
 
             // Und „Von Raum … übernehmen“ sagt, was übernommen wird
             Assert.Contains("Mindestmengen", (string)Avalonia.Controls.ToolTip.GetTip(Named<Button>(window, "CopyMinimumsButton"))!, StringComparison.Ordinal);
-            return shell.AdminPage;
-        }, StockApi());
 
-    [Fact]
-    public Task Given_die_Formulare_der_Einrichtung_When_Lagerort_und_Lieferant_gezeigt_werden_Then_beginnen_die_Felder_am_selben_linken_Rand_der_Karte() =>
-        Render("hell", "verwaltung-lager-lieferanten-rand", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await OpenPlaces(window, stock);
-            await Pump(Settling);
+            // Und die Felder des Lagerorts und des Lieferanten beginnen am selben linken Rand der Karte
             var placeOffset = LeftOf(window, Named<TextBox>(window, "PlaceNameField")) - LeftOf(window, CardOf(Named<TextBox>(window, "PlaceNameField")));
-
             await ClickScrolled(window, "SuppliersTabButton");
             await Pump(Settling);
-            var name = Named<TextBox>(window, "SupplierNameField");
-            var supplierOffset = LeftOf(window, name) - LeftOf(window, CardOf(name));
-
+            var supplierName = Named<TextBox>(window, "SupplierNameField");
+            var supplierOffset = LeftOf(window, supplierName) - LeftOf(window, CardOf(supplierName));
             Assert.True(Math.Abs(placeOffset - supplierOffset) < 1, $"Lagerort {placeOffset}, Lieferant {supplierOffset}");
             Assert.True(supplierOffset < 40, $"Die Felder des Lieferanten beginnen {supplierOffset} vom Kartenrand");
-            return shell.AdminPage;
-        }, StockApi());
 
-    [Fact]
-    public Task Given_ein_gespeicherter_Lieferant_When_die_Antwort_kommt_Then_bestaetigt_ein_Toast_unten_und_kein_gruener_Balken_steht_ueber_der_Liste() =>
-        Render("hell", "verwaltung-lager-lieferant-gespeichert", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await OpenStockSetup(window);
-            await ClickScrolled(window, "SuppliersTabButton");
+            // Und ein gespeicherter Lieferant bestätigt der Toast unten in einer Zeile ohne Schlusspunkt (design.md 5.10, meldungen.md M1), über der Liste steht keine Erfolgs-InfoBar
             await TypeInto(window, "SupplierNameField", "Haslauer");
             ClickCenter(window, window.GetVisualDescendants().OfType<SaveBar>().Single(b => b.IsEffectivelyVisible).GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Speichern"));
             await Pump(Settling);
-
-            // Then bestätigt der Toast unten in einer Zeile ohne Schlusspunkt (design.md 5.10, meldungen.md M1), und über der Liste steht keine Erfolgs-InfoBar
             Assert.Equal("Gespeichert", stock.Toast.Text);
             Assert.False(stock.HasMessage);
             Assert.DoesNotContain(window.GetVisualDescendants().OfType<InfoBar>(), b => b.IsEffectivelyVisible && b.Severity == InfoBarSeverity.Success);
             return shell.AdminPage;
         }, StockApi());
+
+
 }

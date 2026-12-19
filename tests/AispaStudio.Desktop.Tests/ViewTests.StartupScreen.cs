@@ -362,7 +362,11 @@ public sealed partial class ViewTests
         Assert.Equal(new Size(160, 4), startup.Part<Border>("Bar").Bounds.Size);
 
         // Nach dem Zeichnen sind beide Wellen ganz zu sehen.
-        await Pump(60);
+        for (var i = 0; i < 4; i++)
+        {
+            await PumpRealTime();
+        }
+
         Assert.All<Shape>([startup.Part<Shape>("Wave1"), startup.Part<Shape>("Wave2")], wave => Assert.Equal(0, wave.StrokeDashOffset));
         Assert.Equal(1, startup.Part<Shape>("Drop").Opacity);
 

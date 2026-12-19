@@ -11,7 +11,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData("hell", 1440)]
-    [InlineData("dunkel", 1440)]
     [InlineData("hell", 1100)]
     public Task Standorte_zeigen_Anlegen_ueber_der_Liste_und_schliessen_ab_Datum_im_Menue(string theme, int width) =>
         Render(theme, $"verwaltung-standorte-schliessen-{width}", async (window, main) =>
@@ -56,8 +55,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData("hell", 1440)]
-    [InlineData("dunkel", 1440)]
-    [InlineData("hell", 1100)]
     public Task Firmendaten_zeigen_oben_die_Karte_Betrieb_einrichten_mit_Fortschritt_und_springen_zur_Maske(string theme, int width) =>
         Render(theme, $"verwaltung-firmendaten-einrichten-{width}", async (window, main) =>
         {

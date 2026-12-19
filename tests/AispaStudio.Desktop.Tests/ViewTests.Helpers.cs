@@ -67,6 +67,10 @@ public sealed partial class ViewTests
         try
         {
             window.CaptureRenderedFrame()?.Save(path, PngBitmapEncoderOptions.Default);
+            // Welcher Test welches Bild erzeugt (je Prozess eine Datei): Grundlage, damit beim Aufräumen der Tests kein Handbuchbild verloren geht.
+            File.AppendAllText(
+                Path.Combine(Path.GetDirectoryName(path)!, $"image-tests-{Environment.ProcessId}.tsv"),
+                $"{Path.GetFileName(path)}\t{TestContext.Current.TestMethod?.MethodName}{Environment.NewLine}");
         }
         finally
         {

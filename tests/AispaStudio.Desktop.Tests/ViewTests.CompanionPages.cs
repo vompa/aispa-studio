@@ -40,7 +40,7 @@ public sealed partial class ViewTests
 
     [Theory]
     [MemberData(nameof(CompanionPages))]
-    public Task KI_und_Hilfe_Knopf_ist_auf_jeder_Seite_sichtbar_und_ein_Klick_in_seine_Mitte_trifft_ihn(string title) => Render("hell", $"ki-knopf-{PageSlug(title)}", async (window, main) =>
+    public Task KI_und_Hilfe_Knopf_ist_auf_jeder_Seite_sichtbar_trifft_ein_Klick_und_ueberlappt_keinen_sichtbaren_Text(string title) => Render("hell", $"ki-knopf-{PageSlug(title)}", async (window, main) =>
     {
         var shell = await OpenPage(main, title);
         Assert.False(shell.Companion.IsOpen);
@@ -57,8 +57,47 @@ public sealed partial class ViewTests
         window.MouseUp(center, MouseButton.Left);
         await Pump();
         Assert.True(shell.Companion.IsOpen, "Klick in die Mitte des Knopfs öffnet KI und Hilfe nicht");
+
+        // Und der Knopf überlappt auf keiner Seite sichtbaren Text (Leiste wieder zu, ein kleines Fenster wie am Laptop: die Inhalte reichen bis an den unteren Rand).
+        shell.Companion.ToggleCommand.Execute(null);
+        window.Height = 720;
+        await Pump(Settling);
+        if (shell.SelectedPage!.Page == shell.Inbox)
+        {
+            shell.Inbox.SelectedRow = shell.Inbox.Mails[0];
+        }
+        else if (shell.SelectedPage.Page == shell.Customers)
+        {
+            shell.Customers.Query = "mül";
+            await shell.Customers.SearchAsync("mül");
+            await Pump(Settling);
+            shell.Customers.Selected = shell.Customers.Results[0];
+        }
+
+        await Pump(Settling);
+        // Am Ende des Inhalts muss die letzte Zeile über dem Knopf stehen; mitten im Scrollen läuft Text wie bei jedem schwebenden Knopf darunter durch.
+        foreach (var scroller in window.GetVisualDescendants().OfType<ScrollViewer>().Where(s => s.IsEffectivelyVisible).ToList())
+        {
+            scroller.ScrollToEnd();
+        }
+
+        await Pump(Settling);
+        knob = InWindow(window, fab);
+        // Text steht in TextBlocks und, in Eingabefeldern, im TextPresenter.
+        var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(t => (Control: (Control)t, Text: t.Text ?? t.Inlines?.Text))
+            .Concat(window.GetVisualDescendants().OfType<TextPresenter>().Select(p => (Control: (Control)p, Text: p.Text)));
+        var covered = texts
+            .Where(x => x.Control.IsEffectivelyVisible && !fab.IsVisualAncestorOf(x.Control) && !string.IsNullOrWhiteSpace(x.Text))
+            .Where(x => InWindow(window, x.Control).Intersects(knob))
+            .Select(x => $"„{x.Text}“ {InWindow(window, x.Control)}")
+            .ToList();
+        Assert.True(covered.Count == 0, $"Der Knopf {knob} verdeckt Text: {string.Join("; ", covered)}");
         return shell;
-    });
+    }, Api().On($"GET /api/inbox/{SpaSample.InboxMailId}", SpaSample.InboxMail() with
+    {
+        // Eine lange Nachricht wie im Betrieb: der Text reicht bis ans Ende der Karte.
+        Body = string.Join("\n", Enumerable.Repeat("Diese Zeile der Nachricht reicht bis an den rechten Rand der Karte und noch ein Stück weiter.", 40)),
+    }));
 
     [Theory]
     [InlineData("Hilfe")]
@@ -120,49 +159,4 @@ public sealed partial class ViewTests
         Assert.True(shell.Companion.IsOpen);
         return shell;
     });
-
-    [Theory]
-    [MemberData(nameof(CompanionPages))]
-    public Task KI_und_Hilfe_Knopf_ueberlappt_auf_keiner_Seite_sichtbaren_Text(string title) => Render("hell", $"ki-knopf-text-{PageSlug(title)}", async (window, main) =>
-    {
-        // Ein kleines Fenster wie am Laptop: die Inhalte reichen bis an den unteren Rand.
-        window.Height = 720;
-        var shell = await OpenPage(main, title);
-        if (shell.SelectedPage!.Page == shell.Inbox)
-        {
-            shell.Inbox.SelectedRow = shell.Inbox.Mails[0];
-        }
-        else if (shell.SelectedPage.Page == shell.Customers)
-        {
-            shell.Customers.Query = "mül";
-            await shell.Customers.SearchAsync("mül");
-            await Pump(Settling);
-            shell.Customers.Selected = shell.Customers.Results[0];
-        }
-
-        await Pump(Settling);
-        // Am Ende des Inhalts muss die letzte Zeile über dem Knopf stehen; mitten im Scrollen läuft Text wie bei jedem schwebenden Knopf darunter durch.
-        foreach (var scroller in window.GetVisualDescendants().OfType<ScrollViewer>().Where(s => s.IsEffectivelyVisible).ToList())
-        {
-            scroller.ScrollToEnd();
-        }
-
-        await Pump(Settling);
-        var fab = Named<Button>(window, "CompanionFab");
-        var knob = InWindow(window, fab);
-        // Text steht in TextBlocks und, in Eingabefeldern, im TextPresenter.
-        var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(t => (Control: (Control)t, Text: t.Text ?? t.Inlines?.Text))
-            .Concat(window.GetVisualDescendants().OfType<TextPresenter>().Select(p => (Control: (Control)p, Text: p.Text)));
-        var covered = texts
-            .Where(x => x.Control.IsEffectivelyVisible && !fab.IsVisualAncestorOf(x.Control) && !string.IsNullOrWhiteSpace(x.Text))
-            .Where(x => InWindow(window, x.Control).Intersects(knob))
-            .Select(x => $"„{x.Text}“ {InWindow(window, x.Control)}")
-            .ToList();
-        Assert.True(covered.Count == 0, $"Der Knopf {knob} verdeckt Text: {string.Join("; ", covered)}");
-        return shell;
-    }, Api().On($"GET /api/inbox/{SpaSample.InboxMailId}", SpaSample.InboxMail() with
-    {
-        // Eine lange Nachricht wie im Betrieb: der Text reicht bis ans Ende der Karte.
-        Body = string.Join("\n", Enumerable.Repeat("Diese Zeile der Nachricht reicht bis an den rechten Rand der Karte und noch ein Stück weiter.", 40)),
-    }));
 }

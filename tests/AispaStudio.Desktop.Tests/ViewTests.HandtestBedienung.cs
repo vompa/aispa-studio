@@ -37,7 +37,7 @@ public sealed partial class ViewTests
         Assert.True(ToolTip.GetShowOnDisabled(move));
         var center = move.TranslatePoint(new Point(move.Bounds.Width / 2, move.Bounds.Height / 2), window)!.Value;
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.True(ToolTip.GetIsOpen(move), "Der Grund erscheint beim Daraufzeigen");
         Assert.True(BoundsIn(time, window).Right <= BoundsIn(side, window).Right + 0.5,
             $"Beginn endet bei {BoundsIn(time, window).Right}, das Panel bei {BoundsIn(side, window).Right}");
@@ -56,7 +56,7 @@ public sealed partial class ViewTests
             .Single(b => b.IsEffectivelyVisible && b.Classes.Contains("pill") && ToolTip.GetTip(b) is string tip && tip.StartsWith("Ohne Telefon oder E-Mail", StringComparison.Ordinal));
         var center = pill.TranslatePoint(new Point(pill.Bounds.Width / 2, pill.Bounds.Height / 2), window)!.Value;
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.True(ToolTip.GetIsOpen(pill), "Der Hinweis erscheint beim Daraufzeigen");
         return calendar;
     });

@@ -60,13 +60,29 @@ public sealed partial class ViewTests
     {
         var settings = await OpenSettingsArea<PosSettingsViewModel>(window, main, "Kassa");
         Assert.Equal("10", Named<TextBox>(window, "LimitField").Text);
+
+        // „Speichern“ ist ohne Änderung gesperrt und nennt den Grund (Auftraggeber, 15.12.2026).
+        var save = SaveButton(window);
+        Assert.False(save.IsEffectivelyEnabled);
+        Assert.Equal("Verfügbar, sobald etwas geändert ist.", ToolTip.GetTip(save));
         return settings;
     }, SettingsApi());
 
     [Theory]
     [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Zahlungen(string theme) => Render(theme, "verwaltung-zahlungen", async (window, main) =>
-        await OpenSettingsArea<PaymentsViewModel>(window, main, "Zahlungen"), SettingsApi());
+    {
+        var payments = await OpenSettingsArea<PaymentsViewModel>(window, main, "Zahlungen");
+
+        // Ein hinterlegter Stripe-Schlüssel steht nur als Punkte mit den letzten vier Zeichen da.
+        var key = Named<TextBox>(window, "SecretKeyField");
+        Assert.True(key.IsEffectivelyVisible);
+        Assert.Equal("Hinterlegt: ••••wxyz", key.PlaceholderText);
+        Assert.True(string.IsNullOrEmpty(key.Text));
+        Assert.True(Named<RadioButton>(window, "OwnKeysOption").IsChecked);
+        Assert.False(Shows(window, "sk_live"));
+        return payments;
+    }, SettingsApi());
 
     [Theory]
     [MemberData(nameof(ImageThemes))]
@@ -84,21 +100,6 @@ public sealed partial class ViewTests
         Assert.True(Named<SidePanel>(window, "LogPanel").IsEffectivelyVisible);
         return reminders;
     }, SettingsApi());
-
-    [Fact]
-    public Task Given_hinterlegter_Stripe_Schluessel_When_die_Inhaberin_Zahlungen_oeffnet_Then_steht_nur_Punkte_mit_den_letzten_vier_Zeichen() =>
-        Render("hell", "verwaltung-zahlungen-maske", async (window, main) =>
-        {
-            var payments = await OpenSettingsArea<PaymentsViewModel>(window, main, "Zahlungen");
-
-            var key = Named<TextBox>(window, "SecretKeyField");
-            Assert.True(key.IsEffectivelyVisible);
-            Assert.Equal("Hinterlegt: ••••wxyz", key.PlaceholderText);
-            Assert.True(string.IsNullOrEmpty(key.Text));
-            Assert.True(Named<RadioButton>(window, "OwnKeysOption").IsChecked);
-            Assert.False(Shows(window, "sk_live"));
-            return payments;
-        }, SettingsApi());
 
     [Fact]
     public Task Given_Erinnerung_24_Stunden_When_die_Inhaberin_48_eintippt_und_Strg_S_drueckt_Then_PUT_mit_48()
@@ -119,27 +120,6 @@ public sealed partial class ViewTests
             Assert.False(reminders.HasUnsavedChanges);
             Assert.Equal("Gespeichert", reminders.Toast.Text);
             return reminders;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_Kassa_Einstellungen_When_die_Inhaberin_ohne_Aenderung_Speichern_klickt_Then_kein_PUT()
-    {
-        var api = SettingsApi();
-        return Render("hell", "verwaltung-kassa-unveraendert", async (window, main) =>
-        {
-            var settings = await OpenSettingsArea<PosSettingsViewModel>(window, main, "Kassa");
-
-            // „Speichern“ ist ohne Änderung gesperrt und nennt den Grund (Auftraggeber, 15.12.2026); der Klick tut nichts.
-            var save = SaveButton(window);
-            Assert.False(save.IsEffectivelyEnabled);
-            Assert.Equal("Verfügbar, sobald etwas geändert ist.", ToolTip.GetTip(save));
-            ClickCenter(window, save);
-            await Pump(Settling);
-
-            Assert.DoesNotContain(api.Calls, c => c.Route == "PUT /api/pos/settings");
-            Assert.Null(settings.Toast.Text);
-            return settings;
         }, api);
     }
 

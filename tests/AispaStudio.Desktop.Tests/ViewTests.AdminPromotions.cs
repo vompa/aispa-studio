@@ -172,12 +172,22 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Aktion_mit_Betrag_und_Behandlung_ueber_Klick_anlegen()
+    public Task Aktion_ohne_Rabatt_zeigt_den_Fehler_am_Feld_dann_mit_Betrag_und_Behandlung_ueber_Klick_anlegen()
     {
         var api = PromotionsApi();
         return Render("hell", "verwaltung-aktionen-betrag", async (window, main) =>
         {
             var (shell, promotions) = await OpenPromotions(window, main);
+
+            // Ohne Rabatt und Strg+S: der Fehler steht am Feld mit Fokus, gesendet wird nichts.
+            await TypeInto(window, "PromotionNameField", "Herbst");
+            await TypeInto(window, "PromotionGuestTextField", "Text");
+            PressSave(window);
+            await Pump(Settling);
+            Assert.Equal("Rabatt in Prozent zwischen 0,01 und 99,99.", promotions.ValueError);
+            Assert.True(Shows(window, "Rabatt in Prozent zwischen 0,01 und 99,99."));
+            Assert.Same(Named<TextBox>(window, "PromotionValueField"), Focused(window));
+            Assert.Equal(0, CallsTo(api, "POST /api/promotions"));
 
             await TypeInto(window, "PromotionNameField", "Hamam-Tage");
             await TypeInto(window, "PromotionGuestTextField", "5 € auf das Hamam-Ritual");
@@ -193,26 +203,6 @@ public sealed partial class ViewTests
             Assert.Equal([HamamRitual.Id], sent.TreatmentIds);
             Assert.Equal((5m, (decimal?)null, PromotionScope.SelectedTreatments, HamamRitual.Id), (sent.DiscountAmount, sent.DiscountPercent, sent.Scope, Assert.Single(sent.TreatmentIds!)));
             Assert.Equal("Gespeichert", promotions.Toast.Text);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Ohne_Rabatt_und_Strg_S_zeigt_den_Fehler_am_Feld_mit_Fokus_und_sendet_nichts()
-    {
-        var api = PromotionsApi();
-        return Render("hell", "verwaltung-aktionen-fehler", async (window, main) =>
-        {
-            var (shell, promotions) = await OpenPromotions(window, main);
-            await TypeInto(window, "PromotionNameField", "Herbst");
-            await TypeInto(window, "PromotionGuestTextField", "Text");
-            PressSave(window);
-            await Pump(Settling);
-
-            Assert.Equal("Rabatt in Prozent zwischen 0,01 und 99,99.", promotions.ValueError);
-            Assert.True(Shows(window, "Rabatt in Prozent zwischen 0,01 und 99,99."));
-            Assert.Same(Named<TextBox>(window, "PromotionValueField"), Focused(window));
-            Assert.Equal(0, CallsTo(api, "POST /api/promotions"));
             return shell.AdminPage;
         }, api);
     }
@@ -258,79 +248,60 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Aktionen_melden_keine_Bindungsfehler() => Render("hell", "bindungen-aktionen", async (window, main) =>
+    public Task Jede_Seite_Aktionen_hat_lesbare_Namen_und_meldet_keine_Bindungsfehler() => Render("hell", "namen-aktionen", async (window, main) =>
     {
-        await WithBindingLog(async log =>
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
+        return await WithBindingLog(async log =>
         {
-            var shell = await OpenAdminPage(window, main);
-            await AssertNoBindingErrors(log, "Aktionen", () =>
+            ShellViewModel? shell = null;
+            PromotionsViewModel? promotions = null;
+            await AssertNoBindingErrors(log, "Aktionen", async () => (shell, promotions) = await OpenPromotions(window, main));
+            ScanNames(window, "Neue Aktion", problems, onlyEnabled: true);
+
+            async Task Step(string state, Action change)
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "promotions");
-                return Task.CompletedTask;
-            });
-            var promotions = shell.AdminPage.Promotions!;
-            await AssertNoBindingErrors(log, "Aktion", () => { promotions.SelectedRow = promotions.Rows.Single(r => r.Id == SpringId); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Eingabe", () =>
+                await AssertNoBindingErrors(log, state, () =>
+                {
+                    change();
+                    return Task.CompletedTask;
+                });
+                ScanNames(window, state, problems, onlyEnabled: true);
+            }
+
+            await Step("Frühling", () => promotions!.SelectedRow = promotions.Rows.Single(r => r.Id == SpringId));
+            await Step("Ausgewählte Standorte und Pakete", () =>
             {
-                promotions.IsPercent = true;
+                promotions!.SomeLocations = true;
                 promotions.ScopePackages = true;
-                promotions.SomeLocations = true;
-                promotions.PickedTreatment = promotions.CatalogTreatments.First();
-                return Task.CompletedTask;
             });
-            await AssertNoBindingErrors(log, "Arten", () =>
+            await Step(UiText.T("promotions.view.offPeakOption.content"), () => promotions!.SelectedRow = promotions.Rows.Single(r => r.Id == OffPeakId));
+            await Step(UiText.T("promotions.view.lastMinuteOption.content"), () => promotions!.SelectedRow = promotions.Rows.Single(r => r.Id == LastMinuteId));
+            await Step("Arten", () =>
             {
-                promotions.IsLastMinute = true;
+                promotions!.IsPercent = true;
                 promotions.IsOffPeak = true;
                 promotions.OffPeakGrid[0].Cells[0].IsSelected = true;
+            });
+            await AssertNoBindingErrors(log, "Verworfen", () =>
+            {
+                promotions!.Discard();
                 return Task.CompletedTask;
             });
-            await AssertNoBindingErrors(log, "Verworfen", () => { promotions.Discard(); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Archiv", () => { promotions.ShowArchived = true; promotions.SelectedRow = promotions.Rows.Single(r => r.Id == WinterId); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Neu", async () => await promotions.NewCommand.ExecuteAsync(null));
-            await AssertNoBindingErrors(log, "Fehler", async () => await promotions.SaveChangesAsync());
+            await Step("Archiviert", () =>
+            {
+                promotions!.ShowArchived = true;
+                promotions.SelectedRow = promotions.Rows.Single(r => r.Id == WinterId);
+            });
+            await AssertNoBindingErrors(log, "Neu", async () => await promotions!.NewCommand.ExecuteAsync(null));
+            await AssertNoBindingErrors(log, "Fehler", async () => await promotions!.SaveChangesAsync());
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
+                shell!.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
-            return shell.AdminPage;
+            Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
+            return shell!.AdminPage;
         });
-        return true;
-    }, PromotionsApi());
-
-    [Fact]
-    public Task Jede_Seite_Aktionen_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen() => Render("hell", "namen-aktionen", async (window, main) =>
-    {
-        var (shell, promotions) = await OpenPromotions(window, main);
-        var problems = new SortedSet<string>(StringComparer.Ordinal);
-
-        void Scan(string state)
-        {
-            ScanNames(window, state, problems, onlyEnabled: true);
-        }
-
-        Scan("Neue Aktion");
-        promotions.SelectedRow = promotions.Rows.Single(r => r.Id == SpringId);
-        await Pump(Settling);
-        Scan("Frühling");
-        promotions.SomeLocations = true;
-        promotions.ScopePackages = true;
-        await Pump(Settling);
-        Scan("Ausgewählte Standorte und Pakete");
-        promotions.SelectedRow = promotions.Rows.Single(r => r.Id == OffPeakId);
-        await Pump(Settling);
-        Scan(UiText.T("promotions.view.offPeakOption.content"));
-        promotions.SelectedRow = promotions.Rows.Single(r => r.Id == LastMinuteId);
-        await Pump(Settling);
-        Scan(UiText.T("promotions.view.lastMinuteOption.content"));
-        promotions.ShowArchived = true;
-        promotions.SelectedRow = promotions.Rows.Single(r => r.Id == WinterId);
-        await Pump(Settling);
-        Scan("Archiviert");
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return shell.AdminPage;
     }, PromotionsApi());
 }

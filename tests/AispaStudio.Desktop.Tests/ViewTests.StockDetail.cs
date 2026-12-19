@@ -140,6 +140,16 @@ public sealed partial class ViewTests
             Assert.Same(Named<TextBox>(window, "ItemNameField"), Focused(window));
             await TypeInto(window, "ItemNameField", "Duftkerze");
 
+            // Nach Esc und „Abbrechen“ (auch im Fuß) steht der Fokus wieder an derselben Stelle
+            var results = new List<(bool Kept, string Text)> { await FocusAfterEscAndCancel(window, main, panel) };
+            var cancel = Named<Button>(window, "CancelItemEditButton");
+            cancel.Focus(NavigationMethod.Tab);
+            Press(window, PhysicalKey.Enter);
+            await Pump(Settling);
+            Assert.True(main.DialogHost.HasDialog);
+            results.Add(await FocusAfterCancel(window, main, panel, cancel, "StockItemPanel, „Abbrechen“ im Fuß"));
+            Assert.True(results.All(r => r.Kept), string.Join(Environment.NewLine, results.Select(r => r.Text)));
+
             // „Abbrechen“ fragt; „Abbrechen“ im Dialog (Esc) lässt die Leiste mit der Eingabe stehen
             ClickCenter(window, Named<Button>(window, "CancelItemEditButton"));
             await Pump(Settling);
@@ -241,7 +251,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Lagerdetails_oeffnen_mit_Doppelklick_oder_Enter_folgen_der_Auswahl_und_geben_den_Fokus_der_Zeile_zurueck() => Render("hell", "verwaltung-lager-detail-bedienung", async (window, main) =>
+    public Task Lagerdetails_oeffnen_mit_Doppelklick_oder_Enter_geben_den_Fokus_der_Zeile_zurueck_und_bleiben_beim_Suchen_offen() => Render("hell", "verwaltung-lager-detail-bedienung", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
         var panel = Named<SidePanel>(window, "StockDetailPanel");
@@ -290,16 +300,13 @@ public sealed partial class ViewTests
         Assert.False(panel.IsEffectivelyVisible);
         Assert.True(stock.Booking.IsOpen);
         Assert.Same(Named<TextBox>(window, "MovementAmountField"), Focused(window));
-        return shell.AdminPage;
-    }, StockApi());
 
-    [Fact]
-    public Task Lagerdetails_bleiben_beim_Suchen_offen_und_schliessen_wenn_das_Material_wegfaellt_ohne_den_Fokus_zu_ziehen() => Render("hell", "verwaltung-lager-detail-suche", async (window, main) =>
-    {
-        var (shell, stock) = await OpenStock(window, main);
-        var panel = Named<SidePanel>(window, "StockDetailPanel");
-        ClickCenter(window, Named<ListBox>(window, "StockList").ContainerFromIndex(1)!);
+        // Die Detailleiste bleibt beim Suchen offen und schließt, wenn das Material wegfällt, ohne den Fokus zu ziehen
+        Named<Button>(window, "BookButton").Focus();
+        Press(window, PhysicalKey.Escape);
         await Pump(Settling);
+        Assert.False(stock.Booking.IsOpen);
+        await Click(1);
         Press(window, PhysicalKey.Enter);
         await Pump(Settling);
         Assert.Equal("Handtuch", panel.Title);
@@ -318,9 +325,9 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Fact]
-    public Task Buchung_wird_in_der_Rueckfrage_nach_Esc_nie_mit_Enter_gebucht()
+    public Task Buchung_wird_in_der_Rueckfrage_nach_Esc_nie_mit_Enter_gebucht_und_die_Meldung_danach_nennt_Menge_Material_und_Lagerort()
     {
-        var api = StockApi();
+        var api = StockApi().On($"POST {StockSample.Route("/movements")}", new List<StockMovementDto> { StockSample.Movement(StockMovementKind.GoodsReceipt, 6) });
         return Render("hell", "verwaltung-lager-buchen-enter", async (window, main) =>
         {
             var (shell, stock) = await OpenStock(window, main);
@@ -356,23 +363,9 @@ public sealed partial class ViewTests
             // „Abbrechen“ gibt den Fokus dorthin zurück, wo er vor der Rückfrage war
             var after = Focused(window) as Control;
             Assert.True(ReferenceEquals(before, after), $"Fokus vorher {before.GetType().Name} {before.Name}, danach {after?.GetType().Name} {after?.Name}");
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Bewegung_buchen_Rueckfrage_nennt_das_Buchen_und_die_Meldung_danach_Menge_Material_und_Lagerort()
-    {
-        var api = StockApi().On($"POST {StockSample.Route("/movements")}", new List<StockMovementDto> { StockSample.Movement(StockMovementKind.GoodsReceipt, 6) });
-        return Render("hell", "verwaltung-lager-buchen-meldung", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await SetMinimumWindow(window, shell);
-            stock.Overview.Book(OilId);
-            await Pump(Settling);
-            await TypeInto(window, "MovementAmountField", "6");
 
             // Auch nach dem Kreuz im Kopf: eigener Titel und Text, „Abbrechen“ (Esc) lässt den Fokus in der Leiste
+            await TypeInto(window, "MovementAmountField", "6");
             var panel = Named<SidePanel>(window, "StockBookingPanel");
             ClickCenter(window, panel.GetVisualDescendants().OfType<SidePanelHeader>().Single().GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible));
             await Pump(Settling);
@@ -531,26 +524,4 @@ public sealed partial class ViewTests
             }, CancellationToken.None);
         }
     }
-
-    [Fact]
-    public Task Materialformular_gibt_nach_Rueckfrage_und_Abbrechen_den_Fokus_an_dieselbe_Stelle_zurueck() => Render("hell", "verwaltung-lager-material-fokus", async (window, main) =>
-    {
-        var (shell, _) = await OpenStock(window, main);
-        var panel = Named<SidePanel>(window, "StockItemPanel");
-        await ClickScrolled(window, "NewItemButton");
-        await Pump(Settling);
-        await TypeInto(window, "ItemNameField", "Duftkerze");
-        var results = new List<(bool Kept, string Text)> { await FocusAfterEscAndCancel(window, main, panel) };
-
-        // Auch „Abbrechen“ im Fuß schließt und fragt: dort steht der Fokus danach wieder auf dem Knopf
-        var cancel = Named<Button>(window, "CancelItemEditButton");
-        cancel.Focus(NavigationMethod.Tab);
-        Press(window, PhysicalKey.Enter);
-        await Pump(Settling);
-        Assert.True(main.DialogHost.HasDialog);
-        results.Add(await FocusAfterCancel(window, main, panel, cancel, "StockItemPanel, „Abbrechen“ im Fuß"));
-
-        Assert.True(results.All(r => r.Kept), string.Join(Environment.NewLine, results.Select(r => r.Text)));
-        return shell.AdminPage;
-    }, StockApi());
 }

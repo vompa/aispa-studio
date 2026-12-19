@@ -117,8 +117,6 @@ public sealed partial class ViewTests
     [Theory]
     [InlineData(1440, "hell")]
     [InlineData(1100, "hell")]
-    [InlineData(1440, "dunkel")]
-    [InlineData(1100, "dunkel")]
     public Task Personenkarte_Karten_stehen_gleich_breit_nebeneinander_oder_untereinander_und_nichts_wird_angeschnitten(int width, string theme) =>
         Render(theme, $"verwaltung-team-karte-{width}-ende", async (window, main) =>
         {

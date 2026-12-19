@@ -80,7 +80,7 @@ internal static class ActivityEndpoints
 
     public static IEndpointRouteBuilder MapActivityEndpoints(this IEndpointRouteBuilder routes)
     {
-        routes.MapGet("/api/locations/{locationId:guid}/history", async Task<IResult> (
+        routes.MapGet("/api/locations/{locationId:guid}/history", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<IResult> (
                 Guid locationId, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
                 TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, long? before, int? take, AccessService accessService, ActivityFeed feed, CancellationToken ct) =>
             {
@@ -93,14 +93,14 @@ internal static class ActivityEndpoints
                 }
 
                 return await feed.ReadAsync(query, ct) is { } page ? TypedResults.Ok(WithoutAmountsUnlessAllowed(page, access)) : TypedResults.NotFound();
-            })
+            }))
             .WithTags("Verlauf")
             .WithName("GetLocationHistory")
             .WithSummary("Verlauf eines Standorts. " + ListSummary + "Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge.")
             .Produces<ActivityPage>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status403Forbidden)
             .RequirePermission(AccessRight.ViewCalendar);
 
-        routes.MapGet("/api/history", async Task<IResult> (
+        routes.MapGet("/api/history", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<IResult> (
                 DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
                 TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, long? before, int? take, AccessService accessService, ActivityFeed feed, CancellationToken ct) =>
             {
@@ -108,7 +108,7 @@ internal static class ActivityEndpoints
                 var query = QueryFor(await feed.VisibleLocationsAsync(access, ct), new Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), AllowedKinds(access), before,
                     Math.Clamp(take ?? 50, 1, 200), excludeHealth: false, out var forbidden);
                 return query is null ? PermissionExtensions.Forbidden(forbidden!) : TypedResults.Ok(WithoutAmountsUnlessAllowed((await feed.ReadAsync(query, ct))!, access));
-            })
+            }))
             .WithTags("Verlauf")
             .WithName("GetHistory")
             .WithSummary("Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. " + ListSummary

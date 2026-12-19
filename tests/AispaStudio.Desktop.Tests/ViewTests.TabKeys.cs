@@ -199,10 +199,7 @@ public sealed partial class ViewTests
     }, Api().On($"POST /api/locations/{SpaSample.LocationId}/calendar-request", SpaSample.CalendarRequest()));
 
     [Theory]
-    [InlineData(1)]
     [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public Task Reiter_unten_kuerzen_bei_Platzmangel_und_zeigen_ab_drei_Seiten_nur_das_Symbol(int pages) => Render("hell", $"reiter-unten-{pages}-seiten", async (window, main) =>

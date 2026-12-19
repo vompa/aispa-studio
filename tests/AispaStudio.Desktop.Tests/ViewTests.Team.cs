@@ -263,47 +263,39 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Jede_Seite_Team_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen_und_erreicht_jedes_mit_Tab() =>
+    public Task Jede_Seite_Team_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen_erreicht_jedes_mit_Tab_und_meldet_keine_Bindungsfehler() =>
         Render("hell", "namen-team", async (window, main) =>
         {
-            var team = await OpenTeam(window, main);
             var problems = new List<string>();
-            await VisitTeam(window, team, async state =>
+            return await WithBindingLog(async log =>
             {
-                var view = window.GetVisualDescendants().OfType<TeamView>().Single();
-                ScanNames(view, state, problems, onlyEnabled: true);
+                TeamViewModel? team = null;
+                await AssertNoBindingErrors(log, "Team öffnen", async () => team = await OpenTeam(window, main));
+                await VisitTeam(window, team!, async state =>
+                {
+                    await AssertNoBindingErrors(log, state, () => Task.CompletedTask);
+                    var view = window.GetVisualDescendants().OfType<TeamView>().Single();
+                    ScanNames(view, state, problems, onlyEnabled: true);
 
-                problems.AddRange(await TabProblems(window, $"Team, {state}"));
+                    problems.AddRange(await TabProblems(window, $"Team, {state}"));
+                });
+                await AssertNoBindingErrors(log, "Anderer Bereich", async () =>
+                {
+                    var shell = (ShellViewModel)main.Content!;
+                    shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
+                    await Pump(Settling);
+                });
+                await AssertNoBindingErrors(log, "Zum Kalender", async () =>
+                {
+                    var shell = (ShellViewModel)main.Content!;
+                    shell.SelectedPage = shell.Pages.First(p => p.Page == shell.Calendar);
+                    await Pump(Settling);
+                });
+                log.AssertClean();
+                Assert.True(problems.Count == 0, $"{problems.Count} Abweichungen:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
+                return team!;
             });
-            Assert.True(problems.Count == 0, $"{problems.Count} Abweichungen:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-            return team;
         }, TeamApi());
-
-    [Fact]
-    public Task Team_melden_keine_Bindungsfehler() => Render("hell", "bindungen-team", async (window, main) =>
-    {
-        await WithBindingLog(async log =>
-        {
-            TeamViewModel? team = null;
-            await AssertNoBindingErrors(log, "Team öffnen", async () => team = await OpenTeam(window, main));
-            await VisitTeam(window, team!, state => AssertNoBindingErrors(log, state, () => Task.CompletedTask));
-            await AssertNoBindingErrors(log, "Anderer Bereich", async () =>
-            {
-                var shell = (ShellViewModel)main.Content!;
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
-                await Pump(Settling);
-            });
-            await AssertNoBindingErrors(log, "Zum Kalender", async () =>
-            {
-                var shell = (ShellViewModel)main.Content!;
-                shell.SelectedPage = shell.Pages.First(p => p.Page == shell.Calendar);
-                await Pump(Settling);
-            });
-            log.AssertClean();
-            return team!;
-        });
-        return true;
-    }, TeamApi());
 
     [Fact]
     public Task Verwaltung_Team_Abgelehnte_Rolle_steht_am_Feld_und_verschwindet_mit_der_naechsten_Wahl() =>

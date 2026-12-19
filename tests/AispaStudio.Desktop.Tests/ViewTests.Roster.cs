@@ -96,7 +96,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_Lena_Dienstag_9_bis_17_When_die_Managerin_12_bis_20_eintippt_und_Strg_S_drueckt_Then_geht_genau_dieser_Dienst_an_die_API()
+    public Task Given_Lena_Dienstag_9_bis_17_When_die_Managerin_12_bis_20_eintippt_und_Strg_S_drueckt_Then_geht_genau_dieser_Dienst_an_die_API_und_ein_offener_Tag_mit_Aenderung_fragt()
     {
         var (api, roster) = RosterApi();
         return Render("hell", "verwaltung-team-wochenplan-tag", async (window, main) =>
@@ -120,6 +120,17 @@ public sealed partial class ViewTests
             Assert.Equal(UiText.T("roster.dayEditor.saved"), team.Toast.Text);
             Assert.False(team.HasUnsavedChanges);
             Assert.NotNull(roster.PlannedCell(RosterLena, RosterTuesday));
+
+            // Ein offener Tag mit Änderung: ein Klick auf „Personen“ fragt, ob gespeichert werden soll.
+            await ClickCell(window, "Lena Huber", "Mi.");
+            await TypeInto(window, "DayNote", "Dienst getauscht mit Marco");
+
+            await ClickSection(window, "Personen");
+
+            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
+            Assert.Equal("Änderungen speichern?", dialog.Title);
+            Assert.True(team.ShowsRoster);
+            Assert.Contains("Dienstplan", dialog.Message, StringComparison.Ordinal);
             return team;
         }, api);
     }
@@ -225,26 +236,6 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_ein_offener_Tag_mit_Aenderung_When_auf_Personen_geklickt_wird_Then_fragt_die_Maske()
-    {
-        var (api, _) = RosterApi();
-        return Render("hell", "verwaltung-team-wochenplan-frage", async (window, main) =>
-        {
-            var team = await OpenWeekPlan(window, main);
-            await ClickCell(window, "Lena Huber", "Di.");
-            await TypeInto(window, "DayNote", "Dienst getauscht mit Marco");
-
-            await ClickSection(window, "Personen");
-
-            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
-            Assert.Equal("Änderungen speichern?", dialog.Title);
-            Assert.True(team.ShowsRoster);
-            Assert.Contains("Dienstplan", dialog.Message, StringComparison.Ordinal);
-            return team;
-        }, api);
-    }
-
-    [Fact]
     public Task Given_Antraege_When_genehmigt_mit_Terminen_Then_fragt_die_Maske_mit_der_Zahl_und_POST_approve()
     {
         var (api, _) = RosterApi();
@@ -265,19 +256,6 @@ public sealed partial class ViewTests
             await Pump(Settling);
 
             Assert.Single(api.Calls, c => c.Route == $"POST /api/absence-requests/{request.Id}/approve");
-            Assert.True(Shows(window, "Es gibt keine offenen Anträge."));
-            return team;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_keine_Antrags_Route_When_die_Inhaberin_Antraege_klickt_Then_steht_der_Leerzustand_da()
-    {
-        var (api, _) = RosterApi();
-        return Render("hell", "verwaltung-team-antraege-leer", async (window, main) =>
-        {
-            var team = await OpenRequests(window, main);
-
             Assert.True(Shows(window, "Es gibt keine offenen Anträge."));
             Assert.False(team.Requests!.HasLoadError);
             return team;

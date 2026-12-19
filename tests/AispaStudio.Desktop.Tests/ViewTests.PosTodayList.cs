@@ -187,53 +187,62 @@ public sealed partial class ViewTests
         return shell.Pos;
     }, TodayApi());
 
-    [Fact]
-    public Task Beim_Oeffnen_der_Kassa_liegt_der_Fokus_im_Suchfeld() => Render("hell", "kassa-heute-fokus", async (window, main) =>
-    {
-        var (_, shell) = await OpenPos(window, main, 1600);
-
-        Assert.Same(Named<TextBox>(window, "PosScanField"), Focused(window));
-        return shell.Pos;
-    }, TodayApi());
-
     private static TabButton PosTab(Control page, string text) => page.GetVisualDescendants().OfType<TabButton>().First(t => t.Content as string == text);
 
     private static Button ArticleButton(Control page, string name) =>
         Named<ItemsControl>(page, "ArticleList").GetVisualDescendants().OfType<Button>().First(b => b.DataContext is ArticleDto a && a.Name == name);
 
-    /// <summary>T-027: Zurück von „Belege“ auf „Kassieren“ steht der Cursor wieder im Suchfeld, nicht auf dem Reiter.</summary>
+    /// <summary>
+    /// T-027: Beim Öffnen liegt der Fokus im Suchfeld, und zurück von „Belege“ auf „Kassieren“ steht der Cursor wieder dort, nicht auf dem Reiter. In den Artikeln wählen die Pfeiltasten weiter;
+    /// Pfeil nach oben auf dem ersten und Esc führen zurück ins Suchfeld. Passt keine Zeile, aber ein Artikel, führt Pfeil nach unten zum Artikel, und Enter setzt ihn auf die Rechnung.
+    /// </summary>
     [Fact]
-    public Task Nach_Belege_und_zurueck_auf_Kassieren_liegt_der_Fokus_im_Suchfeld() => Render("hell", "kassa-heute-fokus-reiter", async (window, main) =>
-    {
-        var (page, shell) = await OpenPos(window, main, 1600);
-
-        ClickCenter(window, PosTab(page, "Belege"));
-        await Pump(Settling);
-        Assert.True(shell.Pos.IsReceipts);
-        ClickCenter(window, PosTab(page, "Kassieren"));
-        await Pump(Settling);
-
-        Assert.True(shell.Pos.IsCheckout);
-        Assert.Same(Named<TextBox>(window, "PosScanField"), Focused(window));
-        return shell.Pos;
-    }, TodayApi());
-
-    /// <summary>T-027: Passt keine Zeile, aber ein Artikel, führt Pfeil nach unten zum Artikel; Enter setzt ihn auf die Rechnung.</summary>
-    [Fact]
-    public Task Passt_keine_Zeile_fuehrt_Pfeil_nach_unten_in_die_Artikel_und_Enter_setzt_den_Artikel_auf_die_Rechnung()
+    public Task Kassa_Fokus_im_Suchfeld_beim_Oeffnen_und_nach_Belege_und_Pfeiltasten_fuehren_durch_die_Artikel()
     {
         var stub = TodayApi();
-        return Render("hell", "kassa-heute-artikel-tastatur", async (window, main) =>
+        return Render("hell", "kassa-heute-fokus", async (window, main) =>
         {
             var (page, shell) = await OpenPos(window, main, 1600);
-            shell.Pos.ScanText = "Ingwer";
+            var field = Named<TextBox>(window, "PosScanField");
+            Assert.Same(field, Focused(window));
+
+            ClickCenter(window, PosTab(page, "Belege"));
             await Pump(Settling);
-            Assert.Empty(shell.Pos.Unbilled);
+            Assert.True(shell.Pos.IsReceipts);
+            ClickCenter(window, PosTab(page, "Kassieren"));
+            await Pump(Settling);
+            Assert.True(shell.Pos.IsCheckout);
+            Assert.Same(field, Focused(window));
+
+            shell.Pos.ScanText = "Verleih";
+            await Pump(Settling);
+            var names = shell.Pos.ArticleHits.Select(a => a.Name).ToList();
+            Assert.Equal(2, names.Count);
+
+            Press(window, PhysicalKey.ArrowDown);
+            Press(window, PhysicalKey.ArrowDown);
+            await Pump(Settling);
+            Assert.Same(ArticleButton(page, names[1]), Focused(window));
+
+            Press(window, PhysicalKey.ArrowUp);
+            await Pump(Settling);
+            Assert.Same(ArticleButton(page, names[0]), Focused(window));
+            Press(window, PhysicalKey.ArrowUp);
+            await Pump(Settling);
+            Assert.Same(field, Focused(window));
 
             Press(window, PhysicalKey.ArrowDown);
             await Pump(Settling);
-            Assert.Same(ArticleButton(page, "Ingwertee"), Focused(window));
+            Press(window, PhysicalKey.Escape);
+            await Pump(Settling);
+            Assert.Same(field, Focused(window));
 
+            shell.Pos.ScanText = "Ingwer";
+            await Pump(Settling);
+            Assert.Empty(shell.Pos.Unbilled);
+            Press(window, PhysicalKey.ArrowDown);
+            await Pump(Settling);
+            Assert.Same(ArticleButton(page, "Ingwertee"), Focused(window));
             Press(window, PhysicalKey.Enter);
             await Pump(Settling);
             Assert.Contains(stub.Calls, c => c.Route == "POST /api/pos/bills");
@@ -241,46 +250,20 @@ public sealed partial class ViewTests
         }, stub);
     }
 
-    /// <summary>T-027: In den Artikeln wählen die Pfeiltasten weiter; Pfeil nach oben auf dem ersten und Esc führen zurück ins Suchfeld.</summary>
-    [Fact]
-    public Task In_den_Artikeln_fuehrt_Pfeil_nach_oben_auf_dem_ersten_zurueck_ins_Suchfeld() => Render("hell", "kassa-heute-artikel-pfeile", async (window, main) =>
-    {
-        var (page, shell) = await OpenPos(window, main, 1600);
-        var field = Named<TextBox>(window, "PosScanField");
-        shell.Pos.ScanText = "Verleih";
-        await Pump(Settling);
-        var names = shell.Pos.ArticleHits.Select(a => a.Name).ToList();
-        Assert.Equal(2, names.Count);
-
-        Press(window, PhysicalKey.ArrowDown);
-        Press(window, PhysicalKey.ArrowDown);
-        await Pump(Settling);
-        Assert.Same(ArticleButton(page, names[1]), Focused(window));
-
-        Press(window, PhysicalKey.ArrowUp);
-        await Pump(Settling);
-        Assert.Same(ArticleButton(page, names[0]), Focused(window));
-        Press(window, PhysicalKey.ArrowUp);
-        await Pump(Settling);
-        Assert.Same(field, Focused(window));
-
-        Press(window, PhysicalKey.ArrowDown);
-        await Pump(Settling);
-        Press(window, PhysicalKey.Escape);
-        await Pump(Settling);
-        Assert.Same(field, Focused(window));
-        return shell.Pos;
-    }, TodayApi());
-
     /// <summary>T-032: Kassa auf „Belege“ stehen lassen und zum Kalender wechseln, wie die Rezeption es tut, bevor sie dort kassiert.</summary>
     private static async Task<ShellViewModel> LeavePosOnReceipts(Window window, MainViewModel main)
     {
         var (_, shell) = await OpenPos(window, main, 1600);
+        await LeaveToCalendarFromReceipts(shell);
+        return shell;
+    }
+
+    private static async Task LeaveToCalendarFromReceipts(ShellViewModel shell)
+    {
         await shell.Pos.ShowReceiptsCommand.ExecuteAsync(null);
         await Pump(Settling);
         shell.SelectedPage = shell.Pages.First(p => p.Page == shell.Calendar);
         await Pump(Settling);
-        return shell;
     }
 
     /// <summary>T-032: Nach einem Kassieren von außen steht die Kassa auf „Kassieren“, und die Rechnung ist zu sehen.</summary>
@@ -292,37 +275,21 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Kassieren_aus_dem_Kalender_waehrend_Belege_zeigt_die_Rechnung_auf_Kassieren() => Render("hell", "kassa-von-aussen-termin", async (window, main) =>
+    public Task Kassieren_von_aussen_waehrend_Belege_zeigt_Kassieren_fuer_Termin_Gruppe_und_Eintritt() => Render("hell", "kassa-von-aussen-termin", async (window, main) =>
     {
         var shell = await LeavePosOnReceipts(window, main);
-
         await shell.CheckoutAsync(SpaSample.Paying);
         await Pump(Settling);
-
         AssertBillOnCheckout(window, shell);
-        return shell.Pos;
-    }, TodayApi());
 
-    [Fact]
-    public Task Gruppe_kassieren_waehrend_Belege_zeigt_Kassieren() => Render("hell", "kassa-von-aussen-gruppe", async (window, main) =>
-    {
-        var shell = await LeavePosOnReceipts(window, main);
-
+        await LeaveToCalendarFromReceipts(shell);
         await shell.CheckoutGroupAsync([SpaSample.Paying]);
         await Pump(Settling);
-
         AssertBillOnCheckout(window, shell);
-        return shell.Pos;
-    }, TodayApi());
 
-    [Fact]
-    public Task Eintritt_kassieren_waehrend_Belege_zeigt_Kassieren() => Render("hell", "kassa-von-aussen-eintritt", async (window, main) =>
-    {
-        var shell = await LeavePosOnReceipts(window, main);
-
+        await LeaveToCalendarFromReceipts(shell);
         await shell.CheckoutVisitAsync(SpaSample.UnbilledVisits()[0]);
         await Pump(Settling);
-
         AssertBillOnCheckout(window, shell);
         return shell.Pos;
     }, TodayApi());

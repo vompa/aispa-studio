@@ -88,21 +88,24 @@ public sealed partial class ViewTests
     });
 
     [Fact]
-    public Task Given_Inhaberin_aendert_den_Firmennamen_When_Strg_S_Then_gespeichert_und_der_Verlauf_zeigt_die_Aenderung()
+    public Task Given_Inhaberin_aendert_Firmennamen_und_Website_zum_Einbetten_When_Strg_S_Then_gespeichert_samt_Einbettung_und_der_Verlauf_zeigt_die_Aenderung()
     {
-        var api = CompanyApi();
+        var api = CompanyApi().OnJson("PUT /api/tenant/embedding", body => JsonSerializer.Deserialize<EmbeddingSettings>(body!, ApiClient.Json)!);
         return Render("hell", "verwaltung-firmendaten-gespeichert", async (window, main) =>
         {
             var shell = await OpenAdminPage(window, main);
             var company = shell.AdminPage.Company!;
 
             await TypeInto(window, "NameField", "Day-Spa am Ring");
+            await TypeInto(window, "EmbedField", "https://www.day-spa-wien.at");
             Assert.True(company.HasUnsavedChanges);
             PressSave(window);
             await Pump(Settling);
 
             var put = Assert.Single(api.Calls, c => c.Route == "PUT /api/tenant");
             Assert.Equal("Day-Spa am Ring", JsonSerializer.Deserialize<TenantInput>(put.Body!, ApiClient.Json)!.Name);
+            var embedding = Assert.Single(api.Calls, c => c.Route == "PUT /api/tenant/embedding");
+            Assert.Equal(["https://www.day-spa-wien.at"], JsonSerializer.Deserialize<EmbeddingSettings>(embedding.Body!, ApiClient.Json)!.AllowedOrigins);
             Assert.False(company.HasUnsavedChanges);
             Assert.Equal("Gespeichert", company.Toast.Text);
 
@@ -184,7 +187,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_Name_des_Spas_leer_When_Strg_S_Then_nichts_gesendet_und_Fehler_am_Feld_mit_Fokus()
+    public Task Given_Name_des_Spas_leer_When_Strg_S_Then_nichts_gesendet_und_Fehler_am_Feld_mit_Fokus_und_Verwerfen_stellt_den_gespeicherten_Stand_her()
     {
         var api = CompanyApi();
         return Render("hell", "verwaltung-firmendaten-fehler", async (window, main) =>
@@ -205,41 +208,14 @@ public sealed partial class ViewTests
             Assert.Equal("Der Name des Spas fehlt. Trage ihn ein, wie Gäste und Team ihn sehen.", shell.AdminPage.Company!.NameError);
             Assert.True(Shows(window, "Der Name des Spas fehlt."));
             Assert.Same(name, Focused(window));
-            return shell.AdminPage;
-        }, api);
-    }
 
-    [Fact]
-    public Task Given_geaenderte_Firmendaten_When_Verwerfen_geklickt_Then_steht_der_gespeicherte_Stand_wieder_da() =>
-        Render("hell", "verwaltung-firmendaten-verwerfen", async (window, main) =>
-        {
-            var shell = await OpenAdminPage(window, main);
+            // Verwerfen: der gespeicherte Stand steht wieder da.
             await TypeInto(window, "CityField", "Salzburg");
-            Assert.True(shell.AdminPage.Company!.HasUnsavedChanges);
-
+            Assert.True(shell.AdminPage.Company.HasUnsavedChanges);
             ClickCenter(window, Named<Button>(window, "DiscardButton"));
             await Pump(Settling);
-
             Assert.Equal("Wien", Named<TextBox>(window, "CityField").Text);
-            Assert.False(shell.AdminPage.Company.HasUnsavedChanges);
-            return shell.AdminPage;
-        }, CompanyApi());
-
-    [Fact]
-    public Task Given_Website_zum_Einbetten_eingetragen_When_Strg_S_Then_speichert_die_App_auch_die_Einbettung()
-    {
-        var api = CompanyApi().OnJson("PUT /api/tenant/embedding", body => JsonSerializer.Deserialize<EmbeddingSettings>(body!, ApiClient.Json)!);
-        return Render("hell", "verwaltung-firmendaten-einbetten", async (window, main) =>
-        {
-            var shell = await OpenAdminPage(window, main);
-            await TypeInto(window, "EmbedField", "https://www.day-spa-wien.at");
-            Assert.True(shell.AdminPage.Company!.HasUnsavedChanges);
-
-            PressSave(window);
-            await Pump(Settling);
-
-            var put = Assert.Single(api.Calls, c => c.Route == "PUT /api/tenant/embedding");
-            Assert.Equal(["https://www.day-spa-wien.at"], JsonSerializer.Deserialize<EmbeddingSettings>(put.Body!, ApiClient.Json)!.AllowedOrigins);
+            Assert.Equal("Day-Spa Wien", Named<TextBox>(window, "NameField").Text);
             Assert.False(shell.AdminPage.Company.HasUnsavedChanges);
             return shell.AdminPage;
         }, api);

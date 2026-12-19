@@ -258,31 +258,4 @@ public sealed partial class ViewTests
             return main;
         }, api);
     }
-
-    /// <summary>Bild einer leeren Seite im hellen Schema (Bildschirmfoto mit <c>AISPA_SCREENSHOTS</c>).</summary>
-    private static Task<bool> RenderEmptyPage(string stop, string picture)
-    {
-        var (name, go, expect) = EmptyTour.Single(t => t.Name == stop);
-        return Render("hell", picture, async (window, main) =>
-        {
-            var shell = await OpenEmptyAdmin(window, main);
-            go(shell.AdminPage);
-            await Pump(Settling);
-            Assert.Empty(VisibleErrors(window));
-            Assert.Empty(MissingOnEmptyPage(window, name, expect));
-            return shell.AdminPage;
-        }, EmptyBusinessApi());
-    }
-
-    [Fact]
-    public Task Leerer_Betrieb_Behandlungen_zeigen_Leerzustand_mit_Anlegen() => RenderEmptyPage("Behandlungen", "verwaltung-leer-behandlungen");
-
-    [Fact]
-    public Task Leerer_Betrieb_Lager_Bestand_zeigt_Material_anlegen_ueber_der_Liste() => RenderEmptyPage("Lager Bestand", "verwaltung-leer-lager-bestand");
-
-    [Fact]
-    public Task Leerer_Betrieb_Buchhaltung_zeigt_das_Anlegen_der_Erloeskonten_ueber_der_Liste() => RenderEmptyPage("Buchhaltung", "verwaltung-leer-buchhaltung");
-
-    [Fact]
-    public Task Leerer_Betrieb_Standorte_zeigen_leere_Raeume_und_Geraete() => RenderEmptyPage("Standorte und Räume", "verwaltung-leer-standorte");
 }

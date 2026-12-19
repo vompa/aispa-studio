@@ -8,8 +8,14 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AispaStudio.Api.Tests;
 
 /// <summary>Wochen- und Monatsbericht per Mail: einmal je Zeitraum, an die Leitung, abbestellbar, Beträge nur mit Recht.</summary>
-public sealed class ReportMailTests(ApiFixture fixture)
+public sealed class ReportMailTests(ReportMailTests.OwnApi fixture) : IClassFixture<ReportMailTests.OwnApi>
 {
+    /// <summary>
+    /// Eigene API mit eigener Datenbank: Der Versand läuft über alle Spas der Datenbank. In der gemeinsamen Datenbank liegen am Ende
+    /// eines Laufs Tausende Spas anderer Tests, ein Durchlauf dauerte dort bis zu zehn Minuten und hielt die Tests auf, die für sich laufen.
+    /// </summary>
+    public sealed class OwnApi : ApiFixture;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>Montag nach der Woche der Testtermine (1. bis 7. März 2027), 8 Uhr in Wien.</summary>

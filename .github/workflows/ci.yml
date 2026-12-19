@@ -275,9 +275,9 @@ jobs:
       - name: Bauen
         run: dotnet build tests/AispaStudio.Desktop.Tests -c Release
 
-      # Die Aufteilung nach Anfangsbuchstaben steht allein im Skript.
+      # Vier Gruppen wie die Matrix oben; das Skript verteilt die Testmethoden gleichmäßig (lokal sind es zwölf Prozesse).
       - name: Ansichtstests
-        run: pwsh scripts/view-tests.ps1 -Group ${{ matrix.group }}
+        run: pwsh scripts/view-tests.ps1 -Groups 4 -Group ${{ matrix.group }}
 
   windows-download:
     name: Windows-App zum Herunterladen

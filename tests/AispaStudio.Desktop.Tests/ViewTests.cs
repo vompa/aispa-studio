@@ -2146,10 +2146,10 @@ public sealed partial class ViewTests
             window.Show();
             await arrange(window, main);
             await Pump();
-            var frame = window.CaptureRenderedFrame();
-            Assert.NotNull(frame);
             if (takesPicture)
             {
+                // Gezeichnet wird nur für ein Bild; dass das Hauptfenster sich fehlerfrei zeichnen lässt, sichern die Tests, die das Bild selbst prüfen (LayoutGuards).
+                Assert.NotNull(window.CaptureRenderedFrame());
                 // Seitenleisten blenden in 200 ms ein; das Bildschirmfoto soll den Endstand zeigen, nicht die Mitte der Bewegung.
                 await Pump(Settling);
                 Directory.CreateDirectory(folder!);
@@ -2282,12 +2282,32 @@ public sealed partial class ViewTests
     /// <summary>Genug Durchläufe für die längste Bewegung der Oberfläche (200 ms).</summary>
     private const int Settling = 16;
 
+    private static readonly bool TakesPictures = Environment.GetEnvironmentVariable("AISPA_SCREENSHOTS") is { Length: > 0 };
+
     private static async Task Pump(int rounds = 5)
     {
+        if (rounds >= Settling && !TakesPictures)
+        {
+            // Ohne Bild muss keine Bewegung am Endstand stehen: Es geht nur um ausstehende Antworten und das Layout.
+            // Ein Test, der wirklich auf Zeit wartet (Verzögerung, Bewegung), ruft PumpRealTime.
+            rounds = 5;
+        }
+
         for (var i = 0; i < rounds; i++)
         {
             // Wer auf eine Bewegung wartet, braucht echte Zeit; sonst geht es nur um ausstehende Antworten und das Layout.
             await Task.Delay(rounds >= Settling ? 20 : 1);
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+
+    /// <summary>Wartet echte Zeit ab, für Tests mit Verzögerung oder Bewegung der Oberfläche (längste Bewegung 200 ms).</summary>
+    private static async Task PumpRealTime()
+    {
+        for (var i = 0; i < Settling; i++)
+        {
+            await Task.Delay(20);
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         }

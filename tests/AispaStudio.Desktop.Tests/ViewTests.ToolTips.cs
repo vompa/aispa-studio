@@ -96,21 +96,21 @@ public sealed partial class ViewTests
             var outside = new Point(280, 190);
 
             window.MouseMove(center);
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.True(ToolTip.GetIsOpen(target), "Der Hinweis erscheint beim Daraufzeigen");
 
             ClickCenter(window, target);
-            await Pump(Settling + 10);
+            await Pump();
             Assert.False(ToolTip.GetIsOpen(target), "Der Klick schließt den Hinweis");
 
             window.MouseMove(new Point(center.X + 3, center.Y));
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.False(ToolTip.GetIsOpen(target), "Eine kleine Bewegung auf dem Ziel öffnet ihn nicht wieder");
 
             window.MouseMove(outside);
-            await Pump(Settling + 10);
+            await Pump();
             window.MouseMove(center);
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.True(ToolTip.GetIsOpen(target), "Nach dem Verlassen erscheint er wieder");
         });
 
@@ -126,13 +126,13 @@ public sealed partial class ViewTests
             // Wie unter der Computersteuerung: Zeiger springt auf das Ziel und klickt gleich, die 250 ms laufen erst danach ab.
             window.MouseMove(center);
             ClickCenter(window, target);
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.False(ToolTip.GetIsOpen(target), "Nach dem Klick öffnet sich der Hinweis nicht mehr");
 
             window.MouseMove(new Point(280, 190));
-            await Pump(Settling + 10);
+            await Pump();
             window.MouseMove(center);
-            await Pump(Settling + 10);
+            await PumpRealTime();
             Assert.True(ToolTip.GetIsOpen(target), "Nach dem Verlassen erscheint er wieder");
         });
 
@@ -146,16 +146,16 @@ public sealed partial class ViewTests
         var center = more.TranslatePoint(new Point(more.Bounds.Width / 2, more.Bounds.Height / 2), window)!.Value;
 
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.True(ToolTip.GetIsOpen(more), "Der Hinweis erscheint beim Daraufzeigen");
 
         ClickCenter(window, more);
-        await Pump(Settling + 10);
+        await Pump();
         Assert.True(more.IsChecked);
         Assert.False(ToolTip.GetIsOpen(more), "Der Klick schließt den Hinweis");
 
         window.MouseMove(new Point(center.X + 3, center.Y));
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.False(ToolTip.GetIsOpen(more), "Eine kleine Bewegung auf dem Knopf öffnet ihn nicht wieder");
         return calendar;
     });
@@ -169,22 +169,21 @@ public sealed partial class ViewTests
         var more = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(t => t.Name == "MoreToggle");
         var center = more.TranslatePoint(new Point(more.Bounds.Width / 2, more.Bounds.Height / 2), window)!.Value;
         ClickCenter(window, more);
-        await Pump(Settling + 10);
+        await Pump();
         Assert.True(more.IsChecked);
 
         window.MouseMove(new Point(center.X, center.Y + 300));
-        await Pump(Settling + 10);
+        await Pump();
         window.MouseMove(center);
-        await Task.Delay(400);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.False(ToolTip.GetIsOpen(more), "Aufgeklappt liegt der Hinweis nicht über „Erledigt“ und „Nicht erschienen“");
 
         ClickCenter(window, more);
-        await Pump(Settling + 10);
+        await Pump();
         window.MouseMove(new Point(center.X, center.Y + 300));
-        await Pump(Settling + 10);
+        await Pump();
         window.MouseMove(center);
-        await Pump(Settling + 10);
+        await PumpRealTime();
         Assert.True(ToolTip.GetIsOpen(more), "Zugeklappt erscheint der Hinweis wie zuvor");
         return calendar;
     });

@@ -6,6 +6,10 @@
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../../web/openapi</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--file-name aispa-api --openapi-version OpenApi3_1</OpenApiGenerateDocumentsOptions>
+    <!-- Übersetzt die Endpunkte beim Build statt bei jedem Start (rund 700 Endpunkte): schnellerer Start der API und der Test-Server. -->
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+    <!-- Weiter beim Start übersetzt: die generischen Endpunkte der Personalregelungen (RDG011) und Endpunkte mit StartupBoundHandler (RDG002). -->
+    <NoWarn>$(NoWarn);RDG011;RDG002</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

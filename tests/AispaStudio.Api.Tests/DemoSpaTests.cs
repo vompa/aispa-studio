@@ -63,7 +63,8 @@ public sealed class DemoSpaTests(ApiFixture fixture) : IAsyncLifetime
 
     private static async Task WaitUntilAsync(Func<Task<bool>> condition, string what)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(120);
+        // Geduld, keine geprüfte Dauer: Im Gesamtlauf teilt sich das Einspielen den Rechner mit allen anderen Tests.
+        var deadline = DateTime.UtcNow.AddSeconds(360);
         while (!await condition())
         {
             Assert.True(DateTime.UtcNow < deadline, $"Zeitüberschreitung: {what}");

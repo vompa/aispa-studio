@@ -93,6 +93,8 @@ public sealed partial class ViewTests
             Assert.Contains("Liegt vor: auf Papier am 19.10.2026, gültig bis 19.10.2036.", PanelTexts(window, "AnamnesisCard"));
             Assert.DoesNotContain(stub.Calls, c => c.Route == $"GET {RecordRoute}");
 
+            // Screenreader: der Knopf nennt, was er öffnet.
+            Assert.Equal("Antworten ansehen", AutomationProperties.GetName(Named<Button>(window, "ShowRecordButton")));
             await ClickScrolled(window, "ShowRecordButton");
 
             var texts = PanelTexts(window, "AnamnesisCard");
@@ -166,14 +168,18 @@ public sealed partial class ViewTests
         [AccessRight.ViewCalendar, AccessRight.Book, AccessRight.ChangeStatus]);
 
     [Fact]
-    public Task Ohne_Recht_Anamnese_lesen_sieht_man_den_Stand_ohne_Ansehen_und_ohne_Pruefen()
+    public Task Ohne_Recht_Anamnese_lesen_sieht_man_den_Stand_ohne_Ansehen_und_ohne_Pruefen_und_laedt_ein_Foto_hoch_ohne_Pruefdialog()
     {
-        var stub = Api()
+        var stub = ScanApi()
             .On("GET /api/auth/me", UserWithoutHealthRight())
             .On($"GET {AnamnesisRoute}/overview", SheetOnFile() with { OpenScans = [new(ScanId, AnamnesisScanStatus.ReadyForReview, SpaSample.At(9))] });
         return Render("hell", "termin-anamnese-ohne-recht", async (window, main) =>
         {
-            var calendar = await OpenSelected(main);
+            // Die Dateiauswahl gehört vor dem Öffnen des Termins ans Kalender-Modell, später kommt sie im Panel nicht mehr an.
+            var calendar = await SignedInCalendar(main);
+            calendar.Files = new FakeFilePicker { Bytes = TinyPng };
+            calendar.OpenAppointment(SpaSample.Selected);
+            await Pump(Settling);
 
             var texts = PanelTexts(window, "AnamnesisCard");
             Assert.Contains("Liegt vor: auf Papier am 19.10.2026, gültig bis 19.10.2036.", texts);
@@ -182,18 +188,10 @@ public sealed partial class ViewTests
             Assert.False(IsShown(window, "ReviewScanButton"));
             Assert.True(IsShown(window, "UploadPhotoButton"));
             Assert.DoesNotContain(stub.Calls, c => c.Route == $"GET {RecordRoute}");
-            return calendar;
-        }, stub);
-    }
 
-    [Fact]
-    public Task Ohne_Recht_Anamnese_lesen_laedt_man_ein_Foto_hoch_ohne_Pruefdialog_und_sieht_den_Hinweis()
-    {
-        var stub = ScanApi().On("GET /api/auth/me", UserWithoutHealthRight());
-        return Render("hell", "termin-anamnese-ohne-recht-foto", async (window, main) =>
-        {
-            var calendar = await OpenWithPhoto(window, main);
-
+            // Ein Foto hochladen geht trotzdem, nur ohne Prüfdialog und mit dem Hinweis.
+            await ClickScrolled(window, "UploadPhotoButton");
+            await PumpUntil(() => !string.IsNullOrEmpty(calendar.Toast.Text));
             Assert.Contains(stub.Calls, c => c.Route == $"POST {AnamnesisRoute}/scans");
             Assert.Null(main.DialogHost.Current);
             Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith($"GET {AnamnesisRoute}/scans/", StringComparison.Ordinal));
@@ -235,15 +233,21 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Termin_ohne_Bogen_Klick_auf_Tablet_zeigt_den_Link_der_API()
+    public Task Termin_ohne_Bogen_Klick_auf_Tablet_zeigt_den_Link_der_API_und_Klick_auf_Papierbogen_oeffnet_den_Bogen()
     {
         const string Url = "https://spa.example.test/#/anamnese/abc?lang=de";
         var stub = Api()
             .On($"GET {AnamnesisRoute}/overview", NoSheet())
-            .On($"POST {AnamnesisRoute}/tablet", new AnamnesisTabletLink(Url, SpaSample.At(11)));
+            .On($"POST {AnamnesisRoute}/tablet", new AnamnesisTabletLink(Url, SpaSample.At(11)))
+            .On($"POST {AnamnesisRoute}/paper", new AnamnesisPaperSheet(SampleForm, "Brigitte Müller", "Wien", "Massage", SpaSample.At(10), "Europe/Vienna",
+                "https://spa.example.test/#/anamnese/xyz", SpaSample.At(10).AddDays(1)));
         return Render("hell", "termin-anamnese-tablet", async (window, main) =>
         {
-            var calendar = await OpenSelected(main);
+            var calendar = await SignedInCalendar(main);
+            var actions = new RecordingActions();
+            calendar.ContactActions = actions;
+            calendar.OpenAppointment(SpaSample.Selected);
+            await Pump(Settling);
             Assert.Contains("Fehlt noch.", PanelTexts(window, "AnamnesisCard"));
 
             await ClickScrolled(window, "TabletLinkButton");
@@ -255,24 +259,6 @@ public sealed partial class ViewTests
             Assert.Contains(Url, texts);
             Assert.Contains("Gültig bis 11:00 Uhr, nur einmal.", texts);
             Assert.NotNull(Named<Image>(window, "TabletQr").Source);
-            return calendar;
-        }, stub);
-    }
-
-    [Fact]
-    public Task Klick_auf_Papierbogen_oeffnet_den_Bogen_aus_der_API_Vorgabe()
-    {
-        var stub = Api()
-            .On($"GET {AnamnesisRoute}/overview", NoSheet())
-            .On($"POST {AnamnesisRoute}/paper", new AnamnesisPaperSheet(SampleForm, "Brigitte Müller", "Wien", "Massage", SpaSample.At(10), "Europe/Vienna",
-                "https://spa.example.test/#/anamnese/xyz", SpaSample.At(10).AddDays(1)));
-        return Render("hell", "termin-anamnese-papier", async (window, main) =>
-        {
-            var calendar = await SignedInCalendar(main);
-            var actions = new RecordingActions();
-            calendar.ContactActions = actions;
-            calendar.OpenAppointment(SpaSample.Selected);
-            await Pump(Settling);
 
             await ClickScrolled(window, "PaperSheetButton");
 
@@ -289,13 +275,26 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Foto_mit_Vorschlag_Schliessen_ohne_Bestaetigen_speichert_nichts()
+    public Task Foto_mit_Vorschlag_Enter_bleibt_im_Dialog_Uebernehmen_meldet_Pflichtangaben_und_Esc_waehrend_des_Speicherns_laesst_ihn_offen()
     {
-        var stub = ScanApi();
+        Window? open = null;
+        var canCancelWhileSaving = true;
+        var confirmed = false;
+        var stub = ScanApi()
+            .OnJson($"GET {AnamnesisRoute}/overview", _ => confirmed ? SheetOnFile() : NoSheet())
+            .OnJson($"POST {AnamnesisRoute}/scans/{ScanId}/confirm", _ =>
+            {
+                open!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+                canCancelWhileSaving = ((ViewModels.MainViewModel)open!.DataContext!).DialogHost.Current!.CancelCommand.CanExecute(null);
+                confirmed = true;
+                return SampleRecord();
+            });
         return Render("hell", "termin-anamnese-pruefen", async (window, main) =>
         {
+            open = window;
             var calendar = await OpenWithPhoto(window, main);
 
+            // Vorschlag der KI im Dialog.
             Assert.Contains(stub.Calls, c => c.Route == $"POST {AnamnesisRoute}/scans");
             Assert.True(IsShown(window, "DialogCard"));
             var texts = DialogTexts(window);
@@ -304,25 +303,18 @@ public sealed partial class ViewTests
             Assert.True(IsShown(window, "ScanAiPill"));
             Assert.NotNull(Named<Image>(window, "ScanPhoto").Source);
 
-            await ClickVisible(window, "CancelButton");
-            await Pump(Settling);
+            // Enter im Namensfeld bleibt im Dialog.
+            var enter = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter };
+            Named<TextBox>(window, "ScanSignature").RaiseEvent(enter);
+            Assert.True(enter.Handled, "Enter im Namensfeld wird behandelt");
 
-            Assert.Null(main.DialogHost.Current);
-            Assert.DoesNotContain(stub.Calls, c => c.Route.Contains("/confirm", StringComparison.Ordinal));
-            Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("DELETE", StringComparison.Ordinal));
-            return calendar;
-        }, stub);
-    }
+            // Screenreader: die Antwort nennt die Frage.
+            var no = window.GetVisualDescendants().OfType<RadioButton>().First(r => r.Name == "ScanNo" && r.DataContext is ViewModels.ScanQuestionRow { Key: "skin" });
+            Assert.EndsWith(": Nein", AutomationProperties.GetName(no), StringComparison.Ordinal);
+            Assert.True(AutomationProperties.GetName(no)!.Length > ": Nein".Length);
 
-    [Fact]
-    public Task Uebernehmen_ist_aktiv_und_meldet_fehlende_Pflichtangaben_beim_Klick()
-    {
-        var stub = ScanApi();
-        return Render("hell", "termin-anamnese-gesperrt", async (window, main) =>
-        {
-            var calendar = await OpenWithPhoto(window, main);
+            // Übernehmen ist aktiv und meldet beim Klick die fehlenden Pflichtangaben.
             var accept = Named<Button>(window, "ConfirmButton");
-
             Assert.True(accept.IsEffectivelyEnabled);
             Assert.Contains("Noch ohne Ja/Nein: 1 Frage(n).", DialogTexts(window));
             Assert.Contains("Noch gelb: 1 Feld(er).", DialogTexts(window));
@@ -338,29 +330,14 @@ public sealed partial class ViewTests
 
             Assert.True(accept.IsEffectivelyEnabled);
             Assert.DoesNotContain("Unsicher: Beide Kästchen angekreuzt", DialogTexts(window));
-            return calendar;
-        }, stub);
-    }
 
-    [Fact]
-    public Task Geprueft_und_bestaetigt_zeigt_der_Termin_liegt_vor()
-    {
-        var confirmed = false;
-        var stub = ScanApi()
-            .OnJson($"GET {AnamnesisRoute}/overview", _ => confirmed ? SheetOnFile() : NoSheet())
-            .OnJson($"POST {AnamnesisRoute}/scans/{ScanId}/confirm", _ =>
-            {
-                confirmed = true;
-                return SampleRecord();
-            });
-        return Render("hell", "termin-anamnese-bestaetigt", async (window, main) =>
-        {
-            var calendar = await OpenWithPhoto(window, main);
-            await AnswerSkinAndConfirmPaper(window);
-
+            // Bestätigen: Esc während des Übernehmens lässt den Dialog offen, danach liegt der Bogen vor.
             await ClickVisible(window, "ConfirmButton");
             await Pump(Settling);
 
+            await PumpUntil(() => main.DialogHost.Current is null && !string.IsNullOrEmpty(calendar.Toast.Text));
+            Assert.False(canCancelWhileSaving, "Abbrechen ist während des Übernehmens gesperrt");
+            Assert.True(IsShown(window, "SidePanel"), "Esc während des Übernehmens gehört dem Dialog; der Termin bleibt offen");
             var call = Assert.Single(stub.Calls, c => c.Route == $"POST {AnamnesisRoute}/scans/{ScanId}/confirm");
             Assert.Contains("\"key\":\"skin\",\"yes\":false", call.Body, StringComparison.Ordinal);
             Assert.Contains("\"consentOnPaper\":true", call.Body, StringComparison.Ordinal);
@@ -373,13 +350,32 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Foto_verwerfen_ruft_DELETE()
+    public Task Offener_Bogen_Klick_auf_Pruefen_oeffnet_den_Dialog_Schliessen_speichert_nichts_und_Foto_verwerfen_ruft_DELETE()
     {
-        var stub = ScanApi().On($"DELETE {AnamnesisRoute}/scans/{ScanId}", null, HttpStatusCode.NoContent);
-        return Render("hell", "termin-anamnese-verwerfen", async (window, main) =>
+        var stub = ScanApi()
+            .On($"GET {AnamnesisRoute}/overview", OpenScan())
+            .On($"DELETE {AnamnesisRoute}/scans/{ScanId}", null, HttpStatusCode.NoContent);
+        return Render("hell", "termin-anamnese-offen", async (window, main) =>
         {
-            var calendar = await OpenWithPhoto(window, main);
+            var calendar = await OpenSelected(main);
+            Assert.Contains("Papierbogen vom 19.10.2026 wartet auf Prüfung.", PanelTexts(window, "AnamnesisCard"));
 
+            await ClickScrolled(window, "ReviewScanButton");
+            await Pump(Settling);
+
+            Assert.True(IsShown(window, "DialogCard"));
+            Assert.Contains("Haben Sie Allergien?", DialogTexts(window));
+
+            // Schließen ohne Bestätigen speichert nichts.
+            await ClickVisible(window, "CancelButton");
+            await Pump(Settling);
+            Assert.Null(main.DialogHost.Current);
+            Assert.DoesNotContain(stub.Calls, c => c.Route.Contains("/confirm", StringComparison.Ordinal));
+            Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("DELETE", StringComparison.Ordinal));
+
+            // Verwerfen ruft DELETE.
+            await ClickScrolled(window, "ReviewScanButton");
+            await Pump(Settling);
             await ClickVisible(window, "DiscardScanButton");
             await Pump(Settling);
 
@@ -391,90 +387,30 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Offener_Bogen_Klick_auf_Pruefen_oeffnet_den_Dialog()
-    {
-        var stub = ScanApi().On($"GET {AnamnesisRoute}/overview", OpenScan());
-        return Render("hell", "termin-anamnese-offen", async (window, main) =>
-        {
-            var calendar = await OpenSelected(main);
-            Assert.Contains("Papierbogen vom 19.10.2026 wartet auf Prüfung.", PanelTexts(window, "AnamnesisCard"));
-
-            await ClickScrolled(window, "ReviewScanButton");
-            await Pump(Settling);
-
-            Assert.True(IsShown(window, "DialogCard"));
-            Assert.Contains("Haben Sie Allergien?", DialogTexts(window));
-            return calendar;
-        }, stub);
-    }
-
-    [Fact]
-    public Task Abgelehntes_Foto_meldet_den_Text_und_oeffnet_keinen_Dialog()
-    {
-        var stub = ScanApi().On($"POST {AnamnesisRoute}/scans", null, HttpStatusCode.BadRequest);
-        return Render("hell", "termin-anamnese-abgelehnt", async (window, main) =>
-        {
-            var calendar = await OpenWithPhoto(window, main);
-
-            Assert.Null(main.DialogHost.Current);
-            Assert.Contains("Foto nicht angenommen. Erlaubt ist ein Foto als JPEG, PNG oder WebP bis 5 MB.", PanelTexts(window, "AnamnesisCard"));
-            return calendar;
-        }, stub);
-    }
-
-    [Fact]
-    public Task Nicht_lesbares_Foto_meldet_den_Fehler_und_stuerzt_nicht_ab() => Render("hell", "termin-anamnese-lesefehler", async (window, main) =>
+    public Task Nicht_lesbares_Foto_meldet_den_Fehler_und_abgelehntes_Foto_den_Text_ohne_Dialog() => Render("hell", "termin-anamnese-lesefehler", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
-        calendar.Files = new FakeFilePicker { BytesFailure = new IOException("gesperrt") };
+        var picker = new FakeFilePicker { BytesFailure = new IOException("gesperrt") };
+        calendar.Files = picker;
         calendar.OpenAppointment(SpaSample.Selected);
         await Pump(Settling);
 
+        // Nicht lesbar: Fehler, kein Absturz.
         await ClickScrolled(window, "UploadPhotoButton");
-        await Pump(Settling);
-
+        await PumpUntil(() => PanelTexts(window, "AnamnesisCard").Contains("Foto konnte nicht hochgeladen werden."));
         Assert.Null(main.DialogHost.Current);
         Assert.Contains("Foto konnte nicht hochgeladen werden.", PanelTexts(window, "AnamnesisCard"));
+
+        // Abgelehnt: der Text der API, kein Dialog.
+        // Dieselbe Auswahl liefert jetzt ein Foto; das Panel hat sie beim Öffnen übernommen.
+        picker.BytesFailure = null;
+        picker.Bytes = TinyPng;
+        await ClickScrolled(window, "UploadPhotoButton");
+        await PumpUntil(() => PanelTexts(window, "AnamnesisCard").Any(t => t.StartsWith("Foto nicht angenommen.", StringComparison.Ordinal)));
+        Assert.Null(main.DialogHost.Current);
+        Assert.Contains("Foto nicht angenommen. Erlaubt ist ein Foto als JPEG, PNG oder WebP bis 5 MB.", PanelTexts(window, "AnamnesisCard"));
         return calendar;
-    }, ScanApi());
-
-    [Fact]
-    public Task Esc_waehrend_des_Uebernehmens_laesst_den_Dialog_offen()
-    {
-        Window? open = null;
-        var canCancelWhileSaving = true;
-        var stub = ScanApi().OnJson($"POST {AnamnesisRoute}/scans/{ScanId}/confirm", _ =>
-        {
-            open!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            canCancelWhileSaving = Named<Button>(open!, "CancelButton").IsEffectivelyEnabled;
-            return SampleRecord();
-        });
-        return Render("hell", "termin-anamnese-speichert", async (window, main) =>
-        {
-            open = window;
-            var calendar = await OpenWithPhoto(window, main);
-            await AnswerSkinAndConfirmPaper(window);
-
-            await ClickVisible(window, "ConfirmButton");
-            await Pump(Settling);
-
-            Assert.False(canCancelWhileSaving);
-            Assert.Equal("Anamnese vom Papierbogen übernommen", calendar.Toast.Text);
-            return calendar;
-        }, stub);
-    }
-
-    [Fact]
-    public Task Enter_im_Namensfeld_bleibt_im_Dialog() => Render("hell", "termin-anamnese-enter", async (window, main) =>
-    {
-        var calendar = await OpenWithPhoto(window, main);
-        var enter = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter };
-
-        Named<TextBox>(window, "ScanSignature").RaiseEvent(enter);
-
-        Assert.True(enter.Handled);
-        return calendar;
-    }, ScanApi());
+    }, ScanApi().On($"POST {AnamnesisRoute}/scans", null, HttpStatusCode.BadRequest));
 
     [Fact]
     public Task Foto_fehlt_nennt_der_Dialog_den_Fehler()
@@ -485,22 +421,6 @@ public sealed partial class ViewTests
             var calendar = await OpenWithPhoto(window, main);
 
             Assert.Contains("Foto nicht geladen. Den Bogen schließen und erneut öffnen.", DialogTexts(window));
-            return calendar;
-        }, stub);
-    }
-
-    [Fact]
-    public Task Fragen_und_Ansehen_nennen_dem_Screenreader_den_Zusammenhang()
-    {
-        var stub = ScanApi().On($"GET {AnamnesisRoute}/overview", SheetOnFile());
-        return Render("hell", "termin-anamnese-namen", async (window, main) =>
-        {
-            var calendar = await OpenWithPhoto(window, main);
-
-            var no = window.GetVisualDescendants().OfType<RadioButton>().First(r => r.Name == "ScanNo" && r.DataContext is ViewModels.ScanQuestionRow { Key: "skin" });
-            Assert.EndsWith(": Nein", AutomationProperties.GetName(no), StringComparison.Ordinal);
-            Assert.True(AutomationProperties.GetName(no)!.Length > ": Nein".Length);
-            Assert.Equal("Antworten ansehen", AutomationProperties.GetName(Named<Button>(window, "ShowRecordButton")));
             return calendar;
         }, stub);
     }

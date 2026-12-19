@@ -23,7 +23,7 @@ internal static class CustomerImportEndpoints
     {
         var group = routes.MapGroup("/api/customers/import").WithTags("Kunden").RequirePermission(AccessRight.ViewCalendar).DisableAntiforgery();
 
-        group.MapPost("/preview", async Task<Results<Ok<CustomerImportPreview>, ValidationProblem, ProblemHttpResult>> (
+        group.MapPost("/preview", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<Ok<CustomerImportPreview>, ValidationProblem, ProblemHttpResult>> (
                 IFormFile file, [FromForm] string? mapping, AccessService access, CustomerImport import, IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json,
                 CancellationToken ct) =>
             {
@@ -50,12 +50,12 @@ internal static class CustomerImportEndpoints
                     rows.Take(CustomerImport.PreviewRows).Select(r => Preview(r, upload.Mapping)).ToList(),
                     rows.Where(r => r.Status == ImportRowStatus.Duplicate).Select(r => Preview(r, upload.Mapping)).ToList(),
                     rows.Where(r => r.Status == ImportRowStatus.Invalid).Select(r => Preview(r, upload.Mapping)).ToList()));
-            })
+            }))
             .WithName("PreviewCustomerImport")
             .WithSummary("Liest eine Excel- oder CSV-Datei (bis 10 MB, 20 000 Zeilen, erste Zeile Spaltenköpfe) und zeigt Spalten mit Beispielen, die Zuordnung (ohne Angabe nach den "
                 + "Spaltenköpfen vorgeschlagen), Zähler neu, Dubletten und fehlerhaft, die ersten 20 Zeilen sowie alle Dubletten und Fehler. Ändert nichts.");
 
-        group.MapPost("/", async Task<Results<Ok<CustomerImportResult>, ValidationProblem, ProblemHttpResult>> (
+        group.MapPost("/", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<Ok<CustomerImportResult>, ValidationProblem, ProblemHttpResult>> (
                 IFormFile file, [FromForm] string? mapping, [FromForm] string? decisions, [FromForm] bool? dryRun, AccessService access, CustomerImport import,
                 IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json, CancellationToken ct) =>
             {
@@ -77,12 +77,12 @@ internal static class CustomerImportEndpoints
 
                 var rows = await import.AnalyzeAsync(upload.Sheet, upload.Mapping, ct);
                 return TypedResults.Ok(await import.RunAsync(rows, chosen, dryRun ?? false, upload.FileName, current.UserId, ct));
-            })
+            }))
             .WithName("ImportCustomers")
             .WithSummary("Importiert die Gäste der Datei mit derselben Zuordnung wie die Vorschau, in Blöcken zu 200 und mit dem Kanal „Import“. Dubletten werden übersprungen, außer "
                 + "die Entscheidung je Zeile sagt „Merge“ (leere Felder ergänzen, nie überschreiben). Mit dryRun=true nur zählen (Probelauf). Jeder Import steht im Verlauf.");
 
-        group.MapPost("/errors", async Task<Results<FileContentHttpResult, ValidationProblem, ProblemHttpResult>> (
+        group.MapPost("/errors", AispaStudio.Api.System.StartupBoundHandler.Of(async Task<Results<FileContentHttpResult, ValidationProblem, ProblemHttpResult>> (
                 IFormFile file, [FromForm] string? mapping, AccessService access, CustomerImport import, IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json,
                 TimeProvider time, CancellationToken ct) =>
             {
@@ -104,7 +104,7 @@ internal static class CustomerImportEndpoints
                         .Select(r => (object?[])[r.Line.Number, r.Reason, .. upload.Sheet.Headers.Select((_, i) => r.Line.Cell(i))]).ToList());
                 return TypedResults.File(TableExport.ToExcel(table), ExportFiles.ContentType(ExportFormat.Xlsx),
                     ExportFiles.Name("Importfehler", ExportFormat.Xlsx, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime)));
-            })
+            }))
             .WithName("GetCustomerImportErrors")
             .WithSummary("Die fehlerhaften Zeilen der Datei als Excel: Zeile, Grund und die Spalten der Datei, zum Berichtigen und erneuten Importieren.");
 

@@ -421,8 +421,9 @@ public sealed partial class ViewTests
 
         // When ein altes Sprungziel „compliance“ kommt (früher der Unterreiter)
         reports.Open(new AdminTarget(Section: ReportsViewModel.ComplianceTab));
-        await Pump(Settling);
-        await Pump(Settling);
+        // Die Ansicht rollt in zwölf Schritten zu je 40 ms echter Zeit (FocusRequestView.ScrollToStartAsync).
+        await PumpRealTime();
+        await PumpRealTime();
 
         // Then bleibt „Berichte“ offen, und der Abschnitt beginnt im sichtbaren Bereich; die fünf Reiter stehen weiter in einer Zeile.
         Assert.True(Named<Controls.TabButton>(window, "ReportManagementTab").IsSelected);
@@ -431,8 +432,9 @@ public sealed partial class ViewTests
 
         // Und „management“ rollt wieder nach oben.
         reports.Open(new AdminTarget(Section: ReportsViewModel.ManagementTab));
-        await Pump(Settling);
-        await Pump(Settling);
+        // Die Ansicht rollt in zwölf Schritten zu je 40 ms echter Zeit (FocusRequestView.ScrollToStartAsync).
+        await PumpRealTime();
+        await PumpRealTime();
         Assert.InRange(TopOf(window, Named<Control>(window, "ReportManagementSection")), TopOf(window, scroll) - 0.5, BottomOf(window, scroll) - 40);
         return shell.AdminPage;
     }, ReportsApi());

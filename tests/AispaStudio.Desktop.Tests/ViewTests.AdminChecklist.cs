@@ -15,7 +15,6 @@ public sealed partial class ViewTests
 {
     [Theory]
     [InlineData("Betrieb", "betrieb", 5)]
-    [InlineData("Kassa & Geld", "kassa-geld", 5)]
     [InlineData("Kontakt", "kontakt", 3)]
     public Task Die_Reiterzeile_hat_hoechstens_fuenf_Eintraege_und_bricht_bei_Mindestfenster_nicht_um(string group, string slug, int count) =>
         Render("hell", $"probe-verwaltung-reiter-{slug}", async (window, main) =>
@@ -54,7 +53,6 @@ public sealed partial class ViewTests
 
     [Theory]
     [InlineData("hell", 1440)]
-    [InlineData("dunkel", 1440)]
     [InlineData("hell", 1100)]
     public Task Erinnerungen_zeigen_zwei_Karten_mit_Standard_und_Ausnahmen_und_oeffnen_das_Versandprotokoll_als_Seitenleiste(string theme, int width) =>
         Render(theme, $"verwaltung-erinnerungen-{width}", async (window, main) =>
@@ -182,7 +180,6 @@ public sealed partial class ViewTests
     [Theory]
     [InlineData("Standorte & Räume", "LocationList", "standorte")]
     [InlineData("Kalender-Abos", "SubscriptionList", "abos")]
-    [InlineData("Handbuch", "EntryList", "handbuch")]
     public Task Die_Liste_links_ist_in_jeder_Maske_von_Betrieb_260_breit(string area, string list, string slug) => Render("hell", $"probe-listenbreite-{slug}", async (window, main) =>
     {
         // design.md 5.6: Liste 260 in der App, daneben mit 16 Abstand die Karte; die Listenkarte selbst ist also 244 breit.

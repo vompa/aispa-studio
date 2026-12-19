@@ -502,9 +502,16 @@ public partial class CalendarView : UserControl
     /// <summary>
     /// Verschwindet das Steuerelement mit dem Fokus (Schließen-Knopf des Panels, Meldung), hat im Fenster niemand mehr den Fokus,
     /// und die Taste käme nie im Kalender an. Dann holt der Kalender den Fokus zurück und behandelt die Taste selbst.
+    /// Solange ein Dialog offen ist, gehört die Taste ihm: Speichert er gerade, ist sein Knopf gesperrt und der Fokus ebenfalls weg;
+    /// ein Esc schlösse sonst hinter dem Dialog das Terminpanel.
     /// </summary>
     private void OnKeyWithoutFocus(object? sender, KeyEventArgs e)
     {
+        if (_topLevel?.DataContext is MainViewModel { DialogHost.HasDialog: true })
+        {
+            return;
+        }
+
         if (_topLevel?.FocusManager?.GetFocusedElement() is null && !e.Handled)
         {
             Focus();

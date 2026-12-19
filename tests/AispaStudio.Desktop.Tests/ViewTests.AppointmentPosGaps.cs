@@ -136,16 +136,6 @@ public sealed partial class ViewTests
     }, Api().On($"GET {CardRoute}", Guarantee(CardGuaranteeStatus.Saved, hint: "Erst fällig, wenn der Gast nicht erscheint.")));
 
     [Fact]
-    public Task Ausfallgebuehr_ohne_das_Recht_Kassenaufsicht_zeigt_keinen_Knopf() => Render("hell", "termin-ausfallgebuehr-rezeption", async (window, main) =>
-    {
-        var calendar = await OpenSelected(main);
-
-        Assert.Contains("Karte hinterlegt · 27,00 € (30 %) seit 19.10.2026 09:00", PanelTexts(window, "CardGuaranteeCard"));
-        Assert.False(IsShown(window, "ChargeFeeButton"));
-        return calendar;
-    }, ReceptionApi().On($"GET {CardRoute}", Guarantee(CardGuaranteeStatus.Saved, canCharge: true)));
-
-    [Fact]
     public Task Solange_die_Gebuehr_belastet_wird_fragt_das_Panel_nach_bis_der_Stand_da_ist()
     {
         var charged = false;
@@ -167,7 +157,7 @@ public sealed partial class ViewTests
     // ---------- Stand der Anzahlung ----------
 
     [Fact]
-    public Task Termin_mit_Anzahlung_zeigt_Stand_Betrag_und_Prozent_auch_der_Rezeption_und_keinen_Knopf_Anfordern() => Render("hell", "termin-anzahlung-stand", async (window, main) =>
+    public Task Termin_mit_Anzahlung_zeigt_Stand_Betrag_und_Prozent_auch_der_Rezeption_und_keinen_Knopf_Anfordern_samt_Erinnerungsverlauf() => Render("hell", "termin-anzahlung-stand", async (window, main) =>
     {
         var calendar = await OpenSelected(main);
 
@@ -177,57 +167,46 @@ public sealed partial class ViewTests
         Assert.Contains("Wird beim Kassieren verrechnet.", texts);
         Assert.False(IsShown(window, "ReturnDepositButton"));
         Assert.DoesNotContain(Named<Border>(window, "DepositCard").GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible);
+
+        // Der Erinnerungsverlauf steht darunter.
+        var reminders = PanelTexts(window, "RemindersCard");
+        Assert.Contains("Terminerinnerungen", reminders);
+        Assert.Contains("1. per Mail: gesendet 19.10.2026 09:00", reminders);
+        Assert.Contains("2. per SMS: fehlgeschlagen (Nummer ungültig)", reminders);
         return calendar;
-    }, ReceptionApi().On($"GET {DepositStateRoute}", DepositState()));
-
-    [Fact]
-    public Task Termin_mit_Anzahlung_an_der_Kassa_hat_keinen_Knopf_Anfordern_oder_erneut_Senden() => Render("hell", "termin-anzahlung-kassa", async (window, main) =>
-    {
-        var calendar = await OpenSelected(main);
-
-        Assert.False(IsShown(window, "RequestDepositButton"));
-        Assert.False(IsShown(window, "DepositCard"));
-        return calendar;
-    }, ReceptionApi()
-        .On($"GET {DepositStateRoute}", null, HttpStatusCode.NoContent)
-        .On($"GET {DepositStateRoute}/offer", new DepositRequestOffer(false, 30m, "EUR", 30, "Für diesen Termin gibt es schon eine Anzahlung.")));
-
-    [Fact]
-    public Task Termin_mit_voller_Zahlung_heisst_Vorauszahlung() => Render("hell", "termin-vorauszahlung", async (window, main) =>
-    {
-        var calendar = await OpenSelected(main);
-
-        Assert.Contains("Vorauszahlung", PanelTexts(window, "DepositCard"));
-        return calendar;
-    }, Api().On($"GET {DepositStateRoute}", DepositState(percent: 100)));
-
-    // ---------- Erinnerungsverlauf ----------
-
-    [Fact]
-    public Task Termin_mit_versendeten_Erinnerungen_zeigt_den_Verlauf() => Render("hell", "termin-erinnerungen", async (window, main) =>
-    {
-        var calendar = await OpenSelected(main);
-
-        var texts = PanelTexts(window, "RemindersCard");
-        Assert.Contains("Terminerinnerungen", texts);
-        Assert.Contains("1. per Mail: gesendet 19.10.2026 09:00", texts);
-        Assert.Contains("2. per SMS: fehlgeschlagen (Nummer ungültig)", texts);
-        return calendar;
-    }, Api().On($"GET {RemindersRoute}", new List<AppointmentReminderDto>
+    }, ReceptionApi().On($"GET {DepositStateRoute}", DepositState()).On($"GET {RemindersRoute}", new List<AppointmentReminderDto>
     {
         new(1, ReminderChannel.Email, "Sent", SpaSample.At(8), SpaSample.At(9), null),
         new(2, ReminderChannel.Sms, "Failed", SpaSample.At(9), null, "Nummer ungültig"),
     }));
 
     [Fact]
-    public Task Termin_ohne_Erinnerungen_zeigt_keine_Karte() => Render("hell", "termin-ohne-erinnerungen", async (window, main) =>
+    public Task Termin_mit_Anzahlung_an_der_Kassa_hat_keinen_Knopf_Anfordern_und_ohne_das_Recht_Kassenaufsicht_keinen_Knopf_zum_Belasten() => Render("hell", "termin-anzahlung-kassa", async (window, main) =>
     {
         var calendar = await OpenSelected(main);
 
+        Assert.False(IsShown(window, "RequestDepositButton"));
+        Assert.False(IsShown(window, "DepositCard"));
+        Assert.Contains("Karte hinterlegt · 27,00 € (30 %) seit 19.10.2026 09:00", PanelTexts(window, "CardGuaranteeCard"));
+        Assert.False(IsShown(window, "ChargeFeeButton"));
+        return calendar;
+    }, ReceptionApi()
+        .On($"GET {CardRoute}", Guarantee(CardGuaranteeStatus.Saved, canCharge: true))
+        .On($"GET {DepositStateRoute}", null, HttpStatusCode.NoContent)
+        .On($"GET {DepositStateRoute}/offer", new DepositRequestOffer(false, 30m, "EUR", 30, "Für diesen Termin gibt es schon eine Anzahlung.")));
+
+    // ---------- Erinnerungsverlauf ----------
+
+    [Fact]
+    public Task Termin_mit_voller_Zahlung_heisst_Vorauszahlung_und_ohne_Erinnerungen_zeigt_er_keine_Karte() => Render("hell", "termin-ohne-erinnerungen", async (window, main) =>
+    {
+        var calendar = await OpenSelected(main);
+
+        Assert.Contains("Vorauszahlung", PanelTexts(window, "DepositCard"));
         Assert.False(IsShown(window, "RemindersCard"));
         Assert.False(IsShown(window, "CardGuaranteeCard"));
         return calendar;
-    }, Api().On($"GET {RemindersRoute}", new List<AppointmentReminderDto>()));
+    }, Api().On($"GET {DepositStateRoute}", DepositState(percent: 100)).On($"GET {RemindersRoute}", new List<AppointmentReminderDto>()));
 
     // ---------- Gutschein an der Kassa ----------
 

@@ -72,7 +72,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Zahlen_haelt_den_Kopf_bei_Mindestbreite_in_einer_Zeile() => Render("hell", "probe-zahlen-kopf", async (window, main) =>
+    public Task Zahlen_haelt_den_Kopf_in_einer_Zeile_oder_schiebt_Standort_und_Datum_je_nach_Breite_und_Seitenleiste_und_behaelt_die_Reihenfolge() => Render("hell", "probe-zahlen-kopf", async (window, main) =>
     {
         // Given „Zahlen“ ist offen; When das Fenster seine Mindestbreite 1100 px hat
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
@@ -82,34 +82,35 @@ public sealed partial class ViewTests
         AssertTabsInOneLineWithinHeader(window);
         AssertFiltersBesideTabs(window);
         Assert.True(Named<Controls.DateField>(window, "ReportDateField").IsEffectivelyVisible);
-        return shell.AdminPage;
-    }, ReportsApi());
+        AssertHeaderOrder(window);
 
-    [Theory]
-    [InlineData(1100)]
-    [InlineData(1024)]
-    public Task Zahlen_schiebt_Standort_und_Datum_bei_geoeffneter_Seitenleiste_unter_die_Reiter(int width) => Render("hell", $"probe-zahlen-kopf-{width}", async (window, main) =>
-    {
-        // Given „Zahlen“ ist offen; When die Seitenleiste „KI und Hilfe“ (360 px) aufgeht und das Fenster am Minimum steht
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
-        await SetHeaderWidth(window, shell, width, companion: true);
+        // When die Seitenleiste „KI und Hilfe“ (360 px) aufgeht und das Fenster am Minimum steht
+        await SetHeaderWidth(window, shell, 1100, companion: true);
 
-        // Then bleiben die Reiter auf einer Zeile innerhalb des Kopfes, Standort und Datum stehen rechtsbündig darunter.
+        // Then bleiben die Reiter auf einer Zeile innerhalb des Kopfes, Standort und Datum stehen rechtsbündig darunter, in der Reihenfolge Reiter, Standort, Datum.
         AssertTabsInOneLineWithinHeader(window);
         AssertFiltersBelowTabs(window);
         Assert.True(Named<ComboBox>(window, "ReportLocationField").IsEffectivelyVisible);
         Assert.True(Named<Controls.DateField>(window, "ReportDateField").IsEffectivelyVisible);
-        return shell.AdminPage;
-    }, ReportsApi());
+        AssertHeaderOrder(window);
 
-    [Fact]
-    public Task Zahlen_haelt_den_Kopf_bei_1024_px_ohne_Seitenleiste_ohne_Ueberlappung() => Render("hell", "probe-zahlen-kopf-1024", async (window, main) =>
-    {
-        // Given „Zahlen“ ist offen; When das Fenster 1024 px breit ist (Abnahme der Verwaltung, Slice 125), ohne Seitenleiste
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
+        // When die Seitenleiste zugeht und das Fenster auf 1440 px wächst, Then stehen Standort und Datum wieder rechts neben den Reitern.
+        await SetHeaderWidth(window, shell, 1440, companion: false);
+        AssertTabsInOneLineWithinHeader(window);
+        AssertFiltersBesideTabs(window);
+        AssertHeaderOrder(window);
+
+        // When das Fenster 1024 px breit ist und die Seitenleiste offen (engster Fall, Abnahme der Verwaltung), Then bleiben die Reiter in einer Zeile, Standort und Datum darunter.
+        await SetHeaderWidth(window, shell, 1024, companion: true);
+        AssertTabsInOneLineWithinHeader(window);
+        AssertFiltersBelowTabs(window);
+        Assert.True(Named<ComboBox>(window, "ReportLocationField").IsEffectivelyVisible);
+        Assert.True(Named<Controls.DateField>(window, "ReportDateField").IsEffectivelyVisible);
+        // Wird das falsch, scrollt die Schiene laut Design-Brief 5.4 waagrecht (nie umbrechen, kein Überlaufmenü).
+        Assert.True(ReportRail(window).DesiredSize.Width <= ReportHeader(window).Bounds.Width, $"Reiter passen nicht mehr: Schiene scrollt laut design.md 5.4 (Schiene {ReportRail(window).DesiredSize.Width:F0} px, Kopf {ReportHeader(window).Bounds.Width:F0} px)");
+
+        // When das Fenster 1024 px breit ist, ohne Seitenleiste, Then ist nichts abgeschnitten, und Reiter und Filter überlappen nicht (eine oder zwei Zeilen, je nach Platz: 885 px Bedarf gegen 888 px).
         await SetHeaderWidth(window, shell, 1024, companion: false);
-
-        // Then ist nichts abgeschnitten, und Reiter und Filter überlappen nicht (eine oder zwei Zeilen, je nach Platz: 885 px Bedarf gegen 888 px).
         AssertTabsInOneLineWithinHeader(window);
         var rail = ReportRail(window);
         var filters = ReportFilters(window);
@@ -118,55 +119,16 @@ public sealed partial class ViewTests
         return shell.AdminPage;
     }, ReportsApi());
 
-    [Fact]
-    public Task Zahlen_wechselt_beim_Verbreitern_wieder_in_eine_Zeile() => Render("hell", "probe-zahlen-kopf-breit", async (window, main) =>
+    /// <summary>Die Tab-Reihenfolge ist die Quelltextreihenfolge: Schiene, dann Standort, dann Datum (der Panel ordnet nur an, die Kinder bleiben in dieser Reihenfolge).</summary>
+    private static void AssertHeaderOrder(Window window)
     {
-        // Given der Kopf ist bei 1100 px mit Seitenleiste zweizeilig
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
-        await SetHeaderWidth(window, shell, 1100, companion: true);
-        AssertFiltersBelowTabs(window);
-
-        // When die Seitenleiste zugeht und das Fenster auf 1440 px wächst
-        await SetHeaderWidth(window, shell, 1440, companion: false);
-
-        // Then stehen Standort und Datum wieder rechts neben den Reitern.
-        AssertTabsInOneLineWithinHeader(window);
-        AssertFiltersBesideTabs(window);
-        return shell.AdminPage;
-    }, ReportsApi());
-
-    [Theory]
-    [InlineData(1440, false)]
-    [InlineData(1100, true)]
-    public Task Zahlen_behaelt_die_Reihenfolge_Reiter_Standort_Datum_in_beiden_Zustaenden(int width, bool companion) => Render("hell", $"probe-zahlen-kopf-fokus-{width}", async (window, main) =>
-    {
-        // Given „Zahlen“ ist offen; When der Kopf einzeilig bzw. zweizeilig ist
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
-        await SetHeaderWidth(window, shell, width, companion);
-
-        // Then ist die Tab-Reihenfolge die Quelltextreihenfolge: Schiene, dann Standort, dann Datum (der Panel ordnet nur an, die Kinder bleiben in dieser Reihenfolge).
         var header = Assert.IsType<Controls.ReflowRow>(ReportHeader(window));
         Assert.Same(ReportRail(window), header.Children[0]);
         Assert.Same(ReportFilters(window), header.Children[1]);
         var filters = (StackPanel)header.Children[1];
         Assert.Contains(filters.Children[0], Named<ComboBox>(window, "ReportLocationField").GetVisualAncestors());
         Assert.Contains(filters.Children[1], Named<Controls.DateField>(window, "ReportDateField").GetVisualAncestors());
-        return shell.AdminPage;
-    }, ReportsApi());
-
-    [Fact]
-    public Task Die_fuenf_Reiter_passen_bei_Mindestbreite_mit_Seitenleiste_in_eine_Zeile() => Render("hell", "probe-zahlen-kopf-waechter", async (window, main) =>
-    {
-        // Given „Zahlen“ mit allen fünf Reitern; When das Fenster am engsten Fall steht (1024 px mit Seitenleiste, Abnahme der Verwaltung)
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
-        await SetHeaderWidth(window, shell, 1024, companion: true);
-
-        // Then passt die Schiene in den Kopf. Wird das falsch, scrollt die Schiene laut Design-Brief 5.4 waagrecht (nie umbrechen, kein Überlaufmenü).
-        var rail = ReportRail(window);
-        var header = ReportHeader(window);
-        Assert.True(rail.DesiredSize.Width <= header.Bounds.Width, $"Reiter passen nicht mehr: Schiene scrollt laut design.md 5.4 (Schiene {rail.DesiredSize.Width:F0} px, Kopf {header.Bounds.Width:F0} px)");
-        return shell.AdminPage;
-    }, ReportsApi());
+    }
 
     [Fact]
     public Task ReflowRow_legt_zwei_Kinder_je_nach_Breite_in_eine_oder_zwei_Zeilen() => Session.Dispatch(() =>

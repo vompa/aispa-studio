@@ -78,7 +78,7 @@ public sealed partial class ViewTests
     }, ListApi());
 
     [Fact]
-    public Task Kreuz_der_Leiste_in_der_Shell_schliesst_und_oeffnet_leer() => Render("hell", "ki-leer-shell", async (window, main) =>
+    public Task Kreuz_und_Neu_beginnen_in_der_Leiste_der_Shell_schliessen_und_oeffnen_leer() => Render("hell", "ki-leer-shell", async (window, main) =>
     {
         await SignedInCalendar(main);
         var shell = (ShellViewModel)main.Content!;
@@ -87,6 +87,23 @@ public sealed partial class ViewTests
         shell.Companion.ToggleCommand.Execute(null);
         await Pump(Settling);
         Assert.True(shell.Companion.ShellOpen);
+
+        // Neu beginnen steht in der Leiste der Shell im Kopf links vom Kreuz, aber nur mit Inhalt.
+        var reset = Named<Button>(Named<Border>(window, "CompanionPanel"), "CompanionReset");
+        Assert.False(reset.IsEffectivelyVisible);
+
+        await TypeInto(window, "CompanionQuestion", "halb getippt");
+        Assert.True(reset.IsEffectivelyVisible);
+        Assert.Equal("Neuer Chat", AutomationPropertiesName(reset));
+        AssertLeftOfCrossInHeader(window, reset);
+
+        await ClickIntoView(window, reset);
+        Assert.Equal("", Named<TextBox>(CompanionPanelOf(window), "CompanionQuestion").Text ?? "");
+        Assert.False(reset.IsEffectivelyVisible);
+        Assert.True(shell.Companion.IsOpen);
+        Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
+
+        // Das Kreuz schließt, und Strg+Leertaste öffnet die Leiste leer mit dem Fokus im Feld und „Zuletzt gefragt“.
         await AskByKeyboard(window, "Termine morgen?");
         var panel = CompanionPanelOf(window);
         Assert.True(AnswerShown(panel));
@@ -108,47 +125,52 @@ public sealed partial class ViewTests
     }, ListApi());
 
     [Fact]
-    public Task Kreuz_im_Kalender_Reiter_schliesst_den_Reiter_und_oeffnet_ihn_leer() => Render("hell", "ki-leer-reiter", async (window, main) =>
-    {
-        var (shell, panel) = await CompanionOpen(window, main);
-        await AskByKeyboard(window, "Termine morgen?");
-        Assert.True(AnswerShown(panel));
-
-        var side = Named<Border>(window, "SidePanel");
-        var cross = side.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationPropertiesName(b) == "Schließen");
-        await ClickIntoView(window, cross);
-        await Pump(Settling);
-        Assert.False(shell.Companion.IsOpen);
-
-        shell.Companion.ToggleCommand.Execute(null);
-        await Pump(Settling);
-
-        panel = CompanionPanelOf(window);
-        Assert.False(AnswerShown(panel));
-        Assert.Equal("", Named<TextBox>(panel, "CompanionQuestion").Text ?? "");
-        Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
-        return shell.Companion;
-    }, ListApi());
-
-    [Fact]
-    public Task Klick_auf_Zuletzt_gefragt_stellt_die_Frage_neu_und_Pfeil_nach_oben_holt_sie_ins_leere_Feld()
+    public Task Im_Kalender_Reiter_zeigt_Neu_beginnen_nur_mit_Inhalt_das_Kreuz_oeffnet_leer_Zuletzt_gefragt_stellt_neu_und_andere_Leisten_zeigen_keine_Aktion()
     {
         var api = ListApi();
-        return Render("hell", "ki-zuletzt-klick", async (window, main) =>
+        return Render("hell", "ki-neu-beginnen", async (window, main) =>
         {
             var (shell, panel) = await CompanionOpen(window, main);
+
+            // Neu beginnen ist nur da, wenn es etwas zurückzusetzen gibt
+            var reset = ResetButton(window);
+            Assert.False(reset.IsEffectivelyVisible);
+            // Nicht mehr in der Zeile „Assistent“ (Ä359): nur im Kopf neben dem Kreuz.
+            Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(), b => AutomationPropertiesName(b) == "Neuer Chat");
+
+            await TypeInto(window, "CompanionQuestion", "halb getippt");
+            Assert.True(reset.IsEffectivelyVisible);
+            Assert.Equal("Neuer Chat", AutomationPropertiesName(reset));
+            AssertLeftOfCrossInHeader(window, reset);
+
+            await ClickIntoView(window, reset);
+            Assert.Equal("", Named<TextBox>(panel, "CompanionQuestion").Text ?? "");
+            Assert.False(reset.IsEffectivelyVisible);
+            Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
+
+            // Das Kreuz im Reiter schließt den Reiter und öffnet ihn leer
             await AskByKeyboard(window, "Termine morgen?");
-            Press(window, PhysicalKey.Escape);
+            Assert.True(AnswerShown(panel));
+
+            var side = Named<Border>(window, "SidePanel");
+            var cross = side.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationPropertiesName(b) == "Schließen");
+            await ClickIntoView(window, cross);
             await Pump(Settling);
-            OpenWithCtrlSpace(window);
+            Assert.False(shell.Companion.IsOpen);
+
+            shell.Companion.ToggleCommand.Execute(null);
             await Pump(Settling);
+
             panel = CompanionPanelOf(window);
             Assert.False(AnswerShown(panel));
-            Assert.Equal(1, api.Calls.Count(c => c.Route == AssistantRoute));
+            Assert.Equal("", Named<TextBox>(panel, "CompanionQuestion").Text ?? "");
+            Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
 
+            // Ein Klick auf „Zuletzt gefragt“ stellt die Frage neu, und Pfeil nach oben holt sie ins leere Feld
+            var asked = api.Calls.Count(c => c.Route == AssistantRoute);
             await ClickIntoView(window, RecentEntry(panel, "Termine morgen?")!);
             await Pump(Settling);
-            Assert.Equal(2, api.Calls.Count(c => c.Route == AssistantRoute));
+            Assert.Equal(asked + 1, api.Calls.Count(c => c.Route == AssistantRoute));
             Assert.True(AnswerShown(panel));
 
             // Neu beginnen mit der Maus: leer, Fokus im Feld, dann holt Pfeil nach oben die letzte Frage.
@@ -160,95 +182,38 @@ public sealed partial class ViewTests
             Press(window, PhysicalKey.ArrowUp);
             await Pump(Settling);
             Assert.Equal("Termine morgen?", Named<TextBox>(panel, "CompanionQuestion").Text);
+
+            // Auf der Seite Hilfe zeigt die Leiste nur den Assistenten: das Thema ist anfangs eingeklappt (T-245); aufgeklappt beweist die Prüfung unten, dass die Seite „Hilfe“ den Teil ausblendet
+            shell.Companion.TopicOpen = true;
+            await Pump(Settling);
+            Assert.Contains(UiText.T("companion.content.openWholeTopic.content"), TextsAndButtons(panel));
+
+            shell.Companion.ShowPage("hilfe");
+            await Pump(Settling);
+
+            Assert.True(shell.Companion.TopicOpen);
+            var texts = TextsAndButtons(panel);
+            Assert.DoesNotContain(UiText.T("companion.content.button.content"), texts);
+            Assert.DoesNotContain(UiText.T("companion.content.openWholeTopic.content"), texts);
+            Assert.DoesNotContain(texts, t => t.StartsWith("Zu jeder Einstellung", StringComparison.Ordinal));
+            Assert.Contains("Assistent", texts);
+
+            // Andere Leisten zeigen keine Aktion im Kopf, und der Titel behält seine Breite
+            shell.Calendar.OpenWaitlistCommand.Execute(null);
+            await Pump(Settling);
+
+            var header = Named<SidePanelHeader>(Named<Border>(window, "SidePanel"), "PanelHeader");
+            Assert.False(ResetButton(window).IsEffectivelyVisible);
+            var waitlistCross = header.GetVisualDescendants().OfType<Button>().First(b => AutomationPropertiesName(b) == "Schließen");
+            var wide = Assert.Single(header.GetVisualDescendants().OfType<SidePanelWideButton>());
+            var title = header.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == "Warteliste");
+            var titleEnd = title.TranslatePoint(new Point(title.Bounds.Width, 0), window)!.Value.X;
+            // Zwischen Titelspalte und den Knöpfen (Breit anzeigen, Kreuz) liegt genau der Spaltenabstand von 12 px, keine zusätzliche leere Spalte.
+            Assert.True(wide.TranslatePoint(default, window)!.Value.X < waitlistCross.TranslatePoint(default, window)!.Value.X);
+            Assert.Equal(wide.TranslatePoint(default, window)!.Value.X - 12, titleEnd, 1);
             return shell.Companion;
         }, api);
     }
-
-    [Fact]
-    public Task Neu_beginnen_ist_nur_da_wenn_es_etwas_zurueckzusetzen_gibt() => Render("hell", "ki-neu-beginnen", async (window, main) =>
-    {
-        var (shell, panel) = await CompanionOpen(window, main);
-        var reset = ResetButton(window);
-        Assert.False(reset.IsEffectivelyVisible);
-        // Nicht mehr in der Zeile „Assistent“ (Ä359): nur im Kopf neben dem Kreuz.
-        Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(), b => AutomationPropertiesName(b) == "Neuer Chat");
-
-        await TypeInto(window, "CompanionQuestion", "halb getippt");
-        Assert.True(reset.IsEffectivelyVisible);
-        Assert.Equal("Neuer Chat", AutomationPropertiesName(reset));
-        AssertLeftOfCrossInHeader(window, reset);
-
-        await ClickIntoView(window, reset);
-        Assert.Equal("", Named<TextBox>(panel, "CompanionQuestion").Text ?? "");
-        Assert.False(reset.IsEffectivelyVisible);
-        Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
-        return shell.Companion;
-    }, ListApi());
-
-    [Fact]
-    public Task Neu_beginnen_steht_in_der_Leiste_der_Shell_im_Kopf_links_vom_Kreuz() => Render("hell", "ki-neu-beginnen-shell", async (window, main) =>
-    {
-        await SignedInCalendar(main);
-        var shell = (ShellViewModel)main.Content!;
-        shell.SelectedPage = shell.Pages.First(p => p.Title == "Kunden");
-        await Pump(Settling);
-        shell.Companion.ToggleCommand.Execute(null);
-        await Pump(Settling);
-        var reset = Named<Button>(Named<Border>(window, "CompanionPanel"), "CompanionReset");
-        Assert.False(reset.IsEffectivelyVisible);
-
-        await TypeInto(window, "CompanionQuestion", "halb getippt");
-        Assert.True(reset.IsEffectivelyVisible);
-        Assert.Equal("Neuer Chat", AutomationPropertiesName(reset));
-        AssertLeftOfCrossInHeader(window, reset);
-
-        await ClickIntoView(window, reset);
-        Assert.Equal("", Named<TextBox>(CompanionPanelOf(window), "CompanionQuestion").Text ?? "");
-        Assert.False(reset.IsEffectivelyVisible);
-        Assert.True(shell.Companion.IsOpen);
-        Assert.Equal("CompanionQuestion", FocusedOf(window)?.Name);
-        return shell.Companion;
-    }, ListApi());
-
-    [Fact]
-    public Task Andere_Leisten_zeigen_keine_Aktion_im_Kopf_und_der_Titel_behaelt_seine_Breite() => Render("hell", "warteliste-kopf", async (window, main) =>
-    {
-        var calendar = await SignedInCalendar(main);
-        calendar.OpenWaitlistCommand.Execute(null);
-        await Pump(Settling);
-
-        var header = Named<SidePanelHeader>(Named<Border>(window, "SidePanel"), "PanelHeader");
-        Assert.False(ResetButton(window).IsEffectivelyVisible);
-        var cross = header.GetVisualDescendants().OfType<Button>().First(b => AutomationPropertiesName(b) == "Schließen");
-        var wide = Assert.Single(header.GetVisualDescendants().OfType<SidePanelWideButton>());
-        var title = header.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == "Warteliste");
-        var titleEnd = title.TranslatePoint(new Point(title.Bounds.Width, 0), window)!.Value.X;
-        // Zwischen Titelspalte und den Knöpfen (Breit anzeigen, Kreuz) liegt genau der Spaltenabstand von 12 px, keine zusätzliche leere Spalte.
-        Assert.True(wide.TranslatePoint(default, window)!.Value.X < cross.TranslatePoint(default, window)!.Value.X);
-        Assert.Equal(wide.TranslatePoint(default, window)!.Value.X - 12, titleEnd, 1);
-        return calendar;
-    }, ListApi());
-
-    [Fact]
-    public Task Auf_der_Seite_Hilfe_zeigt_die_Leiste_nur_den_Assistenten() => Render("hell", "ki-hilfe-seite", async (window, main) =>
-    {
-        var (shell, panel) = await CompanionOpen(window, main);
-        // Das Thema ist anfangs eingeklappt (T-245); aufgeklappt beweist die Prüfung unten, dass die Seite „Hilfe“ den Teil ausblendet
-        shell.Companion.TopicOpen = true;
-        await Pump(Settling);
-        Assert.Contains(UiText.T("companion.content.openWholeTopic.content"), TextsAndButtons(panel));
-
-        shell.Companion.ShowPage("hilfe");
-        await Pump(Settling);
-
-        Assert.True(shell.Companion.TopicOpen);
-        var texts = TextsAndButtons(panel);
-        Assert.DoesNotContain(UiText.T("companion.content.button.content"), texts);
-        Assert.DoesNotContain(UiText.T("companion.content.openWholeTopic.content"), texts);
-        Assert.DoesNotContain(texts, t => t.StartsWith("Zu jeder Einstellung", StringComparison.Ordinal));
-        Assert.Contains("Assistent", texts);
-        return shell.Companion;
-    }, ListApi());
 
     private static List<string> TextsAndButtons(Control panel) =>
         [.. TextsIn(panel), .. panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string ?? "")];

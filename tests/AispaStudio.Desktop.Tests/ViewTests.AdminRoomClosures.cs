@@ -41,7 +41,7 @@ public sealed partial class ViewTests
     }, ClosuresApi());
 
     [Fact]
-    public Task Raumsperre_anlegen_ueber_Klick_und_Speichern()
+    public Task Raumsperre_loeschen_fragt_nach_und_sendet_DELETE_danach_anlegen_ueber_Klick_und_Speichern()
     {
         var api = ClosuresApi();
         return Render("hell", "verwaltung-raumsperren-anlegen", async (window, main) =>
@@ -49,6 +49,18 @@ public sealed partial class ViewTests
             var shell = await OpenClosures(window, main);
             var page = shell.AdminPage.ClosuresPage!;
             var closures = page.RoomEditor;
+            await ClickRow(window, "UpcomingList", 0);
+
+            // Löschen fragt nach und sendet erst nach „Ja“.
+            await ClickScrolled(window, "DeleteButton");
+            Assert.Equal("Raumsperre löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
+            Assert.Equal(0, CallsTo(api, $"DELETE {RoomClosureRoute("/" + MaintenanceId)}"));
+            ClickCenter(window, DialogButton(window, "ConfirmButton"));
+            await Pump(Settling);
+
+            Assert.Equal(1, CallsTo(api, $"DELETE {RoomClosureRoute("/" + MaintenanceId)}"));
+            Assert.Equal("Raumsperre gelöscht", page.Toast.Text);
+            Assert.DoesNotContain(page.Upcoming, r => r.IsRoom);
 
             // „Neue Schließzeit“, dann oben in der Leiste „Einzelner Raum“ wählen.
             ClickCenter(window, Named<Button>(window, "NewButton"));
@@ -104,26 +116,4 @@ public sealed partial class ViewTests
         Assert.True(Named<RadioButton>(window, "NewKindRoom").IsChecked);
         return shell.AdminPage;
     }, ClosuresApi());
-
-    [Fact]
-    public Task Raumsperre_loeschen_fragt_nach_und_sendet_DELETE()
-    {
-        var api = ClosuresApi();
-        return Render("hell", "verwaltung-raumsperren-loeschen", async (window, main) =>
-        {
-            var shell = await OpenClosures(window, main);
-            await ClickRow(window, "UpcomingList", 0);
-
-            await ClickScrolled(window, "DeleteButton");
-            Assert.Equal("Raumsperre löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
-            Assert.Equal(0, CallsTo(api, $"DELETE {RoomClosureRoute("/" + MaintenanceId)}"));
-            ClickCenter(window, DialogButton(window, "ConfirmButton"));
-            await Pump(Settling);
-
-            Assert.Equal(1, CallsTo(api, $"DELETE {RoomClosureRoute("/" + MaintenanceId)}"));
-            Assert.Equal("Raumsperre gelöscht", shell.AdminPage.ClosuresPage!.Toast.Text);
-            Assert.DoesNotContain(shell.AdminPage.ClosuresPage.Upcoming, r => r.IsRoom);
-            return shell.AdminPage;
-        }, api);
-    }
 }

@@ -102,7 +102,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Ungespeicherter_Standort_beim_Wechsel_zum_Kalender_fragt()
+    public Task Ungespeicherter_Standort_fragt_beim_Wechsel_zum_anderen_Standort_Abbrechen_haelt_die_Eingabe_und_beim_Wechsel_zum_Kalender_Verwerfen_stellt_den_Stand_her()
     {
         var api = LocationsApi();
         return Render("hell", "verwaltung-standorte-rueckfrage", async (window, main) =>
@@ -111,9 +111,24 @@ public sealed partial class ViewTests
             var locations = shell.AdminPage.Locations!;
             await TypeInto(window, "NameField", "Wien Mitte");
 
-            ClickCenter(window, NavRow(window, "Kalender"));
+            // Wechsel zum anderen Standort fragt, Abbrechen (Esc) hält die Eingabe.
+            var list = Named<ListBox>(window, "LocationList");
+            var salzburg = list.GetVisualDescendants().OfType<ListBoxItem>().First(i => i.DataContext is LocationChoice { Title: "Salzburg" });
+            ClickCenter(window, salzburg);
             await Pump(Settling);
             var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
+            Assert.Equal("Änderungen speichern?", dialog.Title);
+
+            Press(window, PhysicalKey.Escape, RawInputModifiers.None);
+            await Pump(Settling);
+            Assert.Equal("Wien Innere Stadt", locations.SelectedChoice?.Title);
+            Assert.Equal("Wien Mitte", locations.Name);
+            Assert.Equal("Wien Mitte", Named<TextBox>(window, "NameField").Text);
+
+            // Wechsel zum Kalender fragt ebenfalls.
+            ClickCenter(window, NavRow(window, "Kalender"));
+            await Pump(Settling);
+            dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
             Assert.Equal("Änderungen speichern?", dialog.Title);
             Assert.Contains("Standorte & Räume", dialog.Message, StringComparison.Ordinal);
             Assert.Same(shell.AdminPage, shell.SelectedPage?.Page);
@@ -127,29 +142,6 @@ public sealed partial class ViewTests
             return shell.AdminPage;
         }, api);
     }
-
-    [Fact]
-    public Task Ungespeicherter_Standort_beim_Wechsel_zum_anderen_Standort_fragt_und_Abbrechen_haelt_die_Eingabe() =>
-        Render("hell", "verwaltung-standorte-wechsel", async (window, main) =>
-        {
-            var shell = await OpenLocations(window, main);
-            var locations = shell.AdminPage.Locations!;
-            await TypeInto(window, "NameField", "Wien Mitte");
-
-            var list = Named<ListBox>(window, "LocationList");
-            var salzburg = list.GetVisualDescendants().OfType<ListBoxItem>().First(i => i.DataContext is LocationChoice { Title: "Salzburg" });
-            ClickCenter(window, salzburg);
-            await Pump(Settling);
-            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
-            Assert.Equal("Änderungen speichern?", dialog.Title);
-
-            Press(window, PhysicalKey.Escape, RawInputModifiers.None);
-            await Pump(Settling);
-            Assert.Equal("Wien Innere Stadt", locations.SelectedChoice?.Title);
-            Assert.Equal("Wien Mitte", locations.Name);
-            Assert.Equal("Wien Mitte", Named<TextBox>(window, "NameField").Text);
-            return shell.AdminPage;
-        }, LocationsApi());
 
     [Fact]
     public Task Neuen_Raum_eintippen_und_Hinzufuegen_klicken_sendet_den_Raum_und_zeigt_ihn_in_der_Liste()
@@ -209,8 +201,9 @@ public sealed partial class ViewTests
     }, ReceptionApi());
 
     [Fact]
-    public Task Standorte_und_Raeume_melden_keine_Bindungsfehler() => Render("hell", "bindungen-standorte", async (window, main) =>
+    public Task Standorte_und_Raeume_melden_keine_Bindungsfehler_und_jedes_bedienbare_Element_hat_einen_lesbaren_Namen() => Render("hell", "bindungen-standorte", async (window, main) =>
     {
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
         await WithBindingLog(async log =>
         {
             var shell = await OpenAdminPage(window, main);
@@ -220,10 +213,17 @@ public sealed partial class ViewTests
                 return Task.CompletedTask;
             });
             var locations = shell.AdminPage.Locations!;
+            await Pump(Settling);
+            ScanNames(window, "Standort", problems, onlyEnabled: true);
             await AssertNoBindingErrors(log, "Anderer Standort", () => { locations.SelectedChoice = locations.Choices.Single(c => c.Title == "Salzburg"); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, UiText.T("locations.view.newLocationButton.content"), () => { locations.SelectedChoice = locations.CreateChoice; return Task.CompletedTask; });
+            await Pump(Settling);
+            ScanNames(window, UiText.T("locations.view.newLocationButton.content"), problems, onlyEnabled: true);
             await AssertNoBindingErrors(log, "Zurück zum ersten Standort", () => { locations.SelectedChoice = locations.Choices[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Neuer Raum eingegeben", () => { locations.NewRoom!.Name = "Ruheraum Nord"; return Task.CompletedTask; });
+            locations.Rooms[0].Name = "Raum Lavendel 2";
+            await Pump(Settling);
+            ScanNames(window, "Zeilen geändert", problems, onlyEnabled: true);
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
                 locations.NewRoom!.Name = "";
@@ -231,33 +231,9 @@ public sealed partial class ViewTests
                 return Task.CompletedTask;
             });
             log.AssertClean();
+            Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
             return shell.AdminPage;
         });
         return true;
-    }, LocationsApi());
-
-    [Fact]
-    public Task Jede_Seite_Standorte_und_Raeume_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen() => Render("hell", "namen-standorte", async (window, main) =>
-    {
-        var shell = await OpenLocations(window, main);
-        var locations = shell.AdminPage.Locations!;
-        var problems = new SortedSet<string>(StringComparer.Ordinal);
-
-        void Scan(string state)
-        {
-            ScanNames(window, state, problems, onlyEnabled: true);
-        }
-
-        Scan("Standort");
-        locations.NewRoom!.Name = "Ruheraum Nord";
-        locations.Rooms[0].Name = "Raum Lavendel 2";
-        await Pump(Settling);
-        Scan("Zeilen geändert");
-        locations.SelectedChoice = locations.CreateChoice;
-        await Pump(Settling);
-        Scan(UiText.T("locations.view.newLocationButton.content"));
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return shell.AdminPage;
     }, LocationsApi());
 }

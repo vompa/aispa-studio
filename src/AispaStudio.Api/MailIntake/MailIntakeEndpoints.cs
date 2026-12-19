@@ -586,7 +586,7 @@ internal static class MailIntakeEndpoints
                     input.MessageId ?? $"<{Guid.NewGuid():N}@test.aispa>",
                     input.From, input.FromName, input.To ?? "termine@aispa.test", input.Subject, input.Body,
                     input.ReceivedAt ?? time.GetUtcNow(), input.SenderVerified ?? true, Automated: input.Automated ?? false), ct);
-                return TypedResults.Ok(new { id });
+                return Results.Ok(new { id });
             });
 
             dev.MapPost("/messages", async (TestMessageInput input, MailIngestion ingestion, TimeProvider time, CancellationToken ct) =>
@@ -595,7 +595,7 @@ internal static class MailIntakeEndpoints
                 var id = await ingestion.IngestAsync(new IncomingMail(
                     $"<{Guid.NewGuid():N}@test.aispa>", PhoneNumbers.Normalize(input.From), input.FromName, "+43100000000",
                     MailIntakeProcessor.ChannelName(channel), input.Text, time.GetUtcNow(), SenderVerified: true, channel), ct);
-                return TypedResults.Ok(new { id });
+                return Results.Ok(new { id });
             });
         }
 

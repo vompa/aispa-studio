@@ -101,31 +101,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Region_zeigt_Vorschlaege_und_uebernimmt_einen_per_Tastatur_aber_Freitext_bleibt()
-    {
-        var api = AdminSubscriptionsApi();
-        return Render("hell", "verwaltung-kalender-abos-region", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main);
-            var subscriptions = shell.AdminPage.Subscriptions!;
-            var box = Named<AutoCompleteBox>(window, "RegionField");
-
-            await TypeIntoSuggest(window, "RegionField", "AT-");
-            Assert.True(box.IsDropDownOpen);
-
-            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-            await Pump(Settling);
-            Assert.Equal("AT-9", subscriptions.Region);
-
-            await TypeIntoSuggest(window, "RegionField", "xx");
-            Assert.Contains("xx", subscriptions.Region, StringComparison.Ordinal);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Abo_anlegen_ueber_Klick_und_Strg_S()
+    public Task Abo_aendern_mit_leerem_Namen_zeigt_den_Fehler_am_Feld_dann_Region_waehlen_und_Abo_anlegen_ueber_Strg_S()
     {
         var api = AdminSubscriptionsApi();
         return Render("hell", "verwaltung-kalender-abos-anlegen", async (window, main) =>
@@ -133,11 +109,39 @@ public sealed partial class ViewTests
             var shell = await OpenAdminSubscriptions(window, main);
             var subscriptions = shell.AdminPage.Subscriptions!;
 
+            // Name leer und Strg+S: der Fehler steht am Feld, gesendet wird nichts.
+            await TypeInto(window, "NameField", " ");
+            PressSave(window);
+            await Pump(Settling);
+            Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
+            Assert.True(Shows(window, "Name mit höchstens 120 Zeichen angeben."));
+
+            // Mit gültigem Namen sendet Strg+S das PUT.
+            await TypeInto(window, "NameField", "Feiertage Österreich");
+            Assert.True(subscriptions.HasUnsavedChanges);
+            PressSave(window);
+            await Pump(Settling);
+            var put = Assert.Single(api.Calls, c => c.Route == $"PUT {SubscriptionRoute("/" + AdminHolidayId)}");
+            Assert.Equal("Feiertage Österreich", JsonSerializer.Deserialize<CalendarSubscriptionInput>(put.Body!, ApiClient.Json)!.Name);
+            Assert.False(subscriptions.HasUnsavedChanges);
+
             ClickCenter(window, Named<Button>(window, "NewButton"));
             await Pump(Settling);
             Assert.True(subscriptions.IsCreating);
             await TypeInto(window, "NameField", "Feiertage Salzburg");
             await TypeInto(window, "UrlField", "https://example.org/sbg.ics");
+
+            // Die Region zeigt Vorschläge und übernimmt einen per Tastatur, Freitext bleibt.
+            var box = Named<AutoCompleteBox>(window, "RegionField");
+            await TypeIntoSuggest(window, "RegionField", "AT-");
+            Assert.True(box.IsDropDownOpen);
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            await Pump(Settling);
+            Assert.Equal("AT-9", subscriptions.Region);
+            await TypeIntoSuggest(window, "RegionField", "xx");
+            Assert.Contains("xx", subscriptions.Region, StringComparison.Ordinal);
+
             await TypeIntoSuggest(window, "RegionField", "at-5");
             PressSave(window);
             await Pump(Settling);
@@ -152,85 +156,13 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Abo_aendern_und_Strg_S_sendet_PUT()
-    {
-        var api = AdminSubscriptionsApi();
-        return Render("hell", "verwaltung-kalender-abos-aendern", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main);
-            var subscriptions = shell.AdminPage.Subscriptions!;
-
-            await TypeInto(window, "NameField", "Feiertage Österreich");
-            Assert.True(subscriptions.HasUnsavedChanges);
-            PressSave(window);
-            await Pump(Settling);
-
-            var put = Assert.Single(api.Calls, c => c.Route == $"PUT {SubscriptionRoute("/" + AdminHolidayId)}");
-            Assert.Equal("Feiertage Österreich", JsonSerializer.Deserialize<CalendarSubscriptionInput>(put.Body!, ApiClient.Json)!.Name);
-            Assert.False(subscriptions.HasUnsavedChanges);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Name_leer_und_Strg_S_zeigt_den_Fehler_am_Feld()
-    {
-        var api = AdminSubscriptionsApi();
-        return Render("hell", "verwaltung-kalender-abos-fehler", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main);
-
-            await TypeInto(window, "NameField", " ");
-            PressSave(window);
-            await Pump(Settling);
-
-            Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
-            Assert.True(Shows(window, "Name mit höchstens 120 Zeichen angeben."));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Jetzt_abrufen_ueber_Klick_sendet_POST_fetch()
-    {
-        var api = AdminSubscriptionsApi();
-        return Render("hell", "verwaltung-kalender-abos-abrufen", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main);
-
-            await ClickScrolled(window, "FetchButton");
-
-            Assert.Single(api.Calls, c => c.Route == $"POST {SubscriptionRoute("/" + AdminHolidayId + "/fetch")}");
-            Assert.True(Shows(window, "Der Abruf läuft im Hintergrund."));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Datei_importieren_ueber_Klick_sendet_den_Inhalt_der_gewaehlten_Datei()
+    public Task Abo_Widerspruch_uebernehmen_Jetzt_abrufen_Datei_importieren_und_Loeschen_fragt_nach()
     {
         var api = AdminSubscriptionsApi();
         var files = new FakeFilePicker { File = new PickedFile("ferien.csv", 20, "Datum;Titel\n2026-12-08;Feiertag") };
-        return Render("hell", "verwaltung-kalender-abos-import", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main, files);
-
-            await ClickScrolled(window, "ImportButton");
-
-            var post = Assert.Single(api.Calls, c => c.Route == $"POST {SubscriptionRoute("/" + AdminHolidayId + "/import")}");
-            Assert.Equal(new SubscriptionImportInput("ferien.csv", "Datum;Titel\n2026-12-08;Feiertag"), JsonSerializer.Deserialize<SubscriptionImportInput>(post.Body!, ApiClient.Json));
-            Assert.True(Shows(window, "4 Tage neu, 0 entfernt."));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Widerspruch_uebernehmen_ueber_Klick_sendet_die_Entscheidung()
-    {
-        var api = AdminSubscriptionsApi();
         return Render("hell", "verwaltung-kalender-abos-widerspruch", async (window, main) =>
         {
-            var shell = await OpenAdminSubscriptions(window, main);
+            var shell = await OpenAdminSubscriptions(window, main, files);
             var accept = window.GetVisualDescendants().OfType<CheckBox>().First(c => (AutomationProperties.GetName(c) ?? "").StartsWith("Übernehmen,", StringComparison.Ordinal));
             accept.BringIntoView();
             await Pump(Settling);
@@ -238,9 +170,26 @@ public sealed partial class ViewTests
             ClickCenter(window, accept);
             await Pump(Settling);
 
-            var put = Assert.Single(api.Calls, c => c.Route == $"PUT {SubscriptionRoute("/" + AdminHolidayId + "/decisions")}");
-            Assert.Equal(new SubscriptionDecisionInput(new DateOnly(2026, 12, 8), SubscriptionDecision.Accepted), JsonSerializer.Deserialize<SubscriptionDecisionInput>(put.Body!, ApiClient.Json));
+            var decision = Assert.Single(api.Calls, c => c.Route == $"PUT {SubscriptionRoute("/" + AdminHolidayId + "/decisions")}");
+            Assert.Equal(new SubscriptionDecisionInput(new DateOnly(2026, 12, 8), SubscriptionDecision.Accepted), JsonSerializer.Deserialize<SubscriptionDecisionInput>(decision.Body!, ApiClient.Json));
             Assert.True(Shows(window, "Tag übernommen"));
+
+            await ClickScrolled(window, "FetchButton");
+            Assert.Single(api.Calls, c => c.Route == $"POST {SubscriptionRoute("/" + AdminHolidayId + "/fetch")}");
+            Assert.True(Shows(window, "Der Abruf läuft im Hintergrund."));
+
+            await ClickScrolled(window, "ImportButton");
+            var import = Assert.Single(api.Calls, c => c.Route == $"POST {SubscriptionRoute("/" + AdminHolidayId + "/import")}");
+            Assert.Equal(new SubscriptionImportInput("ferien.csv", "Datum;Titel\n2026-12-08;Feiertag"), JsonSerializer.Deserialize<SubscriptionImportInput>(import.Body!, ApiClient.Json));
+            Assert.True(Shows(window, "4 Tage neu, 0 entfernt."));
+
+            await ClickScrolled(window, "DeleteButton");
+            Assert.Equal("Abo löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
+            Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("DELETE ", StringComparison.Ordinal));
+            ClickCenter(window, DialogButton(window, "ConfirmButton"));
+            await Pump(Settling);
+            Assert.Single(api.Calls, c => c.Route == $"DELETE {SubscriptionRoute("/" + AdminHolidayId)}");
+            Assert.True(Shows(window, "Gelöscht."));
             return shell.AdminPage;
         }, api);
     }
@@ -282,26 +231,6 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Abo_loeschen_fragt_nach_und_sendet_DELETE()
-    {
-        var api = AdminSubscriptionsApi();
-        return Render("hell", "verwaltung-kalender-abos-loeschen", async (window, main) =>
-        {
-            var shell = await OpenAdminSubscriptions(window, main);
-
-            await ClickScrolled(window, "DeleteButton");
-            Assert.Equal("Abo löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
-            Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("DELETE ", StringComparison.Ordinal));
-            ClickCenter(window, DialogButton(window, "ConfirmButton"));
-            await Pump(Settling);
-
-            Assert.Single(api.Calls, c => c.Route == $"DELETE {SubscriptionRoute("/" + AdminHolidayId)}");
-            Assert.True(Shows(window, "Gelöscht."));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
     public Task Rezeptionistin_sieht_keine_Kalender_Abos() => Render("hell", "verwaltung-rezeption-kalender-abos", async (window, main) =>
     {
         var shell = await OpenAdminPage(window, main);
@@ -311,18 +240,24 @@ public sealed partial class ViewTests
     }, ReceptionApi());
 
     [Fact]
-    public Task Kalender_Abos_melden_keine_Bindungsfehler() => Render("hell", "bindungen-kalender-abos", async (window, main) =>
+    public Task Jede_Seite_Kalender_Abos_hat_lesbare_Namen_und_meldet_keine_Bindungsfehler() => Render("hell", "namen-kalender-abos", async (window, main) =>
     {
-        await WithBindingLog(async log =>
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
+        return await WithBindingLog(async log =>
         {
-            var shell = await OpenAdminPage(window, main);
-            await AssertNoBindingErrors(log, "Kalender-Abos", () =>
+            ShellViewModel? shell = null;
+            await AssertNoBindingErrors(log, "Kalender-Abos", async () => shell = await OpenAdminSubscriptions(window, main));
+            var subscriptions = shell!.AdminPage.Subscriptions!;
+            ScanNames(window, "Feiertags-Abo mit Widerspruch", problems, onlyEnabled: true);
+
+            await AssertNoBindingErrors(log, "Schulferien-Abo", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "subscriptions");
+                subscriptions.SelectedRow = subscriptions.Rows[1];
                 return Task.CompletedTask;
             });
-            var subscriptions = shell.AdminPage.Subscriptions!;
+            ScanNames(window, "Schulferien-Abo", problems, onlyEnabled: true);
             await AssertNoBindingErrors(log, "Neues Abo", async () => await subscriptions.NewCommand.ExecuteAsync(null));
+            ScanNames(window, "Neues Abo", problems, onlyEnabled: true);
             await AssertNoBindingErrors(log, "Eingabe", () =>
             {
                 subscriptions.SelectedSource = subscriptions.Sources[1];
@@ -331,40 +266,15 @@ public sealed partial class ViewTests
                 return Task.CompletedTask;
             });
             await AssertNoBindingErrors(log, "Verworfen", () => { subscriptions.Discard(); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Anderes Abo", () => { subscriptions.SelectedRow = subscriptions.Rows[1]; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, "Anderes Abo", () => { subscriptions.SelectedRow = subscriptions.Rows[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
                 shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
+            Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
             return shell.AdminPage;
         });
-        return true;
-    }, AdminSubscriptionsApi());
-
-    [Fact]
-    public Task Jede_Seite_Kalender_Abos_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen() => Render("hell", "namen-kalender-abos", async (window, main) =>
-    {
-        var shell = await OpenAdminSubscriptions(window, main);
-        var subscriptions = shell.AdminPage.Subscriptions!;
-        var problems = new SortedSet<string>(StringComparer.Ordinal);
-
-        void Scan(string state)
-        {
-            ScanNames(window, state, problems, onlyEnabled: true);
-        }
-
-        Scan("Feiertags-Abo mit Widerspruch");
-        subscriptions.SelectedRow = subscriptions.Rows[1];
-        await Pump(Settling);
-        await Pump(Settling);
-        Scan("Schulferien-Abo");
-        await subscriptions.NewCommand.ExecuteAsync(null);
-        await Pump(Settling);
-        Scan("Neues Abo");
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return shell.AdminPage;
     }, AdminSubscriptionsApi());
 }

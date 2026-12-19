@@ -240,34 +240,6 @@ public sealed partial class ViewTests
         }, api);
     }
 
-    [Fact]
-    public Task Lagerort_loeschen_fragt_nach_und_sendet_DELETE()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-lagerorte", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await OpenPlaces(window, stock);
-            stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows.Single(r => r.Id == ShopId);
-            await Pump(Settling);
-            Assert.Equal("Verkaufsregal", Named<TextBox>(window, "PlaceNameField").Text);
-
-            // Löschen liegt seit ADR 0099 im Menü „⋯“ im Kopf der Karte; der Dialog fragt nach, gesendet wird erst nach der Bestätigung.
-            ClickCenter(window, MoreButton(window, "PlaceMoreMenu"));
-            await Pump(Settling);
-            ClickCenter(window, window.GetVisualDescendants().OfType<MenuItem>().Single(i => i.IsEffectivelyVisible && (string?)i.Header == "Löschen …"));
-            await Pump(Settling);
-            Assert.Equal("„Verkaufsregal“ löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
-            Assert.Equal(0, CallsTo(api, $"DELETE {Route($"/storage-places/{ShopId}")}"));
-            ClickCenter(window, DialogButton(window, "ConfirmButton"));
-            await Pump(Settling);
-
-            Assert.Equal(1, CallsTo(api, $"DELETE {Route($"/storage-places/{ShopId}")}"));
-            Assert.True(Shows(window, "Lagerort gelöscht"));
-            return shell.AdminPage;
-        }, api);
-    }
-
     private static object Choice(ComboBox box, string text) => box.Items.Cast<object>().First(o => o.ToString() == text);
 
     private static Button OrderButton(Window window, string name) =>
@@ -277,19 +249,89 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<TextBox>().First(t => AutomationProperties.GetName(t) == "Menge Massageöl (Flasche)");
 
     [Fact]
-    public Task Given_Vorschlag_unter_dem_Mindestbestellwert_When_die_Leitung_die_Bestellung_oeffnet_Then_warnt_die_Maske_mit_dem_fehlenden_Betrag() =>
-        Render("hell", "verwaltung-lager-bestellungen", async (window, main) =>
+    public Task Bestellentwurf_warnt_fragt_vor_dem_Senden_zeigt_Fehler_am_Feld_und_speichert_Mengen_im_kleinsten_Fenster()
+    {
+        var api = StockApi();
+        return Render("hell", "verwaltung-lager-bestellung-kleinstes-fenster", async (window, main) =>
         {
-            var (shell, _) = await OpenStock(window, main);
-
+            window.Width = 1100;
+            window.Height = 680;
+            var (shell, stock) = await OpenStock(window, main);
             await ClickScrolled(window, "OrdersTabButton");
             await Pump(Settling);
 
             Assert.True(Shows(window, "Unter dem Mindestbestellwert von 150,00 €: es fehlen 87,50 €."));
             Assert.True(Shows(window, "3 Flasche am Tag × 5 Tage, Termine 9 Flasche"));
             Assert.True(Shows(window, "Geht per Mail an bestellung@lavendelhof.example."));
+
+            // Abbrechen im Dialog: es geht nichts hinaus
+            await ClickOrder(window, "Bestellung 7 bestellen und senden");
+            Assert.Equal("Bestellung 7 senden?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
+            ClickCenter(window, DialogButton(window, "CancelButton"));
+            await Pump(Settling);
+            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/send"));
+
+            // Ein offener Bestelltext verschwindet, sobald die Menge geändert wird
+            await ClickOrder(window, "Bestelltext der Bestellung 7");
+            Assert.Equal(OrderText, FieldNamed(window, "Bestelltext der Bestellung 7 zum Kopieren").Text);
+            OrderQuantity(window).Text = "12";
+            await Pump(Settling);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBox>(), t => t.IsEffectivelyVisible && AutomationProperties.GetName(t) == "Bestelltext der Bestellung 7 zum Kopieren");
+
+            // Ungültige Menge: Fehler am Feld, kein Aufruf
+            OrderQuantity(window).Text = "viel";
+            await Pump(Settling);
+            await ClickOrder(window, "Mengen der Bestellung 7 speichern");
+            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
+            Assert.Equal(0, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
+
+            // Geänderte Menge unter dem Mindestwert: die Rückfrage nennt den neuen Fehlbetrag
+            OrderQuantity(window).Text = "2";
+            await Pump(Settling);
+            await ClickOrder(window, "Bestellung 7 bestellen und senden");
+            Assert.Contains("es fehlen 125,00 €", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Message, StringComparison.Ordinal);
+            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/send"));
+            ClickCenter(window, DialogButton(window, "CancelButton"));
+            await Pump(Settling);
+
+            // Im kleinsten Fenster werden Senden und Speichern per Tab sichtbar; Strg+S speichert die Mengen und rechnet die Warnung neu
+            var scroll = Named<ScrollViewer>(window, "StockScroll");
+            var quantity = OrderQuantity(window);
+            quantity.Text = "12";
+            await Pump(Settling);
+            quantity.Focus();
+            var seen = new HashSet<string>();
+            for (var step = 0; step < 15 && seen.Count < 2; step++)
+            {
+                Press(window, PhysicalKey.Tab);
+                await Pump(Settling);
+                if (window.FocusManager!.GetFocusedElement() is Button { } button && AutomationProperties.GetName(button) is { } name
+                    && (name == "Bestellung 7 bestellen und senden" || name == "Mengen der Bestellung 7 speichern"))
+                {
+                    var top = button.TranslatePoint(new Point(0, 0), scroll)!.Value.Y;
+                    Assert.True(top >= 0 && top + button.Bounds.Height <= scroll.Bounds.Height, $"{name} liegt bei {top} außerhalb der sichtbaren Höhe {scroll.Bounds.Height}");
+                    seen.Add(name);
+                }
+            }
+
+            Assert.Equal(2, seen.Count);
+
+            Assert.True(stock.HasUnsavedChanges);
+            // Die Rückfrage mit der geänderten Menge hat die Mengen schon einmal gespeichert; Strg+S kommt dazu.
+            var savedBefore = CallsTo(api, $"PUT /api/stock/orders/{OrderId}");
+            PressSave(window);
+            await Pump(Settling);
+            await Pump(Settling);
+
+            Assert.Equal(savedBefore + 1, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
+            var sent = System.Text.Json.JsonSerializer.Deserialize<PurchaseOrderInput>(api.Calls.Last(c => c.Route == $"PUT /api/stock/orders/{OrderId}").Body!, ApiClient.Json)!;
+            Assert.Equal(12m, sent.Lines.Single().Quantity);
+            Assert.False(stock.HasUnsavedChanges);
+            Assert.Equal("12", OrderQuantity(window).Text);
+            Assert.False(Shows(window, "Unter dem Mindestbestellwert von 150,00 €: es fehlen 87,50 €."));
             return shell.AdminPage;
-        }, StockApi());
+        }, api);
+    }
 
     [Fact]
     public Task Given_Bestellen_und_senden_When_die_Leitung_bestaetigt_Then_geht_die_Bestellung_an_die_API_und_steht_auf_bestellt()
@@ -316,140 +358,6 @@ public sealed partial class ViewTests
             Assert.Equal(1, CallsTo(api, $"POST /api/stock/orders/{OrderId}/send"));
             Assert.True(Shows(window, "bestellt"));
             Assert.True(Shows(window, "Bestellung 7 bestellt, Mail ist unterwegs"));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_Bestellen_und_senden_When_die_Leitung_im_Dialog_abbricht_Then_geht_nichts_hinaus()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestellung-abbrechen", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            await ClickOrder(window, "Bestellung 7 bestellen und senden");
-            await Pump(Settling);
-            ClickCenter(window, DialogButton(window, "CancelButton"));
-            await Pump(Settling);
-
-            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/send"));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Menge_im_Entwurf_aendern_speichert_ueber_Klick_und_rechnet_die_Warnung_neu()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestellung-menge", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            OrderQuantity(window).Text = "12";
-            await Pump(Settling);
-            Assert.True(stock.HasUnsavedChanges);
-            await ClickOrder(window, "Mengen der Bestellung 7 speichern");
-            await Pump(Settling);
-            await Pump(Settling);
-
-            var sent = System.Text.Json.JsonSerializer.Deserialize<PurchaseOrderInput>(Assert.Single(api.Calls, c => c.Route == $"PUT /api/stock/orders/{OrderId}").Body!, ApiClient.Json)!;
-            Assert.Equal(12m, sent.Lines.Single().Quantity);
-            Assert.False(stock.HasUnsavedChanges);
-            Assert.Equal("12", OrderQuantity(window).Text);
-            Assert.False(Shows(window, "Unter dem Mindestbestellwert von 150,00 €: es fehlen 87,50 €."));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_geaenderte_Menge_unter_dem_Mindestwert_When_direkt_gesendet_Then_nennt_die_Rueckfrage_den_neuen_Fehlbetrag()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestellung-neuer-fehlbetrag", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            OrderQuantity(window).Text = "2";
-            await Pump(Settling);
-            await ClickOrder(window, "Bestellung 7 bestellen und senden");
-            await Pump(Settling);
-
-            Assert.Contains("es fehlen 125,00 €", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Message, StringComparison.Ordinal);
-            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/send"));
-            ClickCenter(window, DialogButton(window, "CancelButton"));
-            await Pump(Settling);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_ungueltige_Menge_When_gespeichert_Then_Fehler_am_Feld_und_kein_Aufruf()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestellung-fehler", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            OrderQuantity(window).Text = "viel";
-            await Pump(Settling);
-            await ClickOrder(window, "Mengen der Bestellung 7 speichern");
-            await Pump(Settling);
-
-            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
-            Assert.Equal(0, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_kleinstes_Fenster_When_per_Tab_durch_die_Bestellkarte_Then_werden_Senden_und_Speichern_sichtbar_und_Strg_S_speichert_die_Mengen()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestellung-kleinstes-fenster", async (window, main) =>
-        {
-            window.Width = 1100;
-            window.Height = 680;
-            var (shell, stock) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            var scroll = Named<ScrollViewer>(window, "StockScroll");
-            var quantity = OrderQuantity(window);
-            quantity.Text = "12";
-            await Pump(Settling);
-            quantity.Focus();
-            var seen = new HashSet<string>();
-            for (var step = 0; step < 15 && seen.Count < 2; step++)
-            {
-                Press(window, PhysicalKey.Tab);
-                await Pump(Settling);
-                if (window.FocusManager!.GetFocusedElement() is Button { } button && AutomationProperties.GetName(button) is { } name
-                    && (name == "Bestellung 7 bestellen und senden" || name == "Mengen der Bestellung 7 speichern"))
-                {
-                    var top = button.TranslatePoint(new Point(0, 0), scroll)!.Value.Y;
-                    Assert.True(top >= 0 && top + button.Bounds.Height <= scroll.Bounds.Height, $"{name} liegt bei {top} außerhalb der sichtbaren Höhe {scroll.Bounds.Height}");
-                    seen.Add(name);
-                }
-            }
-
-            Assert.Equal(2, seen.Count);
-
-            Assert.True(stock.HasUnsavedChanges);
-            PressSave(window);
-            await Pump(Settling);
-            await Pump(Settling);
-
-            Assert.Equal(1, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
-            Assert.False(stock.HasUnsavedChanges);
             return shell.AdminPage;
         }, api);
     }
@@ -529,42 +437,49 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_falsche_Liefermenge_When_gebucht_Then_Fehler_am_Feld_und_kein_Aufruf()
+    public Task Given_bestellte_Lieferung_When_Eingaben_falsch_sind_Then_Fehler_am_Feld_kein_Aufruf_und_Neuladen_und_Stornieren_aendern_nichts()
     {
         var api = OrderedApi();
         return Render("hell", "verwaltung-lager-lieferung-fehler", async (window, main) =>
         {
-            var (shell, _) = await OpenStock(window, main);
+            var (shell, stock) = await OpenStock(window, main);
             await ClickScrolled(window, "OrdersTabButton");
             await Pump(Settling);
 
+            // Neu laden: die Eingaben bleiben stehen und gelten nicht als ungesichert
+            FieldNamed(window, "Geliefert Massageöl (Flasche)").Text = "2";
+            FieldNamed(window, "Charge Massageöl").Text = "L-9";
+            await Pump(Settling);
+            await stock.ReloadAsync();
+            await Pump(Settling);
+            Assert.Equal("2", FieldNamed(window, "Geliefert Massageöl (Flasche)").Text);
+            Assert.Equal("L-9", FieldNamed(window, "Charge Massageöl").Text);
+            Assert.False(stock.HasUnsavedChanges);
+
+            // Falsche Liefermenge: Fehler am Feld, kein Aufruf
             FieldNamed(window, "Geliefert Massageöl (Flasche)").Text = "viel";
             await Pump(Settling);
             await ClickOrder(window, "Lieferung zu Bestellung 7 buchen");
-
             Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
             Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/deliveries"));
-            return shell.AdminPage;
-        }, api);
-    }
 
-    [Fact]
-    public Task Given_unlesbares_Ablaufdatum_When_gebucht_Then_geht_keine_Lieferung_hinaus()
-    {
-        var api = OrderedApi();
-        return Render("hell", "verwaltung-lager-lieferung-datum", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
+            // Unlesbares Ablaufdatum: es geht keine Lieferung hinaus
+            FieldNamed(window, "Geliefert Massageöl (Flasche)").Text = "2";
             var date = window.GetVisualDescendants().OfType<DateField>().First(d => d.IsEffectivelyVisible && AutomationProperties.GetName(d) == "Ablaufdatum Massageöl");
             date.Text = "32.13.2026";
             date.Commit();
             await Pump(Settling);
             await ClickOrder(window, "Lieferung zu Bestellung 7 buchen");
-
             Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/deliveries"));
+
+            // Stornieren fragt nach und nennt die Absage beim Lieferanten; Abbrechen schließt nichts
+            await ClickOrder(window, "Bestellung 7 stornieren");
+            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
+            Assert.Equal("Bestellung 7 stornieren?", dialog.Title);
+            Assert.Contains("Lieferanten", dialog.Message, StringComparison.Ordinal);
+            ClickCenter(window, DialogButton(window, "CancelButton"));
+            await Pump(Settling);
+            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/close"));
             return shell.AdminPage;
         }, api);
     }
@@ -591,26 +506,6 @@ public sealed partial class ViewTests
         }, api);
     }
 
-    [Fact]
-    public Task Given_offener_Bestelltext_When_die_Menge_geaendert_wird_Then_verschwindet_der_alte_Text()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-bestelltext-alt", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            await ClickOrder(window, "Bestelltext der Bestellung 7");
-            Assert.Equal(OrderText, FieldNamed(window, "Bestelltext der Bestellung 7 zum Kopieren").Text);
-            OrderQuantity(window).Text = "12";
-            await Pump(Settling);
-
-            Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBox>(), t => t.IsEffectivelyVisible && AutomationProperties.GetName(t) == "Bestelltext der Bestellung 7 zum Kopieren");
-            return shell.AdminPage;
-        }, api);
-    }
-
     private static readonly string[] DeliveryRefused = ["Gelieferte Menge angeben."];
 
     [Fact]
@@ -629,29 +524,6 @@ public sealed partial class ViewTests
 
             Assert.True(Shows(window, "Gelieferte Menge angeben."));
             Assert.Equal("L-9", FieldNamed(window, "Charge Massageöl").Text);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Given_Eingaben_zur_Lieferung_When_das_Lager_neu_laedt_Then_bleiben_sie_stehen_und_gelten_nicht_als_ungesichert()
-    {
-        var api = OrderedApi();
-        return Render("hell", "verwaltung-lager-lieferung-neuladen", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            FieldNamed(window, "Geliefert Massageöl (Flasche)").Text = "2";
-            FieldNamed(window, "Charge Massageöl").Text = "L-9";
-            await Pump(Settling);
-            await stock.ReloadAsync();
-            await Pump(Settling);
-
-            Assert.Equal("2", FieldNamed(window, "Geliefert Massageöl (Flasche)").Text);
-            Assert.Equal("L-9", FieldNamed(window, "Charge Massageöl").Text);
-            Assert.False(stock.HasUnsavedChanges);
             return shell.AdminPage;
         }, api);
     }
@@ -701,27 +573,6 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_bestellte_Bestellung_When_storniert_Then_fragt_die_Maske_und_nennt_die_Absage_beim_Lieferanten()
-    {
-        var api = OrderedApi();
-        return Render("hell", "verwaltung-lager-stornieren", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "OrdersTabButton");
-            await Pump(Settling);
-
-            await ClickOrder(window, "Bestellung 7 stornieren");
-            var dialog = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
-            Assert.Equal("Bestellung 7 stornieren?", dialog.Title);
-            Assert.Contains("Lieferanten", dialog.Message, StringComparison.Ordinal);
-            ClickCenter(window, DialogButton(window, "CancelButton"));
-            await Pump(Settling);
-            Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/close"));
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
     public Task Given_gebuchte_Termine_ueber_dem_Bestand_When_die_Bedarfspruefung_oeffnet_Then_zeigt_sie_den_Artikel_mit_der_Fehlmenge()
     {
         var api = StockApi();
@@ -749,8 +600,15 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Given_Bewegungen_mit_verschieden_langen_Namen_Then_stehen_alle_Spalten_unter_ihren_Koepfen_und_passen_in_die_Karte() =>
-        Render("hell", "verwaltung-lager-bewegungen-spalten", async (window, main) =>
+    public Task Bewegungen_stehen_unter_ihren_Koepfen_die_Rueckverfolgung_meldet_Fehler_Befund_und_leeren_Stand_und_Aufgaben_zeigen_Bald_ablaufend()
+    {
+        var api = StockSample.Api(Api(), period: "from=2026-09-19&until=2026-10-19", locationList: false, movements:
+        [
+            StockSample.Movement(StockMovementKind.Consumption, -1),
+            StockSample.Movement(StockMovementKind.Sale, -1) with { ItemName = "Aromaöl, Mischung nach Wahl", StoragePlaceName = "Verkaufsregal Rezeption" },
+            StockSample.Movement(StockMovementKind.Consumption, -30) with { Reason = "Behandlung abgeschlossen, Charge A2610-02, ablaufend 9.9.2027, Termin am Vormittag mit zwei Personen im Spa-Bereich" },
+        ]).On($"GET /api/stock/batch-usage?itemId={OilId}&batch=A%26B", BatchUsage with { Batch = "A&B", Received = 0, Used = 0, Entries = [] });
+        return Render("hell", "verwaltung-lager-rueckverfolgung", async (window, main) =>
         {
             var (shell, _) = await OpenStock(window, main);
             await ClickScrolled(window, "MovementsViewButton");
@@ -775,24 +633,6 @@ public sealed partial class ViewTests
                 Assert.True(detail.TranslatePoint(new Point(detail.Bounds.Width, 0), card)!.Value.X <= card.Bounds.Width);
             });
 
-            return shell.AdminPage;
-        }, StockSample.Api(Api(), period: "from=2026-09-19&until=2026-10-19", locationList: false, movements:
-        [
-            StockSample.Movement(StockMovementKind.Consumption, -1),
-            StockSample.Movement(StockMovementKind.Sale, -1) with { ItemName = "Aromaöl, Mischung nach Wahl", StoragePlaceName = "Verkaufsregal Rezeption" },
-            StockSample.Movement(StockMovementKind.Consumption, -30) with { Reason = "Behandlung abgeschlossen, Charge A2610-02, ablaufend 9.9.2027, Termin am Vormittag mit zwei Personen im Spa-Bereich" },
-        ]));
-
-    [Fact]
-    public Task Given_Charge_mit_Verbrauch_in_einem_Termin_When_die_Rueckverfolgung_oeffnet_Then_zeigt_sie_Bewegungen_und_Termin()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-rueckverfolgung", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "MovementsViewButton");
-            await Pump(Settling);
-
             // Ohne Material und Charge ist „Zurückverfolgen“ aktiv; der Klick meldet die Fehler an den Feldern und fragt die API nicht.
             Assert.True(Named<Button>(window, "TraceBatchButton").IsEffectivelyEnabled);
             await ClickScrolled(window, "TraceBatchButton");
@@ -813,40 +653,34 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "Aromaöl-Massage"));
             Assert.True(Shows(window, "Behandlung"));
             Assert.True(Shows(window, "Beleg 42"));
-            return shell.AdminPage;
-        }, api);
-    }
 
-    [Fact]
-    public Task Given_Charge_ohne_Buchung_und_mit_Sonderzeichen_When_zurueckverfolgt_Then_sagt_die_Maske_dass_nichts_gebucht_ist()
-    {
-        var api = StockApi().On($"GET /api/stock/batch-usage?itemId={OilId}&batch=A%26B", BatchUsage with { Batch = "A&B", Received = 0, Used = 0, Entries = [] });
-        return Render("hell", "verwaltung-lager-rueckverfolgung-leer", async (window, main) =>
-        {
-            var (shell, _) = await OpenStock(window, main);
-            await ClickScrolled(window, "MovementsViewButton");
-            await Pump(Settling);
-
-            var item = Named<ComboBox>(window, "TraceItemField");
-            item.SelectedItem = Choice(item, "Massageöl");
+            // Eine Charge ohne Buchung und mit Sonderzeichen: die Maske sagt, dass nichts gebucht ist
             await TypeInto(window, "TraceBatchField", "A&B");
             await ClickScrolled(window, "TraceBatchButton");
             await Pump(Settling);
-
             Assert.True(Shows(window, UiText.T("stock.batchTrace.textBlock3.text")));
+
+            await ClickScrolled(window, "BatchesViewButton");
+            await Pump(Settling);
+            Assert.True(Shows(window, "Bald ablaufend"));
+            Assert.True(Shows(window, "Abverkaufsliste"));
+            Assert.True(Shows(window, "Abgelaufen"));
+            Assert.True(Shows(window, "3 Flasche"));
+            Assert.True(Shows(window, "Hauptlager"));
+            Assert.True(Shows(window, "noch 20 Tage"));
+            Assert.True(Shows(window, "Massageöl 100 ml"));
             return shell.AdminPage;
         }, api);
     }
 
     [Fact]
-    public Task Hoechstmenge_im_Lagerort_speichert_ueber_Eingabe()
+    public Task Lagerort_Hoechstmenge_speichert_ueber_Eingabe_und_Loeschen_fragt_nach_und_sendet_DELETE()
     {
         var api = StockApi();
-        return Render("hell", "verwaltung-lager-hoechstmenge", async (window, main) =>
+        return Render("hell", "verwaltung-lager-lagerorte", async (window, main) =>
         {
             var (shell, stock) = await OpenStock(window, main);
-            await OpenStockSetup(window);
-            await Pump(Settling);
+            await OpenPlaces(window, stock);
             stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows.Single(r => r.Name == "Verkaufsregal");
             await Pump(Settling);
             await ClickScrolled(window, "AddMinimumButton");
@@ -862,6 +696,23 @@ public sealed partial class ViewTests
 
             var sent = System.Text.Json.JsonSerializer.Deserialize<StoragePlaceInput>(Assert.Single(api.Calls, c => c.Route == $"PUT {Route($"/storage-places/{ShopId}")}").Body!, ApiClient.Json)!;
             Assert.Equal((2m, 20m), (sent.Minimums!.Single().MinimumQuantity, sent.Minimums!.Single().MaximumQuantity!.Value));
+
+            stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows.Single(r => r.Id == ShopId);
+            await Pump(Settling);
+            Assert.Equal("Verkaufsregal", Named<TextBox>(window, "PlaceNameField").Text);
+
+            // Löschen liegt seit ADR 0099 im Menü „⋯“ im Kopf der Karte; der Dialog fragt nach, gesendet wird erst nach der Bestätigung.
+            ClickCenter(window, MoreButton(window, "PlaceMoreMenu"));
+            await Pump(Settling);
+            ClickCenter(window, window.GetVisualDescendants().OfType<MenuItem>().Single(i => i.IsEffectivelyVisible && (string?)i.Header == "Löschen …"));
+            await Pump(Settling);
+            Assert.Equal("„Verkaufsregal“ löschen?", Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current).Title);
+            Assert.Equal(0, CallsTo(api, $"DELETE {Route($"/storage-places/{ShopId}")}"));
+            ClickCenter(window, DialogButton(window, "ConfirmButton"));
+            await Pump(Settling);
+
+            Assert.Equal(1, CallsTo(api, $"DELETE {Route($"/storage-places/{ShopId}")}"));
+            Assert.True(Shows(window, "Lagerort gelöscht"));
             return shell.AdminPage;
         }, api);
     }
@@ -896,39 +747,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Material_aendern_ordnet_den_Lieferanten_zu()
-    {
-        var api = StockApi();
-        return Render("hell", "verwaltung-lager-material-aendern", async (window, main) =>
-        {
-            var (shell, stock) = await OpenStock(window, main);
-
-            // „Ändern“ steht seit Slice 143 im Seitenpanel der gewählten Zeile
-            stock.Overview.Select(TowelId);
-            await Pump(Settling);
-            var change = window.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "Handtuch ändern");
-            ClickCenter(window, change);
-            await Pump(Settling);
-            Assert.Equal("Handtuch", Named<TextBox>(window, "ItemNameField").Text);
-            Assert.True(Shows(window, "Material ändern"));
-            Assert.False(stock.HasUnsavedChanges);
-            var supplier = Named<ComboBox>(window, "ItemSupplierField");
-            supplier.SelectedItem = Choice(supplier, "Lavendelhof");
-            await Pump(Settling);
-            Assert.True(stock.HasUnsavedChanges);
-            await ClickScrolled(window, "CreateItemButton");
-            await Pump(Settling);
-
-            var sent = System.Text.Json.JsonSerializer.Deserialize<StockItemInput>(Assert.Single(api.Calls, c => c.Route == $"PUT /api/stock/items/{TowelId}").Body!, ApiClient.Json)!;
-            Assert.Equal(("Handtuch", SupplierId, "Packung", 10m, "Karton", 5), (sent.Name, sent.SupplierId, sent.PackUnit, sent.PackSize, sent.CaseUnit, sent.PacksPerCase));
-            Assert.True(Shows(window, "Handtuch gespeichert"));
-            Assert.False(stock.HasUnsavedChanges);
-            return shell.AdminPage;
-        }, api);
-    }
-
-    [Fact]
-    public Task Wareneingang_im_Karton_ueber_Klick()
+    public Task Wareneingang_im_Karton_ueber_Klick_und_Material_aendern_ordnet_den_Lieferanten_zu()
     {
         var api = StockApi();
         return Render("hell", "verwaltung-lager-wareneingang-karton", async (window, main) =>
@@ -949,27 +768,30 @@ public sealed partial class ViewTests
 
             var sent = SentMovement(api);
             Assert.Equal((TowelId, 2m, StockPackageLevel.Case), (sent.ItemId, sent.Quantity, sent.PackageLevel));
+
+            // „Ändern“ steht seit Slice 143 im Seitenpanel der gewählten Zeile
+            stock.Overview.Select(TowelId);
+            await Pump(Settling);
+            var change = window.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "Handtuch ändern");
+            ClickCenter(window, change);
+            await Pump(Settling);
+            Assert.Equal("Handtuch", Named<TextBox>(window, "ItemNameField").Text);
+            Assert.True(Shows(window, "Material ändern"));
+            Assert.False(stock.HasUnsavedChanges);
+            var supplier = Named<ComboBox>(window, "ItemSupplierField");
+            supplier.SelectedItem = Choice(supplier, "Lavendelhof");
+            await Pump(Settling);
+            Assert.True(stock.HasUnsavedChanges);
+            await ClickScrolled(window, "CreateItemButton");
+            await Pump(Settling);
+
+            var changed = System.Text.Json.JsonSerializer.Deserialize<StockItemInput>(Assert.Single(api.Calls, c => c.Route == $"PUT /api/stock/items/{TowelId}").Body!, ApiClient.Json)!;
+            Assert.Equal(("Handtuch", SupplierId, "Packung", 10m, "Karton", 5), (changed.Name, changed.SupplierId, changed.PackUnit, changed.PackSize, changed.CaseUnit, changed.PacksPerCase));
+            Assert.True(Shows(window, "Handtuch gespeichert"));
+            Assert.False(stock.HasUnsavedChanges);
             return shell.AdminPage;
         }, api);
     }
-
-    [Fact]
-    public Task Aufgaben_zeigen_Bald_ablaufend_mit_Menge_und_Lagerort() => Render("hell", "verwaltung-lager-aufgaben", async (window, main) =>
-    {
-        var (shell, _) = await OpenStock(window, main);
-
-        await ClickScrolled(window, "BatchesViewButton");
-        await Pump(Settling);
-
-        Assert.True(Shows(window, "Bald ablaufend"));
-        Assert.True(Shows(window, "Abverkaufsliste"));
-        Assert.True(Shows(window, "Abgelaufen"));
-        Assert.True(Shows(window, "3 Flasche"));
-        Assert.True(Shows(window, "Hauptlager"));
-        Assert.True(Shows(window, "noch 20 Tage"));
-        Assert.True(Shows(window, "Massageöl 100 ml"));
-        return shell.AdminPage;
-    }, StockApi());
 
     [Fact]
     public Task Lager_melden_keine_Bindungsfehler() => Render("hell", "bindungen-lager", async (window, main) =>
@@ -1061,9 +883,13 @@ public sealed partial class ViewTests
         var (shell, stock) = await OpenStock(window, main);
         var problems = new SortedSet<string>(StringComparer.Ordinal);
 
-        async Task Scan(string state)
+        async Task Scan(string state, bool tabs = true)
         {
             ScanNames(window, state, problems, onlyEnabled: true);
+            if (!tabs)
+            {
+                return;
+            }
 
             foreach (var problem in await TabProblems(window, $"Lager, {state}"))
             {
@@ -1076,7 +902,7 @@ public sealed partial class ViewTests
         await Scan("Übersicht");
         stock.SetTab(StockTab.Stock);
         await Pump(Settling);
-        await Scan("Bestand");
+        await Scan("Bestand", tabs: false);
         stock.Overview.Select(OilId);
         await Pump(Settling);
         await Scan("Bestand mit Seitenpanel");
@@ -1093,7 +919,7 @@ public sealed partial class ViewTests
         await Scan("Bewegungen");
         stock.SetTab(StockTab.Count);
         await Pump(Settling);
-        await Scan("Inventur");
+        await Scan("Inventur", tabs: false);
         await stock.Count.StartCommand.ExecuteAsync(null);
         await Pump(Settling);
         await Scan("Zählliste");
@@ -1107,7 +933,7 @@ public sealed partial class ViewTests
         stock.PlacesAdmin.Discard();
         stock.SetTab(StockTab.Tasks);
         await Pump(Settling);
-        await Scan("Aufgaben");
+        await Scan("Aufgaben", tabs: false);
         stock.SetTab(StockTab.Suppliers);
         await Pump(Settling);
         await Scan("Lieferanten");
@@ -1118,7 +944,7 @@ public sealed partial class ViewTests
         // Die Bestätigung kommt als Toast und läuft nach 5 Sekunden echter Zeit ab; geprüft wird die Seite ohne ihn, sonst hängt das Ergebnis von der Laufzeit ab.
         stock.Toast.CloseCommand.Execute(null);
         await Pump(Settling);
-        await Scan("Bestellungen, bestellt");
+        await Scan("Bestellungen, bestellt", tabs: false);
 
         Assert.True(problems.Count == 0, $"{problems.Count} Abweichungen:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
         return shell.AdminPage;

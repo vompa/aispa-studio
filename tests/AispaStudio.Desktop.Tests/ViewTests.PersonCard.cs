@@ -21,7 +21,7 @@ public sealed partial class ViewTests
     }
 
     [Fact]
-    public Task Personenkarte_beim_Mindestfenster_hat_die_Schiene_eine_Zeile_und_der_Verlauf_liegt_ueber_der_Karte() =>
+    public Task Personenkarte_beim_Mindestfenster_hat_die_Schiene_eine_Zeile_der_Verlauf_liegt_ueber_der_Karte_und_der_Wechsel_der_Person_schliesst_ihn() =>
         Render("hell", "verwaltung-team-mindestfenster", async (window, main) =>
         {
             await SetSize(window, 1100, 680);
@@ -50,6 +50,12 @@ public sealed partial class ViewTests
             Assert.Equal(cardWidth, host.Bounds.Width);
             Assert.Equal(360, panel.Bounds.Width);
             Assert.Equal(LeftOf(window, host) + host.Bounds.Width, LeftOf(window, panel) + panel.Bounds.Width, 1);
+
+            // Der Wechsel der Person schließt den Verlauf.
+            await ClickRow(window, SpaSample.Marco.DisplayName);
+            Assert.Equal(SpaSample.Marco.DisplayName, team.Card!.Title);
+            Assert.False(team.Card.IsHistoryOpen);
+            Assert.False(Named<HistoryPanel>(window, "CardHistory").IsEffectivelyVisible);
             return team;
         }, TeamApi());
 
@@ -87,24 +93,7 @@ public sealed partial class ViewTests
         }, TeamApi());
 
     [Fact]
-    public Task Personenkarte_Wechsel_der_Person_schliesst_den_Verlauf() => Render("hell", "verwaltung-team-verlauf-wechsel", async (window, main) =>
-    {
-        var team = await OpenTeam(window, main);
-        await ClickRow(window, "Lena Huber");
-        ClickCenter(window, Named<Button>(window, "HistoryButton"));
-        await Pump(Settling);
-        Assert.True(Named<HistoryPanel>(window, "CardHistory").IsEffectivelyVisible);
-
-        await ClickRow(window, SpaSample.Marco.DisplayName);
-
-        Assert.Equal(SpaSample.Marco.DisplayName, team.Card!.Title);
-        Assert.False(team.Card.IsHistoryOpen);
-        Assert.False(Named<HistoryPanel>(window, "CardHistory").IsEffectivelyVisible);
-        return team;
-    }, TeamApi());
-
-    [Fact]
-    public Task Personenkarte_Klick_auf_die_Kachel_Naechster_Dienst_springt_in_den_Dienstplan_mit_dem_Fokus_darin() =>
+    public Task Personenkarte_Klick_auf_die_Kachel_Naechster_Dienst_springt_in_den_Dienstplan_mit_dem_Fokus_darin_und_die_Arbeitszeit_zeigt_den_Wochenplan_in_voller_Breite() =>
         Render("hell", "verwaltung-team-kachel", async (window, main) =>
         {
             var team = await OpenTeam(window, main);
@@ -121,6 +110,14 @@ public sealed partial class ViewTests
             Assert.True(Named<Control>(window, "OverviewTiles").IsEffectivelyVisible);
             var focused = window.FocusManager?.GetFocusedElement() as Visual;
             Assert.True(focused is not null && block.IsVisualAncestorOf(focused), $"Fokus auf {focused}");
+
+            // Und die Arbeitszeit zeigt den Wochenplan in voller Breite
+            var roster = Named<Control>(window, "RosterHost");
+            var host = Named<ContentControl>(window, "CardHost");
+            Assert.True(roster.Bounds.Width > 760, $"Wochenplan {roster.Bounds.Width:0}");
+            var sunday = roster.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && (t.Text ?? "").StartsWith("So.", StringComparison.Ordinal));
+            Assert.True(LeftOf(window, sunday) + sunday.Bounds.Width <= LeftOf(window, host) + host.Bounds.Width, "„So.“ liegt außerhalb der Karte");
+            Assert.True(Named<Control>(window, "LeaveHost").Bounds.Width <= 760);
             return team;
         }, TeamApi());
 
@@ -146,20 +143,4 @@ public sealed partial class ViewTests
             return team;
         }, api);
     }
-
-    [Fact]
-    public Task Personenkarte_Arbeitszeit_zeigt_den_Wochenplan_in_voller_Breite() => Render("hell", "verwaltung-team-arbeitszeit-breite", async (window, main) =>
-    {
-        var team = await OpenTeam(window, main);
-        await ClickRow(window, "Lena Huber");
-        await ClickCardArea(window, "Arbeitszeit");
-
-        var roster = Named<Control>(window, "RosterHost");
-        var host = Named<ContentControl>(window, "CardHost");
-        Assert.True(roster.Bounds.Width > 760, $"Wochenplan {roster.Bounds.Width:0}");
-        var sunday = roster.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && (t.Text ?? "").StartsWith("So.", StringComparison.Ordinal));
-        Assert.True(LeftOf(window, sunday) + sunday.Bounds.Width <= LeftOf(window, host) + host.Bounds.Width, "„So.“ liegt außerhalb der Karte");
-        Assert.True(Named<Control>(window, "LeaveHost").Bounds.Width <= 760);
-        return team;
-    }, TeamApi());
 }

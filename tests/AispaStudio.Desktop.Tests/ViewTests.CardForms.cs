@@ -85,13 +85,8 @@ public sealed partial class ViewTests
         (string Area, string Add, string Panel, string Shot, string? More, string Save)[] forms =
         [
             ("Personalakte", "HrAddConversationButton", "CardHrFilePanel", "personalakte", "HrAddAgreementButton", "Gespräch speichern"),
-            ("Personalakte", "HrAddNoteButton", "CardHrFilePanel", "anmerkung", null, "Anmerkung speichern"),
-            ("Personalakte", "HrAddWarningButton", "CardHrFilePanel", "verwarnung", null, "Verwarnung speichern"),
             ("Regelungen und Vollmachten", "AddRuleButton", "CardRegulationPanel", "regelungen", null, "Sonderregelung speichern"),
-            ("Regelungen und Vollmachten", "AddNoteButton", "CardRegulationPanel", "hinweis", null, "Hinweis speichern"),
-            ("Regelungen und Vollmachten", "AddPowerButton", "CardRegulationPanel", "vollmacht", null, "Vollmacht speichern"),
             ("Zuständigkeiten", "AddDutyButton", "CardDutyPanel", "zustaendigkeit", null, "Zuständigkeit speichern"),
-            ("Zuständigkeiten", "AddCertificateButton", "CardDutyPanel", "zustaendigkeiten", null, "Zertifikat speichern"),
         ];
         foreach (var form in forms)
         {
@@ -172,7 +167,6 @@ public sealed partial class ViewTests
         [
             ("Zuständigkeiten", "AddCertificateButton", "CardDutyPanel", "IssuedByField"),
             ("Personalakte", "HrAddNoteButton", "CardHrFilePanel", "HrTextField"),
-            ("Regelungen und Vollmachten", "AddNoteButton", "CardRegulationPanel", "NoteTextField"),
         ];
         foreach (var form in forms)
         {

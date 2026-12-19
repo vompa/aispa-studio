@@ -63,60 +63,38 @@ public sealed partial class ViewTests
     }, AiApi(new AiStatus(false, LocalAiState.Downloading, "gemma3:4b", 40, null, SpaSample.At(10))));
 
     [Fact]
-    public Task Modell_herunterladen_ueber_Klick()
+    public Task Jede_Seite_KI_hat_lesbare_Namen_Modell_herunterladen_ueber_Klick_und_meldet_keine_Bindungsfehler()
     {
         var api = AiApi();
         return Render("hell", "verwaltung-ki-herunterladen", async (window, main) =>
         {
-            var shell = await OpenAi(window, main);
+            var problems = new SortedSet<string>(StringComparer.Ordinal);
+            return await WithBindingLog(async log =>
+            {
+                ShellViewModel? shell = null;
+                await AssertNoBindingErrors(log, "KI", async () => shell = await OpenAi(window, main));
+                ScanNames(window, "KI", problems, onlyEnabled: true);
+                foreach (var bar in window.GetVisualDescendants().OfType<ProgressBar>())
+                {
+                    if (bar.IsEffectivelyVisible && bar.IsEffectivelyEnabled && HasUnreadableName(bar, out var name))
+                    {
+                        problems.Add($"KI: {bar.GetType().Name}#{bar.Name} \"{name}\"");
+                    }
+                }
 
-            await ClickScrolled(window, "DownloadButton");
-
-            Assert.Equal(1, CallsTo(api, "POST /api/system/ai/local/download"));
-            Assert.True(Shows(window, "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite."));
-            return shell.AdminPage;
+                await AssertNoBindingErrors(log, "Herunterladen", async () => await ClickScrolled(window, "DownloadButton"));
+                Assert.Equal(1, CallsTo(api, "POST /api/system/ai/local/download"));
+                Assert.True(Shows(window, "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite."));
+                await AssertNoBindingErrors(log, "Anderer Bereich", () =>
+                {
+                    shell!.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
+                    return Task.CompletedTask;
+                });
+                log.AssertClean();
+                Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
+                shell!.AdminPage.Ai!.Dispose();
+                return shell.AdminPage;
+            });
         }, api);
     }
-
-    [Fact]
-    public Task KI_melden_keine_Bindungsfehler() => Render("hell", "bindungen-ki", async (window, main) =>
-    {
-        await WithBindingLog(async log =>
-        {
-            var shell = await OpenAdminPage(window, main);
-            await AssertNoBindingErrors(log, "KI", () =>
-            {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
-                return Task.CompletedTask;
-            });
-            await AssertNoBindingErrors(log, "Herunterladen", async () => await shell.AdminPage.Ai!.DownloadCommand.ExecuteAsync(null));
-            await AssertNoBindingErrors(log, "Anderer Bereich", () =>
-            {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
-                return Task.CompletedTask;
-            });
-            log.AssertClean();
-            shell.AdminPage.Ai!.Dispose();
-            return shell.AdminPage;
-        });
-        return true;
-    }, AiApi());
-
-    [Fact]
-    public Task Jede_Seite_KI_hat_fuer_jedes_bedienbare_Element_einen_lesbaren_Namen() => Render("hell", "namen-ki", async (window, main) =>
-    {
-        var shell = await OpenAi(window, main);
-        var problems = new SortedSet<string>(StringComparer.Ordinal);
-        ScanNames(window, "KI", problems, onlyEnabled: true);
-        foreach (var bar in window.GetVisualDescendants().OfType<ProgressBar>())
-        {
-            if (bar.IsEffectivelyVisible && bar.IsEffectivelyEnabled && HasUnreadableName(bar, out var name))
-            {
-                problems.Add($"KI: {bar.GetType().Name}#{bar.Name} \"{name}\"");
-            }
-        }
-
-        Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        return shell.AdminPage;
-    }, AiApi());
 }

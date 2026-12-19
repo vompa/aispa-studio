@@ -30,7 +30,12 @@ public class ApiFixture : IAsyncLifetime
     private static readonly string? ExternalServer = Environment.GetEnvironmentVariable("AISPA_TEST_POSTGRES");
 
     // 300 statt 100 Verbindungen: Tests mit eigener Datenbank und eigenem Host (Einzelplatz, Abgleich, Startzustand) halten ihre Pools offen.
-    private readonly PostgreSqlContainer? _postgres = ExternalServer is null ? new PostgreSqlBuilder("postgres:17-alpine").WithCommand("-c", "max_connections=300").Build() : null;
+    // Ohne Plattensicherheit (fsync, synchronous_commit, full_page_writes): Der Container lebt nur einen Testlauf, ein Absturz darf Daten kosten.
+    private readonly PostgreSqlContainer? _postgres = ExternalServer is null
+        ? new PostgreSqlBuilder("postgres:17-alpine")
+            .WithCommand("-c", "max_connections=300", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off")
+            .Build()
+        : null;
 
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
 
