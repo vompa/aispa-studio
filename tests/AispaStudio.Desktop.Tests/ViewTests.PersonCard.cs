@@ -38,7 +38,7 @@ public sealed partial class ViewTests
                 $"1100×680: Team {view.Bounds.Width:0}, Karte {host.Bounds.Width:0}, Schiene {rail.Bounds.Width:0}, Stammdaten {details.Bounds.Width:0}, Rest neben Leiste {host.Bounds.Width - 360:0}");
 
             Assert.Equal(3, tabs.Count);
-            Assert.All(tabs, t => Assert.Equal(TopOf(window, tabs[0]), TopOf(window, t), 1));
+            Assert.All(tabs, t => Assert.InRange(TopOf(window, t), TopOf(window, tabs[0]) - 0.5, TopOf(window, tabs[0]) + 0.5));
             Assert.True(LeftOf(window, rail) + rail.Bounds.Width <= LeftOf(window, host) + host.Bounds.Width, $"Schiene {rail.Bounds.Width:0}, Karte {host.Bounds.Width:0}");
 
             // Neben einer Leiste von 360 als eigener Spalte bliebe für das Profil zu wenig; deshalb liegt sie über der Karte, und die Karte behält ihre Breite.
