@@ -56,7 +56,7 @@ auf den Betrieb mit Server.
 
 Beim ersten Start legt die App die Datenbank an und zeigt dann **„Spa einrichten“** in drei Schritten: Name des Spas und Land (Österreich,
 Deutschland oder Schweiz), erster Standort, dann das Konto der Inhaberin bzw. des Inhabers mit Benutzername und Passwort.
-Das geht nur an diesem PC und nur einmal. Weitere Zugänge legt die Leitung danach unter „Zugänge“ an.
+Das geht nur an diesem PC und nur einmal. Danach bietet die App den **Wiederherstellungsschlüssel** an (**Schlüssel notieren** oder **Später**). Weitere Zugänge legt die Leitung danach unter „Zugänge“ an.
 
 Ausführlich: Hilfethema [Einzelplatz](../../web/src/help/content/einzelplatz.md).
 
@@ -65,8 +65,8 @@ Ausführlich: Hilfethema [Einzelplatz](../../web/src/help/content/einzelplatz.md
 Im Einzelplatz ist der PC die einzige Kopie aller Daten. Deshalb gleich nach dem Einrichten:
 
 1. In der App „Sicherung“ öffnen und einen Ordner auf einem zweiten Laufwerk, einem USB-Stick oder im Netz wählen.
-2. Den **Wiederherstellungsschlüssel** (sechs Vierergruppen) aufschreiben und getrennt vom PC aufbewahren. Die App zeigt
-   ihn nur einmal. Ohne ihn lassen sich Gesundheitsdaten aus einer Sicherung nicht zurückholen.
+2. Den **Wiederherstellungsschlüssel** (sechs Vierergruppen) aufschreiben und getrennt vom PC aufbewahren, falls das nicht schon
+   nach „Spa einrichten“ geschehen ist. Die App zeigt ihn nur einmal. Ohne ihn lassen sich Gesundheitsdaten aus einer Sicherung nicht zurückholen.
 
 Die App sichert danach einmal am Tag und legt dafür in Windows die Aufgabe „AISPA Studio Sicherung“ an (jeden Abend
 um 23 Uhr, wird nachgeholt, wenn der PC aus war). Es bleiben die letzten 14 Tage und die erste Sicherung jedes Monats (zwölf Monate). Ist die letzte Sicherung älter als

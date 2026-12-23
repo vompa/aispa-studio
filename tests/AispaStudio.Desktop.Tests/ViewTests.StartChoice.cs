@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -30,7 +31,10 @@ public sealed partial class ViewTests
         await Pump(Settling);
 
         var screen = window.GetVisualDescendants().OfType<StartupScreen>().Single();
-        Assert.True(screen.GetVisualDescendants().OfType<Border>().First(b => b.Name == "StartChoiceCard").IsEffectivelyVisible);
+        Assert.True(screen.GetVisualDescendants().OfType<Grid>().First(b => b.Name == "StartChoicePage").IsEffectivelyVisible);
+        // Logo und Name stehen nur einmal da: auf der Markenfläche links, nicht zusätzlich in der Mitte.
+        Assert.Single(screen.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "AISPA Studio");
+        Assert.Equal(1440 * 5 / 12.0, screen.GetVisualDescendants().OfType<BrandPanel>().Single().Bounds.Width, 0.5);
         Assert.False(screen.GetVisualDescendants().OfType<Border>().First(b => b.Name == "OfflineCard").IsEffectivelyVisible);
 
         var buttons = screen.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("Choice", StringComparison.Ordinal) == true).ToList();
@@ -44,6 +48,7 @@ public sealed partial class ViewTests
         // „Mit einem vorhandenen Spa verbinden“ blendet die Auswahl aus; der Fokus geht auf „Erneut versuchen“.
         main.StartChoice!.ConnectToExistingCommand.Execute(null);
         await Pump(Settling);
+        Assert.Single(screen.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "AISPA Studio");
         Assert.Same(screen.GetVisualDescendants().OfType<Button>().First(b => b.Name == "Retry"), window.FocusManager?.GetFocusedElement());
         window.Close();
         return true;

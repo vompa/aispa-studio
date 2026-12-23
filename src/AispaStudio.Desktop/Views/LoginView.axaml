@@ -7,53 +7,30 @@
              x:Class="AispaStudio.Desktop.Views.LoginView"
              x:DataType="vm:LoginViewModel"
              x:Name="Root">
+  <UserControl.Styles>
+    <Style Selector="StackPanel#LoginColumn">
+      <Setter Property="Width" Value="460" />
+    </Style>
+    <Style Selector="StackPanel#LoginColumn.setup">
+      <Setter Property="Width" Value="560" />
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="5*,7*">
-    <!-- Markenfläche links: dieselbe Petrolfarbe wie die Navigationsleiste nach der Anmeldung -->
-    <!-- BrandSurface, BrandTile und BrandName: hierhin wandern Fläche, Logo und Name des Startbildschirms -->
-    <Border x:Name="BrandSurface" Background="{DynamicResource RailBrush}" ClipToBounds="True">
-      <Panel>
-        <!-- Großes, angeschnittenes Logo als Lichtschein: statisch weichgezeichnet (Auftraggeber, 29.10.2026), dafür mit kräftigerem Strich; kleines Logo und Texte bleiben scharf -->
-        <ui:Icon x:Name="BrandGlow" Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource RailHoverBrush}" Width="420" Height="420" StrokeThickness="3"
-                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-120,-90">
-          <ui:Icon.Effect>
-            <BlurEffect Radius="40" />
-          </ui:Icon.Effect>
-        </ui:Icon>
-        <StackPanel VerticalAlignment="Center" Margin="56,0,40,0" Spacing="20" MaxWidth="420" HorizontalAlignment="Left">
-          <Border x:Name="BrandTile" Width="60" Height="60" CornerRadius="18" Background="{DynamicResource RailMarkBrush}" HorizontalAlignment="Left"
-                  BoxShadow="{DynamicResource RaisedShadow}">
-            <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource RailBrush}" Width="34" Height="34" StrokeThickness="2" />
-          </Border>
-          <StackPanel Spacing="6">
-            <TextBlock x:Name="BrandName" Text="AISPA Studio" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}" />
-            <TextBlock Text="{loc:T login.brand.tagline}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource RailFg2Brush}"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{loc:T login.brand.study}" FontSize="{DynamicResource FontSizeText}" Foreground="{DynamicResource RailFg2Brush}"
-                       TextWrapping="Wrap" />
-          </StackPanel>
-          <StackPanel Spacing="12" Margin="0,8,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ui:Icon Data="{x:Static ui:Icons.Calendar}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="{loc:T login.brand.calendar}" Foreground="{DynamicResource RailFgBrush}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ui:Icon Data="{x:Static ui:Icons.Register}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="{loc:T login.brand.register}" Foreground="{DynamicResource RailFgBrush}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="{loc:T login.brand.inquiries}" Foreground="{DynamicResource RailFgBrush}" />
-            </StackPanel>
-          </StackPanel>
-        </StackPanel>
-      </Panel>
-    </Border>
+    <ui:BrandPanel />
 
   <ScrollViewer Grid.Column="1">
-    <Border Classes="card" Width="460" Padding="24" Margin="0,24" HorizontalAlignment="Center" VerticalAlignment="Center"
-            BoxShadow="{DynamicResource CardShadow}">
+    <StackPanel x:Name="LoginColumn" Classes.setup="{Binding ShowSetupForm}" Margin="0,24" Spacing="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <!-- Spa einrichten: Titel und Schrittleiste über der Karte (Design-Brief 5.31) -->
+    <StackPanel Spacing="16" IsVisible="{Binding ShowSetupForm}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{loc:T login.setup.title}" Classes="h1" />
+        <ui:HelpButton Topic="einzelplatz" Section="einrichten" />
+      </StackPanel>
+      <ui:StepBar x:Name="SetupStepBar" Steps="{Binding SetupStepNames}" Current="{Binding SetupStepIndex}" AutomationProperties.Name="{Binding SetupStepText}" />
+    </StackPanel>
+    <Border Classes="card" Padding="24" BoxShadow="{DynamicResource CardShadow}">
       <StackPanel Spacing="16">
-        <StackPanel Orientation="Horizontal" Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !ShowSetupForm}">
           <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentGradientBrush}">
             <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource AccentFgBrush}" Width="26" Height="26" />
           </Border>
@@ -173,18 +150,14 @@
         </StackPanel>
 
         <StackPanel Spacing="10" IsVisible="{Binding ShowSetupForm}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="{loc:T login.setup.title}" Classes="h2" />
-            <ui:HelpButton Topic="einzelplatz" Section="einrichten" />
-          </StackPanel>
-          <TextBlock x:Name="SetupStepText" Text="{Binding SetupStepText}" Classes="group" />
+          <TextBlock x:Name="SetupQuestion" Text="{Binding SetupQuestion}" Classes="h2" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           <!-- 1. Name und Land -->
           <StackPanel x:Name="SetupSpaStep" Spacing="10" IsVisible="{Binding IsSetupSpaStep}">
             <TextBlock Text="{Binding SetupHint}" TextWrapping="Wrap" Classes="secondary" />
             <ui:FormField Label="{loc:T login.setup.spaName}" IsRequired="True">
               <TextBox x:Name="SetupSpaNameBox" Text="{Binding SpaName}" />
             </ui:FormField>
-            <ui:FormField Label="{loc:T login.setup.country}" IsRequired="True">
+            <ui:FormField Label="{loc:T login.setup.country}" Help="{loc:T login.setup.countryHelp}" IsRequired="True">
               <ComboBox ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
             </ui:FormField>
           </StackPanel>
@@ -209,15 +182,14 @@
               <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="●" />
             </ui:FormField>
           </StackPanel>
-          <Button x:Name="SetupContinueButton" Classes="primary" Content="{loc:T login.setup.continue}" Command="{Binding SetupContinueCommand}"
-                  IsVisible="{Binding ShowSetupContinue}" IsDefault="{Binding SetupContinueIsDefault}"
-                  HorizontalAlignment="Stretch"
-                  ui:DisabledHint.Text="{loc:T login.setup.continueHint}" />
-          <Button x:Name="SetupFinishButton" Classes="primary" Content="{loc:T login.setup.title}" Command="{Binding CompleteSetupCommand}"
-                  IsVisible="{Binding ShowSetupFinish}" IsDefault="{Binding ShowSetupFinish}"
-                  HorizontalAlignment="Stretch" />
-          <Button x:Name="SetupBackButton" Classes="ghost" Content="{loc:T login.setup.back}" Command="{Binding SetupBackCommand}" IsVisible="{Binding ShowSetupBack}"
-                  HorizontalAlignment="Left" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button x:Name="SetupContinueButton" Classes="primary" Content="{loc:T login.setup.continue}" Command="{Binding SetupContinueCommand}"
+                    IsVisible="{Binding ShowSetupContinue}" IsDefault="{Binding SetupContinueIsDefault}"
+                    ui:DisabledHint.Text="{loc:T login.setup.continueHint}" />
+            <Button x:Name="SetupFinishButton" Classes="primary" Content="{loc:T login.setup.title}" Command="{Binding CompleteSetupCommand}"
+                    IsVisible="{Binding ShowSetupFinish}" IsDefault="{Binding ShowSetupFinish}" />
+            <Button x:Name="SetupBackButton" Content="{loc:T login.setup.back}" Command="{Binding SetupBackCommand}" IsVisible="{Binding ShowSetupBack}" />
+          </StackPanel>
           <!-- Neuer PC: statt neu einrichten aus der täglichen Sicherung -->
           <StackPanel Spacing="10" IsVisible="{Binding IsSetupSpaStep}">
             <!-- Trennt die beiden anderen Wege von der Einrichtung, damit sie nicht wie weitere Schritte lesen -->
@@ -324,6 +296,7 @@
         </Border>
       </StackPanel>
     </Border>
+    </StackPanel>
   </ScrollViewer>
   </Grid>
 </UserControl>

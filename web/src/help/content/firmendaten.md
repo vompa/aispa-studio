@@ -29,7 +29,7 @@ Ein Schritt gilt als erledigt, sobald er für das Buchen taugt. Im Team zählt z
 
 ### Assistent {#betrieb-einrichten-assistent}
 
-Der Assistent führt durch dieselben fünf Schritte wie die Karte. Ziel ist ein buchbarer erster Termin. Er öffnet sich einmal von selbst, wenn **Spa einrichten** fertig ist. Danach öffnet ihn **Assistent starten** auf der Karte.
+Der Assistent führt durch dieselben fünf Schritte wie die Karte. Ziel ist ein buchbarer erster Termin. Er öffnet sich einmal von selbst nach **Spa einrichten**. Im Einzelplatz kommt davor noch die Frage nach dem Wiederherstellungsschlüssel. Danach öffnet ihn **Assistent starten** auf der Karte.
 
 Der Assistent zeigt zum Beispiel „Schritt 2 von 5“ und beginnt beim ersten offenen Schritt. Ein Haken kennzeichnet erledigte Schritte.
 

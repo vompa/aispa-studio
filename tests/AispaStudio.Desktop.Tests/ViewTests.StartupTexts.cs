@@ -1,4 +1,5 @@
 using AispaStudio.Desktop.Localization;
+using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
@@ -19,6 +20,10 @@ public sealed partial class ViewTests
     {
         var startup = await StartSlowlyAsync(translator: Translations.Current);
         var first = ShownTexts(startup.Screen);
+        var choice = await StartSlowlyAsync(translator: Translations.Current, startChoice: new StartChoiceViewModel(new MemorySettingsStore(), _ => { }));
+        await Pump(Settling);
+        first.AddRange(ShownTexts(choice.Screen));
+        choice.Window.Close();
         var wizard = new SetupWizardViewModel(new StubApi().Client(), new ToastState(TimeProvider.System), translator: Translations.Current);
         var window = new Window { Content = new SetupWizardView { DataContext = wizard } };
         window.Show();

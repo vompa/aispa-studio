@@ -149,7 +149,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     public partial string StatusText { get; set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Startup.Status.NotChecked);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline))]
+    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline), nameof(IsBrandPanelShown))]
     public partial bool IsConnected { get; set; }
 
     [ObservableProperty]
@@ -158,7 +158,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
 
     /// <summary>Anmeldung oder Arbeitsfläche.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline), nameof(CanShowDialogs))]
+    [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline), nameof(CanShowDialogs), nameof(IsBrandPanelShown))]
     public partial ViewModelBase? Content { get; private set; }
 
     // Die Schriftgröße gehört zur angemeldeten Person; ohne Arbeitsfläche (Abmeldung, Anmeldeseite) gilt „Wie Windows“.
@@ -547,7 +547,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         {
             return;
         }
-        var openSetupWizard = Content is LoginViewModel { SetupJustCompleted: true };
+        var newSpa = Content is LoginViewModel { SetupJustCompleted: true } login ? login.SpaName.Trim() : null;
         ObserveDeviceAccess();
         var from = Content;
         // Ohne Antwort (älterer Server) alles zeigen wie bisher; ausgeschaltete Module antworten ohnehin mit 404 (ADR 0041).
@@ -588,11 +588,14 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale, translator: Translator, logs: LogReader)
         { SignOutScope = CompleteSignOutAsync, LogDeviceLoadFailure = LogDeviceLoadFailure };
         Content = shell;
-        await shell.InitializeAsync().ConfigureAwait(true);
-        if (openSetupWizard && ReferenceEquals(Content, shell))
+        var loading = shell.InitializeAsync();
+        if (newSpa is not null)
         {
-            await shell.OpenSetupWizardAsync().ConfigureAwait(true);
+            // Vor dem Laden: Die Shell darf bis zum Abschluss nicht kurz bedienbar sein, ein offenes Menü läge sonst darüber.
+            await shell.FinishSetupAsync(newSpa, loading).ConfigureAwait(true);
         }
+
+        await loading.ConfigureAwait(true);
     }
 
     private void ShowConnectionFailure(string message)

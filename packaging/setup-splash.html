@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>Installationsbild des Setups</title>
+<!--
+  Quelle von setup-splash.gif (640 × 360), erzeugt mit scripts/setup-splash.py.
+  Bildzeit in Millisekunden: ?t=1200; ohne Angabe der Endstand.
+  Farben: die hellen Token der Navigationsleiste aus docs/design.md; die Szene entspricht Controls/SunriseScene.cs, hier im Querformat.
+-->
+<style>
+  @font-face { font-family: Inter; src: url("../web/src/assets/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --rail: #0d3d42; --rail-fg: #f2f7f6; --rail-hover: #164c52; --rail-bar-hover: #1a565c; --rail-selected: #1f6067; --rail-mark: #e3b77a; }
+  body { margin: 0; }
+  .splash { width: 640px; height: 360px; position: relative; overflow: hidden; background: var(--rail); color: var(--rail-fg); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .brand { position: absolute; left: 40px; top: 40px; display: flex; align-items: center; gap: 16px; }
+  .tile { width: 60px; height: 60px; border-radius: 18px; background: var(--rail-mark); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+  .tile svg { width: 34px; height: 34px; fill: none; stroke: var(--rail); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .name { font: 600 34px/40px Inter, sans-serif; }
+</style>
+<div class="splash">
+  <svg class="scene" id="scene" viewBox="0 0 640 360"></svg>
+  <div class="brand"><div class="tile"><svg viewBox="0 0 24 24" id="logo"></svg></div><div class="name" id="name">AISPA Studio</div></div>
+</div>
+<script>
+  const query = new URLSearchParams(location.search);
+  const time = query.has("t") ? Number(query.get("t")) : Infinity;
+  const ease = (from, length) => 1 - Math.pow(1 - Math.min(1, Math.max(0, (time - from) / length)), 4);
+
+  // Logo: erst die Wellen, dann der Tropfen (Zeiten aus docs/design.md 4.6), zuletzt der Name.
+  const wave = (d, drawn) => `<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1 - drawn}" opacity="${drawn === 0 ? 0 : 1}" d="${d}"/>`;
+  document.getElementById("logo").innerHTML = wave("M3 17c3-1 4.500-3 9-3s6 2 9 3", ease(200, 600)) + wave("M3 21c3-1 4.500-3 9-3s6 2 9 3", ease(320, 600))
+    + `<path opacity="${ease(900, 200)}" d="M12 3c2 2.500 2 5.500 0 8c-2-2.500-2-5.500 0-8z"/>`;
+  document.getElementById("name").style.opacity = ease(1000, 300);
+
+  // Szene: die Sonne steigt über das Wasser.
+  const w = 640, h = 360, water = Math.round(h * 0.66), r = h * 0.20, cx = w * 0.68;
+  const rise = ease(300, 1500), cy = water - r * 0.35 + (1 - rise) * r * 1.2;
+  const circle = (radius, color) => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="var(${color})"/>`;
+  const hill = (peak, x, end, color) => `<path fill="var(${color})" d="M${-w * 0.2} ${water} C${w * (x - 0.30)} ${water} ${w * (x - 0.18)} ${peak} ${w * x} ${peak} `
+    + `C${w * (x + 0.18)} ${peak} ${w * (end - 0.22)} ${water} ${w * end} ${water} Z"/>`;
+  const line = (x, y, length, lift, color, width, opacity) => `<path d="M${x} ${y} q${length / 4} ${-lift} ${length / 2} 0 t${length / 2} 0" fill="none" stroke="var(${color})" `
+    + `stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
+
+  let scene = circle(r * 1.75, "--rail-hover") + circle(r * 1.35, "--rail-bar-hover") + circle(r, "--rail-mark")
+    + hill(water - r, 0.10, 0.62, "--rail-selected") + hill(water - r * 0.55, 0.30, 0.80, "--rail-hover")
+    + `<rect y="${water}" width="${w}" height="${h - water}" fill="var(--rail)"/>`;
+  for (let i = 0; i < 6; i++) {
+    const half = r * (0.95 - i * 0.13) * rise;
+    scene += line(cx - half, water + (h - water) * (0.10 + i * 0.12), half * 2, r * 0.05, "--rail-mark", Math.max(2, r * 0.035), 0.9 - i * 0.13);
+  }
+  for (let i = 0; i < 5; i++) {
+    scene += line(w * (i % 2 ? 0.04 : 0.12), water + (h - water) * (0.18 + i * 0.17), w * (0.30 - i * 0.02), r * 0.07, "--rail-selected", Math.max(2, r * 0.03), 1);
+  }
+  document.getElementById("scene").innerHTML = scene;
+</script>
+</html>

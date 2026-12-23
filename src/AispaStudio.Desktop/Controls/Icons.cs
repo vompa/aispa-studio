@@ -144,6 +144,12 @@ public static class Icons
     /// <summary>Papierkorb: „Entfernen“ in Zeilenlisten (Web, Design-Brief 5.1).</summary>
     public const string Trash = "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6";
 
+    /// <summary>Auge: „Beispiel-Spa ansehen“ in der Startauswahl.</summary>
+    public const string Eye = "M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7s-10-7-10-7zM12 9a3 3 0 1 1 0 6a3 3 0 0 1 0-6z";
+
+    /// <summary>Schlüssel: Wiederherstellungsschlüssel im Abschluss der Einrichtung.</summary>
+    public const string Key = "M8 11a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM11.5 12.5L21 3M16 8l3 3";
+
     /// <summary>Schloss: Sperrzeit in der Konfliktmeldung.</summary>
     public const string Lock = "M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z";
 

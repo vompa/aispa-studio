@@ -92,6 +92,9 @@
     <DataTemplate DataType="vm:AdminPageViewModel">
       <views:AdminPageView />
     </DataTemplate>
+    <DataTemplate DataType="vm:SetupDoneViewModel">
+      <views:SetupDoneView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SetupWizardViewModel">
       <views:SetupWizardView />
     </DataTemplate>

@@ -49,7 +49,7 @@ public partial class MainViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(CheckStatusCommand))]
-    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline))]
+    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline), nameof(IsBrandPanelShown))]
     public partial bool CanStart { get; private set; } = true;
 
     [ObservableProperty]
@@ -105,6 +105,7 @@ public partial class MainViewModel
                     if (e.PropertyName == nameof(StartChoiceViewModel.IsShown))
                     {
                         OnPropertyChanged(nameof(IsStartChoiceShown));
+                        OnPropertyChanged(nameof(IsBrandPanelShown));
                     }
                 };
             }

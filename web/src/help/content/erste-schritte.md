@@ -24,7 +24,7 @@ In drei Schritten stehen diese Angaben:
 - der erste Standort
 - das Konto der Inhaberin oder des Inhabers
 
-**Weiter** geht zum nächsten Schritt. **Zurück** geht zum vorigen. Danach meldet sich die App an und öffnet den Assistenten von selbst. Die Anmeldung steht unter [Anmelden](hilfe:seite-anmeldung#passwort).
+**Weiter** geht zum nächsten Schritt. **Zurück** geht zum vorigen. Danach meldet sich die App an und bietet den Wiederherstellungsschlüssel an. **Schlüssel notieren** zeigt ihn einmal an, **Später** überspringt ihn. Dann öffnet sich der Assistent. Mehr dazu unter [Nach dem Einrichten](hilfe:einzelplatz#nach-dem-einrichten). Die Anmeldung steht unter [Anmelden](hilfe:seite-anmeldung#passwort).
 
 ### 3. Öffnungszeiten eintragen
 

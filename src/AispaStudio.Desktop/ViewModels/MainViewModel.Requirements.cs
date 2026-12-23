@@ -49,6 +49,9 @@ public partial class MainViewModel
     /// <summary>Die Warnungen stehen auf Startbildschirm und Anmeldung, nicht in der Arbeitsfläche.</summary>
     public bool AreHintsShown => Hints.Count > 0 && Content is not ShellViewModel && StartupLog is null;
 
+    /// <summary>Startauswahl oder Anmeldung mit der Markenspalte links; die Hinweise stehen dann unten über ihrem Bild.</summary>
+    public bool IsBrandPanelShown => IsStartChoiceShown || (Content is LoginViewModel && CanShowContent);
+
     /// <summary>Der Weg zu einem Server, wenn die Adresse auf diesem PC liegt und der Server nicht antwortet; sonst <c>null</c>.</summary>
     public string? OfflineAdvice => _offlineAdvice.Value;
 

@@ -2034,8 +2034,15 @@ public sealed partial class ViewTests
 
         public bool HasRecoveryKey { get; private set; }
 
+        public Exception? KeyFailure { get; init; }
+
         public string CreateRecoveryKey()
         {
+            if (KeyFailure is not null)
+            {
+                throw KeyFailure;
+            }
+
             HasRecoveryKey = true;
             return "K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A";
         }

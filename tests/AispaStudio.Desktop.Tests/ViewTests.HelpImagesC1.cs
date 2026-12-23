@@ -90,6 +90,23 @@ public sealed partial class ViewTests
             return team;
         }, StandaloneTeamApi());
 
+    [Theory]
+    [InlineData(true, "UserNameField")]
+    [InlineData(false, "InviteEmailField")]
+    public Task Verwaltung_Team_Person_ohne_Zugang_zeigt_die_Felder_im_Kasten_ganz(bool standalone, string field) =>
+        Render("hell", $"verwaltung-team-person-ohne-zugang-{(standalone ? "einzelplatz" : "server")}", async (window, main) =>
+        {
+            await SetSize(window, 1920, 1009);
+            var team = await OpenTeam(window, main);
+            await ClickRow(window, "Marco Berger");
+            var input = Named<TextBox>(window, field);
+            input.BringIntoView();
+            await Pump(Settling);
+            Assert.True(input.IsEffectivelyVisible);
+            Assert.True(RightOf(window, input) <= RightOf(window, Named<Control>(window, "AccessSection")) + 0.5);
+            return team;
+        }, (standalone ? StandaloneTeamApi() : TeamApi()).On("GET /api/staff", new List<StaffMemberDto>()));
+
     [Fact]
     public Task Verwaltung_Team_Eingeladene_Person_zeigt_Einladung_zurueckziehen_und_Rueckfrage_Aus_dem_Team_nehmen() =>
         Render("hell", "verwaltung-team-entfernen-rueckfrage", async (window, main) =>

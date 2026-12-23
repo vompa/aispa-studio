@@ -267,8 +267,8 @@ public partial class ShellView : UserControl
         }
 
         // Ist die Shell verborgen (keine Verbindung) oder liegt der Fokus außerhalb (Rückfragedialog über allem), gehören die Tasten nicht ihr.
-        // Ebenso, solange „Abmelden“ noch abgleicht: die Arbeitsfläche ist dann gesperrt, auch für Tastenkürzel.
-        if (!IsEffectivelyVisible || shell.IsSyncingBeforeSignOut
+        // Ebenso, solange die Arbeitsfläche gesperrt ist („Abmelden“ gleicht noch ab, Abschluss der Einrichtung).
+        if (!IsEffectivelyVisible || !shell.IsWorkspaceEnabled
             || (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused && focused != this && !this.IsVisualAncestorOf(focused)))
         {
             return;

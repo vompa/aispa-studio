@@ -22,6 +22,8 @@ Ist auf einem PC noch nichts eingerichtet, zeigt der erste Start die Startauswah
 - **Aus einer Sicherung wiederherstellen**
 - **Mit einem vorhandenen Spa verbinden**
 
+![Startauswahl mit den vier Wegen Neues Spa, Beispiel-Spa, Sicherung und Verbinden](images/app/startauswahl.png)
+
 Die Daten des Einzelplatzes bleiben auf dem PC liegen.
 
 Für Skripte und Verknüpfungen gibt es zwei Schalter:
@@ -86,7 +88,7 @@ Im Einzelplatz fehlt außerdem, was nur mit Server geht:
 
 Beim allerersten Start ist die Datenbank leer. Die App zeigt dann „Spa einrichten“. Das Einrichten geht nur einmal und nur direkt an diesem PC, nicht über das Netz. Danach legt die Leitung alle weiteren Zugänge unter „Verwaltung“ › „Team“ mit **Person einladen** oder **Zugang anlegen** an.
 
-Die Einrichtung hat drei kurze Schritte. Die Anzeige „Schritt 1 von 3“ nennt den Stand. **Weiter** ist erst aktiv, wenn die Pflichtfelder des Schritts ausgefüllt sind. **Zurück** geht einen Schritt zurück, ohne dass Eingaben verloren gehen.
+Die Einrichtung hat drei kurze Schritte. Die Leiste über der Karte zeigt die Schritte **Spa**, **Standort** und **Ihr Konto**. Erledigte Schritte tragen ein Häkchen. **Weiter** ist erst aktiv, wenn die Pflichtfelder des Schritts ausgefüllt sind. **Zurück** geht einen Schritt zurück, ohne dass Eingaben verloren gehen.
 
 - Schritt 1: Name des Spas und Land
 - Schritt 2: der erste Standort
@@ -119,6 +121,17 @@ Schritt 3. Der Name der Person, die einrichtet. Diese Person bekommt die Rolle I
 Mit Benutzername und Passwort meldet sich der Inhaber künftig an. Der Benutzername ist frei wählbar, auch mit Umlauten. Das Passwort hat mindestens 8 Zeichen. Sonst gibt es keine Vorgaben. Das Passwort zweimal gleich eingeben.
 
 **Spa einrichten** im dritten Schritt legt Spa, ersten Standort und Inhaber-Konto an. Danach meldet **Spa einrichten** gleich an. Einen Fehler beim Einrichten zeigt die App in diesem Schritt, zum Beispiel zum Passwort. Liegt der Fehler an einem Feld eines früheren Schritts, führt **Zurück** dorthin.
+
+### Nach dem Einrichten {#nach-dem-einrichten}
+
+Die App bestätigt das angelegte Spa und bietet den Wiederherstellungsschlüssel an.
+
+![Bestätigung nach dem Einrichten mit den Knöpfen Schlüssel notieren und Später](images/app/einrichten-abschluss.png)
+
+- **Schlüssel notieren** erzeugt den Schlüssel und zeigt ihn an. Den Schlüssel aufschreiben und getrennt vom PC aufbewahren. Die App zeigt ihn nur dieses eine Mal. **Ich habe den Schlüssel notiert** ankreuzen, dann **Weiter** wählen.
+- **Später** überspringt den Schlüssel. Die App erzeugt ihn dann beim ersten „Speichern und sichern“ auf der Seite [Sicherung](hilfe:sicherung#wiederherstellungsschluessel).
+
+Danach öffnet sich der Assistent [Betrieb einrichten](hilfe:firmendaten#betrieb-einrichten-assistent). Der Schlüssel allein ist noch keine Sicherung. Dafür auf der Seite „Sicherung“ einen Ordner wählen.
 
 ## Mit einem bestehenden Spa verbinden {#verbinden}
 
@@ -157,7 +170,7 @@ Den vollen Pfad der Sicherung eintragen, zum Beispiel `D:\Sicherung\aispa-202610
 
 ### Wiederherstellungsschlüssel {#wiederherstellen-schluessel}
 
-Der Code aus 24 Zeichen, notiert beim Einrichten der Sicherung. Bindestriche sind egal. Passt der Code nicht zur Sicherung, meldet die App „Der Wiederherstellungsschlüssel passt nicht zu dieser Sicherung.“ Gibt es inzwischen einen neuen Schlüssel, brauchen ältere Sicherungen den alten Schlüssel.
+Der Code aus 24 Zeichen, notiert nach „Spa einrichten“ oder beim Einrichten der Sicherung. Bindestriche sind egal. Passt der Code nicht zur Sicherung, meldet die App „Der Wiederherstellungsschlüssel passt nicht zu dieser Sicherung.“ Gibt es inzwischen einen neuen Schlüssel, brauchen ältere Sicherungen den alten Schlüssel.
 
 „Wiederherstellen“ geht, sobald beide Felder ausgefüllt sind. Die App zeigt die Schritte an und startet danach mit den wiederhergestellten Daten.
 
@@ -174,7 +187,7 @@ Wer mit einem Startpasswort angemeldet ist, muss zuerst ein eigenes Passwort wä
 Ein vergessenes Passwort setzt normalerweise die Leitung unter „Verwaltung“ › „Team“ im Bereich **Profil** neu. Gibt es niemanden mit diesem Recht, geht es mit dem Wiederherstellungsschlüssel. Das ist zum Beispiel so, wenn der Inhaber sein eigenes Passwort vergessen hat. Die Felder dafür:
 
 - **Benutzername**: das Konto mit dem vergessenen Passwort.
-- **Wiederherstellungsschlüssel**: der Code aus 24 Zeichen von der Seite „Sicherung“.
+- **Wiederherstellungsschlüssel**: der notierte Code aus 24 Zeichen.
 - **Neues Passwort** und **Neues Passwort wiederholen**: mindestens 8 Zeichen.
 
 „Passwort setzen und anmelden“ macht Folgendes:

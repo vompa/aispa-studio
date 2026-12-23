@@ -149,6 +149,15 @@ Das Setup installierte die Visual-C++-Laufzeit von Microsoft als Voraussetzung. 
 - Nachteil: Windows Update aktualisiert diese Dateien nicht. Sie erneuern sich mit den Updates der App, weil der Paketbau die höchste Fassung aus Visual Studio nimmt. Microsoft empfiehlt die gemeinsame Installation, erlaubt aber auch diesen Weg ([Bereitstellung in Visual C++](https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp)).
 - Für die Dateien gelten die Lizenzbedingungen von Microsoft, nicht die MIT-Lizenz. Das steht in `THIRD-PARTY-NOTICES.md`.
 
+## Nachtrag vom 23.12.2026: Abschluss mit Wiederherstellungsschlüssel
+
+Der Auftraggeber hat für Setup, Startauswahl, „Spa einrichten“ und Anmeldung ein gemeinsames Bild gewählt (T-430) und dabei Entscheidung 3 ergänzt:
+
+- Nach „Spa einrichten“ bestätigt im Einzelplatz eine eigene Maske das angelegte Spa. Sie bietet an, den Wiederherstellungsschlüssel gleich zu notieren. **Später** überspringt das.
+- Grund: Hat noch niemand den Schlüssel und vergisst die Inhaberin ihr Passwort, kommt sie nicht mehr in ihr Spa ([ADR 0051](0051-passwort-vergessen-mit-wiederherstellungsschluessel.md)).
+- Der Sicherungsordner bleibt „später“, und der Hinweis über allen Seiten bleibt der Weg dorthin. Die Einrichtung hat weiter drei Schritte.
+- Der Assistent „Betrieb einrichten“ öffnet sich erst nach dieser Maske. Ohne lokale Datenbank öffnet er sich wie bisher sofort.
+
 ## Quellen
 
 - [ADR 0099](0099-anlegen-entfernen-und-leerer-betrieb.md) (Karte „Betrieb einrichten“, leerer Betrieb), [ADR 0041](0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md), [ADR 0049](0049-mehrplatz-im-eigenen-netz.md), [ADR 0051](0051-passwort-vergessen-mit-wiederherstellungsschluessel.md), [ADR 0059](0059-zum-start-nur-die-windows-app.md), [ADR 0084](0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md), [ADR 0085](0085-api-version-in-den-pfaden.md), [ADR 0100](0100-beispiel-spa-in-eigener-datenbank.md)

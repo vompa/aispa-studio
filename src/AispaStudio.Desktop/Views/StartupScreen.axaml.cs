@@ -136,6 +136,7 @@ public partial class StartupScreen : UserControl
             // Unter 300 ms war nur die Fläche zu sehen: die Ansicht steht sofort da, ohne Übergang.
             if (vm.IsStartupScreenShown)
             {
+                Tile.IsVisible = BrandName.IsVisible = true;
                 _ = LeaveAsync();
             }
             else
@@ -148,7 +149,8 @@ public partial class StartupScreen : UserControl
 
         IsVisible = true;
         // Vor 300 ms nur die Fläche; die Karte ohne Verbindung steht auch dann, wenn der Startbildschirm nie zu sehen war.
-        Tile.IsVisible = BrandName.IsVisible = vm.IsStartupScreenShown;
+        // Die Startauswahl hat ihre eigene Markenfläche mit Logo und Name.
+        Tile.IsVisible = BrandName.IsVisible = vm.IsStartupScreenShown && !(vm.IsOffline && vm.IsStartChoiceShown);
         Status.IsVisible = vm.IsStarting && vm.IsStartupScreenShown;
         if (vm.IsStartupScreenShown && !_introduced)
         {

@@ -26,26 +26,28 @@
       <Button x:Name="RevokeButton" Classes="ghost danger" Content="{loc:T person.access.revokeButton.content}" Command="{Binding RevokeCommand}" HorizontalAlignment="Left" />
     </StackPanel>
 
-    <!-- Person einladen bzw. Zugang anlegen. -->
-    <Grid ColumnDefinitions="280,280" ColumnSpacing="12" RowSpacing="12" RowDefinitions="Auto" IsVisible="{Binding IsInvite}" HorizontalAlignment="Left">
+    <!-- Person einladen bzw. Zugang anlegen. Im schmalen Kasten neben den Stammdaten rückt das zweite Feld unter das erste. -->
+    <WrapPanel ItemWidth="280" ItemSpacing="12" LineSpacing="12" IsVisible="{Binding IsInvite}">
       <ui:FormField Label="{loc:T person.access.formField.label}" IsRequired="True" Error="{Binding InviteNameError}" Size="Text">
         <TextBox x:Name="InviteNameField" Text="{Binding InviteName}" MaxLength="100" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="{loc:T person.access.formField2.label}" IsRequired="True" Error="{Binding InviteEmailError}" Size="Text">
+      <ui:FormField Label="{loc:T person.access.formField2.label}" IsRequired="True" Error="{Binding InviteEmailError}" Size="Text">
         <TextBox x:Name="InviteEmailField" Text="{Binding InviteEmail}" MaxLength="200" PlaceholderText="{loc:T person.access.inviteEmailField.placeholderText}" />
       </ui:FormField>
-    </Grid>
-    <Grid ColumnDefinitions="280,280" ColumnSpacing="12" RowSpacing="12" RowDefinitions="Auto,Auto" IsVisible="{Binding IsAccount}" HorizontalAlignment="Left">
-      <ui:FormField Label="{loc:T person.access.formField3.label}" IsRequired="True" Error="{Binding AccountNameError}" Size="Text">
-        <TextBox x:Name="AccountNameField" Text="{Binding AccountName}" MaxLength="100" />
-      </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="{loc:T person.access.formField4.label}" IsRequired="True" Error="{Binding UserNameError}" Size="Text">
-        <TextBox x:Name="UserNameField" Text="{Binding UserName}" MaxLength="60" />
-      </ui:FormField>
-      <ui:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="{loc:T person.access.formField5.label}" IsRequired="True" Error="{Binding PasswordError}" Help="{loc:T person.access.formField.help}" Size="Text">
+    </WrapPanel>
+    <StackPanel Spacing="12" IsVisible="{Binding IsAccount}">
+      <WrapPanel ItemWidth="280" ItemSpacing="12" LineSpacing="12">
+        <ui:FormField Label="{loc:T person.access.formField3.label}" IsRequired="True" Error="{Binding AccountNameError}" Size="Text">
+          <TextBox x:Name="AccountNameField" Text="{Binding AccountName}" MaxLength="100" />
+        </ui:FormField>
+        <ui:FormField Label="{loc:T person.access.formField4.label}" IsRequired="True" Error="{Binding UserNameError}" Size="Text">
+          <TextBox x:Name="UserNameField" Text="{Binding UserName}" MaxLength="60" />
+        </ui:FormField>
+      </WrapPanel>
+      <ui:FormField Label="{loc:T person.access.formField5.label}" IsRequired="True" Error="{Binding PasswordError}" Help="{loc:T person.access.formField.help}" Size="Text">
         <TextBox x:Name="PasswordField" Text="{Binding Password}" PasswordChar="●" MaxLength="100" />
       </ui:FormField>
-    </Grid>
+    </StackPanel>
 
     <!-- Rolle und Rechte. Schalter statt Häkchen: die Beschriftung steht einmal am Schalter, der Hinweis darunter (P5). -->
     <StackPanel Spacing="12" IsVisible="{Binding ShowsFields}">

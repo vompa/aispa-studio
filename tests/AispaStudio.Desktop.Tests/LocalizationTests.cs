@@ -293,6 +293,8 @@ public sealed partial class LocalizationTests
     private static readonly (string View, string Text)[] UntranslatedLiterals =
     [
         ("LoginView", "AISPA Studio"),
+        ("BrandPanel", "AISPA Studio"),
+        ("SetupDoneView", "AISPA Studio"),
         ("LoginView", "ABCD-EFGH"),
         ("StartupScreen", "AISPA Studio"),
         ("ShellView", "AISPA"),

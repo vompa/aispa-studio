@@ -24,7 +24,7 @@ Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Stando
 - Wird AISPA Studio in den Windows-Einstellungen deinstalliert, verschwindet auch die Windows-Aufgabe. Die Daten und die Sicherungen bleiben. Nach einer neuen Installation legt die App die Aufgabe wieder an.
 - Im Ordner bleibt je Tag die jüngste Sicherung der letzten 14 Tage. Dazu bleibt die erste Sicherung jedes Monats, ein Jahr lang. Mehrmaliges „Jetzt sichern“ am selben Tag verdrängt keinen älteren Tag. Alles andere löscht die App. Andere Dateien im Ordner fasst die App nicht an.
 - Vor jedem Update legt der Einzelplatz selbst einen Stand ab. Die letzten zwei bleiben liegen. Sie ersetzen die Sicherung im Ordner nicht.
-- Die App sichert erst mit einem gewählten Ordner und einem erzeugten Wiederherstellungsschlüssel. Beides passiert zusammen mit „Speichern und sichern“.
+- Die App sichert erst mit einem gewählten Ordner und einem erzeugten Wiederherstellungsschlüssel. „Speichern und sichern“ merkt sich den Ordner und erzeugt den Schlüssel, falls es noch keinen gibt.
 
 ## Stand {#stand}
 
@@ -69,7 +69,7 @@ Der vollständige Pfad des Ordners, zum Beispiel `D:\Sicherung` oder `\\server\f
 „Speichern und sichern“ hat diese Wirkung:
 
 - Die App merkt sich den Ordner auf diesem PC.
-- Beim ersten Mal erzeugt die App den Wiederherstellungsschlüssel.
+- Gibt es noch keinen Wiederherstellungsschlüssel, erzeugt die App ihn.
 - Die App richtet die Windows-Aufgabe ein oder erneuert sie.
 - Die App sichert sofort.
 
@@ -77,7 +77,7 @@ Ein späterer Wechsel des Ordners erzeugt keinen neuen Schlüssel. Die bisherige
 
 ## Wiederherstellungsschlüssel {#wiederherstellungsschluessel}
 
-Der Wiederherstellungsschlüssel ist ein Code aus 24 Zeichen in sechs Vierergruppen. Ein Beispiel: `K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A`. Der Schlüssel entsteht beim ersten „Speichern und sichern“. Die Warnung „Wiederherstellungsschlüssel notieren“ zeigt ihn genau einmal an. Die App speichert den Schlüssel nicht. Nach „Verstanden“ ist er nirgends mehr zu sehen.
+Der Wiederherstellungsschlüssel ist ein Code aus 24 Zeichen in sechs Vierergruppen. Ein Beispiel: `K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A`. Der Schlüssel entsteht nach „Spa einrichten“ mit **Schlüssel notieren** oder beim ersten „Speichern und sichern“. „Wiederherstellungsschlüssel notieren“ zeigt ihn genau einmal an. Die App speichert den Schlüssel nicht. Nach dem Bestätigen ist er nirgends mehr zu sehen.
 
 Wozu der Schlüssel nötig ist:
 

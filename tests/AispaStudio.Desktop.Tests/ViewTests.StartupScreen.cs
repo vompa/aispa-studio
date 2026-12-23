@@ -30,7 +30,7 @@ public sealed partial class ViewTests
     }
 
     /// <summary>Öffnet das Fenster mit einem Server, der noch nicht antwortet; <see cref="ReleaseAsync"/> lässt ihn antworten.</summary>
-    private static async Task<Startup> StartSlowlyAsync(string theme = "hell", StubApi? stub = null, TimeSpan? probeWindow = null, ITranslator? translator = null)
+    private static async Task<Startup> StartSlowlyAsync(string theme = "hell", StubApi? stub = null, TimeSpan? probeWindow = null, ITranslator? translator = null, StartChoiceViewModel? startChoice = null)
     {
         Application.Current!.RequestedThemeVariant = theme == "dunkel" ? ThemeVariant.Dark : ThemeVariant.Light;
         var api = stub ?? Api();
@@ -40,6 +40,7 @@ public sealed partial class ViewTests
         {
             StartupScreenDelay = TimeSpan.FromMilliseconds(300),
             ProbeWindow = probeWindow ?? TimeSpan.FromMinutes(5),
+            StartChoice = startChoice,
         };
         var window = new MainWindow { DataContext = main, Width = 1440, Height = 900 };
         window.Show();

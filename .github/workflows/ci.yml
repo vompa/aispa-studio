@@ -230,6 +230,7 @@ jobs:
           # --delta None: zum Start keine Delta-Pakete, es liegt immer nur das Vollpaket der neuesten Fassung im Release.
           dotnet tool run vpk pack --packId AispaStudioApp --packVersion 1.0.${{ github.run_number }} --packDir publish/desktop `
             --mainExe AispaStudio.Desktop.exe --packTitle "AISPA Studio" --icon src/AispaStudio.Desktop/Assets/aispa.ico `
+            --splashImage packaging/setup-splash.gif --splashProgressColor "#E3B77A" `
             --runtime win-x64 --framework webview2 --shortcuts StartMenuRoot --noPortable --delta None --outputDir publish/setup
           if ($LASTEXITCODE -ne 0) { throw "vpk pack fehlgeschlagen" }
           Get-ChildItem publish/setup | Select-Object Name, Length

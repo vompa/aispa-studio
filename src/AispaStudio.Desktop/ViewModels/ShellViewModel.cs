@@ -1471,6 +1471,45 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
     public bool IsWizardOpen => IsSetupWizardOpen || IsRegisterWizardOpen;
 
+    /// <summary>Abschluss von „Spa einrichten“ über der ganzen Shell; solange er offen ist, sind Leiste und Seiten gesperrt.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSetupDoneOpen), nameof(IsWorkspaceEnabled))]
+    public partial SetupDoneViewModel? SetupDone { get; private set; }
+
+    public bool IsSetupDoneOpen => SetupDone is not null;
+
+    /// <summary>Leiste und Arbeitsfläche sind bedienbar: weder gleicht „Abmelden“ noch ab, noch liegt der Abschluss der Einrichtung darüber.</summary>
+    public bool IsWorkspaceEnabled => !IsSyncingBeforeSignOut && !IsSetupDoneOpen;
+
+    /// <summary>
+    /// Einmal direkt nach „Spa einrichten“: im Einzelplatz zuerst der Abschluss mit dem Wiederherstellungsschlüssel, danach (und ohne lokale Sicherung sofort)
+    /// der Assistent „Betrieb einrichten“.
+    /// </summary>
+    /// <param name="loading">Das Laden der Shell; der Assistent öffnet sich erst danach.</param>
+    public Task FinishSetupAsync(string spaName, Task loading)
+    {
+        if (Backup is not { CanConfigure: true, IsDemo: false } backup)
+        {
+            return OpenWizardAfterAsync(loading);
+        }
+
+        SetupDone = new SetupDoneViewModel(backup, spaName, () =>
+        {
+            SetupDone = null;
+            _ = OpenWizardAfterAsync(loading);
+        }, Translator);
+        return Task.CompletedTask;
+    }
+
+    private async Task OpenWizardAfterAsync(Task loading)
+    {
+        await loading.ConfigureAwait(true);
+        if (!_stop.IsCancellationRequested)
+        {
+            await OpenSetupWizardAsync().ConfigureAwait(true);
+        }
+    }
+
     private async Task OpenRegisterWizardAsync()
     {
         if (IsWizardOpen || AdminPage.Registers is not { } registers || User.Access is not { } access)
@@ -1488,7 +1527,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         await wizard.LoadAsync().ConfigureAwait(true);
     }
 
-    /// <summary>Öffnet den Assistenten: auf der Karte „Betrieb einrichten“ und einmal direkt nach „Spa einrichten“.</summary>
+    /// <summary>Öffnet den Assistenten: auf der Karte „Betrieb einrichten“ und einmal nach „Spa einrichten“ (<see cref="FinishSetupAsync"/>).</summary>
     public async Task OpenSetupWizardAsync()
     {
         if (IsWizardOpen)
@@ -1606,7 +1645,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     /// <summary>„Abmelden“ zeigt „Gleicht ab …“, solange eigenes Vorgemerktes vor dem Abmelden an den Server geht.</summary>
     /// <summary>Solange ist die übrige Oberfläche gesperrt: die nächste Person bucht nicht schon unter dem bisherigen Namen.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SignOutText))]
+    [NotifyPropertyChangedFor(nameof(SignOutText), nameof(IsWorkspaceEnabled))]
     public partial bool IsSyncingBeforeSignOut { get; private set; }
 
     // Ohne Spa (abgelehnte Sitzung) oder ohne Verbindung gibt es nichts zu senden; dann nicht bis zur Grenze warten.

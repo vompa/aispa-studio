@@ -64,7 +64,7 @@
   <Grid ColumnDefinitions="Auto,*">
     <!-- Navigation -->
     <!-- BrandSurface und BrandTile: hierhin wandern Fläche und Logo des Startbildschirms -->
-    <Border x:Name="BrandSurface" Classes="rail" Width="{DynamicResource RailWidth}" Background="{DynamicResource RailBrush}" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T shell.nav.region}">
+    <Border x:Name="BrandSurface" Classes="rail" IsEnabled="{Binding !IsSetupDoneOpen}" Width="{DynamicResource RailWidth}" Background="{DynamicResource RailBrush}" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T shell.nav.region}">
       <Grid RowDefinitions="Auto,*,Auto">
         <StackPanel Margin="0,16,0,12" Spacing="2" HorizontalAlignment="Center">
           <Border x:Name="BrandTile" Width="44" Height="44" CornerRadius="14" Background="{DynamicResource RailMarkBrush}" HorizontalAlignment="Center"
@@ -75,7 +75,7 @@
                      Foreground="{DynamicResource RailFgBrush}" />
         </StackPanel>
 
-        <ListBox Grid.Row="1" x:Name="NavList" Classes="nav" IsEnabled="{Binding !IsSyncingBeforeSignOut}" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" SelectionMode="AlwaysSelected">
+        <ListBox Grid.Row="1" x:Name="NavList" Classes="nav" IsEnabled="{Binding IsWorkspaceEnabled}" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" SelectionMode="AlwaysSelected">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:NavItem">
               <StackPanel Spacing="4" HorizontalAlignment="Center">
@@ -221,7 +221,7 @@
     </Border>
 
     <!-- Während „Abmelden“ noch abgleicht, ist die Arbeitsfläche gesperrt (das Konto-Menü liegt in einem eigenen Popup) -->
-    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*" IsEnabled="{Binding !IsSyncingBeforeSignOut}">
+    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*" IsEnabled="{Binding IsWorkspaceEnabled}">
     <!-- Banner und Toasts bleiben auch bei breit angezeigtem „KI und Hilfe“ sichtbar und bedienbar (SidePanelGrip) -->
     <Grid x:Name="Banners" Classes="abovepanel" ui:SidePanelGrip.StaysAbove="True" ui:SidePanelGrip.StaysClear="True" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
     <!-- Beispiel-Spa (ADR 0100): über allen Seiten, nur mit dem Recht, den Standort zu verwalten; zählt nicht zu den höchstens zwei Bannern darunter -->
@@ -352,5 +352,8 @@
       </Panel>
     </Border>
     </Grid>
+
+    <!-- Abschluss von „Spa einrichten“ (ADR 0104): einmal nach der Einrichtung im Einzelplatz über Leiste und Seiten, beide sind solange gesperrt -->
+    <ContentControl x:Name="SetupDoneHost" Grid.ColumnSpan="2" Content="{Binding SetupDone}" IsVisible="{Binding IsSetupDoneOpen}" />
   </Grid>
 </UserControl>

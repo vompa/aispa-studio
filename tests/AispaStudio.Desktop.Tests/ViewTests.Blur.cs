@@ -157,7 +157,7 @@ public sealed partial class ViewTests
     });
 
     [Fact]
-    public Task Anmeldung_zeichnet_nur_das_grosse_Logo_statisch_weich() => Render("hell", "anmeldung-logo", async (window, main) =>
+    public Task Anmeldung_zeichnet_nichts_weich() => Render("hell", "anmeldung-logo", async (window, main) =>
     {
         var api = new StubApi().On("GET /api/system/status", new SystemStatus("0.9.0", "Production", DateTimeOffset.UtcNow));
         var signedOut = new MainViewModel(api.Client());
@@ -166,10 +166,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.IsType<LoginViewModel>(signedOut.Content);
 
-        var glow = Named<Icon>(window, "BrandGlow");
-        Assert.Equal(40, BlurRadius(glow));
-        Assert.Equal(0, BlurRadius(Named<Border>(window, "BrandTile")));
-        Assert.DoesNotContain(window.GetVisualDescendants(), v => v != glow && BlurRadius(v) > 0);
+        Assert.DoesNotContain(window.GetVisualDescendants(), v => BlurRadius(v) > 0);
         return signedOut;
     });
 }

@@ -84,6 +84,8 @@ public sealed partial class ViewTests
         Assert.All(bars, bar => Assert.Equal(AispaStudio.Desktop.Controls.InfoBarSeverity.Warning, bar.Severity));
         Assert.All(bars, bar => Assert.Contains("warn", bar.Classes));
         Assert.False(Named<Border>(window, "BlockedCard").IsEffectivelyVisible);
+        // Neben der Markenspalte unten, damit Logo und Name frei bleiben.
+        Assert.True(hints.Bounds.Top > window.Height / 2);
         SaveFrame(window, "start-hinweise", theme);
 
         main.Hints[0].CloseCommand.Execute(null);
@@ -126,7 +128,11 @@ public sealed partial class ViewTests
 
         var withDocker = Api();
         withDocker.Down = true;
-        (window, _) = await OpenWithFactsAsync(theme, withDocker, new StartupRequirementsTests.Facts(Docker: true));
+        (window, _) = await OpenWithFactsAsync(theme, withDocker, new StartupRequirementsTests.Facts(Docker: true, WebView2: false));
+        // Ohne Markenspalte stehen die Hinweise oben: unten verdeckten sie die Karten zum Verbinden.
+        var hints = Named<ItemsControl>(window, "StartupHints");
+        Assert.True(hints.IsEffectivelyVisible);
+        Assert.Equal(16, hints.Bounds.Top);
         Assert.Contains("docker compose up -d", Named<TextBlock>(window, "OfflineAdvice").Text);
         window.Close();
         return true;

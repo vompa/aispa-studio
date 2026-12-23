@@ -1,10 +1,7 @@
 {
   "brand": {
     "tagline": "Rezeption, Kalender und Kassa für Ihr Day-Spa.",
-    "study": "Eine Konzeptstudie zur KI-nativen Softwareentwicklung.",
-    "calendar": "Team und Räume in einem Kalender",
-    "register": "Kassa mit RKSV-Signatur und Tagesabschluss",
-    "inquiries": "Anfragen aus allen Kanälen, von der KI vorbereitet"
+    "study": "Eine Konzeptstudie zur KI-nativen Softwareentwicklung."
   },
   "welcome": "Willkommen",
   "reception": "Rezeption",
@@ -33,9 +30,9 @@
   "demoHint": "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo",
   "recovery": {
     "title": "Passwort vergessen",
-    "text": "Die Leitung kann unter „Zugänge“ ein neues Startpasswort vergeben. Ohne Leitung geht es am Haupt-PC mit dem Wiederherstellungsschlüssel, der beim Einrichten der Sicherung notiert wurde.",
+    "text": "Die Leitung kann unter „Zugänge“ ein neues Startpasswort vergeben. Ohne Leitung geht es am Haupt-PC mit dem Wiederherstellungsschlüssel, der beim Einrichten notiert wurde.",
     "key": "Wiederherstellungsschlüssel",
-    "keyHelp": "24 Zeichen, beim Einrichten der Sicherung notiert.",
+    "keyHelp": "24 Zeichen, beim Einrichten notiert.",
     "keyPlaceholder": "z. B. K7QM-2XRT-…",
     "submit": "Passwort setzen und anmelden",
     "back": "Zurück zur Anmeldung"
@@ -60,7 +57,24 @@
     "ownerName": "Ihr Name",
     "continue": "Weiter",
     "continueHint": "Verfügbar, sobald die Pflichtfelder dieses Schritts ausgefüllt sind.",
-    "back": "Zurück"
+    "back": "Zurück",
+    "stepSpa": "Spa",
+    "stepLocation": "Standort",
+    "stepAccount": "Ihr Konto",
+    "askSpa": "Wie heißt Ihr Spa?",
+    "askLocation": "Wie heißt Ihr erster Standort?",
+    "askAccount": "Mit welchem Konto melden Sie sich an?",
+    "countryHelp": "Legt Zeitzone und Währung fest."
+  },
+  "setupDone": {
+    "title": "„{{spa}}“ ist angelegt",
+    "text": "Bis zum ersten Termin fehlen noch Öffnungszeiten, Räume, Behandlungen und Team.",
+    "allDone": "Alle drei Schritte erledigt",
+    "keyText": "Mit ihm lässt sich eine Sicherung auf einem anderen PC einspielen und ein vergessenes Passwort zurücksetzen.",
+    "wizardText": "Der Assistent führt danach bis zum ersten Probetermin.",
+    "noteKey": "Schlüssel notieren",
+    "later": "Später",
+    "noted": "Ich habe den Schlüssel notiert"
   },
   "changePassword": {
     "title": "Eigenes Passwort wählen",

@@ -57,7 +57,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e)
     {
         foreach (var name in (string[])[nameof(DeviceText), nameof(PinTitle), nameof(CodeStep), nameof(OtherAccountText), nameof(StartupTitle),
-            nameof(SetupStepText), nameof(SetupHint)])
+            nameof(SetupStepText), nameof(SetupHint), nameof(SetupStepNames), nameof(SetupQuestion)])
         {
             OnPropertyChanged(name);
         }
@@ -269,7 +269,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     /// <summary>Der Schritt von „Spa einrichten“; die eingegebenen Werte bleiben beim Wechsel erhalten.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSetupSpaStep), nameof(IsSetupLocationStep), nameof(IsSetupAccountStep), nameof(ShowSetupContinue), nameof(SetupContinueIsDefault),
-        nameof(ShowSetupBack), nameof(ShowSetupFinish), nameof(SetupStepText))]
+        nameof(ShowSetupBack), nameof(ShowSetupFinish), nameof(SetupStepText), nameof(SetupStepIndex), nameof(SetupQuestion))]
     [NotifyCanExecuteChangedFor(nameof(SetupContinueCommand))]
     public partial SetupStep SetupStage { get; private set; }
 
@@ -291,7 +291,23 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     public bool ShowSetupFinish => ShowSetupForm && IsSetupAccountStep;
 
-    public string SetupStepText => T(TextKeys.Keys.Login.Setup.Step, new { step = (int)SetupStage + 1, total = 3 });
+    public string SetupStepText => T(TextKeys.Keys.Login.Setup.Step, new { step = SetupStepIndex + 1, total = 3 });
+
+    public int SetupStepIndex => (int)SetupStage;
+
+    public IReadOnlyList<string> SetupStepNames => SetupSteps(_text);
+
+    /// <summary>Die eine Frage des Schritts als Titel der Karte.</summary>
+    public string SetupQuestion => SetupStage switch
+    {
+        SetupStep.Spa => T(TextKeys.Keys.Login.Setup.AskSpa),
+        SetupStep.Location => T(TextKeys.Keys.Login.Setup.AskLocation),
+        _ => T(TextKeys.Keys.Login.Setup.AskAccount),
+    };
+
+    /// <summary>Namen der drei Schritte von „Spa einrichten“ für die Schrittleiste, auch im Abschluss.</summary>
+    internal static IReadOnlyList<string> SetupSteps(ITranslator translator) =>
+        [translator.Translate(TextKeys.Keys.Login.Setup.StepSpa), translator.Translate(TextKeys.Keys.Login.Setup.StepLocation), translator.Translate(TextKeys.Keys.Login.Setup.StepAccount)];
 
     private bool CanSetupContinue => SetupStage switch
     {

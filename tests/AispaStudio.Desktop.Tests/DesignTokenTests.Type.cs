@@ -19,7 +19,7 @@ public sealed partial class DesignTokenTests
     /// <summary>Größen, die der Brief nicht als Stufe führt, mit Grund (Datei, Größe).</summary>
     private static readonly (string File, double Size, string Reason)[] SizeExceptions =
     [
-        ("LoginView.axaml", 34, "Anmeldemaske: Markenname als Anzeigegröße, im Brief nicht geregelt (Entscheidung des Auftraggebers offen)"),
+        ("BrandPanel.axaml", 34, "Markenfläche: Markenname als Anzeigegröße, im Brief nicht geregelt (Entscheidung des Auftraggebers offen)"),
         ("StartupScreen.axaml", 34, "Startbildschirm: derselbe Markenname wie in der Anmeldung, wandert an dessen Platz (Brief 5.31)"),
         ("LoginView.axaml", 24,"Anmeldemaske: PIN- und Code-Eingabe als Anzeigegröße, im Brief nicht geregelt (Entscheidung des Auftraggebers offen)"),
     ];

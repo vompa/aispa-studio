@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -157,7 +158,19 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
             return;
         }
 
-        if (local.HasRecoveryKey && Dialogs is { } dialogs
+        ErrorText = null;
+        bool replaces;
+        try
+        {
+            replaces = local.HasRecoveryKey;
+        }
+        catch (Exception ex) when (IsKeyFailure(ex))
+        {
+            ErrorText = ex.Message;
+            return;
+        }
+
+        if (replaces && Dialogs is { } dialogs
             && !(await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Backup.Key.Replace.Title), T(TextKeys.Keys.Backup.Key.Replace.Message),
                 T(TextKeys.Keys.Backup.Key.Replace.Confirm))).ConfigureAwait(true)).IsConfirmed)
         {
@@ -179,7 +192,7 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
         {
             NewCode = local.CreateRecoveryKey();
         }
-        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (IsKeyFailure(ex))
         {
             ErrorText = ex.Message;
             return false;
@@ -188,6 +201,10 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
         SetKeyUnconfirmed(true);
         return true;
     }
+
+    /// <summary>Die Zugangsdaten dieses PCs lassen sich nicht lesen, entschlüsseln oder speichern.</summary>
+    private static bool IsKeyFailure(Exception ex) =>
+        ex is LocalServerException or IOException or UnauthorizedAccessException or CryptographicException;
 
     [RelayCommand]
     private void CodeNoted()

@@ -5,6 +5,7 @@ using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -173,6 +174,11 @@ public sealed partial class ViewTests
         return true;
     }, CancellationToken.None);
 
+    /// <summary>Beschriftungen der Schrittleiste, je mit Häkchen oder ohne.</summary>
+    private static List<(string? Text, bool IsDone)> StepCaptions(Window window) =>
+        window.GetVisualDescendants().OfType<StepBar>().Single().Children.OfType<StackPanel>().Select(s => (StackPanel)s.Children[1])
+            .Select(c => (c.Children.OfType<TextBlock>().Single().Text, c.Children.OfType<Icon>().Any())).ToList();
+
     /// <summary>Rot, wenn alle Felder in einem Zug sichtbar wären oder der Fokus nicht mit dem Schritt wechselt.</summary>
     [Fact]
     public Task Einrichtung_zeigt_in_Schritt_1_nur_dessen_Felder_samt_Sicherung_und_Verbinden_und_setzt_den_Fokus() => Session.Dispatch(async () =>
@@ -186,6 +192,13 @@ public sealed partial class ViewTests
         var restoreAndJoin = window.GetVisualDescendants().OfType<Control>().Count(c => c is RestoreView or JoinView && c.IsEffectivelyVisible);
         var focused = TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement() as Control;
         var firstFieldFocused = focused?.Name;
+        var firstSteps = StepCaptions(window);
+        // Screenreader: die Leiste ist lesbar, und beim Schrittwechsel wird die neue Frage angesagt.
+        var bar = ControlAutomationPeer.CreatePeerForElement(window.GetVisualDescendants().OfType<StepBar>().Single());
+        var firstBar = (bar.GetName(), bar.IsControlElement());
+        var announced = new List<object?>();
+        ControlAutomationPeer.CreatePeerForElement(window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "SetupQuestion"))
+            .PropertyChanged += (_, e) => announced.Add(e.NewValue);
         if (Environment.GetEnvironmentVariable("AISPA_SCREENSHOTS") is { Length: > 0 } folder)
         {
             Directory.CreateDirectory(folder);
@@ -196,14 +209,19 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<Button>().Single(b => b.Content is "Weiter" && b.IsEffectivelyVisible).Command!.Execute(null);
         await Pump(Settling);
         var restoreAndJoinInStep2 = window.GetVisualDescendants().OfType<Control>().Count(c => c is RestoreView or JoinView && c.IsEffectivelyVisible);
+        var secondSteps = StepCaptions(window);
         var secondFieldFocused = (TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement() as Control)?.Name;
         window.Close();
 
         Assert.Equal(["Name des Spas", "Land"], visibleFields);
+        Assert.Equal([("1. Spa", false), ("2. Standort", false), ("3. Ihr Konto", false)], firstSteps);
+        Assert.Equal([("1. Spa", true), ("2. Standort", false), ("3. Ihr Konto", false)], secondSteps);
         Assert.Equal(2, restoreAndJoin);
         Assert.Equal(0, restoreAndJoinInStep2);
         Assert.Equal("SetupSpaNameBox", firstFieldFocused);
         Assert.Equal("SetupLocationBox", secondFieldFocused);
+        Assert.Equal(("Schritt 1 von 3", true), firstBar);
+        Assert.Contains("Wie heißt Ihr erster Standort?", announced);
         return true;
     }, CancellationToken.None);
 

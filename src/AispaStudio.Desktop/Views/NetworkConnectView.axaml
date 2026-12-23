@@ -5,7 +5,7 @@
              xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.NetworkConnectView"
              x:DataType="vm:NetworkConnectViewModel">
-  <StackPanel Spacing="8" Margin="0,8,0,0">
+  <StackPanel Spacing="8">
     <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="{loc:T network.mainPc.title}" Classes="h2" />
       <ui:HelpButton Topic="im-netz" Section="verbinden" />

@@ -29,6 +29,35 @@
     <Style Selector="Button.startup-retry:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource RailFgBrush}" />
     </Style>
+    <!-- Auswahlkarte der Startauswahl: Symbol, Name und eine erklärende Zeile; der erste Weg ist der Hauptknopf -->
+    <Style Selector="Button.choicecard">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Border.choiceicon">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Border.choiceicon ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.choicecard TextBlock.choicetext">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Button.choicecard.primary TextBlock.choicetext">
+      <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}" />
+    </Style>
+    <Style Selector="Button.choicecard.primary Border.choiceicon">
+      <Setter Property="Background" Value="{DynamicResource RailMarkBrush}" />
+    </Style>
+    <Style Selector="Button.choicecard.primary Border.choiceicon ui|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource RailBrush}" />
+    </Style>
     <!-- Unbestimmter Balken: das Segment läuft in 1400 ms durch die Spur, solange die Klasse gesetzt ist (nie bei „Animationen aus“) -->
     <Style Selector="Border#BarSegment.running">
       <Style.Animations>
@@ -113,23 +142,6 @@
           </StackPanel>
         </Border>
         <StackPanel Spacing="12" IsVisible="{Binding !IsDeviceAccessBlocked}">
-        <!-- Startauswahl (ADR 0104): auf einem PC ohne Einrichtung statt „Keine Verbindung“; die Wege führen zu den vorhandenen Ansichten -->
-        <Border x:Name="StartChoiceCard" Classes="card" Width="480" Padding="24" IsVisible="{Binding IsStartChoiceShown}">
-          <StackPanel Spacing="12" DataContext="{Binding StartChoice}" x:DataType="vm:StartChoiceViewModel">
-            <TextBlock Text="{loc:T startup.choice.title}" Classes="h1" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:T startup.choice.question}" Classes="muted" TextWrapping="Wrap" />
-            <Button x:Name="ChoiceSetUp" Classes="primary" Content="{loc:T startup.choice.setUp}" Command="{Binding SetUpCommand}" IsDefault="True"
-                    AutomationProperties.Name="{loc:T startup.choice.setUp}" HorizontalAlignment="Stretch" />
-            <StackPanel Spacing="4">
-              <Button x:Name="ChoiceDemo" Classes="ghost" Content="{loc:T startup.choice.demo}" Command="{Binding ShowDemoCommand}"
-                      AutomationProperties.Name="{loc:T startup.choice.demo}" HorizontalAlignment="Left" />
-              <Button x:Name="ChoiceRestore" Classes="ghost" Content="{loc:T startup.choice.restore}" Command="{Binding RestoreCommand}"
-                      AutomationProperties.Name="{loc:T startup.choice.restore}" HorizontalAlignment="Left" />
-              <Button x:Name="ChoiceConnect" Classes="ghost" Content="{loc:T startup.choice.connect}" Command="{Binding ConnectToExistingCommand}"
-                      AutomationProperties.Name="{loc:T startup.choice.connect}" HorizontalAlignment="Left" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
         <StackPanel Spacing="12" IsVisible="{Binding !IsStartChoiceShown}">
         <Border x:Name="OfflineCard" Width="480" Padding="24,20" CornerRadius="12" Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding !IsBlocked}">
           <StackPanel Spacing="8">
@@ -196,6 +208,82 @@
         </StackPanel>
       </StackPanel>
     </StackPanel>
+
+    <!-- Startauswahl (ADR 0104): auf einem PC ohne Einrichtung statt „Keine Verbindung“, zweispaltig wie die Anmeldung; die Wege führen zu den vorhandenen Ansichten -->
+    <Grid x:Name="StartChoicePage" ColumnDefinitions="5*,7*" Background="{DynamicResource BgBrush}">
+      <Grid.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="IsOffline" />
+          <Binding Path="IsStartChoiceShown" />
+          <Binding Path="!IsDeviceAccessBlocked" />
+          <Binding Path="StartupLog" Converter="{x:Static ObjectConverters.IsNull}" />
+        </MultiBinding>
+      </Grid.IsVisible>
+      <ui:BrandPanel />
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Width="560" Margin="0,24" Spacing="24" HorizontalAlignment="Center" VerticalAlignment="Center" DataContext="{Binding StartChoice}"
+                    x:DataType="vm:StartChoiceViewModel">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{loc:T startup.choice.title}" Classes="h1" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T startup.choice.question}" Classes="secondary" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Spacing="12">
+              <Button x:Name="ChoiceSetUp" Classes="choicecard primary" Command="{Binding SetUpCommand}" IsDefault="True"
+                      AutomationProperties.Name="{loc:T startup.choice.setUp}" AutomationProperties.HelpText="{loc:T startup.choice.setUpText}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <Border Classes="choiceicon">
+                    <ui:Icon Data="{x:Static ui:Icons.Plus}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:T startup.choice.setUp}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="choicetext" Text="{loc:T startup.choice.setUpText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="ChoiceDemo" Classes="choicecard" Command="{Binding ShowDemoCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.demo}" AutomationProperties.HelpText="{loc:T startup.choice.demoText}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <Border Classes="choiceicon">
+                    <ui:Icon Data="{x:Static ui:Icons.Eye}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:T startup.choice.demo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="choicetext" Text="{loc:T startup.choice.demoText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="ChoiceRestore" Classes="choicecard" Command="{Binding RestoreCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.restore}" AutomationProperties.HelpText="{loc:T startup.choice.restoreText}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <Border Classes="choiceicon">
+                    <ui:Icon Data="{x:Static ui:Icons.History}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:T startup.choice.restore}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="choicetext" Text="{loc:T startup.choice.restoreText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="ChoiceConnect" Classes="choicecard" Command="{Binding ConnectToExistingCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.connect}" AutomationProperties.HelpText="{loc:T startup.choice.connectText}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <Border Classes="choiceicon">
+                    <ui:Icon Data="{x:Static ui:Icons.Monitor}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:T startup.choice.connect}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="choicetext" Text="{loc:T startup.choice.connectText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
 
     <!-- Protokoll ohne Anmeldung: die Maske „Protokolle“ über der Startseite, „Zurück“ (oder Esc) führt wieder zur Karte -->
     <DockPanel x:Name="StartupLogPage" Background="{DynamicResource BgBrush}" IsVisible="{Binding StartupLog, Converter={x:Static ObjectConverters.IsNotNull}}">
