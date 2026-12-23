@@ -1200,7 +1200,8 @@ internal sealed partial class MailIntakeProcessor(
         var blocking = await db.Appointments.AsNoTracking().Include(a => a.Customer).Include(a => a.Treatment)
             .Where(a => a.LocationId == locationId && a.Status != AppointmentStatus.Cancelled && a.BlockedFrom < end && start < a.BlockedUntil
                 && (anyResource || resources.Contains(a.EmployeeId) || resources.Contains(a.RoomId) || (a.EquipmentId != null && resources.Contains(a.EquipmentId.Value))))
-            .OrderBy(a => a.Start).Take(2).ToListAsync(ct);
+            .OrderBy(a => a.Start).ThenBy(a => a.Customer.LastName).ThenBy(a => a.Customer.FirstName).ThenBy(a => a.Treatment.Name).ThenBy(a => a.Id)
+            .Take(2).ToListAsync(ct);
         string Local(DateTimeOffset at, string format) => TimeZoneInfo.ConvertTime(at, zone).ToString(format, CultureInfo.InvariantCulture);
         var with = blocking.Count > 0
             ? string.Join(" und ", blocking.Select(a => $"dem Termin von {$"{a.Customer.FirstName} {a.Customer.LastName}".Trim()} ({a.Treatment.Name}, {Local(a.Start, "HH:mm")}–{Local(a.End, "HH:mm")})"))
