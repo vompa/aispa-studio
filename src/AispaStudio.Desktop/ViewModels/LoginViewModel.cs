@@ -57,7 +57,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e)
     {
         foreach (var name in (string[])[nameof(DeviceText), nameof(PinTitle), nameof(CodeStep), nameof(OtherAccountText), nameof(StartupTitle),
-            nameof(SetupStepText), nameof(SetupHint), nameof(SetupStepNames), nameof(SetupQuestion)])
+            nameof(SetupStepText), nameof(SetupHint), nameof(SetupSignInHint), nameof(SetupStepNames), nameof(SetupQuestion)])
         {
             OnPropertyChanged(name);
         }
@@ -152,7 +152,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     /// <summary>Seite „Anmelden“ im Browser mit „Code für die Windows-App“; geladen in <see cref="LoadAsync"/>.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CodeStep), nameof(SetupHint))]
+    [NotifyPropertyChangedFor(nameof(CodeStep), nameof(SetupSignInHint))]
     public partial Uri? SignInPage { get; private set; }
 
     /// <summary>Erster Schritt zum Code: die Seite „Anmelden“ im Browser.</summary>
@@ -166,6 +166,9 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         : T(TextKeys.Keys.Login.Code.NewCodeUrl, new { url = SignInPage.ToString() });
 
     public string OtherAccountText => T(IsStandalone ? TextKeys.Keys.Login.QuickSwitch.OtherAccountPassword : TextKeys.Keys.Login.QuickSwitch.OtherAccountCode);
+
+    /// <summary>Leere Personenauswahl: wie sich jemand vor der ersten PIN anmeldet.</summary>
+    public string NoPinText => T(IsStandalone ? TextKeys.Keys.Login.QuickSwitch.NoPinPassword : TextKeys.Keys.Login.QuickSwitch.NoPin);
 
     /// <summary>Ob dieser PC ein Empfangsgerät ist und wer dort per PIN wechseln kann.</summary>
     public async Task LoadQuickSwitchAsync()
@@ -230,7 +233,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
 
     /// <summary>Einzelplatz-Betrieb: Anmeldung mit Benutzername und Passwort statt Einmal-Code.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsServer), nameof(ShowPasswordLogin), nameof(ShowCodeForm), nameof(OtherAccountText), nameof(ShowRecovery), nameof(HasDemoHint))]
+    [NotifyPropertyChangedFor(nameof(IsServer), nameof(ShowPasswordLogin), nameof(ShowCodeForm), nameof(OtherAccountText), nameof(NoPinText), nameof(ShowRecovery), nameof(HasDemoHint))]
     public partial bool IsStandalone { get; private set; }
 
     public bool IsServer => !IsStandalone;
@@ -378,9 +381,10 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         await CompleteAsync(result).ConfigureAwait(true);
     }
 
-    public string SetupHint => SignInPage is null
-        ? T(TextKeys.Keys.Login.Setup.Hint)
-        : $"{T(TextKeys.Keys.Login.Setup.Hint)} {T(TextKeys.Keys.Login.Setup.HintSignInPage, new { url = SignInPage.ToString() })}";
+    public string SetupHint => T(TextKeys.Keys.Login.Setup.Hint);
+
+    /// <summary>Adresse der Anmeldung im Browser, in eigener Zeile, damit sie nicht mitten in „http://“ umbricht; ohne Web-Oberfläche leer.</summary>
+    public string? SetupSignInHint => SignInPage is { } page ? T(TextKeys.Keys.Login.Setup.HintSignInPage, new { url = page.ToString() }) : null;
 
     /// <summary>Länder zur Auswahl; die Namen stehen in der Sprache beim Öffnen der Anmeldung.</summary>
     public IReadOnlyList<CountryChoice> Countries { get; } = CountryChoice.All(translator ?? Translations.German);

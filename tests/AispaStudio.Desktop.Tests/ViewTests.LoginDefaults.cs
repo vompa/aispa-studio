@@ -40,4 +40,52 @@ public sealed partial class ViewTests
         Assert.True(defaults[0].IsEffectivelyVisible, $"{state}: der Standardknopf {described} ist nicht sichtbar");
         return true;
     }, CancellationToken.None);
+
+    /// <summary>Rot, wenn nach dem Abmelden kein Feld den Fokus hat und die erste Eingabe ins Leere geht (Einzelplatz-Handtest T-433).</summary>
+    [Theory]
+    [InlineData("Anmeldung mit Code", "CodeBox")]
+    [InlineData("Einzelplatz", "UserNameBox")]
+    [InlineData("Wiederherstellung", "RecoveryUserNameBox")]
+    [InlineData("Passwort wählen", "ChangePasswordBox")]
+    public Task Anmeldeseite_setzt_den_Fokus_auf_das_erste_Feld(string state, string field) => Session.Dispatch(async () =>
+    {
+        var login = await LoginIn(state);
+        var window = await Show(new LoginView { DataContext = login });
+        await Pump(Settling);
+        var focused = (window.FocusManager?.GetFocusedElement() as Control)?.Name;
+        window.Close();
+
+        Assert.Equal(field, focused);
+        return true;
+    }, CancellationToken.None);
+
+    /// <summary>Rot, wenn der Fokus beim Wechsel der sichtbaren Anmeldung liegen bleibt oder ein neu geladener Stand jemanden beim Tippen stört (T-433).</summary>
+    [Fact]
+    public Task Wechsel_der_Anmeldung_setzt_den_Fokus_und_stoert_nicht_beim_Tippen() => Session.Dispatch(async () =>
+    {
+        var login = await LoginIn("Einzelplatz");
+        var view = new LoginView { DataContext = login };
+        var window = await Show(view);
+        await Pump(Settling);
+        string? Focused() => (window.FocusManager?.GetFocusedElement() as Control)?.Name;
+
+        login.ToggleRecoveryCommand.Execute(null);
+        await Pump(Settling);
+        Assert.Equal("RecoveryUserNameBox", Focused());
+
+        // Neue Anmeldung in derselben, schon sichtbaren Ansicht: so kommt sie nach „Erneut versuchen“.
+        view.DataContext = await LoginIn("Anmeldung mit Code");
+        await Pump(Settling);
+        Assert.Equal("CodeBox", Focused());
+
+        view.DataContext = await LoginIn("Einzelplatz");
+        await Pump(Settling);
+        var password = window.GetVisualDescendants().OfType<TextBox>().First(b => b.IsEffectivelyVisible && b.Name != "UserNameBox");
+        password.Focus();
+        view.DataContext = await LoginIn("Einzelplatz");
+        await Pump(Settling);
+        Assert.Same(password, window.FocusManager?.GetFocusedElement());
+        window.Close();
+        return true;
+    }, CancellationToken.None);
 }

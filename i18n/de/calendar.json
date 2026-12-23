@@ -257,6 +257,7 @@
     "textBlock26": {
       "text": "Mit dem Tablet scannen oder im Browser öffnen."
     },
+    "localLinkHint": "Im Browser auf dem PC öffnen, auf dem AISPA Studio läuft.",
     "openTabletLinkButton": {
       "content": "Im Browser öffnen"
     },
@@ -688,7 +689,7 @@
       "toolTip": "Zeigt den Termin und das Ziel im Kalender"
     },
     "waitlistIntro": {
-      "text": "Wird etwas frei, schreibt AISPA Studio den Wartenden selbst."
+      "text": "Wird etwas frei, schreibt AISPA Studio den Wartenden selbst, sofern der Mailversand eingerichtet ist."
     },
     "textBlock75": {
       "text": "Niemand wartet auf einen Termin."
@@ -1165,7 +1166,8 @@
     "showProblemTitle31": "Nicht zurückgenommen",
     "showProblemTitle32": "Nicht zurückgenommen",
     "waitlistMore": "und {{more}} weitere",
-    "overviewChip": "{{appointments}} Termine · {{checkedIn}} da · {{open}} offen",
+    "overviewChip_one": "{{count}} Termin · {{checkedIn}} da · {{open}} offen",
+    "overviewChip_other": "{{count}} Termine · {{checkedIn}} da · {{open}} offen",
     "dayLoading": "Wird geladen …",
     "overviewUnconfirmed": "{{unconfirmed}} unbestätigt",
     "overviewOverdue": "{{overdue}} überfällig",

@@ -206,7 +206,7 @@
           <!-- Abschnitte des gewählten Standorts, jeder mit eigenem Speichern -->
           <StackPanel Spacing="24" IsVisible="{Binding HasLocation}">
             <Border Classes="divider" />
-            <ContentControl Content="{Binding OnlineRules}" />
+            <ContentControl Content="{Binding OnlineRules}" IsVisible="{Binding OnlineRules, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <ui:InfoBar x:Name="ResourcesLoadErrorBar" Severity="Warning" Message="{loc:T locations.view.resourcesLoadError.message}" IsVisible="{Binding HasResourcesError}"
                         ActionText="{loc:T locations.view.resourcesLoadError.actionText}" ActionCommand="{Binding ReloadResourcesCommand}" />
             <StackPanel Spacing="24" IsVisible="{Binding !HasResourcesError}">

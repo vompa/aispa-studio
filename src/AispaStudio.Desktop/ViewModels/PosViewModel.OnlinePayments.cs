@@ -5,6 +5,9 @@ namespace AispaStudio.Desktop.ViewModels;
 
 public partial class PosViewModel
 {
+    /// <summary>Online-Zahlungen gibt es nur mit dem Modul Online-Buchung; die Shell schaltet den Knopf sonst aus.</summary>
+    public bool OnlineBookingOn { get; set; } = true;
+
     /// <summary>Die Karte „Online-Zahlungen“, solange sie offen ist; sonst null.</summary>
     [ObservableProperty]
     public partial OnlinePaymentsViewModel? OnlinePayments { get; private set; }

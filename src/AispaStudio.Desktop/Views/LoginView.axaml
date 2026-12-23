@@ -47,9 +47,9 @@
             <ui:HelpButton Topic="geraete" Section="empfangsgeraet" />
           </StackPanel>
           <TextBlock Text="{Binding DeviceText}" Classes="muted small" />
-          <TextBlock Text="{loc:T login.quickSwitch.noPin}"
+          <TextBlock Text="{Binding NoPinText}"
                      Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasPeople}" />
-          <ItemsControl ItemsSource="{Binding People}">
+          <ItemsControl x:Name="PeopleList" ItemsSource="{Binding People}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="8" LineSpacing="8" />
@@ -99,7 +99,7 @@
             <ui:HelpButton Topic="einzelplatz" Section="anmelden" />
           </StackPanel>
           <ui:FormField Label="{loc:T login.userName}" IsRequired="True">
-            <TextBox Text="{Binding UserName}" />
+            <TextBox x:Name="UserNameBox" Text="{Binding UserName}" />
           </ui:FormField>
           <ui:FormField Label="{loc:T login.password}" IsRequired="True">
             <TextBox Text="{Binding Password}" PasswordChar="●" />
@@ -119,7 +119,7 @@
           <TextBlock Text="{loc:T login.recovery.text}"
                      TextWrapping="Wrap" Classes="secondary" />
           <ui:FormField Label="{loc:T login.userName}" IsRequired="True">
-            <TextBox Text="{Binding UserName}" />
+            <TextBox x:Name="RecoveryUserNameBox" Text="{Binding UserName}" />
           </ui:FormField>
           <ui:FormField Label="{loc:T login.recovery.key}" Help="{loc:T login.recovery.keyHelp}" IsRequired="True">
             <TextBox Text="{Binding RecoveryCode}" PlaceholderText="{loc:T login.recovery.keyPlaceholder}" />
@@ -154,6 +154,8 @@
           <!-- 1. Name und Land -->
           <StackPanel x:Name="SetupSpaStep" Spacing="10" IsVisible="{Binding IsSetupSpaStep}">
             <TextBlock Text="{Binding SetupHint}" TextWrapping="Wrap" Classes="secondary" />
+            <TextBlock Text="{Binding SetupSignInHint}" TextWrapping="Wrap" Classes="secondary"
+                       IsVisible="{Binding SetupSignInHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <ui:FormField Label="{loc:T login.setup.spaName}" IsRequired="True">
               <TextBox x:Name="SetupSpaNameBox" Text="{Binding SpaName}" />
             </ui:FormField>
@@ -208,7 +210,7 @@
           <TextBlock Text="{loc:T login.changePassword.text}"
                      TextWrapping="Wrap" Classes="secondary" />
           <ui:FormField Label="{loc:T login.newPassword}" Help="{loc:T login.passwordHelp}" IsRequired="True">
-            <TextBox Text="{Binding NewPassword}" PasswordChar="●" />
+            <TextBox x:Name="ChangePasswordBox" Text="{Binding NewPassword}" PasswordChar="●" />
           </ui:FormField>
           <ui:FormField Label="{loc:T login.newPasswordRepeat}" IsRequired="True">
             <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="●" />
@@ -241,7 +243,7 @@
         </StackPanel>
 
         <ui:FormField Label="{loc:T login.code.label}" IsRequired="True">
-          <TextBox Text="{Binding Code}" PlaceholderText="ABCD-EFGH" FontSize="24" MaxLength="9" Classes="num"
+          <TextBox x:Name="CodeBox" Text="{Binding Code}" PlaceholderText="ABCD-EFGH" FontSize="24" MaxLength="9" Classes="num"
                    HorizontalContentAlignment="Center" LetterSpacing="3" />
         </ui:FormField>
         <Button Classes="primary" Content="{loc:T login.signIn}" Command="{Binding SignInCommand}" IsDefault="{Binding ShowCodeForm}"

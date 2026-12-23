@@ -478,8 +478,9 @@ public sealed class LocalServer : ILocalServer, IDisposable
             if (started.ExitCode != 0)
             {
                 var log = Path.Combine(_paths.Logs, "datenbank.log");
+                NoteInLog(log, started.Output.Trim());
                 throw new LocalServerException(
-                    _translator.Translate(TextKeys.Keys.Startup.LocalServer.DatabaseNotStarting, new { output = started.Output.Trim(), tail = LogTail(log), log }));
+                    _translator.Translate(TextKeys.Keys.Startup.LocalServer.DatabaseNotStarting, new { log }));
             }
         }
 
@@ -624,6 +625,15 @@ public sealed class LocalServer : ILocalServer, IDisposable
         return code;
     }
 
+    /// <summary>Der Grund als deutscher Satz; der Systemtext dazu ist je nach Windows englisch.</summary>
+    internal static string FolderProblem(Exception ex) => ex switch
+    {
+        UnauthorizedAccessException => TextKeys.Keys.Backup.LocalServer.FolderDenied,
+        // ERROR_DISK_FULL und ERROR_HANDLE_DISK_FULL
+        { HResult: unchecked((int)0x80070070) or unchecked((int)0x80070027) } => TextKeys.Keys.Backup.LocalServer.FolderWriteFailed,
+        _ => TextKeys.Keys.Backup.LocalServer.FolderUnreachable,
+    };
+
     public async Task<string> BackupAsync(string folder, CancellationToken ct = default)
     {
         var secrets = ReadSecrets();
@@ -653,7 +663,8 @@ public sealed class LocalServer : ILocalServer, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.FolderUnreachable, new { folder, detail = ex.Message }));
+            NoteInLog(Path.Combine(_paths.Logs, "sicherung.log"), ex.Message);
+            throw new LocalServerException(_translator.Translate(FolderProblem(ex), new { folder }));
         }
     }
 
@@ -948,7 +959,8 @@ public sealed class LocalServer : ILocalServer, IDisposable
                 if (api.HasExited || DateTime.UtcNow > deadline)
                 {
                     var log = Path.Combine(_paths.Logs, "api.log");
-                    throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.ApiNotStarting, new { error = LastError(log), log }));
+                    var error = LastError(log);
+                    throw new LocalServerException(_translator.Translate(StartProblem(error), new { port = PortIn(error), log }));
                 }
 
                 await Task.Delay(500, ct).ConfigureAwait(false);
@@ -1361,18 +1373,35 @@ public sealed class LocalServer : ILocalServer, IDisposable
     internal static string ServerOptions(int port) =>
         $"-p {port} -c listen_addresses=127.0.0.1" + (OperatingSystem.IsWindows() ? "" : " -c unix_socket_directories=''");
 
-    /// <summary>Die letzten Zeilen eines Protokolls, damit die Ursache in der Fehlermeldung steht.</summary>
-    private static string LogTail(string path, int lines = 5)
+    /// <summary>Die Meldung nennt nur das Protokoll; dort muss deshalb stehen, was das Programm selbst ausgegeben hat.</summary>
+    private void NoteInLog(string log, string output)
     {
         try
         {
-            return File.Exists(path) ? string.Join(" ", File.ReadLines(path).TakeLast(lines).Select(l => l.Trim())) : "";
+            File.AppendAllText(log, $"{_time.GetUtcNow():u} {output}{Environment.NewLine}");
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return "";
+            // Der Start ist schon gescheitert; ohne Protokoll bleibt die Meldung auf dem Startbildschirm.
         }
     }
+
+    /// <summary>
+    /// Der bekannte Grund als eigener Satz, sonst der Verweis auf das Protokoll. Kestrel meldet einen belegten Port immer englisch; lehnt die API
+    /// die Datenbank ab, zählt der Name der Ausnahme, weil die Umlaute ihres Texts je nach Codepage verstümmelt im Protokoll stehen.
+    /// </summary>
+    private static string StartProblem(string error) => error switch
+    {
+        _ when error.Contains("DatabaseBeforeBaselineException", StringComparison.Ordinal) => TextKeys.Keys.Startup.LocalServer.DatabaseTooOld,
+        _ when error.Contains("DatabaseNewerThanAppException", StringComparison.Ordinal) => TextKeys.Keys.Startup.LocalServer.DatabaseTooNew,
+        _ when error.Contains("Failed to bind to address", StringComparison.OrdinalIgnoreCase)
+            || error.Contains("address already in use", StringComparison.OrdinalIgnoreCase) => TextKeys.Keys.Startup.LocalServer.PortTaken,
+        _ => TextKeys.Keys.Startup.LocalServer.ApiNotStarting,
+    };
+
+    /// <summary>Der Port aus der Meldung von Kestrel: Mit Netzfreigabe lauscht die API auf zwei Ports, belegt ist der genannte.</summary>
+    private string PortIn(string error) =>
+        System.Text.RegularExpressions.Regex.Match(error, @"://\S*:(\d+)") is { Success: true } match ? match.Groups[1].Value : $"{ApiAddress.Port}";
 
     private static string LastError(string log)
     {

@@ -56,7 +56,11 @@ public partial class SetupWizardView : UserControl
         else if (e.PropertyName == nameof(SetupWizardViewModel.CatalogMessage) && _model?.HasCatalogMessage == true)
         {
             // Die Meldung steht unter dem Knopf und läge sonst unter dem sichtbaren Bereich (Handtest Ersteinrichtung, Schritt 59).
-            Dispatcher.UIThread.Post(() => CatalogResult.BringIntoView(), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() =>
+            {
+                UpdateLayout();
+                CatalogResult.BringIntoView();
+            }, DispatcherPriority.Background);
         }
         else if (e.PropertyName == nameof(SetupWizardViewModel.NewRoomName) && _model?.NewRoomName.Length == 0)
         {

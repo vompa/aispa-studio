@@ -113,8 +113,15 @@ public sealed class DemoSeederTests(ApiFixture fixture)
         // Lagerorte: je Standort Hauptlager und Verkaufsregal, je Behandlungsraum ein Schrank; auch am einzelnen Ort nirgends negativ,
         // der Verbrauch kommt zum Teil aus den Schränken.
         var placeLevels = await db.StockMovements.AsNoTracking().GroupBy(m => new { m.StoragePlaceId, m.ItemId })
-            .Select(g => new { g.Key.ItemId, Quantity = g.Sum(m => m.Quantity) }).ToListAsync(Ct);
-        Assert.All(placeLevels.Where(l => l.ItemId != shortfall), l => Assert.True(l.Quantity >= 0));
+            .Select(g => new { g.Key.StoragePlaceId, g.Key.ItemId, Quantity = g.Sum(m => m.Quantity) }).ToListAsync(Ct);
+        foreach (var level in placeLevels.Where(l => l.ItemId != shortfall && l.Quantity < 0))
+        {
+            // Mit Namen, damit ein roter Lauf Artikel und Lagerort nennt: der Verbrauch hängt vom Startzeitpunkt ab (T-434).
+            var item = await db.StockItems.AsNoTracking().Where(i => i.Id == level.ItemId).Select(i => i.Name).SingleAsync(Ct);
+            var place = await db.StoragePlaces.AsNoTracking().Where(p => p.Id == level.StoragePlaceId).Select(p => p.Name).SingleAsync(Ct);
+            Assert.Fail($"{item} im Lagerort {place}: {level.Quantity}");
+        }
+
         foreach (var location in await db.Locations.AsNoTracking().ToListAsync(Ct))
         {
             var kinds = await db.StoragePlaces.AsNoTracking().Where(p => p.LocationId == location.Id).Select(p => p.Kind).ToListAsync(Ct);

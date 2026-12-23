@@ -26,7 +26,8 @@
     "restore": "Aus einer Sicherung wiederherstellen",
     "restoreText": "Mit Sicherungsdatei und Wiederherstellungsschlüssel.",
     "connect": "Mit einem vorhandenen Spa verbinden",
-    "connectText": "Für einen weiteren PC oder einen Server."
+    "connectText": "Für einen weiteren PC oder einen Server.",
+    "back": "Zurück zur Auswahl"
   },
   "retry": "Erneut versuchen",
   "log": {
@@ -69,7 +70,8 @@
     "none": "Keine Verbindung",
     "starting": "AISPA Studio startet …",
     "waiting": "Verbindung wird aufgebaut …",
-    "standaloneFailed": "Einzelplatz startet nicht"
+    "standaloneFailed": "Einzelplatz startet nicht",
+    "standaloneFiles": "AISPA Studio kann auf diesem PC nicht auf seine Dateien zugreifen. Den PC neu starten und es erneut versuchen. Einzelheiten stehen im Protokoll."
   },
   "restore": {
     "open": "Aus einer Sicherung wiederherstellen …",
@@ -131,10 +133,13 @@
     "startingApp": "Starte AISPA Studio auf diesem PC …",
     "creatingDatabase": "Lege die lokale Datenbank an …",
     "startingDatabase": "Starte die lokale Datenbank …",
-    "databaseNotStarting": "Die lokale Datenbank startet nicht: {{output}} {{tail}} Protokoll: {{log}}",
+    "databaseNotStarting": "Die lokale Datenbank startet nicht. Den PC neu starten und es erneut versuchen. Einzelheiten stehen im Protokoll: {{log}}",
     "databaseVersionMismatch": "Die lokale Datenbank wurde mit PostgreSQL {{found}} angelegt. Dieses Programm bringt PostgreSQL {{bundled}} mit und kann sie nicht öffnen. Die Daten sind nicht verloren. Ein Wechsel der PostgreSQL-Version braucht einen eigenen Umzug: Den Support rufen oder die Sicherung mit der passenden Programmfassung einspielen.",
     "noConnection": "Keine Verbindung zur lokalen Datenbank: {{output}}",
-    "apiNotStarting": "AISPA Studio startet auf diesem PC nicht. {{error}}Protokoll: {{log}}",
+    "apiNotStarting": "AISPA Studio startet auf diesem PC nicht. Den PC neu starten und es erneut versuchen. Einzelheiten stehen im Protokoll: {{log}}",
+    "portTaken": "Ein anderes Programm belegt den Anschluss {{port}}, den AISPA Studio auf diesem PC braucht. Das andere Programm schließen oder den PC neu starten. Protokoll: {{log}}",
+    "databaseTooOld": "Die Daten auf diesem PC stammen aus einer älteren Vorabversion von AISPA Studio und lassen sich nicht aktualisieren. Sie bleiben unverändert. Für einen Neuanfang die App schließen und den Ordner „daten“ umbenennen. Protokoll: {{log}}",
+    "databaseTooNew": "Die Daten auf diesem PC gehören zu einem neueren Stand von AISPA Studio. Sie bleiben unverändert. Die neuere App starten oder diese App aktualisieren. Protokoll: {{log}}",
     "clusterFailed": "Die lokale Datenbank ließ sich nicht anlegen: {{output}}",
     "databaseNotCreated": "Die Datenbank {{name}} ließ sich nicht anlegen: {{output}}",
     "secretsUnreadable": "Die Zugangsdaten der lokalen Datenbank lassen sich nicht lesen (anderes Windows-Konto oder anderer PC?). Bitte mit der Sicherung wiederherstellen.",

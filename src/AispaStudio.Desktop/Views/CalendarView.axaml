@@ -592,8 +592,9 @@
             </StackPanel>
             <TextBlock x:Name="AnamnesisMessageText" Text="{Binding AnamnesisMessage}" IsVisible="{Binding HasAnamnesisMessage}" TextWrapping="Wrap" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite" />
             <StackPanel Spacing="6" IsVisible="{Binding HasTabletLink}">
-              <Image x:Name="TabletQr" Source="{Binding TabletQr}" Width="180" Height="180" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T calendar.view.tabletQr.automationName}" />
-              <TextBlock Text="{loc:T calendar.view.textBlock26.text}" TextWrapping="Wrap" HorizontalAlignment="Left" />
+              <Image x:Name="TabletQr" Source="{Binding TabletQr}" IsVisible="{Binding !IsTabletLinkLocal}" Width="180" Height="180" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T calendar.view.tabletQr.automationName}" />
+              <TextBlock Text="{loc:T calendar.view.textBlock26.text}" IsVisible="{Binding !IsTabletLinkLocal}" TextWrapping="Wrap" HorizontalAlignment="Left" />
+              <TextBlock x:Name="LocalLinkHint" Text="{loc:T calendar.view.localLinkHint}" IsVisible="{Binding IsTabletLinkLocal}" TextWrapping="Wrap" HorizontalAlignment="Left" />
               <TextBlock Text="{Binding TabletLinkUrl}" Classes="muted small" TextWrapping="Wrap" HorizontalAlignment="Left" />
               <TextBlock Text="{Binding TabletLinkValidity}" TextWrapping="Wrap" HorizontalAlignment="Left" />
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -2330,7 +2331,7 @@
                 </Border>
               </Popup>
             </Panel>
-            <Button Classes="icon" Command="{Binding LoadCommand}" ToolTip.Tip="{loc:T calendar.view.button43.toolTip}">
+            <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:T calendar.view.button43.toolTip}">
               <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
             </Button>
             <!-- Meldungen: Fläche warn-soft bei Warnungen, danger-soft bei Fehlern, sonst Chip wie die anderen -->
@@ -2394,7 +2395,7 @@
                         </Grid>
                       </MenuItem.Header>
                     </MenuItem>
-                    <MenuItem Header="{loc:T calendar.view.menuItem4.header}" Command="{Binding OpenWaitlistCommand}" />
+                    <MenuItem Header="{loc:T calendar.view.menuItem4.header}" Command="{Binding OpenWaitlistCommand}" IsVisible="{Binding OnlineBookingOn}" />
                     <MenuItem Header="{loc:T calendar.view.menuItem5.header}" Command="{Binding OpenDayPlanPrintCommand}" />
                     <MenuItem Header="{loc:T calendar.view.menuItem6.header}" Command="{Binding OpenGapsCommand}" IsVisible="{Binding CanBook}" />
                     <MenuItem Command="{Binding OpenDayNoteCommand}" AutomationProperties.Name="{loc:T calendar.view.menuItem6.automationName}" AutomationProperties.AcceleratorKey=".">
@@ -2760,7 +2761,7 @@
           <Grid x:Name="CalendarBody" ColumnDefinitions="60,*" RowDefinitions="Auto,*" Classes="blurhost" Classes.blurred="{Binding ShowKeyHelp}">
             <Border Grid.ColumnSpan="2" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
             <ScrollViewer Grid.Column="1" x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,8,10" Classes.dayloading="{Binding IsDayLoading}">
+              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,8,10" Classes.dayloading="{Binding IsDayHidden}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="8" />
@@ -2866,7 +2867,7 @@
                      HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent">
                 <!-- Beim Wechsel auf einen anderen Tag stehen bis zur Antwort keine Termine des vorigen Tags da (Handtest T-253); der Host behält seine Größe,
                      damit die Bildlaufposition bleibt -->
-                <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding !IsDayLoading}">
+                <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding !IsDayHidden}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <StackPanel Orientation="Horizontal" Spacing="8" />

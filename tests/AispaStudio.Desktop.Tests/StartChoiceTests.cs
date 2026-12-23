@@ -46,6 +46,14 @@ public sealed class StartChoiceTests
         await main.StartAsync();
         Assert.False(main.IsStartChoiceShown);
 
+        // Nur „Zurück zur Auswahl“ bringt sie wieder, auch nach dem nächsten Versuch.
+        Assert.True(main.CanReturnToChoice);
+        main.ReturnToChoiceCommand.Execute(null);
+        Assert.True(main.IsStartChoiceShown);
+        Assert.False(main.CanReturnToChoice);
+        await main.StartAsync();
+        Assert.True(main.IsStartChoiceShown);
+
         var up = new StubApi().On("GET /api/system/status", new AispaStudio.Contracts.SystemStatus("1.0.0+abc", "Test", DateTimeOffset.UtcNow))
             .On("GET /api/auth/me", null, System.Net.HttpStatusCode.Unauthorized);
         var settings = new MemorySettingsStore();
@@ -54,6 +62,18 @@ public sealed class StartChoiceTests
         Assert.False(served.IsStartChoiceShown);
         Assert.True(served.IsConnected);
         Assert.True(settings.Load().StartChoiceMade);
+
+        // Hat der Server einmal geantwortet, führt ein Abriss nicht zurück zur Auswahl.
+        var late = new StubApi { Down = true }.On("GET /api/system/status", new AispaStudio.Contracts.SystemStatus("1.0.0+abc", "Test", DateTimeOffset.UtcNow))
+            .On("GET /api/auth/me", null, System.Net.HttpStatusCode.Unauthorized);
+        var joined = new MainViewModel(late.Client()) { StartChoice = new StartChoiceViewModel(new MemorySettingsStore(), _ => { }), ProbeWindow = TimeSpan.Zero };
+        await joined.StartAsync();
+        joined.StartChoice!.ConnectToExistingCommand.Execute(null);
+        Assert.True(joined.CanReturnToChoice);
+        late.Down = false;
+        await joined.StartAsync();
+        Assert.True(joined.IsConnected);
+        Assert.False(joined.CanReturnToChoice);
 
         // Mit lokalem Stand (ADR 0005) steht keine Auswahl, auch wenn der Server nicht antwortet.
         var cache = new OfflineCache(new MemoryOfflineStore());

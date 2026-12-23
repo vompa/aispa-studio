@@ -53,7 +53,9 @@
   "localServer": {
     "recoveryKeyFirst": "Vor der ersten Sicherung einen Wiederherstellungsschlüssel erzeugen.",
     "failed": "Die Sicherung ist fehlgeschlagen: {{output}}",
-    "folderUnreachable": "Der Ordner für die Sicherung ist nicht erreichbar ({{folder}}): {{detail}}",
+    "folderUnreachable": "Der Ordner für die Sicherung ist nicht erreichbar: {{folder}}. Ist der Datenträger angeschlossen?",
+    "folderDenied": "In den Ordner für die Sicherung darf AISPA Studio nicht schreiben: {{folder}}. Einen anderen Ordner wählen.",
+    "folderWriteFailed": "Die Sicherung ließ sich nicht in den Ordner schreiben: {{folder}}. Ist dort genug Platz frei?",
     "noDatabase": "Auf diesem PC gibt es noch keine lokale Datenbank zum Sichern."
   },
   "restore": {

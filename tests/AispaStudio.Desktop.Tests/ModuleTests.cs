@@ -99,4 +99,18 @@ public sealed class ModuleTests
         Assert.True(UiText.T("admin.page.moduleOffToast").Length <= 60);
         Assert.False(UiText.T("admin.page.moduleOffToast").EndsWith('.'));
     }
+
+    [Fact]
+    public async Task Ohne_Online_Buchung_fragt_die_App_keine_Regeln_ab()
+    {
+        var api = new StubApi().On("GET /api/locations", new List<LocationDto> { TestData.Location })
+            .On($"GET /api/locations/{TestData.LocationId}/resources", TestData.Resources);
+        var admin = new AdminPageViewModel(api.Client(), TestData.Owner(), TimeProvider.System, modules: new SystemModules(true, false, false, false, false, false, false, false));
+
+        await admin.Locations!.EnsureLoadedAsync();
+
+        Assert.True(admin.Locations.HasLocation);
+        Assert.Null(admin.Locations.OnlineRules);
+        Assert.DoesNotContain(api.Calls, c => c.Route.Contains("online-rules", StringComparison.Ordinal));
+    }
 }

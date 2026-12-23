@@ -466,7 +466,7 @@ public partial class CalendarViewModel
                 ShowKeyHelp = !ShowKeyHelp;
                 return true;
             case Key.F5:
-                _ = LoadAsync();
+                _ = RefreshAsync();
                 return true;
             case Key.Home:
                 Today();

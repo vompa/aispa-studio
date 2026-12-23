@@ -44,7 +44,9 @@ public static class PaperSheetDocument
     public static string Html(AnamnesisPaperSheet sheet)
     {
         var text = Texts.GetValueOrDefault(sheet.Form.Language) ?? Texts["de"];
-        var qr = Convert.ToBase64String(QrCodeImage.Png(sheet.Url));
+        var qr = LocalAddress.IsLocal(sheet.Url)
+            ? ""
+            : $"<figure><img src=\"data:image/png;base64,{Convert.ToBase64String(QrCodeImage.Png(sheet.Url))}\" alt=\"{Encode(text.Qr)}\"><figcaption>{Encode(text.Qr)}</figcaption></figure>";
         var page = new StringBuilder();
         page.Append(CultureInfo.InvariantCulture, $"""
             <!doctype html>
@@ -62,7 +64,7 @@ public static class PaperSheetDocument
             <p>{Encode(text.For)}: <strong>{Encode(sheet.CustomerName)}</strong></p>
             {AppointmentLine(sheet, text)}
             </div>
-            <figure><img src="data:image/png;base64,{qr}" alt="{Encode(text.Qr)}"><figcaption>{Encode(text.Qr)}</figcaption></figure>
+            {qr}
             </header>
             <p>{Encode(sheet.Form.Intro)}</p>
             <ol>

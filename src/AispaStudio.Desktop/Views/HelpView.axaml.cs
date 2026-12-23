@@ -17,6 +17,9 @@ public partial class HelpView : UserControl
         Host.Created += () => Placeholder.IsVisible = false;
     }
 
+    /// <summary>Im eigenen Fenster gibt es den Knopf „KI und Hilfe“ nicht; der freigehaltene Platz wäre dort ein leerer Streifen.</summary>
+    internal void FillWindow() => Host.Margin = default;
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

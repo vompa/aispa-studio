@@ -117,6 +117,7 @@ public sealed class LayoutScanTests
         ["ClosuresView.axaml"] = (1, "Hilfe neben der Aufklappzeile des Protokolls (AccordionHeader), nicht am Titel"),
         ["CustomerContactForm.axaml"] = (1, "Hilfe neben der Aufklappzeile „Weitere Angaben“ (AccordionHeader)"),
         ["CustomersView.axaml"] = (1, "Hilfe neben der Aufklappzeile „Weitere Angaben“ (AccordionHeader)"),
+        ["FreeTimeView.axaml"] = (1, "Hilfe neben dem Erklärsatz der Suche, kein Titel; mit „Auto,Auto“ wurde der Satz abgeschnitten (T-433)"),
         ["OnlineRulesSection.axaml"] = (1, "Hilfe neben dem Feld der Stornoregel, kein Titel"),
     };
 

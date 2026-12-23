@@ -108,11 +108,13 @@ public sealed partial class SetupWizardViewModel
                 package.IsSelected = false;
             }
 
-            CatalogMessage = T(TextKeys.Keys.Setup.Treatments.Applied, new { count = created, skipped });
             if (!await RefreshAsync().ConfigureAwait(true))
             {
                 Error = T(TextKeys.Keys.Setup.Load.NotLoaded);
             }
+
+            // Erst nach dem neuen Stand: er baut die Listen über der Meldung um und schöbe sie sonst wieder aus dem Bild (T-433).
+            CatalogMessage = T(TextKeys.Keys.Setup.Treatments.Applied, new { count = created, skipped });
         }
         finally
         {

@@ -82,13 +82,13 @@ public sealed class StandaloneLoginTests
 
         Assert.True(login.SetupRequired);
         Assert.False(login.ShowPasswordLogin);
-        Assert.Contains("Die Anmeldung im Browser: http://localhost/anmelden/", login.SetupHint, StringComparison.Ordinal);
+        Assert.Equal("Die Anmeldung im Browser: http://localhost/anmelden/", login.SetupSignInHint?.TrimEnd('.'));
 
         // Liefert der Einzelplatz keine Web-Oberfläche aus, nennt der Hinweis keine Adresse, die ins Leere führt.
         var withoutWeb = new LoginViewModel(new StubApi().On("GET /api/system/modules", Standalone)
             .On("GET /api/auth/standalone/setup", new StandaloneSetupState(true)).Client(), _ => Task.CompletedTask);
         await withoutWeb.LoadAsync();
-        Assert.DoesNotContain("http", withoutWeb.SetupHint, StringComparison.Ordinal);
+        Assert.Null(withoutWeb.SetupSignInHint);
 
         login.UserName = "rita";
         login.Password = "falsch";

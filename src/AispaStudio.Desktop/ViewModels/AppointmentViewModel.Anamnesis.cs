@@ -88,7 +88,7 @@ public partial class AppointmentViewModel
     public partial string? AnamnesisMessage { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasTabletLink), nameof(TabletLinkUrl), nameof(TabletLinkValidity))]
+    [NotifyPropertyChangedFor(nameof(HasTabletLink), nameof(TabletLinkUrl), nameof(TabletLinkValidity), nameof(IsTabletLinkLocal))]
     public partial AnamnesisTabletLink? TabletLink { get; private set; }
 
     [ObservableProperty]
@@ -112,6 +112,9 @@ public partial class AppointmentViewModel
     public string ShowRecordName => ShowAnamnesisRecord ? T(TextKeys.Keys.Appointment.View.ShowRecordName) : T(TextKeys.Keys.Appointment.View.ShowRecordName2);
 
     public string TabletLinkUrl => TabletLink?.Url ?? "";
+
+    /// <summary>Die Adresse gilt nur auf dem PC mit AISPA Studio (Einzelplatz): kein Tablet erreicht sie, also kein QR-Code.</summary>
+    public bool IsTabletLinkLocal => LocalAddress.IsLocal(TabletLink?.Url);
 
     public string TabletLinkValidity => TabletLink is { } link
         ? T(TextKeys.Keys.Appointment.Anamnesis.TabletLinkValidity, new { time = $"{DayLayout.Local(link.ExpiresAt, Zone):HH:mm}" })
@@ -278,7 +281,7 @@ public partial class AppointmentViewModel
         }
 
         TabletQr?.Dispose();
-        TabletQr = QrCodeImage.Create(link.Url);
+        TabletQr = LocalAddress.IsLocal(link.Url) ? null : QrCodeImage.Create(link.Url);
         TabletLink = link;
     }
 

@@ -91,6 +91,9 @@ public partial class CalendarViewModel
     /// <summary>Der Assistent beantwortet „Was tun?“ in der Detailansicht; die Shell schaltet es aus, wenn das Modul fehlt.</summary>
     public bool CanAskAssistant { get; set; } = true;
 
+    /// <summary>Auf die Warteliste setzen sich nur Gäste, die online buchen; die Shell schaltet sie aus, wenn das Modul fehlt.</summary>
+    public bool OnlineBookingOn { get; set; } = true;
+
     /// <summary>Die Ansicht soll die Spalte so weit ins Bild scrollen; der Wert ist ihr Abstand vom linken Rand der Spalten.</summary>
     public event Action<double>? ColumnRevealRequested;
 
@@ -407,7 +410,7 @@ public partial class CalendarViewModel
         if (Error is { Length: > 0 } error)
         {
             all.Add(Message(state, "error", MessageKind.Error, MessageSeverity.Error, T(TextKeys.Keys.Calendar.View.Message17), error, T(TextKeys.Keys.Calendar.View.Message18), trigger: error,
-                actionLabel: T(TextKeys.Keys.Calendar.View.Message19), action: () => _ = LoadAsync(), needsConnection: false));
+                actionLabel: T(TextKeys.Keys.Calendar.View.Message19), action: () => _ = RefreshAsync(), needsConnection: false));
         }
 
         if (!IsFiltered && _messageDay is { } day && _resources is not null)

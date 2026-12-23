@@ -16,7 +16,9 @@ public sealed class HelpWindow : Window
         Bind(TitleProperty, new TExtension(TextKeys.Keys.Help.Window.Title).ProvideValue());
         Width = 960;
         Height = 680;
-        Content = new HelpView { DataContext = _vm };
+        var view = new HelpView { DataContext = _vm };
+        view.FillWindow();
+        Content = view;
         Closed += (_, _) => Current = null;
     }
 

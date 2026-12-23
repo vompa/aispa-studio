@@ -66,6 +66,27 @@ public sealed partial class ViewTests
         return window;
     }
 
+    /// <summary>Rot, wenn ein Rahmen ohne Beschriftung das Feld an seinen leeren Text bindet: die Sprachausgabe schweigt dann trotz des eigenen Namens (T-432).</summary>
+    [Fact]
+    public Task Feldrahmen_ohne_Beschriftung_laesst_dem_Feld_seinen_Namen() => Session.Dispatch(async () =>
+    {
+        var input = new TimeField { CommittedText = "09:00" };
+        AutomationProperties.SetName(input, "Montag öffnet");
+        var field = new FormField { HideMessage = true, Content = input };
+        var window = await ShowAsync("hell", field);
+        Assert.Null(AutomationProperties.GetLabeledBy(input));
+
+        field.Label = "Beginn";
+        await Pump();
+        Assert.NotNull(AutomationProperties.GetLabeledBy(input));
+
+        field.Label = null;
+        await Pump();
+        Assert.Null(AutomationProperties.GetLabeledBy(input));
+        window.Close();
+        return true;
+    }, CancellationToken.None);
+
     [Theory]
     [InlineData("hell")]
     [InlineData("dunkel")]

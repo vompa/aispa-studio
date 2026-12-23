@@ -64,7 +64,7 @@
         </StackPanel>
       </StackPanel>
     </Border>
-    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
       <TextBlock Text="{Binding Summary}" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="kalender-freie-zeit-suchen" Margin="6,0,0,0" />
     </Grid>

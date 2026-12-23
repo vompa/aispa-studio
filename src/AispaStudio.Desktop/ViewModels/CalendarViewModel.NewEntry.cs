@@ -207,7 +207,7 @@ public partial class CalendarViewModel
         }
 
         // Person ohne Dienst an diesem Tag (nur mit „Alle Mitarbeitenden“ sichtbar, oder mit Terminen trotz fehlenden Dienstes): erst bestätigen lassen.
-        if (chosen == NewEntryKind.Appointment && column is { OffDuty: true } && !_offDutyConfirmed)
+        if (chosen == NewEntryKind.Appointment && column is { OffDuty: true } && !_offDutyConfirmed && !IsDayMissing)
         {
             AskOffDuty(column, () =>
             {
@@ -278,8 +278,9 @@ public partial class CalendarViewModel
     /// <summary>
     /// Der geladene Tag für die Vorabprüfung in „Neuer Termin“ (Slice 78), nur wenn er genau <paramref name="date"/> ist: die 7-Tage-Ansicht fasst die Tage zusammen
     /// (Öffnungszeiten und Dienste der ganzen Woche), damit würde die Prüfung einen Schließtag als „geschlossen“ ablehnen.
+    /// Ein nicht geladener Tag (<see cref="IsDayMissing"/>) ist unbekannt, seine leeren Dienste und Öffnungszeiten sagen nichts.
     /// </summary>
-    private CalendarDay? SingleDay(DateOnly date) => _week is null && _day?.Date == date ? _day : null;
+    private CalendarDay? SingleDay(DateOnly date) => _week is null && !IsDayMissing && _day?.Date == date ? _day : null;
 
     /// <param name="carried">Datum der bisherigen Eingabe beim Wechsel der Art; Sauna nimmt es (Ä153), die übrigen Arten setzen es selbst oder gehören zur Spalte.</param>
     private ViewModelBase? CreateEntry(NewEntryKind kind, CalendarColumn? column, DateTimeOffset start, FreeGap? gap, bool suggested, int? minutes = null,
@@ -306,7 +307,7 @@ public partial class CalendarViewModel
                         ShowPending();
                         await Task.CompletedTask.ConfigureAwait(true);
                     },
-                    Clear, gap, BookingViewModel.NoticeFor(_day), _time, SingleDay(date), Translator)
+                    Clear, gap, IsDayMissing ? null : BookingViewModel.NoticeFor(_day), _time, SingleDay(date), Translator)
                 {
                     Links = ConflictLinksOf,
                     FreeTimeSearch = (prefill, day) => ShowFreeTimeAsync(prefill, day),

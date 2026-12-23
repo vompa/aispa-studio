@@ -291,7 +291,7 @@
           <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
         </Button>
         <!-- Online-Zahlungen: bezahlte Online-Gutscheine und Erstattungen online bezahlter Belege, nur zum Nachsehen; erstattet wird über das Storno des Belegs -->
-        <Button x:Name="OnlinePaymentsButton" Classes="icon" Command="{Binding ToggleOnlinePaymentsCommand}"
+        <Button x:Name="OnlinePaymentsButton" Classes="icon" Command="{Binding ToggleOnlinePaymentsCommand}" IsVisible="{Binding OnlineBookingOn}"
                 ToolTip.Tip="{loc:T pos.view.onlinePaymentsButton.toolTip}" AutomationProperties.Name="{loc:T pos.view.onlinePaymentsButton.automationName}">
           <ui:Icon Data="{x:Static ui:Icons.Globe}" />
         </Button>

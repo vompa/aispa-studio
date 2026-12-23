@@ -261,7 +261,10 @@ internal static class DemoStock
     internal static decimal StockBuffer(string locationName, StockItem item) =>
         locationName.StartsWith("Graz", StringComparison.Ordinal) && item.Name.StartsWith("Aromaöl", StringComparison.Ordinal)
             ? item.MinimumQuantity * 0.4m
-            : item.MinimumQuantity * 1.5m;
+            // Die Beispiel-Fälle (DemoCases) behandeln erst danach und in Wien; ihr Material muss der Puffer mit abdecken, sonst rutscht das Hauptlager ins Minus (T-434).
+            : locationName.StartsWith("Wien", StringComparison.Ordinal) && item.ArticleId is null
+                ? item.MinimumQuantity * 3m
+                : item.MinimumQuantity * 1.5m;
 
     private static async Task BookUsageAsync(AispaDbContext db, DateTimeOffset now, CancellationToken ct)
     {

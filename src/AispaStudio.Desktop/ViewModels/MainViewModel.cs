@@ -24,6 +24,9 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
 
     public Action<Exception>? LogDeviceLoadFailure { get; init; }
 
+    /// <summary>Schreibt den Grund ins Protokoll, wenn der Einzelplatz an Dateien oder Programmen dieses PCs scheitert.</summary>
+    public Action<Exception>? LogStartFailure { get; init; }
+
     private readonly ThemeController _theme = theme ?? new ThemeController(new MemorySettingsStore());
     private readonly ITypeScaleController _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
@@ -151,6 +154,14 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline), nameof(IsBrandPanelShown))]
     public partial bool IsConnected { get; set; }
+
+    partial void OnIsConnectedChanged(bool value)
+    {
+        if (value)
+        {
+            StartChoice?.MarkMade();
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UserText), nameof(IsSignedIn))]
@@ -405,7 +416,17 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             ConnectionTitle = T(TextKeys.Keys.Startup.Connection.StandaloneFailed);
-            StatusText = ex.Message;
+            if (ex is LocalServerException)
+            {
+                StatusText = ex.Message;
+            }
+            else
+            {
+                // Der Systemtext ist je nach Windows englisch; er steht im Protokoll.
+                StatusText = T(TextKeys.Keys.Startup.Connection.StandaloneFiles);
+                LogStartFailure?.Invoke(ex);
+            }
+
             return false;
         }
         catch (OperationCanceledException)

@@ -83,10 +83,10 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         HasInbox = user.Rights.Contains(AccessRight.Book) && modules?.BookingIntake != false;
         Connection = connection;
         Confirmation = new ToastState(time);
-        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale, Translator) { CanAskAssistant = modules?.Assistant != false };
+        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale, Translator) { CanAskAssistant = modules?.Assistant != false, OnlineBookingOn = modules?.OnlineBooking != false };
         Customers = new CustomersViewModel(api, time, Confirmation, Translator) { User = user, BookRequested = BookForCustomer };
         Activity = new ActivityViewModel(api, user, time, Confirmation, Translator) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
-        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation, translator: Translator) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports), MayManageCatalog = user.Rights.Contains(AccessRight.ManageCatalog) };
+        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation, translator: Translator) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports), MayManageCatalog = user.Rights.Contains(AccessRight.ManageCatalog), OnlineBookingOn = modules?.OnlineBooking != false };
         HasPin = user.HasPin;
         Devices = new DevicesViewModel(api, theme.Store, translator: Translator)
         {
@@ -876,7 +876,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             connectionChecked?.Invoke(!_api.IsOffline);
             if ((sent > 0 || wasOffline) && HasCalendar)
             {
-                await Calendar.LoadAsync().ConfigureAwait(true);
+                await Calendar.RefreshAsync().ConfigureAwait(true);
             }
 
             if (wasOffline && !_api.IsOffline)
@@ -893,6 +893,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         if (!checkedConnection)
         {
             connectionChecked?.Invoke(!_api.IsOffline);
+            if (SelectedPage?.Page == Calendar && !_api.IsOffline)
+            {
+                // Scheiterte das Neulesen der Stammdaten beim Anzeigen, holt der Takt es nach; ohne Vormerkung tut das nichts.
+                await Calendar.ReturnAsync(dayStale: false).ConfigureAwait(true);
+            }
         }
 
         // Nach dem Abgleich, auch wenn ein anderer Aufruf die Verbindung zuerst bemerkt hat: das vorgemerkte Einchecken muss vor der Rechnung beim Server sein.
@@ -1110,6 +1115,12 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             return;
         }
 
+        if (_shown?.Page == AdminPage && value != _shown)
+        {
+            // Dort entstehen Personen, Räume, Behandlungen und Standorte; der Kalender liest sie beim nächsten Anzeigen neu (T-436).
+            Calendar.MarkMasterDataStale();
+        }
+
         _shown = value;
         CloseSetupWizard();
         RegisterWizard?.Close();
@@ -1127,13 +1138,14 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             _calendarStale = true;
         }
 
-        if (value.Page == Calendar && _calendarStale)
+        if (value.Page == Calendar && !_showingProbe)
         {
-            // Der Dienstplan bestimmt die Verfügbarkeit im Kalender. Neu geladen wird nur der Tag; offene Termine und Eingaben bleiben, wie bei jedem Neuladen des Tages.
+            // Der Dienstplan bestimmt die Verfügbarkeit im Kalender. Offene Termine und Eingaben bleiben, wie bei jedem Neuladen des Tages.
+            var dayStale = _calendarStale;
             _calendarStale = false;
-            _ = Calendar.LoadAsync();
+            _ = Calendar.ReturnAsync(dayStale);
             // Eine Anzahlung ändert den Termin nicht, das offene Panel bliebe sonst beim Stand vor der Kassa (T-265).
-            if (Calendar.Selected is { IsEditingCard: false } panel)
+            if (dayStale && Calendar.Selected is { IsEditingCard: false } panel)
             {
                 _ = panel.LoadDepositAsync();
             }
@@ -1173,8 +1185,10 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     /// <summary>Die zuletzt gezeigte Seite; von ihr aus wird beim Verlassen der Verwaltung gefragt.</summary>
     private NavItem? _shown;
 
-    /// <summary>Im Bereich Team hat sich der Dienstplan geändert, seit der Kalender zuletzt offen war.</summary>
+    /// <summary>Der Tag im Kalender ist veraltet (Dienstplan, Schließzeit, Kassa), seit er zuletzt offen war.</summary>
     private bool _calendarStale;
+
+    private bool _showingProbe;
 
     private bool _returning;
 
@@ -1229,6 +1243,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     internal async Task ShowRestoreAtNewTimeAsync(NewTimeRequest request)
     {
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        if (!await CalendarReadyAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         await Calendar.ShowRestoreAtNewTimeAsync(request).ConfigureAwait(true);
     }
 
@@ -1282,6 +1301,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         var day = start is { } s ? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(s, zone).DateTime) : (DateOnly?)null;
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        if (!await CalendarReadyAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         // Vergangene Tage haben keine freie Zeit: dann ab heute suchen.
         await Calendar.ShowFreeTimeAsync(prefill, day is { } d && d < today ? today : day).ConfigureAwait(true);
     }
@@ -1293,9 +1317,14 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         await Inbox.ShowMailAsync(mailId).ConfigureAwait(true);
     }
 
-    internal void ShowRequest()
+    internal async void ShowRequest()
     {
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        if (!await CalendarReadyAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Calendar.OpenRequestCommand.Execute(null);
     }
 
@@ -1330,6 +1359,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        if (!await CalendarReadyAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         await Calendar.OpenAssistantOrderAsync(order).ConfigureAwait(true);
     }
 
@@ -1418,10 +1452,45 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         await Customers.ShowAsync(customerId).ConfigureAwait(true);
     }
 
+    /// <summary>
+    /// Wartet nach einem Sprung zum Kalender, bis er neue Stammdaten kennt; antwortet der Server nicht, öffnet sich das Formular nach kurzer Zeit mit den bisherigen.
+    /// </summary>
+    /// <returns>Falsch, wenn inzwischen eine andere Seite gewählt ist; dann soll sich dort nichts mehr öffnen.</returns>
+    private async Task<bool> CalendarReadyAsync()
+    {
+        if (Calendar.Ready.IsCompleted || _api.IsOffline)
+        {
+            return true;
+        }
+
+        if (Calendar.Columns.Count == 0)
+        {
+            // Ohne bisherige Spalten ließe sich nichts öffnen: dann ohne Frist warten.
+            await Calendar.Ready.ConfigureAwait(true);
+            return SelectedPage?.Page == Calendar;
+        }
+
+        try
+        {
+            await Calendar.Ready.WaitAsync(TimeSpan.FromSeconds(3), _time).ConfigureAwait(true);
+        }
+        catch (TimeoutException)
+        {
+            // Weiter mit den bisherigen Stammdaten; das Neulesen läuft im Hintergrund zu Ende.
+        }
+
+        return SelectedPage?.Page == Calendar;
+    }
+
     /// <summary>„Anlegen und Termin buchen“ in den Kunden: der Kalender öffnet die Buchung mit dem neuen Gast.</summary>
-    private void BookForCustomer(CustomerDto guest)
+    private async void BookForCustomer(CustomerDto guest)
     {
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        if (!await CalendarReadyAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Calendar.OpenBookingFor(guest);
     }
 
@@ -1536,7 +1605,14 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         var wizard = new SetupWizardViewModel(_api, Confirmation, _time, Translator);
-        wizard.CloseRequested += CloseSetupWizard;
+        wizard.CloseRequested += () =>
+        {
+            CloseSetupWizard();
+            if (SelectedPage?.Page == Calendar)
+            {
+                _ = Calendar.ReturnAsync(dayStale: false);
+            }
+        };
         wizard.AdminRequested += step =>
         {
             CloseSetupWizard();
@@ -1554,7 +1630,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     /// <summary>„Probetermin im Kalender“ aus dem Assistenten: der Kalender liest die Stammdaten neu und zeigt den Tag des ersten freien Platzes an diesem Standort.</summary>
     private async Task ShowCalendarAtAsync(SetupFirstSlotDto slot, DateOnly day)
     {
+        // ShowDayAsync liest selbst alles neu; der Seitenwechsel lädt deshalb nicht noch einmal.
+        _showingProbe = true;
         SelectedPage = Pages.First(p => p.Page == Calendar);
+        _showingProbe = false;
+        _calendarStale = false;
         await Calendar.ShowDayAsync(slot.LocationId, day).ConfigureAwait(true);
     }
 
@@ -1566,6 +1646,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         SetupWizard = null;
+        Calendar.MarkMasterDataStale();
         if (AdminPage.Company is { } company)
         {
             _ = company.LoadSetupAsync();

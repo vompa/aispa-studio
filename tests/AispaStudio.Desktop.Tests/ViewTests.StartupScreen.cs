@@ -337,6 +337,38 @@ public sealed partial class ViewTests
         return true;
     }, CancellationToken.None);
 
+    /// <summary>Das Fenster blendet die Anmeldung aus, bis das Abmelden fertig ist; rot, wenn die erste Eingabe danach ins Leere geht (T-433).</summary>
+    [Fact]
+    public Task Nach_dem_Abmelden_steht_der_Fokus_in_der_Anmeldung() => Session.Dispatch(async () =>
+    {
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var stub = Api().On("POST /api/auth/logout", null, HttpStatusCode.NoContent);
+        var main = new MainViewModel(stub.Client(new OfflineCache(new MemoryOfflineStore(), new StoppedTime()), session), time: new StoppedTime());
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        try
+        {
+            await main.StartAsync();
+            await Pump();
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            stub.Hold("GET /api/system/modules", release.Task);
+            var logout = Assert.IsType<ShellViewModel>(main.Content).SignOutCommand.ExecuteAsync(null);
+            await PumpUntil(() => main.Content is LoginViewModel);
+            await Pump(Settling);
+            release.SetResult();
+            await logout;
+            await Pump(Settling);
+            Assert.Equal("CodeBox", (window.FocusManager?.GetFocusedElement() as Control)?.Name);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        return true;
+    }, CancellationToken.None);
+
     [Fact]
     public Task Startbildschirm_zeigt_vor_300_ms_nur_die_Petrolflaeche_danach_Logo_Name_und_Stand() => Session.Dispatch(async () =>
     {

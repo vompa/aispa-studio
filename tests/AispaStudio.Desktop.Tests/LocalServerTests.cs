@@ -257,6 +257,64 @@ public sealed class LocalServerTests : IDisposable
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
         Assert.Contains("api.log", error.Message, StringComparison.Ordinal);
+
+        // Ein belegter Port steht englisch im Protokoll; die Meldung nennt ihn deutsch.
+        var log = Path.Combine(Paths.Logs, "api.log");
+        Directory.CreateDirectory(Paths.Logs);
+        await File.WriteAllTextAsync(log, "Unhandled exception. System.IO.IOException: Failed to bind to address http://127.0.0.1:55086: address already in use.\n", Ct);
+        var taken = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
+        Assert.StartsWith("Ein anderes Programm belegt den Anschluss 55086,", taken.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("bind", taken.Message, StringComparison.Ordinal);
+
+        // Mit Netzfreigabe kann der andere Port belegt sein; genannt wird der aus dem Protokoll.
+        await File.WriteAllTextAsync(log, "Unhandled exception. System.IO.IOException: Failed to bind to address https://[::]:55443: address already in use.\n", Ct);
+        var network = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
+        Assert.StartsWith("Ein anderes Programm belegt den Anschluss 55443,", network.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Die Hilfe zum Einzelplatz nennt beide Sätze; ein Neustart des PCs hilft in diesen Fällen nicht.</summary>
+    [Theory]
+    [InlineData("DatabaseBeforeBaselineException", "älteren Vorabversion")]
+    [InlineData("DatabaseNewerThanAppException", "neueren Stand")]
+    public async Task Lehnt_die_API_die_Datenbank_ab_nennt_die_App_den_Grund(string exception, string reason)
+    {
+        InstallPackage();
+        var server = Server(Paths, new FakeRunner(Paths) { ApiExitsImmediately = true }, new PlainProtector(), (_, _) => Task.FromResult(false), TimeSpan.FromSeconds(5));
+        Directory.CreateDirectory(Paths.Logs);
+        await File.WriteAllTextAsync(Path.Combine(Paths.Logs, "api.log"), $"Unhandled exception. AispaStudio.Api.Data.{exception}: Diese Datenbank\n", Ct);
+
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
+
+        Assert.Contains(reason, error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("PC neu starten", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ein_nicht_erreichbarer_Ordner_der_Sicherung_ergibt_einen_deutschen_Satz()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+        server.CreateRecoveryKey();
+
+        // Eine Datei an der Stelle des Ordners: Windows meldet das mit einem Systemtext, je nach Sprache englisch.
+        var folder = Path.Combine(_root.FullName, "belegt");
+        await File.WriteAllTextAsync(folder, "", Ct);
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.BackupAsync(folder, Ct));
+
+        Assert.Equal($"Der Ordner für die Sicherung ist nicht erreichbar: {folder}. Ist der Datenträger angeschlossen?", error.Message);
+        // Der Systemtext steht nur noch im Protokoll.
+        Assert.Contains("belegt", await File.ReadAllTextAsync(Path.Combine(Paths.Logs, "sicherung.log"), Ct), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(unchecked((int)0x80070070), "backup:localServer.folderWriteFailed")]
+    [InlineData(unchecked((int)0x80070027), "backup:localServer.folderWriteFailed")]
+    [InlineData(unchecked((int)0x80070043), "backup:localServer.folderUnreachable")]
+    public void Nach_freiem_Platz_fragt_die_Sicherung_nur_wenn_er_fehlt(int code, string key)
+    {
+        Assert.Equal(key, LocalServer.FolderProblem(new IOException("Systemtext", code)));
     }
 
     [Fact]
@@ -1646,12 +1704,17 @@ public sealed class LocalStartTests
     [Fact]
     public async Task Scheitert_der_Start_an_einer_Datei_steht_der_Grund_auf_dem_Startbildschirm()
     {
-        var vm = new AispaStudio.Desktop.ViewModels.MainViewModel(new StubApi().Client(), local: new FakeLocal(new IOException("Die Datei ist belegt.")));
+        Exception? logged = null;
+        var vm = new AispaStudio.Desktop.ViewModels.MainViewModel(new StubApi().Client(), local: new FakeLocal(new IOException("The file is in use.")))
+        {
+            LogStartFailure = ex => logged = ex,
+        };
 
         await vm.StartAsync();
 
         Assert.Equal("Einzelplatz startet nicht", vm.ConnectionTitle);
-        Assert.Equal("Die Datei ist belegt.", vm.StatusText);
+        Assert.StartsWith("AISPA Studio kann auf diesem PC nicht auf seine Dateien zugreifen.", vm.StatusText, StringComparison.Ordinal);
+        Assert.Equal("The file is in use.", logged?.Message);
     }
 
     [Fact]

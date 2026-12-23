@@ -289,7 +289,7 @@ public sealed partial class AdminPageViewModel : ViewModelBase, IWeakEventSubscr
     private static ViewModelBase CreateNative(AdminArea area, IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live, SystemModules? modules, ToastState toast, ITranslator? translator) => area.Tab switch
     {
         "company" => new CompanyViewModel(api, time.LocalTimeZone, toast, user.Rights.Contains(AccessRight.ManageLocation), translator),
-        "locations" => new LocationsViewModel(api, user, toast, translator),
+        "locations" => new LocationsViewModel(api, user, toast, translator, onlineBookingOn: modules?.OnlineBooking != false),
         ClosuresPageViewModel.ClosuresSection => new ClosuresPageViewModel(api, user, time, toast, translator),
         "subscriptions" => new SubscriptionsViewModel(api, time, toast, translator),
         "treatments" => new TreatmentsViewModel(api, time.LocalTimeZone, user.Rights.Contains(AccessRight.ViewAmountReports), toast, translator),

@@ -22,6 +22,8 @@ Ist auf einem PC noch nichts eingerichtet, zeigt der erste Start die Startauswah
 - **Aus einer Sicherung wiederherstellen**
 - **Mit einem vorhandenen Spa verbinden**
 
+**Mit einem vorhandenen Spa verbinden** zeigt die Karten für Netzwerk und Server. **Zurück zur Auswahl** führt wieder hierher.
+
 ![Startauswahl mit den vier Wegen Neues Spa, Beispiel-Spa, Sicherung und Verbinden](images/app/startauswahl.png)
 
 Die Daten des Einzelplatzes bleiben auf dem PC liegen.
@@ -72,6 +74,12 @@ Ist ein Webmodul ausgeschaltet, fehlt sein Bereich in der Verwaltung:
 - **Erinnerungen** gehört zum Modul Erinnerungen oder Wiederbuchung.
 - **Postfach & Nummern** gehört zur Terminannahme.
 - **Zahlungen** gehört zur Online-Buchung.
+
+Ohne die Online-Buchung fehlen außerdem:
+
+- unter **Standorte & Räume** der Abschnitt **Online-Buchung**
+- in der Kassa das Weltkugel-Symbol **Online-Zahlungen**
+- im Kalender im Menü neben **Termin** der Eintrag **Warteliste ansehen**
 
 **KI** bleibt immer da. Hat der Server die Stufe „Start“, zeigt die Seite **Erinnerungen** die Erinnerungen vor dem Termin. Die Wiederbuchungs-Hinweise fehlen dort, weil sie erst ab der Stufe „Spa“ dabei sind. Die Module in den Einstellungen des Servers einschalten, nicht in der App.
 

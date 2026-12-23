@@ -290,9 +290,14 @@ public sealed class FormField : ContentControl
             input.Classes.Set("warning", kind == FieldMessageKind.Warning);
             AutomationProperties.SetIsRequiredForForm(input, IsRequired);
             AutomationProperties.SetHelpText(input, text ?? "");
-            if (_label is not null)
+            if (_label is not null && !string.IsNullOrWhiteSpace(Label))
             {
                 AutomationProperties.SetLabeledBy(input, _label);
+            }
+            else if (_label is not null && AutomationProperties.GetLabeledBy(input) == _label)
+            {
+                // Verweist das Feld auf eine leere Beschriftung, schweigt die Windows-Sprachausgabe, obwohl das Feld einen eigenen Namen hat (T-432).
+                input.ClearValue(AutomationProperties.LabeledByProperty);
             }
         }
     }

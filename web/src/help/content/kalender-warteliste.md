@@ -8,7 +8,7 @@ stichwoerter: Warteliste, warten, Wartende, ausgebucht, voll, Nachrücken, wenn 
 ---
 # Warteliste ansehen
 
-Gäste, die online keinen passenden Termin gefunden haben, können sich auf die Warteliste setzen. Gibt ein Storno oder eine Verschiebung Zeit frei, schreibt AISPA Studio ihnen selbst.
+Gäste, die online keinen passenden Termin gefunden haben, können sich auf die Warteliste setzen. Gibt ein Storno oder eine Verschiebung Zeit frei, schreibt AISPA Studio ihnen selbst. Dafür muss der Mailversand eingerichtet sein.
 
 Im Kalender sieht die Rezeption die offenen Wünsche. Die Rezeption kann freie Zeiten zeigen, für den Gast gleich buchen und erledigte Wünsche entfernen.
 

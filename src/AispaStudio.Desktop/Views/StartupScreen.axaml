@@ -158,6 +158,8 @@
                   <TextBlock Text="{loc:T startup.retry}" />
                 </StackPanel>
               </Button>
+              <Button x:Name="BackToChoice" Classes="startup-details" Content="{loc:T startup.choice.back}" Command="{Binding ReturnToChoiceCommand}"
+                      IsVisible="{Binding CanReturnToChoice}" />
               <!-- Einzelplatz startet nicht: die Protokolle dieses PCs ohne Anmeldung -->
               <Button x:Name="ViewLog" Classes="startup-details" Command="{Binding ShowStartupLogCommand}" IsVisible="{Binding CanViewStartupLog}"
                       AutomationProperties.Name="{loc:T startup.log.view}">

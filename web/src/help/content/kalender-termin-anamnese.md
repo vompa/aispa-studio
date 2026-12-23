@@ -47,14 +47,14 @@ Beim Öffnen von **Papierbogen prüfen** entstehen mehrere Einträge **Fotografi
 
 Der Link gilt kurz und nur einmal. Die Karte nennt die Uhrzeit, bis zu der der Link gilt.
 
-Im Einzelplatz öffnet der Link nur auf diesem PC. Dort **Im Browser öffnen** wählen. Ein Tablet oder Handy erreicht den Link nicht.
+Im Einzelplatz erreicht kein Tablet und kein Handy den Link. Dort fehlt der QR-Code. **Im Browser öffnen** auf dem PC wählen, auf dem AISPA Studio läuft.
 
 ## Papierbogen drucken {#papier}
 
 1. Unter **Sprache des Bogens** die Sprache des Gastes wählen.
 2. Auf **Papierbogen drucken** klicken. Der Standardbrowser öffnet den Bogen und den Druckdialog.
 
-Der QR-Code auf dem Bogen führt zum selben Bogen im Kundenbereich. Der Gast nutzt ihn, wenn er lieber das Handy nimmt. Im Einzelplatz erreicht ein Handy den Bogen nicht. Dort den Bogen auf Papier ausfüllen.
+Der QR-Code auf dem Bogen führt zum selben Bogen im Kundenbereich. Der Gast nutzt ihn, wenn er lieber das Handy nimmt. Im Einzelplatz erreicht kein Handy den Bogen, der QR-Code fehlt dort. Der Gast füllt den Bogen auf Papier aus.
 
 ## Foto hochladen und prüfen {#foto}
 

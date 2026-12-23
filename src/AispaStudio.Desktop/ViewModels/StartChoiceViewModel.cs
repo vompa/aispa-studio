@@ -17,7 +17,12 @@ public partial class StartChoiceViewModel(ISettingsStore settings, Action<bool> 
     public partial bool IsShown { get; set; }
 
     /// <summary>Die Person hat „Mit einem vorhandenen Spa verbinden“ gewählt: „Erneut versuchen“ zeigt die Auswahl nicht wieder.</summary>
-    public bool IsDeclined { get; private set; }
+    [ObservableProperty]
+    public partial bool IsDeclined { get; private set; }
+
+    /// <summary>In dieser Sitzung hat ein Server geantwortet: Reißt die Verbindung später ab, führt kein Weg mehr zu einem neuen, leeren Spa.</summary>
+    [ObservableProperty]
+    public partial bool IsMade { get; private set; }
 
     [RelayCommand]
     private void SetUp() => ChooseStandalone();
@@ -35,9 +40,17 @@ public partial class StartChoiceViewModel(ISettingsStore settings, Action<bool> 
         IsShown = false;
     }
 
+    /// <summary>Von den Verbindungskarten zurück zur Auswahl; nur dieser Knopf bringt sie wieder.</summary>
+    public void Return()
+    {
+        IsDeclined = false;
+        IsShown = true;
+    }
+
     /// <summary>Ein Server hat geantwortet: dieser PC hat ein Spa, die Startauswahl erscheint nicht mehr.</summary>
     public void MarkMade()
     {
+        IsMade = true;
         var current = settings.Load();
         if (!current.StartChoiceMade)
         {

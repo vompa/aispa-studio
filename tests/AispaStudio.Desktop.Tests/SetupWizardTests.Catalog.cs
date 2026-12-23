@@ -71,6 +71,9 @@ public sealed partial class SetupWizardTests
     public Task Given_ein_niedriges_Fenster_When_Behandlungen_angelegt_werden_Then_steht_die_Meldung_im_sichtbaren_Bereich() => ViewTests.Session.Dispatch(async () =>
     {
         var api = CatalogApi(Progress("location", "hours", "rooms"), RoomOne);
+        // So lang wie der echte Startkatalog: die Meldung liegt weit unter dem ersten Bild.
+        api.On("GET /api/setup/catalog", Enumerable.Range(1, 6).Select(n => new SetupCatalogPackageDto($"paket{n}", $"Paket {n}", "Klassiker.", "Masseur",
+            [.. Enumerable.Range(1, 6).Select(k => new SetupCatalogTreatmentDto($"Behandlung {n}.{k}", 60, 5, 5, "Massage", false))])).ToList());
         var wizard = await OpenAsync(api);
         api.On(ApplyRoute, new SetupCatalogApplyResult([new("massage", 2, 0)]));
         var view = new SetupWizardView { DataContext = wizard };
@@ -79,7 +82,18 @@ public sealed partial class SetupWizardTests
         await PumpAsync();
 
         wizard.Packages[0].IsSelected = true;
-        await wizard.ApplyCatalogCommand.ExecuteAsync(null);
+        // Der neue Stand kommt später als die Antwort auf das Anlegen und baut die Seite um: die Meldung muss danach noch im Bild sein.
+        var gate = new TaskCompletionSource();
+        api.Hold("GET /api/setup/progress?includeRegister=false", gate.Task);
+        await PumpAsync();
+        view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ApplyCatalogButton").Focus();
+        await PumpAsync();
+        var apply = wizard.ApplyCatalogCommand.ExecuteAsync(null);
+        await PumpAsync();
+        Assert.Null(wizard.CatalogMessage);
+        api.On("GET /api/setup/progress?includeRegister=false", Progress("location", "hours", "rooms", "treatments"));
+        gate.SetResult();
+        await apply;
         await PumpAsync();
         var scroller = view.GetVisualDescendants().OfType<ScrollViewer>().First();
         var message = view.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Name == "CatalogResult");

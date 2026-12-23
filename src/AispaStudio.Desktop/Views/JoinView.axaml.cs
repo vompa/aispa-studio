@@ -13,6 +13,9 @@ public partial class JoinView : UserControl
         InitializeComponent();
     }
 
+    /// <summary>Beim Aufklappen verschwindet der Knopf; der Fokus geht auf das erste Feld.</summary>
+    private void FocusFirstField(object? sender, RoutedEventArgs e) => Dispatcher.UIThread.Post(() => ConnectionBox.Focus(), DispatcherPriority.Background);
+
     /// <summary>Nach dem Zuklappen steht der Fokus wieder auf dem Knopf, der die Karte geöffnet hat, statt im Nichts.</summary>
     private void ReturnFocus(object? sender, RoutedEventArgs e) => Dispatcher.UIThread.Post(() => OpenButton.Focus(), DispatcherPriority.Background);
 

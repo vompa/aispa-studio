@@ -80,10 +80,12 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     private AdminTarget? _pending;
     private Task? _loading;
     private bool _applying;
+    /// <summary>Ohne das Modul Online-Buchung kennt der Server keine Regeln dafür; der Abschnitt fehlt dann (T-435).</summary>
+    private readonly bool _onlineBookingOn;
     private bool _reverting;
     private bool _switching;
 
-    public LocationsViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null)
+    public LocationsViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null, bool onlineBookingOn = true)
         : base(translator, nameof(Title), nameof(HeadingText), nameof(CloseMenuText), nameof(ClosedText))
     {
         _api = api;
@@ -92,6 +94,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         Region = Regions[0];
         Toast = toast ?? new ToastState(TimeProvider.System);
         _user = user;
+        _onlineBookingOn = onlineBookingOn;
         CanCreate = user.Rights.Contains(AccessRight.ManageOrganization);
         _createChoice = CanCreate ? new LocationChoice(null, T(TextKeys.Keys.Locations.View.LocationChoiceTitle)) : null;
         Days = [.. Weekdays.Select(day => new OpeningDayViewModel(day))];
@@ -743,12 +746,16 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
             Apply(location);
             Logo = new LogoFieldViewModel(_api, id, _user.Rights.Contains(AccessRight.ManageOrganization), Toast, Translator) { Dialogs = Dialogs };
             _ = Logo.LoadAsync();
-            OnlineRules = new OnlineRulesViewModel(_api, id, _user.Rights.Contains(AccessRight.ManageLocation), Toast) { Dialogs = Dialogs };
-            OnlineRules.Saved += () => Saved?.Invoke();
+            if (_onlineBookingOn)
+            {
+                OnlineRules = new OnlineRulesViewModel(_api, id, _user.Rights.Contains(AccessRight.ManageLocation), Toast) { Dialogs = Dialogs };
+                OnlineRules.Saved += () => Saved?.Invoke();
+                _ = OnlineRules.LoadAsync();
+            }
+
             Checklist = new RoomChecklistViewModel(_api, Toast, Translator) { Dialogs = Dialogs };
             Checklist.Saved += () => Saved?.Invoke();
             FillSections(id);
-            _ = OnlineRules.LoadAsync();
         }
         else
         {

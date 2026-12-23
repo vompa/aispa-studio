@@ -112,6 +112,11 @@ public sealed class AnamnesisPrintTests : IDisposable
         Assert.Contains("Eva &lt;script&gt;", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Eva <script>", html, StringComparison.Ordinal);
         Assert.Contains("data:image/png;base64,", html, StringComparison.Ordinal);
+
+        // Im Einzelplatz erreicht kein Handy die Adresse: der Bogen bleibt, der QR-Code entfällt.
+        var local = PaperSheetDocument.Html(sheet with { Url = "http://127.0.0.1:55086/#/anamnese/x" });
+        Assert.Contains("Peau ?", local, StringComparison.Ordinal);
+        Assert.DoesNotContain("<figure>", local, StringComparison.Ordinal);
     }
 
     [Fact]

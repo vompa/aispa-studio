@@ -21,6 +21,7 @@
   "quickSwitch": {
     "title": "Wer meldet sich an?",
     "noPin": "Noch niemand hat eine PIN. Nach der Anmeldung mit Code legt jede Person ihre PIN über ihr Profilbild in der Navigationsleiste fest.",
+    "noPinPassword": "Noch niemand hat eine PIN. Nach der Anmeldung mit Passwort legt jede Person ihre PIN über ihr Profilbild in der Navigationsleiste fest.",
     "pinTitle": "PIN für {{name}}",
     "pinHelp": "4 bis 8 Ziffern, für Inhaber- und Manager-Zugänge 6 bis 8.",
     "signInHint": "Verfügbar, sobald die PIN die Mindestlänge hat.",

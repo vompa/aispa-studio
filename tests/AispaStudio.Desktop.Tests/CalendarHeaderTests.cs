@@ -216,4 +216,129 @@ public sealed class CalendarHeaderTests
         Assert.False(vm.IsDayLoading);
         Assert.StartsWith("0 Termine", vm.OverviewChip, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Scheitert_der_Tageswechsel_steht_kein_Termin_des_alten_Tags_unter_dem_neuen_Datum()
+    {
+        var api = DayApi();
+        var vm = await OpenedAsync(api);
+        Assert.StartsWith("1 Termin ·", vm.OverviewChip, StringComparison.Ordinal);
+        api.Down = true;
+
+        vm.NextDayCommand.Execute(null);
+        await UntilAsync(() => !vm.IsDayLoading);
+
+        Assert.NotNull(vm.Error);
+        Assert.True(vm.IsDayMissing);
+        Assert.DoesNotContain(vm.Columns.SelectMany(c => c.Items), i => i.Appointment is not null);
+        Assert.Empty(vm.Upcoming);
+        Assert.Equal("–", vm.OverviewChip);
+
+        // Zurück mit Verbindung: der Tag ist wieder da.
+        api.Down = false;
+        vm.PreviousDayCommand.Execute(null);
+        await UntilAsync(() => !vm.IsDayLoading);
+        Assert.False(vm.IsDayMissing);
+        Assert.StartsWith("1 Termin ·", vm.OverviewChip, StringComparison.Ordinal);
+    }
+
+    /// <summary>Ohne Verbindung merkt die App Termine vor; ein nicht geladener Tag ist unbekannt, nicht geschlossen und nicht ohne Dienst.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Am_nicht_geladenen_Tag_oeffnet_sich_ein_neuer_Termin_ohne_falschen_Hinweis(bool byRoom)
+    {
+        var api = DayApi();
+        var vm = await OpenedAsync(api);
+        vm.ByRoom = byRoom;
+        api.Down = true;
+        vm.NextDayCommand.Execute(null);
+        await UntilAsync(() => !vm.IsDayLoading);
+
+        vm.NewAppointmentCommand.Execute(null);
+
+        Assert.True(vm.IsDayMissing);
+        Assert.Null(vm.OffDuty);
+        Assert.False(vm.CanToggleAllStaff);
+        var booking = Assert.IsType<BookingViewModel>(vm.Booking);
+        Assert.Equal(TestData.Monday.AddDays(1), booking.Date);
+        Assert.False(booking.HasDayNotice);
+    }
+
+    [Fact]
+    public async Task Scheitert_der_Standortwechsel_waehrend_ein_Tag_laedt_endet_das_Laden_und_nichts_bleibt_vom_alten_Standort()
+    {
+        var gate = new TaskCompletionSource();
+        var graz = TestData.Location with { Id = Guid.NewGuid(), Name = "Graz" };
+        var api = DayApi().On("GET /api/locations", new List<LocationDto> { TestData.Location, graz })
+            .Hold($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", gate.Task);
+        var vm = await OpenedAsync(api);
+        Assert.NotEmpty(vm.Upcoming);
+        vm.NextDayCommand.Execute(null);
+        Assert.True(vm.IsDayLoading);
+
+        // Graz hat keine Ressourcen im Stub: das Laden scheitert.
+        vm.Location = graz;
+        await UntilAsync(() => vm.Error is not null);
+
+        Assert.False(vm.IsDayLoading);
+        Assert.True(vm.IsDayMissing);
+        Assert.Empty(vm.Upcoming);
+        gate.SetResult();
+    }
+
+    [Fact]
+    public async Task Scheitert_nur_das_Aktualisieren_bleibt_der_Tag_stehen()
+    {
+        var api = DayApi();
+        var vm = await OpenedAsync(api);
+        api.Down = true;
+
+        await vm.LoadAsync();
+
+        Assert.False(vm.IsDayMissing);
+        Assert.Single(vm.Columns.SelectMany(c => c.Items), i => i.Appointment is not null);
+    }
+
+    [Fact]
+    public async Task Eine_ueberholte_Fehlantwort_raeumt_den_richtigen_Tag_nicht_weg()
+    {
+        // Der Dienstag hat keine Antwort im Stub und scheitert erst, wenn der Montag längst wieder dasteht.
+        var gate = new TaskCompletionSource();
+        var api = DayApi().Hold($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", gate.Task);
+        var vm = await OpenedAsync(api);
+
+        vm.NextDayCommand.Execute(null);
+        vm.PreviousDayCommand.Execute(null);
+        await UntilAsync(() => !vm.IsDayLoading);
+        gate.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.False(vm.IsDayMissing);
+        Assert.Null(vm.Error);
+        Assert.Single(vm.Columns.SelectMany(c => c.Items), i => i.Appointment is not null);
+    }
+
+    private static StubApi DayApi() => new StubApi()
+        .On("GET /api/locations", new List<LocationDto> { TestData.Location })
+        .On($"GET /api/locations/{TestData.LocationId}/resources", TestData.Resources)
+        .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", TestData.Day(TestData.Appointment(10, TestData.Anna)));
+
+    private static async Task<CalendarViewModel> OpenedAsync(StubApi api)
+    {
+        var vm = new CalendarViewModel(api.Client(), TestData.Reception(), null, new FixedTime());
+        await vm.InitializeAsync();
+        await vm.LoadAsync();
+        return vm;
+    }
+
+    private static async Task UntilAsync(Func<bool> done)
+    {
+        for (var i = 0; i < 200 && !done(); i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(done());
+    }
 }

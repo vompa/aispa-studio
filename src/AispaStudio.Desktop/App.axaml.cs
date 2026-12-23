@@ -72,6 +72,7 @@ public partial class App : Application
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                 LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),
+                LogStartFailure = error => CrashLog.Default.Write("Einzelplatz starten", error),
                 LogReader = new LogFileReader(LocalServerPaths.Default.Logs),
                 Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
                 ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,

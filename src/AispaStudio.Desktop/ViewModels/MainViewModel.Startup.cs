@@ -107,6 +107,10 @@ public partial class MainViewModel
                         OnPropertyChanged(nameof(IsStartChoiceShown));
                         OnPropertyChanged(nameof(IsBrandPanelShown));
                     }
+                    else if (e.PropertyName is nameof(StartChoiceViewModel.IsDeclined) or nameof(StartChoiceViewModel.IsMade))
+                    {
+                        OnPropertyChanged(nameof(CanReturnToChoice));
+                    }
                 };
             }
         }
@@ -114,6 +118,12 @@ public partial class MainViewModel
 
     /// <summary>Die Startauswahl steht auf dem Bildschirm; die Karte „Keine Verbindung zum Server“ ist dann ausgeblendet.</summary>
     public bool IsStartChoiceShown => StartChoice?.IsShown == true;
+
+    /// <summary>Die Verbindungskarten stehen, weil die Person in der Startauswahl „Mit einem vorhandenen Spa verbinden“ gewählt hat.</summary>
+    public bool CanReturnToChoice => StartChoice is { IsDeclined: true, IsMade: false };
+
+    [RelayCommand]
+    private void ReturnToChoice() => StartChoice?.Return();
 
     /// <summary>Kurze Probe auf den Standardserver (<see cref="ProbeTimeout"/>); <c>true</c>, wenn die Startauswahl statt des 30-Sekunden-Suchens steht.</summary>
     private async Task<bool> ShowStartChoiceIfNoServerAsync()

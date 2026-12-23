@@ -179,6 +179,11 @@ public partial class StartupScreen : UserControl
             // Die Auswahl ist weg und mit ihr der Knopf mit dem Fokus.
             Dispatcher.UIThread.Post(() => Retry.Focus(), DispatcherPriority.Loaded);
         }
+        else if (vm.IsOffline && !_wasChoiceShown && vm.IsStartChoiceShown)
+        {
+            // Mit „Zurück zur Auswahl“ verschwindet der Knopf mit dem Fokus.
+            Dispatcher.UIThread.Post(() => ChoiceSetUp.Focus(), DispatcherPriority.Loaded);
+        }
 
         _wasOffline = vm.IsOffline;
         _wasChoiceShown = vm.IsStartChoiceShown;

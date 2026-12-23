@@ -293,23 +293,35 @@ public partial class CalendarViewModel : LocalizedViewModel
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(OverviewChip), nameof(OverviewCompact), nameof(OverviewTip), nameof(OverviewLabel))]
+    [NotifyPropertyChangedFor(nameof(IsDayHidden))]
     public partial bool IsDayLoading { get; private set; }
+
+    /// <summary>
+    /// Der verlangte Tag ließ sich nicht laden, und der zuletzt gezeigte ist ein anderer: das Raster bleibt leer, die Meldung nennt den Grund (T-431).
+    /// Scheitert nur das Neuladen desselben Tags, bleibt er stehen.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OverviewChip), nameof(OverviewCompact), nameof(OverviewTip), nameof(OverviewLabel), nameof(IsDayHidden))]
+    public partial bool IsDayMissing { get; private set; }
+
+    /// <summary>Raster und Spaltenköpfe zeigen nichts, weil der Tag lädt oder fehlt.</summary>
+    public bool IsDayHidden => IsDayLoading || IsDayMissing;
 
     /// <summary>Standort, Tag und Zeitraum, die Raster und Zähler gerade zeigen.</summary>
     private (Guid Location, DateOnly Date, int Span)? _shownDay;
 
     /// <summary>Kurzfassung des Tagesüberblicks für die Kopfzeile, z. B. „17 Termine · 2 da · 1 offen · 3 unbestätigt · 1 überfällig“.</summary>
-    public string OverviewChip => IsDayLoading ? T(TextKeys.Keys.Calendar.View.DayLoading) : Overview is { } o
+    public string OverviewChip => IsDayLoading ? T(TextKeys.Keys.Calendar.View.DayLoading) : IsDayMissing ? "–" : Overview is { } o
         ? string.Join(" · ", new[]
         {
-            T(TextKeys.Keys.Calendar.View.OverviewChip, new { appointments = o.Appointments, checkedIn = o.CheckedIn, open = o.Open }),
+            T(TextKeys.Keys.Calendar.View.OverviewChip, new { count = o.Appointments, checkedIn = o.CheckedIn, open = o.Open }),
             o is { UsesConfirmation: true, Unconfirmed: > 0 } ? T(TextKeys.Keys.Calendar.View.OverviewUnconfirmed, new { unconfirmed = o.Unconfirmed }) : null,
             o.Overdue > 0 ? T(TextKeys.Keys.Calendar.View.OverviewOverdue, new { overdue = o.Overdue }) : null,
         }.OfType<string>())
         : "";
 
     /// <summary>Kompakte Kopfzeile: Zahl der Termine statt der Kurzfassung.</summary>
-    public string OverviewCompact => !IsDayLoading && Overview is { } o ? o.Appointments.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–";
+    public string OverviewCompact => !IsDayHidden && Overview is { } o ? o.Appointments.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–";
 
     /// <summary>Hinweis am Zähler; in der kompakten Kopfzeile steht hier der Text, den der Chip nicht zeigt.</summary>
     /// <summary>Text des Zählers in der Kopfzeile: die Kurzfassung, kompakt nur die Zahl der Termine.</summary>
@@ -398,10 +410,12 @@ public partial class CalendarViewModel : LocalizedViewModel
             Locations = list;
             OnPropertyChanged(nameof(Locations));
             OnPropertyChanged(nameof(HasLocationChoice));
+            _masterDataStale = locations.CachedAt is not null;
         }
 
         if (Locations.FirstOrDefault(l => l.Id == locationId) is not { } target)
         {
+            await RefreshAsync().ConfigureAwait(true);
             return;
         }
 
@@ -448,7 +462,13 @@ public partial class CalendarViewModel : LocalizedViewModel
     {
         OnPropertyChanged(nameof(LocationName));
         OnPropertyChanged(nameof(LocationSuffix));
+        if (_keepingLocation)
+        {
+            return;
+        }
+
         ResetMessages();
+        _masterDataError = null;
         _resources = null;
         _subscriptionsFor = null;
         _subscriptionNotices = [];
@@ -677,41 +697,59 @@ public partial class CalendarViewModel : LocalizedViewModel
     [RelayCommand]
     public async Task LoadAsync()
     {
+        if (await LoadDayAsync().ConfigureAwait(true) is { } shown)
+        {
+            await LoadDetailsAsync(shown.Location, shown.Date).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Lädt den Tag bis zu den gezeichneten Spalten.</summary>
+    /// <returns>Was jetzt dasteht; nichts, wenn es scheitert oder überholt ist.</returns>
+    private async Task<(LocationDto Location, DateOnly Date)?> LoadDayAsync()
+    {
         if (Location is not { } location)
         {
-            return;
+            return null;
         }
 
-        Error = null;
+        Error = _masterDataError;
         if (_resources?.Location.Id != location.Id)
         {
             var resources = await _api.GetAsync<LocationResources>($"api/locations/{location.Id}/resources").ConfigureAwait(true);
+            if (location.Id != Location?.Id)
+            {
+                return null;
+            }
+
             if (resources.Value is null)
             {
                 Error = resources.Error;
-                return;
+                _dayFailed = true;
+                DropForeignDay(location, Date, SpanDays);
+                IsDayLoading = false;
+                return null;
             }
 
-            _resources = resources.Value;
-            _zone = TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone);
-            OnPropertyChanged(nameof(HasAreas));
+            ApplyResources(resources.Value, location);
         }
 
         var date = Date;
         var span = SpanDays;
         IsDayLoading = _shownDay != (location.Id, date, span);
         var loaded = await LoadDaysAsync(location, date, span).ConfigureAwait(true);
+        // Inzwischen auf einen anderen Tag, Standort oder Filter gewechselt: diese Antwort nicht mehr anzeigen, auch nicht ihren Fehler.
+        if (date != Date || location.Id != Location?.Id || span != SpanDays)
+        {
+            return null;
+        }
+
         if (loaded.Days is null)
         {
             Error = loaded.Error;
+            _dayFailed = true;
+            DropForeignDay(location, date, span);
             IsDayLoading = false;
-            return;
-        }
-
-        // Inzwischen auf einen anderen Tag, Standort oder Filter gewechselt: diese Antwort nicht mehr anzeigen.
-        if (date != Date || location.Id != Location?.Id || span != SpanDays)
-        {
-            return;
+            return null;
         }
 
         OfflineNote = loaded.CachedAt is { } savedAt
@@ -720,6 +758,8 @@ public partial class CalendarViewModel : LocalizedViewModel
         _week = span > 1 ? loaded.Days : null;
         _day = span > 1 ? Merge(loaded.Days) : loaded.Days[0];
         _shownDay = (location.Id, date, span);
+        _dayFailed = false;
+        IsDayMissing = false;
         IsDayLoading = false;
         ShowPending();
         if (Booking is { } booking && booking.Date == Date)
@@ -731,6 +771,12 @@ public partial class CalendarViewModel : LocalizedViewModel
         AfterDayLoaded();
         RefreshSettledPanel();
         NotifyDayFacts();
+        return (location, date);
+    }
+
+    /// <summary>Lädt nach, was um den Tag herum steht (Meldungen, Warteliste, Lücken, Bereiche).</summary>
+    private async Task LoadDetailsAsync(LocationDto location, DateOnly date)
+    {
         await LoadOperationsAsync(location, date).ConfigureAwait(true);
         await LoadSubscriptionsAsync(location).ConfigureAwait(true);
         await LoadHoldsAsync(location).ConfigureAwait(true);
@@ -755,6 +801,40 @@ public partial class CalendarViewModel : LocalizedViewModel
             AreaGlances = [];
             _areaVisits = [];
         }
+    }
+
+    /// <summary>
+    /// Nach einem Fehler beim Laden: Was noch dasteht, bleibt nur, wenn es zum verlangten Tag gehört (derselbe Beginn, oder ein Tag aus der geladenen
+    /// Woche, wenn ein Filter endet). Sonst steht dort ein leerer Tag, damit nichts aus dem alten unter dem neuen Datum erscheint oder sich öffnen lässt.
+    /// </summary>
+    private void DropForeignDay(LocationDto location, DateOnly date, int span)
+    {
+        if (_shownDay is { } shown && shown.Location == location.Id
+            && (shown.Date == date || (span == 1 && date > shown.Date && date < shown.Date.AddDays(shown.Span))))
+        {
+            return;
+        }
+
+        _shownDay = null;
+        IsDayMissing = true;
+        if (_day is null)
+        {
+            return;
+        }
+
+        _day = new CalendarDay(location.Id, date, location.TimeZone, [], [], [], []);
+        _week = null;
+        OfflineNote = null;
+        if (_resources is null)
+        {
+            // Ohne die Ressourcen des neuen Standorts baut Rebuild nichts auf; vom alten darf trotzdem nichts stehen bleiben.
+            Columns = [];
+            Upcoming = [];
+            OverdueList = [];
+        }
+
+        Rebuild();
+        NotifyDayFacts();
     }
 
     private async Task LoadAreaGlancesAsync(Guid locationId, DateOnly date)
@@ -1232,8 +1312,8 @@ public partial class CalendarViewModel : LocalizedViewModel
             ? WeekLayout.Build(WeekDays(), _resources, filter, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
                 _time.GetUtcNow(), Translator)
             : DayLayout.Build(day, _resources, ByRoom, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
-                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms, translator: Translator);
-        HiddenStaffCount = ByRoom || Filter is not null ? 0 : DayLayout.HiddenStaffCount(day, _resources);
+                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff || IsDayMissing, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms, translator: Translator);
+        HiddenStaffCount = ByRoom || Filter is not null || IsDayMissing ? 0 : DayLayout.HiddenStaffCount(day, _resources);
         UnavailableRoomCount = ByRoom && Filter is null ? DayLayout.UnavailableRoomCount(day, _resources) : 0;
         _teamColumns = ByRoom && Filter is null ? DayLayout.TeamColumnCount(day, _resources) : 0;
         var scale = new CalendarScale(ppm, ColumnWidthFor(layout.Columns.Count), LayoutFactor);
