@@ -584,7 +584,8 @@ public sealed class CustomerCardTests
         var overview = new CustomerOverviewViewModel(stub.Client(), customer.Id, TimeProvider.System, null, null);
         await overview.LoadAsync();
 
-        Assert.Equal(["Massage", "Massage · für Gast 2", "Massage · für Gast 1", "Massage · für Gast 3"], customers.Visits.Select(v => v.Treatment));
+        Assert.Equal(["Massage · für Gast 1", "Massage · für Gast 2", "Massage", "Massage · für Gast 3"],
+            customers.VisitGroups.SelectMany(g => g.Visits).Select(v => v.Treatment));
         Assert.Equal("Massage · für Gast 1", customers.NextVisit!.Text);
         Assert.Equal(["Massage · für Gast 2", "Massage"], customers.LaterEntries.Select(e => e.Text));
         Assert.Equal("Massage · für Gast 3", Assert.Single(customers.RecentEntries).Text);

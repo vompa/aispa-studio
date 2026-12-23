@@ -195,6 +195,23 @@ POSTGRES_LIBRARIES = {
 }
 # Bibliotheken von PostgreSQL selbst (Lizenz PostgreSQL oben).
 POSTGRES_OWN_DLLS = {"libpq", "libecpg", "libecpg_compat", "libpgtypes", "testplug"}
+# Visual-C++-Laufzeit, die scripts/vc-runtime.py neben die Programme von PostgreSQL legt.
+VC_RUNTIME_DLLS = {"vcruntime140", "vcruntime140_1", "msvcp140"}
+
+
+def vc_runtime() -> Component:
+    return Component(
+        name="Microsoft Visual C++ Runtime",
+        version="aus Visual Studio beim Paketbau",
+        source="Programm",
+        license="eigene Lizenz",
+        copyright="Copyright (c) Microsoft Corporation. All rights reserved.",
+        url="https://aka.ms/VCRedistLicense",
+        own_text="Die Dateien vcruntime140.dll, vcruntime140_1.dll und msvcp140.dll im Ordner postgres/bin sind unveränderter\n"
+        "Distributable Code von Microsoft. Für sie gilt nicht die MIT-Lizenz von AISPA Studio, sondern es gelten die\n"
+        "Lizenzbedingungen von Microsoft: https://aka.ms/VCRedistLicense. Wer AISPA Studio nutzt oder weitergibt, muss sie für\n"
+        "diese Dateien einhalten.",
+    )
 
 
 def postgres_libraries() -> list[Component]:
@@ -206,11 +223,11 @@ def postgres_libraries() -> list[Component]:
 
 
 def unknown_postgres_dlls(bin_folder: pathlib.Path) -> list[str]:
-    """DLLs in postgres/bin, die weder zu PostgreSQL gehören noch in POSTGRES_LIBRARIES stehen."""
+    """DLLs in postgres/bin, die weder zu PostgreSQL gehören noch in POSTGRES_LIBRARIES oder VC_RUNTIME_DLLS stehen."""
     unknown = []
     for dll in sorted(bin_folder.glob("*.dll")):
         stem = dll.stem.lower()
-        if stem not in POSTGRES_OWN_DLLS and not any(stem.startswith(prefix) for prefix in POSTGRES_LIBRARIES):
+        if stem not in POSTGRES_OWN_DLLS | VC_RUNTIME_DLLS and not any(stem.startswith(prefix) for prefix in POSTGRES_LIBRARIES):
             unknown.append(dll.name)
     return unknown
 
@@ -275,6 +292,7 @@ def main() -> int:
     components += npm_components()
     components.append(postgresql())
     components += postgres_libraries()
+    components.append(vc_runtime())
     components.append(document_font())
     groups = group(components)
     OUTPUT.write_bytes(render(groups).encode("utf-8"))

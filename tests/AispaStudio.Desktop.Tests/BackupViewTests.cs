@@ -79,6 +79,8 @@ public sealed class BackupViewTests
             Registered++;
             return Task.FromResult(error);
         }
+
+        public Task<string?> UnregisterAsync(CancellationToken ct = default) => Task.FromResult(error);
     }
 
     [Fact]

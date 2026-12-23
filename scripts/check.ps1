@@ -1,9 +1,9 @@
-# Die eine Prüfkette (ADR 0126): Release-Build, dann nebeneinander Format, Web-Kette, API-Tests und die Tests der Windows-App
+# Die eine Prüfkette (ADR 0126): Release-Build, dann nebeneinander Format, Skripttests, Web-Kette, API-Tests und die Tests der Windows-App
 # ohne Ansichtstests, zuletzt die Ansichtstests. Die API-Tests warten viel auf die Datenbank und lassen Platz für die kurzen
 # Schritte; die Ansichtstests lasten den Rechner mit zwölf Prozessen aus und laufen deshalb für sich.
 # Gibt je Schritt Dauer und Exitcode aus, bricht nach der ersten roten Stufe ab und meldet am Ende die Gesamtzeit gegen das Budget.
 # Protokolle je Schritt in .test-logs/check. Aufruf im Hauptordner: pwsh scripts/check.ps1 [-From <Schritt>]
-param([ValidateSet('build', 'format', 'web', 'api', 'desktop', 'views')][string]$From = 'build')
+param([ValidateSet('build', 'format', 'scripts', 'web', 'api', 'desktop', 'views')][string]$From = 'build')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $logs = Join-Path $root '.test-logs/check'
@@ -16,6 +16,7 @@ $stages = @(
     [ordered]@{ build = 'dotnet build AispaStudio.slnx -c Release; exit $LASTEXITCODE' },
     [ordered]@{
         format  = 'dotnet format AispaStudio.slnx --verify-no-changes --no-restore; exit $LASTEXITCODE'
+        scripts = 'python -X utf8 -m unittest discover scripts/tests; exit $LASTEXITCODE'
         web     = $web
         api     = '& scripts/api-tests.ps1; exit $LASTEXITCODE'
         desktop = "dotnet test --project tests/AispaStudio.Desktop.Tests -c Release --no-build -- --filter-not-class 'AispaStudio.Desktop.Tests.ViewTests'; exit `$LASTEXITCODE"

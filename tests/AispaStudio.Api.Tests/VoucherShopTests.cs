@@ -112,6 +112,14 @@ public sealed class VoucherShopTests(ApiFixture fixture)
         var listed = Assert.Single(staff);
         Assert.Equal(VoucherOrderStatus.Issued, listed.Status);
         Assert.Equal(sale.Id, listed.ReceiptId);
+
+        // Im Verlauf steht der Verkauf als online ohne Person, auch unter dem Filter „Online“, nicht als „Gelöschte Person“ an der Rezeption.
+        var history = $"/api/locations/{spa.Location.Id}/history?kinds=Paid";
+        var entry = Assert.Single((await spa.GetAsync<ActivityPage>(history, Ct)).Items);
+        Assert.Equal((sale.Id, (string?)null, ActivityChannel.Online), (entry.ReceiptId, entry.Actor, entry.Channel));
+        Assert.DoesNotContain("kassiert von", entry.Text, StringComparison.Ordinal);
+        Assert.Equal(sale.Id, Assert.Single((await spa.GetAsync<ActivityPage>($"{history}&channel=Online", Ct)).Items).ReceiptId);
+        Assert.Empty((await spa.GetAsync<ActivityPage>($"{history}&channel=Reception", Ct)).Items);
     }
 
     [Fact]

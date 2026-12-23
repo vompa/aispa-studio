@@ -183,8 +183,8 @@ public partial class CustomersViewModel
     /// <summary>Zahl bei „Alle Termine“; nie kleiner als die Liste (ältere gespeicherte Antwort, ohne Verbindung vorgemerkte Termine).</summary>
     public int AppointmentTotal => Math.Max(Insights?.AppointmentCount ?? 0, Visits.Count);
 
-    /// <summary>Nur bei aufgeklappter Liste und nur, wenn der Server mehr Termine zählt, als die Liste enthält.</summary>
-    public string? VisitsCutHint => ShowAllVisits && Visits.Count > 0 && AppointmentTotal > Visits.Count
+    /// <summary>Nur am Ende der aufgeklappten Liste und nur, wenn der Server mehr Termine zählt, als die Liste enthält.</summary>
+    public string? VisitsCutHint => ShowAllVisits && OlderVisitCount == 0 && Visits.Count > 0 && AppointmentTotal > Visits.Count
         ? T(TextKeys.Keys.Customers.View.VisitsCut, new { shown = Visits.Count })
         : null;
 
@@ -226,12 +226,14 @@ public partial class CustomersViewModel
     private string? PastStatus(AppointmentDto a) =>
         a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled or AppointmentStatus.CheckedIn ? StatusText(a.Status) : null;
 
+    private static bool IsUpcoming(AppointmentDto a, DateTimeOffset now) => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn;
+
     private void ShowTimeline(List<AppointmentDto> appointments, DateTimeOffset now, TimeZoneInfo zone)
     {
         LaterEntries.Clear();
         RecentEntries.Clear();
         var today = LocalDate(now, zone);
-        var upcoming = appointments.Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn).OrderBy(a => a.Start).ToList();
+        var upcoming = appointments.Where(a => IsUpcoming(a, now)).OrderBy(a => a.Start).ToList();
         NextVisit = upcoming.FirstOrDefault() is { } next
             ? new NextVisitEntry(When(next, zone), RelativeDays(LocalDate(next.Start, zone).DayNumber - today.DayNumber, Translator), VisitText(next))
             : null;

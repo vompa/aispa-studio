@@ -124,9 +124,9 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
 
         settings.Save(settings.Load() with { BackupFolder = folder });
         Folder = folder;
-        if (!local.HasRecoveryKey)
+        if (!local.HasRecoveryKey && !TryCreateKey())
         {
-            CreateKey();
+            return;
         }
 
         await ScheduleAsync().ConfigureAwait(true);
@@ -164,14 +164,29 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
             return;
         }
 
-        CreateKey();
+        if (!TryCreateKey())
+        {
+            return;
+        }
+
         Message = T(TextKeys.Keys.Backup.Key.New);
     }
 
-    private void CreateKey()
+    private bool TryCreateKey()
     {
-        NewCode = local.CreateRecoveryKey();
+        ErrorText = null;
+        try
+        {
+            NewCode = local.CreateRecoveryKey();
+        }
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
+        {
+            ErrorText = ex.Message;
+            return false;
+        }
+
         SetKeyUnconfirmed(true);
+        return true;
     }
 
     [RelayCommand]

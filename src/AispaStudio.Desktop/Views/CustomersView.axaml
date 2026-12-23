@@ -753,7 +753,24 @@
 
             <!-- Rechts der Verlauf (Variante C): nächster Termin als Kachel, „Zuletzt“ kurz mit der Stammperson einmal, Pakete, Gutscheine und Käufe als Chips, darunter alle Termine und die Änderungen -->
             <StackPanel x:Name="Timeline" Spacing="12">
-              <TextBlock Text="{loc:T customers.view.textBlock32.text}" Classes="h2" />
+              <!-- „Alle Termine“ bleibt beim Auf- und Zuklappen an derselben Stelle (Auftraggeber, 23.12.2026) -->
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="{loc:T customers.view.textBlock32.text}" Classes="h2" />
+                <Button x:Name="AllVisitsToggle" Classes="link" Command="{Binding ToggleAllVisitsCommand}" IsVisible="{Binding Visits.Count}" Grid.Column="1" VerticalAlignment="Center">
+                  <Button.Styles>
+                    <Style Selector="ui|Icon.chevron">
+                      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                    </Style>
+                    <Style Selector="ui|Icon.chevron.open">
+                      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                    </Style>
+                  </Button.Styles>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding AppointmentTotal, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
+                    <ui:Icon Classes="chevron" Classes.open="{Binding ShowAllVisits}" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
               <TextBlock Text="{loc:T customers.view.textBlock33.text}" Classes="secondary" IsVisible="{Binding ShowNoVisits}" />
               <StackPanel Spacing="6" IsVisible="{Binding NoUpcomingPlanned}">
                 <TextBlock Text="{loc:T customers.view.textBlock34.text}" Classes="group" />
@@ -769,7 +786,13 @@
                                ToolTip.Tip="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" />
                   </StackPanel>
                 </Border>
-                <ItemsControl x:Name="LaterList" ItemsSource="{Binding LaterEntries}" IsVisible="{Binding LaterEntries.Count}">
+                <ItemsControl x:Name="LaterList" ItemsSource="{Binding LaterEntries}">
+                  <ItemsControl.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!!LaterEntries.Count" />
+                      <Binding Path="!ShowAllVisits" />
+                    </MultiBinding>
+                  </ItemsControl.IsVisible>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TimelineEntry">
                       <Grid ColumnDefinitions="Auto,*" Margin="0,2">
@@ -780,7 +803,13 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <StackPanel Spacing="6" IsVisible="{Binding RecentEntries.Count}">
+              <StackPanel x:Name="RecentBlock" Spacing="6">
+                <StackPanel.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!!RecentEntries.Count" />
+                    <Binding Path="!ShowAllVisits" />
+                  </MultiBinding>
+                </StackPanel.IsVisible>
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{loc:T customers.view.textBlock35.text}" Classes="group" />
                   <TextBlock x:Name="MainPersonLine" Grid.Column="1" Text="{Binding MainPersonText}" Classes="secondary"
@@ -804,6 +833,73 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
+              <!-- Aufgeklappt ersetzt die gruppierte Liste die Kurzzeilen und „Zuletzt“. Datum und Preis sind so breit wie ihr breitester Wert, gekürzt wird nichts. -->
+              <StackPanel x:Name="AllVisitsBlock" Spacing="8" IsVisible="{Binding ShowAllVisits}">
+                <ItemsControl x:Name="AllVisitsList" ItemsSource="{Binding VisitGroups}" Grid.IsSharedSizeScope="True">
+                  <ItemsControl.Styles>
+                    <Style Selector="Border.visit">
+                      <Setter Property="Padding" Value="0,0,0,8" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                    </Style>
+                    <Style Selector="Border.visit.day">
+                      <Setter Property="Padding" Value="0,8" />
+                    </Style>
+                    <Style Selector="Border.visit.line">
+                      <Setter Property="BorderThickness" Value="0,1,0,0" />
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="12" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CustomerVisitGroup">
+                      <StackPanel>
+                        <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{Binding Title}" Classes="group" />
+                            <TextBlock Grid.Column="1" Text="{Binding Note}" Classes="secondary" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Visits}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CustomerVisit">
+                              <Border Classes="visit" Classes.day="{Binding Date, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes.line="{Binding HasLine}" AutomationProperties.Name="{Binding Name}"
+                                      AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                                <Grid RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="12">
+                                  <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="VisitDate" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="VisitPrice" />
+                                  </Grid.ColumnDefinitions>
+                                  <TextBlock Text="{Binding Date}" Classes="value num" AutomationProperties.AccessibilityView="Raw" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Treatment}" Classes="value" TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw" />
+                                  <TextBlock Grid.Column="2" Text="{Binding Price}" Classes="value num" TextAlignment="Right" AutomationProperties.AccessibilityView="Raw" />
+                                  <!-- Die Pille rutscht bei Platzmangel als Ganzes in die nächste Zeile, wie unter „Zuletzt“ -->
+                                  <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2">
+                                    <TextBlock Text="{Binding Time}" Classes="secondary small num" Margin="0,0,4,0" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Text="{Binding Person, StringFormat='· {0}'}" Classes="secondary small" Margin="0,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"
+                                               IsVisible="{Binding Person, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <Border Classes="pill" Classes.crit="{Binding IsProblem}" VerticalAlignment="Center"
+                                            IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                      <TextBlock Text="{Binding Status}" AutomationProperties.AccessibilityView="Raw" />
+                                    </Border>
+                                  </WrapPanel>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="OlderVisitsButton" Classes="link" HorizontalAlignment="Left" Command="{Binding ShowOlderVisitsCommand}" Click="OnShowOlderVisits" IsVisible="{Binding OlderVisitCount}"
+                        Content="{Binding OlderVisitCount, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.olderVisits}" />
+                <TextBlock x:Name="VisitsCutHint" Text="{Binding VisitsCutHint}" Classes="secondary small" TextWrapping="Wrap"
+                           IsVisible="{Binding VisitsCutHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
               <ItemsControl x:Name="SideChipList" ItemsSource="{Binding SideChips}" IsVisible="{Binding HasSideChips}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -816,38 +912,6 @@
                             AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
                       <TextBlock Text="{Binding Text}" AutomationProperties.AccessibilityView="Raw" />
                     </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <!-- Alle Termine (höchstens die letzten 100) mit Status und Preis, aufgeklappt mit „Alle Termine“ -->
-              <Button x:Name="AllVisitsToggle" Classes="link" Command="{Binding ToggleAllVisitsCommand}" IsVisible="{Binding Visits.Count}" HorizontalAlignment="Left">
-                <Button.Styles>
-                  <Style Selector="ui|Icon.chevron">
-                    <Setter Property="RenderTransform" Value="rotate(0deg)" />
-                  </Style>
-                  <Style Selector="ui|Icon.chevron.open">
-                    <Setter Property="RenderTransform" Value="rotate(90deg)" />
-                  </Style>
-                </Button.Styles>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding AppointmentTotal, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
-                  <ui:Icon Classes="chevron" Classes.open="{Binding ShowAllVisits}" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-              <TextBlock x:Name="VisitsCutHint" Text="{Binding VisitsCutHint}" Classes="muted small" TextWrapping="Wrap"
-                         IsVisible="{Binding VisitsCutHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <ItemsControl ItemsSource="{Binding Visits}" IsVisible="{Binding ShowAllVisits}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CustomerVisit">
-                    <Grid ColumnDefinitions="96,52,*,Auto,72" Margin="0,3">
-                      <TextBlock Text="{Binding Date}" Classes="value num" />
-                      <TextBlock Grid.Column="1" Text="{Binding Time}" Classes="secondary num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Treatment}" Classes="value" TextTrimming="CharacterEllipsis" />
-                      <Border Grid.Column="3" Classes="pill" Classes.crit="{Binding IsProblem}" Classes.accent="{Binding IsUpcoming}" Margin="8,0" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                        <TextBlock Text="{Binding Status}" />
-                      </Border>
-                      <TextBlock Grid.Column="4" Text="{Binding Price}" Classes="value num" TextAlignment="Right" />
-                    </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

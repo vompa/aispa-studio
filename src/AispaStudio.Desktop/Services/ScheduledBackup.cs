@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security;
 using System.Text;
+using Serilog.Events;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -26,12 +27,36 @@ public static class ScheduledBackup
         var file = Path.Combine(paths.Logs, "sicherung.log");
         LogRotation.RotateIfTooLarge(file);
         using var log = new StreamWriter(file, append: true);
-        var local = new LocalServer(paths, new SystemProcessRunner(), OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector());
-        return RunAsync(local, FileSettingsStore.Default, TimeProvider.System, log, OtherAppRunning).GetAwaiter().GetResult();
+        using var local = new LocalServer(paths, new SystemProcessRunner(), OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector());
+        return RunAsync(local, FileSettingsStore.Default, TimeProvider.System, log).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Bei der Deinstallation (Velopack ruft die App mit <c>--veloapp-uninstall</c> auf): löscht die Windows-Aufgabe, die sonst jeden
+    /// Abend die gelöschte App startet. Ein Fehler kommt nur ins Protokoll, er hält die Deinstallation nie auf. Nach einer
+    /// Neuinstallation legt die App die Aufgabe selbst wieder an (<c>BackupViewModel</c>).
+    /// </summary>
+    public static void RemoveTaskOnUninstall()
+    {
+        const string Origin = "Deinstallation: Windows-Aufgabe löschen";
+        try
+        {
+            // Velopack beendet diesen Aufruf nach 60 Sekunden.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            if (WindowsBackupScheduler.ForThisPc()?.UnregisterAsync(timeout.Token).GetAwaiter().GetResult() is { } reason)
+            {
+                // Nur eine Warnung: Ohne eingerichtete Sicherung gibt es keine Aufgabe, und schtasks meldet das auch als Fehler.
+                AppLogFiles.Default.Write(LogEventLevel.Warning, null, "{Origin:l}: {Reason:l}", Origin, reason);
+            }
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Default.Write(Origin, ex);
+        }
     }
 
     /// <summary>Sichert, wenn Einzelplatz, Ordner und Wiederherstellungsschlüssel da sind und die letzte Sicherung fällig ist.</summary>
-    public static async Task<int> RunAsync(LocalServer local, ISettingsStore settings, TimeProvider time, TextWriter log, Func<bool> appRunning,
+    public static async Task<int> RunAsync(LocalServer local, ISettingsStore settings, TimeProvider time, TextWriter log,
         CancellationToken ct = default)
     {
         var current = settings.Load();
@@ -50,12 +75,12 @@ public static class ScheduledBackup
 
         try
         {
-            var file = await local.BackupUnattendedAsync(folder, appRunning, ct).ConfigureAwait(false);
+            var file = await local.BackupUnattendedAsync(folder, ct).ConfigureAwait(false);
             settings.Save(settings.Load() with { LastBackupAt = time.GetUtcNow() });
             await Log(log, now, $"Gesichert: {file}").ConfigureAwait(false);
             return 0;
         }
-        catch (LocalServerException ex)
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
         {
             // Die App erinnert, sobald die letzte Sicherung älter als sieben Tage ist.
             await Log(log, now, $"Fehlgeschlagen: {ex.Message}").ConfigureAwait(false);
@@ -66,7 +91,7 @@ public static class ScheduledBackup
     private static Task Log(TextWriter log, DateTimeOffset at, string text) =>
         log.WriteLineAsync($"{at.ToString("u", CultureInfo.InvariantCulture)} {text}");
 
-    /// <summary>Läuft die App schon (oder wieder), braucht sie die Datenbank; dann bleibt sie an.</summary>
+    /// <summary>Für Updates: Läuft neben diesem Prozess noch eine App oder Sicherung, wird nichts eingespielt.</summary>
     internal static bool OtherAppRunning()
     {
         using var self = Process.GetCurrentProcess();
@@ -85,11 +110,14 @@ public static class ScheduledBackup
     }
 }
 
-/// <summary>Legt die Windows-Aufgabe für die abendliche Sicherung an (oder ersetzt sie).</summary>
+/// <summary>Legt die Windows-Aufgabe für die abendliche Sicherung an (oder ersetzt sie) und löscht sie bei der Deinstallation.</summary>
 public interface IBackupScheduler
 {
     /// <summary>Gibt <c>null</c> zurück, wenn die Aufgabe steht, sonst den Grund, warum nicht.</summary>
     Task<string?> RegisterAsync(CancellationToken ct = default);
+
+    /// <summary>Gibt <c>null</c> zurück, wenn die Aufgabe gelöscht ist, sonst den Grund, warum nicht (auch, wenn es keine gab).</summary>
+    Task<string?> UnregisterAsync(CancellationToken ct = default);
 }
 
 /// <param name="appPath">Die App selbst; die Aufgabe startet sie mit <see cref="ScheduledBackup.Argument"/>.</param>
@@ -122,6 +150,19 @@ public sealed class WindowsBackupScheduler(IProcessRunner runner, string appPath
         finally
         {
             File.Delete(file);
+        }
+    }
+
+    public async Task<string?> UnregisterAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var result = await runner.RunAsync("schtasks", ["/Delete", "/TN", TaskName, "/F"], ct: ct).ConfigureAwait(false);
+            return result.ExitCode == 0 ? null : result.Output.Trim();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            return ex.Message;
         }
     }
 

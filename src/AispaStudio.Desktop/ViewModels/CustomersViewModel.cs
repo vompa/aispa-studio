@@ -24,9 +24,6 @@ public sealed record DiscountScopeOption(CustomerDiscountScope Scope, string Lab
     public override string ToString() => Label;
 }
 
-/// <summary>Termin in der Kundenkarte.</summary>
-public sealed record CustomerVisit(string Date, string Time, string Treatment, string Status, bool IsUpcoming, bool IsProblem, string Price);
-
 /// <summary>
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
@@ -41,8 +38,6 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     private Dictionary<Guid, string>? _currencies;
 
     public ObservableCollection<CustomerDto> Results { get; } = [];
-
-    public ObservableCollection<CustomerVisit> Visits { get; } = [];
 
     [ObservableProperty]
     public partial string Query { get; set; } = "";
@@ -829,15 +824,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         _visitsOf = customer.Id;
         foreach (var a in appointments)
         {
-            var local = DayLayout.Local(a.Start, zone);
-            Visits.Add(new CustomerVisit(
-                local.ToString("ddd d.M.yyyy", System.Globalization.CultureInfo.GetCultureInfo("de-AT")),
-                DayLayout.TimeText(a.Start, a.End, zone),
-                CustomerOverviewViewModel.TreatmentText(a, Translator),
-                StatusText(a.Status),
-                a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn,
-                a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled,
-                Money.Format(a.Price, _currencies?.GetValueOrDefault(a.LocationId))));
+            Visits.Add(a);
         }
 
         // Die Kennzahlen sind vor der Liste da; Zahl und Hinweis hängen an beiden.
@@ -845,12 +832,16 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         OnPropertyChanged(nameof(VisitsCutHint));
         OnPropertyChanged(nameof(ShowNoVisits));
         ShowTimeline(appointments, now, zone);
+        ShowVisitGroups();
     }
 
     private void ClearVisits()
     {
         _visitsOf = null;
         Visits.Clear();
+        VisitGroups.Clear();
+        _showOlderVisits = false;
+        OlderVisitCount = 0;
         NextVisit = null;
         LaterEntries.Clear();
         RecentEntries.Clear();

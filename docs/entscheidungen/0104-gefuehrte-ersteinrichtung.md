@@ -140,6 +140,15 @@ Umgesetzt ist noch nichts. Die Aufgaben stehen in der Aufgabenliste.
 
 [ADR 0105](0105-kassa-einrichten-anbieterrahmen-und-uebungskassa.md) führt die Entscheidung für eine eigene Karte und einen eigenen Assistenten „Kassa einrichten“ aus. Die neue allgemeine Einrichtung endet nach Standort, Öffnungszeiten, Räumen, Behandlungen und Team. Die Kassa-Karte zeigt getrennt, ob eine Kassa fehlt, nur Übungsbetrieb möglich ist oder eine echte Kassa an dieser Stelle Belege bilden kann. Der Verwaltungsweg des Standortschritts bleibt erhalten.
 
+## Nachtrag vom 23.12.2026: Visual-C++-Laufzeit im Paket
+
+Das Setup installierte die Visual-C++-Laufzeit von Microsoft als Voraussetzung. Diese Installation verlangt Administratorrechte, entgegen Entscheidung 1. Ohne Verwalterkennwort ging es nicht weiter.
+
+- Nur PostgreSQL braucht die Laufzeit. Der Paketbau legt ihre Dateien deshalb neben die Programme von PostgreSQL (`scripts/vc-runtime.py`), und das Setup holt nur noch WebView2 nach.
+- Der Paketbau bricht ab, wenn eine Datei fehlt, zu alt ist oder außerhalb von `postgres` gebraucht wird. Der Build-Rechner hat die Laufzeit selbst, dort fiele ein Fehler nicht auf.
+- Nachteil: Windows Update aktualisiert diese Dateien nicht. Sie erneuern sich mit den Updates der App, weil der Paketbau die höchste Fassung aus Visual Studio nimmt. Microsoft empfiehlt die gemeinsame Installation, erlaubt aber auch diesen Weg ([Bereitstellung in Visual C++](https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp)).
+- Für die Dateien gelten die Lizenzbedingungen von Microsoft, nicht die MIT-Lizenz. Das steht in `THIRD-PARTY-NOTICES.md`.
+
 ## Quellen
 
 - [ADR 0099](0099-anlegen-entfernen-und-leerer-betrieb.md) (Karte „Betrieb einrichten“, leerer Betrieb), [ADR 0041](0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md), [ADR 0049](0049-mehrplatz-im-eigenen-netz.md), [ADR 0051](0051-passwort-vergessen-mit-wiederherstellungsschluessel.md), [ADR 0059](0059-zum-start-nur-die-windows-app.md), [ADR 0084](0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md), [ADR 0085](0085-api-version-in-den-pfaden.md), [ADR 0100](0100-beispiel-spa-in-eigener-datenbank.md)

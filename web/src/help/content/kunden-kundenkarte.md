@@ -44,12 +44,13 @@ Die Kundenkarte zeigt, wer der Gast ist und was über ihn wichtig ist. Dazu zeig
    - Die zwei Termine danach stehen kurz darunter. War der Gast schon da und hat keinen Termin vor sich, steht dort „Kein Termin geplant.“.
    - **Zuletzt** zeigt die letzten drei Termine mit Datum und Behandlung. Nicht erschienene und stornierte Termine sind markiert.
    - Hatte eine Person mehr als die Hälfte aller Besuche, steht neben der Überschrift einmal „meist bei …“. Dann steht nur bei Terminen mit einer anderen Person deren Name.
-   - Ältere Termine stehen unter **Alle Termine** und auf der Seite [Verlauf](hilfe:seite-verlauf). Der Verlauf ist das Protokoll des Betriebs.
+   - Ältere Termine stehen unter **Alle Termine** rechts neben der Überschrift und auf der Seite [Verlauf](hilfe:seite-verlauf). Der Verlauf ist das Protokoll des Betriebs.
    - Offene Pakete, offene Gutscheine und der letzte Kauf ohne Termin stehen als Chips. Steht die Maus auf einem Chip, erscheint der volle Wortlaut.
    - Beim Gutschein stehen die letzten vier Zeichen des Codes und „gültig bis“. Der ganze Code steht in der Kassa.
    - Beim Kauf stehen die letzten fünf Käufe ohne stornierte Belege. Gutscheine und Käufe sieht nur, wer buchen darf, wie an der Kassa.
-   - **Alle Termine** klappt die Liste auf. Die Liste zeigt Datum, Uhrzeit, Behandlung, Status und Preis.
-   - Der Status heißt „Gebucht“, „Eingecheckt“, „Erledigt“, „Nicht erschienen“ oder „Storniert“. Namensänderungen stehen unter **Änderungen**.
+   - **Alle Termine** klappt die Liste auf. Sie steht dann anstelle von **Zuletzt**. Die Liste zeigt Datum, Uhrzeit, Behandlung, Person und Preis.
+   - Zuerst kommt „Geplant“ mit dem nächsten Termin oben. Danach folgt jedes Jahr mit dem jüngsten Tag oben. Mehrere Termine an einem Tag stehen zusammen, nach Uhrzeit geordnet. Das Datum steht dann nur einmal.
+   - Ein Status steht nur bei „Eingecheckt“, „Nicht erschienen“ und „Storniert“. Namensänderungen stehen unter **Änderungen**.
 
 Die Seite [Verlauf](hilfe:seite-verlauf) zeigt, wer wann etwas zum Gast gebucht, storniert oder bezahlt hat. Dafür den Namen ins Suchfeld eintippen. Von dort führt **Kundenkarte öffnen** zurück zur Kundenkarte.
 
@@ -91,7 +92,7 @@ Im Stammblatt erscheinen Termine und Besuche nur an Standorten, die die angemeld
 
 ## Gut zu wissen {#hinweise}
 
-- **Alle Termine** nennt die Zahl aller Termine des Gastes. Die Liste zeigt höchstens die letzten 100 Termine. Hat der Gast mehr, sagt die App das bei der Liste. Die Liste zeigt nur Termine an Standorten, die die angemeldete Person sehen darf. Preise stehen in der Währung des jeweiligen Standorts.
+- **Alle Termine** nennt die Zahl aller Termine des Gastes. Die Liste zeigt zuerst alle geplanten und die zehn jüngsten übrigen Termine. **Ältere Termine zeigen** blendet den Rest ein. Die Liste enthält höchstens die letzten 100 Termine. Hat der Gast mehr, steht das am Ende der Liste. Die Liste zeigt nur Termine an Standorten, die die angemeldete Person sehen darf. Preise stehen in der Währung des jeweiligen Standorts.
 - Rechnungsempfänger und dauerhaften Rabatt einrichten geht über das Menü **…**. Mehr dazu: [Kundendaten und Rechnungsempfänger ändern](hilfe:kunden-bearbeiten), [Dauerhafter Rabatt](hilfe:kunden-rabatt).
 - Anamnese und Gesundheitsdaten zeigt die Kundenkarte der Windows-App nicht.
 - **Werbung per Mail** zeigt, ob der Gast zugestimmt hat, seit wann und wie. Die Anzeige lautet zum Beispiel „Ja, am Empfang erfasst am 9.11.2026 von Lena“, „Ja, per Mail bestätigt am 9.11.2026 (Adresse)“ oder „Ja, aus dem Import übernommen am …“.

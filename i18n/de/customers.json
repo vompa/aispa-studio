@@ -519,7 +519,9 @@
     "removeAddressName": "Adresse {{value}} entfernen",
     "nextVisit": "Nächster Termin · {{value}}",
     "allVisits": "Alle Termine ({{value}})",
-    "visitsCut": "Gezeigt werden die letzten {{shown}}."
+    "visitsCut": "Gezeigt werden die letzten {{shown}}.",
+    "plannedVisits": "Geplant",
+    "olderVisits": "Ältere Termine zeigen ({{value}})"
   },
   "card": {
     "loadError": "Wünsche, Rezeptionsvermerk oder Kennzahlen wurden nicht geladen. Verbindung prüfen und erneut laden.",

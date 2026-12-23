@@ -402,7 +402,7 @@ internal sealed class ActivityFeed(
 #pragma warning restore EF1002
     }
 
-    /// <summary>Die Personen, die im Zeitraum unter den übrigen Filtern vorkommen, ohne den Filter „Person“ selbst; der Pseudo-Benutzer der Online-Anzahlung bleibt weg.</summary>
+    /// <summary>Die Personen, die im Zeitraum unter den übrigen Filtern vorkommen, ohne den Filter „Person“ selbst; die Pseudo-Benutzer der Online-Zahlungen bleiben weg.</summary>
     private async Task<List<ActivityActor>> ActorsAsync(Query query, Guid[] locationIds, Guid tenantId, TimeZoneInfo zone, string[] staff, CancellationToken ct)
     {
 #pragma warning disable EF1002
@@ -431,7 +431,7 @@ internal sealed class ActivityFeed(
             new NpgsqlParameter("company", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = EntityHistory.CompanyColumns },
             new NpgsqlParameter("before", NpgsqlDbType.Bigint) { Value = (object?)query.Before ?? DBNull.Value },
             new NpgsqlParameter("take", NpgsqlDbType.Integer) { Value = query.Take + 1 },
-            new NpgsqlParameter("onlineUser", NpgsqlDbType.Text) { Value = ReceiptOnlineDepositHandler.OnlineUser },
+            new NpgsqlParameter("onlineUsers", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = PaymentHistory.OnlineUsers },
             new NpgsqlParameter("excludeHealth", NpgsqlDbType.Boolean) { Value = query.ExcludeHealth },
             new NpgsqlParameter("timeFrom", NpgsqlDbType.Time) { Value = (object?)query.TimeFrom ?? DBNull.Value },
             new NpgsqlParameter("timeUntil", NpgsqlDbType.Time) { Value = (object?)query.TimeUntil ?? DBNull.Value },
@@ -537,7 +537,7 @@ internal sealed class ActivityFeed(
                AND NOT (h.table_name = 'Tenants' AND h.operation = 'U' AND NOT (h.changes ?| {10}))
             UNION ALL
             SELECT {{PaymentHistory.PseudoSeqSql}} AS seq, r."IssuedAt" AS at, k.kind AS kind, r."Id" AS receipt,
-                   CASE WHEN r."CreatedByUserId" <> {13} THEN r."CreatedByUserId" END AS actor,
+                   CASE WHEN r."CreatedByUserId" <> ALL ({13}) THEN r."CreatedByUserId" END AS actor,
                    CASE k.kind WHEN 'ReceiptVoided' THEN -o."Total"
                                WHEN 'Deposit' THEN (SELECT SUM(d."Amount") FROM aispa."AppointmentDeposits" d WHERE d."ReceiptId" = r."Id")
                                ELSE r."Total" END AS amount
@@ -554,7 +554,7 @@ internal sealed class ActivityFeed(
                AND ({4}::timestamptz IS NULL OR r."IssuedAt" >= {4})
                AND ({5}::timestamptz IS NULL OR r."IssuedAt" < {5})
                AND ({6}::text IS NULL OR r."CreatedByUserId" = {6})
-               AND ({7}::text IS NULL OR CASE WHEN r."CreatedByUserId" IS NOT NULL AND r."CreatedByUserId" <> {13} THEN 'Reception' WHEN k.kind = 'Deposit' THEN 'Online' ELSE 'Background' END = {7})
+               AND ({7}::text IS NULL OR CASE WHEN r."CreatedByUserId" = ANY ({13}) THEN 'Online' WHEN r."CreatedByUserId" IS NOT NULL THEN 'Reception' WHEN k.kind = 'Deposit' THEN 'Online' ELSE 'Background' END = {7})
                AND ({8}::uuid IS NULL OR r."CustomerId" = {8})
                AND {{TimeOfDaySql("r.\"IssuedAt\"")}}
                AND ({18}::uuid IS NULL

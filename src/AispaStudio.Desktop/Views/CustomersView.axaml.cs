@@ -84,6 +84,16 @@ public partial class CustomersView : UserControl
     /// <summary>Beim Verlassen des E-Mail-Felds der Maske „Neue Kundin“ steht ein Fehler gleich am Feld, nicht erst beim Anlegen (Befund B5).</summary>
     private void OnNewEmailLostFocus(object? sender, RoutedEventArgs e) => (DataContext as CustomersViewModel)?.ValidateNewEmail();
 
+    /// <summary>
+    /// „Ältere Termine zeigen“ verschwindet mit dem Klick. Der Fokus geht vorher auf „Alle Termine“, sonst kämen Tasten nicht mehr an; die Karte rollt dabei nicht weg.
+    /// </summary>
+    private void OnShowOlderVisits(object? sender, RoutedEventArgs e)
+    {
+        CardScroll.BringIntoViewOnFocusChange = false;
+        AllVisitsToggle.Focus(OlderVisitsButton.Classes.Contains(":focus-visible") ? NavigationMethod.Tab : NavigationMethod.Unspecified);
+        CardScroll.BringIntoViewOnFocusChange = true;
+    }
+
     /// <summary>Esc schließt die offene Karte ohne zu speichern (masken.md R13), aber erst, wenn kein Feld und keine Auswahl die Taste gebraucht hat.</summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {

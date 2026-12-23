@@ -89,7 +89,7 @@ public partial class App : Application
             {
                 // Beim Beenden API und Datenbank geordnet herunterfahren, ohne den UI-Thread bis zu 20 s zu blockieren:
                 // erst abbrechen, im Hintergrund stoppen, dann das Beenden erneut auslösen (T-053).
-                var shutdown = new GracefulShutdown(() => local.CloseAsync(ScheduledBackup.OtherAppRunning), () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
+                var shutdown = new GracefulShutdown(() => local.CloseAsync(), () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                     error => CrashLog.Default.Write("Beenden: Server stoppen", error));
                 desktop.ShutdownRequested += (_, e) => e.Cancel = shutdown.OnShutdownRequested();
             }

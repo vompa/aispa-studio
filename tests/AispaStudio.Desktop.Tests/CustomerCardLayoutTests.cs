@@ -205,6 +205,59 @@ public sealed class CustomerCardLayoutTests
     }
 
     [Fact]
+    public async Task Alle_Termine_stehen_nach_Geplant_und_Jahren_und_ein_Tag_zusammen()
+    {
+        // Given (jetzt ist Montag, 1.3.2027) ein Spa-Tag und ein Termin im nächsten Jahr, ein abgesagter künftiger Termin und Vergangenes aus zwei Jahren
+        static AppointmentDto Visit(DateTimeOffset start, string treatment, AppointmentStatus status = AppointmentStatus.Booked) =>
+            SpaSample.Selected with { Id = Guid.NewGuid(), TreatmentName = treatment, Start = start, End = start.AddMinutes(50), Status = status };
+        var customers = await OpenAsync(Plain(), SpaSample.Insights(), null, appointments:
+        [
+            Visit(DayAt9(400), "Nächstes Jahr"), Visit(DayAt9(7).AddHours(2), "Teil 2"), Visit(DayAt9(7), "Teil 1"), Visit(DayAt9(5), "Abgesagt", AppointmentStatus.Cancelled),
+            Visit(DayAt9(-3), "Erledigt", AppointmentStatus.Completed), Visit(DayAt9(-100).AddHours(1), "Danach", AppointmentStatus.NoShow),
+            Visit(DayAt9(-100), "Vorjahr", AppointmentStatus.Completed),
+        ]);
+
+        // Then steht Geplantes aufsteigend, der Rest je Jahr mit dem jüngsten Tag zuerst; das Datum steht je Tag einmal, das Jahr nur, wo es sonst fehlte.
+        Assert.Equal(["Geplant", "2027", "2026"], customers.VisitGroups.Select(g => g.Title));
+        Assert.Equal([null, "meist bei Lena Huber", null], customers.VisitGroups.Select(g => g.Note));
+        Assert.Equal(
+            [
+                ("Mo 8.3.", "Teil 1", null, false), ("", "Teil 2", null, false), ("Di 4.4.2028", "Nächstes Jahr", null, true),
+                ("Sa 6.3.", "Abgesagt", "Storniert", false), ("Fr 26.2.", "Erledigt", null, true),
+                ("Sa 21.11.", "Vorjahr", null, false), ("", "Danach", "Nicht erschienen", false),
+            ],
+            customers.VisitGroups.SelectMany(g => g.Visits).Select(v => (v.Date, v.Treatment, v.Status, v.HasLine)));
+        Assert.StartsWith("Mo 8.3.2027 · 12:00–12:50 · Teil 2 bei ", customers.VisitGroups[0].Visits[1].Name, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Alle_Termine_zeigt_zuerst_die_zehn_juengsten_und_trennt_keinen_Tag()
+    {
+        // Given 14 vergangene Termine, der zehnte und der elfte am selben Tag; der Server zählt mehr, als er schickt
+        var past = Enumerable.Range(1, 14).Select(number =>
+        {
+            var start = number == 11 ? DayAt9(-70).AddHours(-1) : DayAt9(-7 * number);
+            return SpaSample.Selected with { Id = Guid.NewGuid(), Start = start, End = start.AddMinutes(50), Status = AppointmentStatus.Completed };
+        }).ToList();
+        var customers = await OpenAsync(Plain(), SpaSample.Insights() with { AppointmentCount = 137 }, null, appointments: past);
+        int Shown() => customers.VisitGroups.Sum(g => g.Visits.Count);
+
+        // When „Alle Termine“ aufgeklappt ist; Then stehen elf da, drei warten, und der Hinweis kommt erst am Ende der Liste.
+        customers.ToggleAllVisitsCommand.Execute(null);
+        Assert.Equal((11, 3, null), (Shown(), customers.OlderVisitCount, customers.VisitsCutHint));
+
+        customers.ShowOlderVisitsCommand.Execute(null);
+        Assert.Equal((14, 0, "Gezeigt werden die letzten 14."), (Shown(), customers.OlderVisitCount, customers.VisitsCutHint));
+
+        // Ein Neuladen lässt sie offen, ein anderer Gast beginnt wieder kurz.
+        await customers.ReloadVisitsAsync();
+        Assert.Equal(0, customers.OlderVisitCount);
+        await customers.LoadVisitsAsync(null);
+        await customers.LoadVisitsAsync(customers.Selected);
+        Assert.Equal(3, customers.OlderVisitCount);
+    }
+
+    [Fact]
     public async Task Nur_vergangene_Termine_ergeben_Kein_Termin_geplant()
     {
         var start = DayAt9(-20);

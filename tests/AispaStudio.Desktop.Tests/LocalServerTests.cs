@@ -8,11 +8,27 @@ public sealed class LocalServerTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("aispa-local-");
 
+    private readonly List<LocalServer> _servers = [];
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private LocalServerPaths Paths => new(Path.Combine(_root.FullName, "app"), Path.Combine(_root.FullName, "daten"));
 
-    public void Dispose() => _root.Delete(recursive: true);
+    public void Dispose()
+    {
+        // Ein offener Server hält seine Anmeldung als Datei; Windows löscht den Ordner sonst nicht.
+        _servers.ForEach(server => server.Dispose());
+        _root.Delete(recursive: true);
+    }
+
+    private LocalServer Server(LocalServerPaths paths, IProcessRunner runner, ISecretProtector protector,
+        Func<Uri, CancellationToken, Task<bool>>? isApiReady = null, TimeSpan? apiTimeout = null, TimeProvider? time = null,
+        TimeSpan? stopTimeout = null, bool demo = false, string? appVersion = null)
+    {
+        var server = new LocalServer(paths, runner, protector, isApiReady, apiTimeout, time, stopTimeout, demo, appVersion: appVersion);
+        _servers.Add(server);
+        return server;
+    }
 
     private void InstallPackage()
     {
@@ -29,7 +45,7 @@ public sealed class LocalServerTests : IDisposable
         InstallPackage();
         var runner = new FakeRunner(Paths);
         var ready = 0;
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted && ++ready > 1));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted && ++ready > 1));
         var steps = new List<string>();
 
         await server.StartAsync(new SyncProgress(steps), Ct);
@@ -59,7 +75,7 @@ public sealed class LocalServerTests : IDisposable
         // L18: Ohne eigene Adresse baut die API den Anamnese-Link mit ihrer Vorgabe localhost:5173, dort läuft im Einzelplatz nichts.
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
 
         await server.StartAsync(ct: Ct);
 
@@ -79,13 +95,13 @@ public sealed class LocalServerTests : IDisposable
         }
 
         var running = new FakeRunner(Paths) { DatabaseRunning = true };
-        await new LocalServer(Paths, running, new PlainProtector(), (_, _) => Task.FromResult(running.ApiStarted)).StartAsync(ct: Ct);
+        await Server(Paths, running, new PlainProtector(), (_, _) => Task.FromResult(running.ApiStarted)).StartAsync(ct: Ct);
 
         Assert.True(File.Exists(log));
         Assert.False(File.Exists(Path.Combine(Paths.Logs, "datenbank.1.log")));
 
         var stopped = new FakeRunner(Paths) { DatabaseExists = true };
-        await new LocalServer(Paths, stopped, new PlainProtector(), (_, _) => Task.FromResult(stopped.ApiStarted)).StartAsync(ct: Ct);
+        await Server(Paths, stopped, new PlainProtector(), (_, _) => Task.FromResult(stopped.ApiStarted)).StartAsync(ct: Ct);
 
         Assert.Contains("pg_ctl start", stopped.Calls);
         Assert.True(File.Exists(Path.Combine(Paths.Logs, "datenbank.1.log")));
@@ -96,11 +112,11 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var first = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, first, new PlainProtector(), (_, _) => Task.FromResult(first.ApiStarted));
+        var server = Server(Paths, first, new PlainProtector(), (_, _) => Task.FromResult(first.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         var again = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
-        var restarted = new LocalServer(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
+        var restarted = Server(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
         await restarted.StartAsync(ct: Ct);
 
         Assert.Equal(server.Config, restarted.Config);
@@ -117,7 +133,7 @@ public sealed class LocalServerTests : IDisposable
         var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true, DumpFails = dumpFails };
         Directory.CreateDirectory(Paths.Cluster);
         File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), appVersion: version);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), appVersion: version);
         await server.StartAsync(ct: Ct);
         return runner;
     }
@@ -184,7 +200,7 @@ public sealed class LocalServerTests : IDisposable
         var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
         Directory.CreateDirectory(Paths.Cluster);
         File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
 
         await server.StartAsync(ct: Ct);
 
@@ -198,7 +214,7 @@ public sealed class LocalServerTests : IDisposable
         var runner = new FakeRunner(Paths) { BundledVersion = "18.1" };
         Directory.CreateDirectory(Paths.Cluster);
         File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17\n");
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
@@ -214,7 +230,7 @@ public sealed class LocalServerTests : IDisposable
         var runner = new FakeRunner(Paths) { BundledVersion = "" };
         Directory.CreateDirectory(Paths.Cluster);
         File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
 
         await server.StartAsync(ct: Ct);
 
@@ -224,7 +240,7 @@ public sealed class LocalServerTests : IDisposable
     [Fact]
     public async Task Fehlt_das_Paket_erklaert_die_App_was_fehlt()
     {
-        var server = new LocalServer(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
+        var server = Server(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
@@ -236,7 +252,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths) { ApiExitsImmediately = true };
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false), TimeSpan.FromSeconds(5));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false), TimeSpan.FromSeconds(5));
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
@@ -249,7 +265,7 @@ public sealed class LocalServerTests : IDisposable
         InstallPackage();
         Directory.CreateDirectory(Paths.DataDirectory);
         File.WriteAllBytes(Paths.Secrets, Encoding.UTF8.GetBytes("kaputt"));
-        var server = new LocalServer(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
+        var server = Server(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
@@ -262,7 +278,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         File.WriteAllText(Path.Combine(Paths.Cluster, "postmaster.pid"), "1");
 
@@ -281,7 +297,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths) { ApiIgnoresStop = true };
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted),
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted),
             stopTimeout: TimeSpan.FromMilliseconds(300));
         await server.StartAsync(ct: Ct);
 
@@ -297,7 +313,7 @@ public sealed class LocalServerTests : IDisposable
         InstallPackage();
         var runner = new FakeRunner(Paths);
         var answers = false;
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(answers), TimeSpan.FromMilliseconds(50));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(answers), TimeSpan.FromMilliseconds(50));
         await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
         var retry = server.StartAsync(ct: Ct);
@@ -311,7 +327,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         await server.EnsureApiRunningAsync(Ct);
@@ -336,21 +352,105 @@ public sealed class LocalServerTests : IDisposable
             runner.StopFileSeen |= File.Exists(Paths.StopFile);
             return Task.FromResult(runner.ApiStarted && !File.Exists(Paths.StopFile));
         };
-        var first = new LocalServer(Paths, runner, new PlainProtector(), ready);
+        var first = Server(Paths, runner, new PlainProtector(), ready);
         await first.StartAsync(ct: Ct);
-        var second = new LocalServer(Paths, runner, new PlainProtector(), ready);
+        var second = Server(Paths, runner, new PlainProtector(), ready);
         await second.StartAsync(ct: Ct);
 
-        await first.CloseAsync(() => true);
+        await first.CloseAsync();
         Assert.DoesNotContain("pg_ctl stop", runner.Calls);
         Assert.True(runner.ApiStarted);
 
         // Die API stammt vom ersten Fenster; das letzte beendet sie über die Stopp-Datei.
         runner.StopFileSeen = false;
-        await second.CloseAsync(() => false);
+        await second.CloseAsync();
         Assert.True(runner.StopFileSeen);
         Assert.Equal("pg_ctl stop", runner.Calls[^1]);
         Assert.False(File.Exists(Paths.StopFile));
+    }
+
+    [Fact]
+    public async Task Start_waehrend_die_App_noch_beendet_wartet_und_startet_danach_neu()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { ApiIgnoresStop = true };
+        var closing = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted),
+            stopTimeout: TimeSpan.FromMilliseconds(500));
+        await closing.StartAsync(ct: Ct);
+        var opened = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+
+        var close = closing.CloseAsync();
+        var steps = new Steps();
+        await opened.StartAsync(steps, Ct);
+        await close;
+
+        Assert.True(runner.DatabaseRunning);
+        Assert.True(runner.ApiStarted);
+        Assert.Equal(2, runner.Calls.Count(c => c == "api"));
+        Assert.Contains("noch beschäftigt", steps.All[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Schliessen_waehrend_eine_andere_App_startet_laesst_Datenbank_und_API_an()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+
+        using (HoldLock())
+        {
+            await server.CloseAsync();
+        }
+
+        Assert.DoesNotContain("pg_ctl stop", runner.Calls);
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
+    public async Task Schliessen_waehrend_des_eigenen_Starts_bricht_das_Warten_ab_und_beendet_die_Datenbank()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false));
+        var start = server.StartAsync(ct: Ct);
+        Assert.False(start.IsCompleted);
+
+        await server.CloseAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => start);
+        Assert.Equal("pg_ctl stop", runner.Calls[^1]);
+        Assert.False(runner.ApiStarted);
+    }
+
+    [Fact]
+    public async Task Schliessen_wartet_auf_jeden_eigenen_Start_nicht_nur_auf_den_letzten()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { HoldDatabaseStart = new() };
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var first = server.StartAsync(ct: Ct);
+        var second = server.StartAsync(ct: Ct);
+
+        var close = server.CloseAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
+        runner.HoldDatabaseStart.SetResult();
+        await close;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        Assert.False(runner.DatabaseRunning);
+        Assert.False(runner.ApiStarted);
+    }
+
+    /// <summary>Wie eine andere App, die gerade startet oder beendet.</summary>
+    private FileStream HoldLock() =>
+        new(Path.Combine(Paths.DataDirectory, "server.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+    private sealed class Steps : IProgress<string>
+    {
+        public List<string> All { get; } = [];
+
+        public void Report(string value) => All.Add(value);
     }
 
     [Fact]
@@ -358,7 +458,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         var password = runner.ApiEnvironment!["ConnectionStrings__aispadb"];
         Assert.False(runner.ApiEnvironment.ContainsKey("Sync__CentralConnectionString"));
@@ -380,7 +480,7 @@ public sealed class LocalServerTests : IDisposable
 
         // Nächster Start der App: die Angabe ist noch da.
         var again = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
-        var restarted = new LocalServer(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
+        var restarted = Server(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
         await restarted.StartAsync(ct: Ct);
         Assert.Equal(Central, again.ApiEnvironment!["Sync__CentralConnectionString"]);
         Assert.Equal("K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A", again.ApiEnvironment["HealthData__ShareCode"]);
@@ -396,7 +496,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         Assert.Null(server.Network);
         Assert.False(runner.ApiEnvironment!.ContainsKey("Kestrel__Endpoints__Netz__Url"));
@@ -430,7 +530,7 @@ public sealed class LocalServerTests : IDisposable
         Assert.False(runner.ApiEnvironment.ContainsKey("Kestrel__Endpoints__Netz__Url"));
 
         var again = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
-        var restarted = new LocalServer(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
+        var restarted = Server(Paths, again, new PlainProtector(), (_, _) => Task.FromResult(again.ApiStarted));
         Assert.False(await restarted.SetSharedAsync(true, Ct));
         await restarted.StartAsync(ct: Ct);
         Assert.Equal((port, code), (restarted.Config.NetworkPort, restarted.Network!.Code));
@@ -442,7 +542,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         // Nur auf Loopback belegen: ein Listener auf allen Netzwerkkarten löst die Firewall-Abfrage von Windows aus (T-178).
@@ -477,7 +577,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         var before = File.ReadAllText(Paths.Secrets);
 
@@ -533,7 +633,7 @@ public sealed class LocalServerTests : IDisposable
         InstallPackage();
         var runner = new FakeRunner(Paths);
         var time = new ManualTime(new DateTimeOffset(2026, 10, 19, 6, 0, 0, TimeSpan.Zero));
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), time: time);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), time: time);
         await server.StartAsync(ct: Ct);
         var folder = Path.Combine(_root.FullName, "sicherung");
 
@@ -579,7 +679,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths) { DumpFails = true };
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         server.CreateRecoveryKey();
         var folder = Path.Combine(_root.FullName, "sicherung");
@@ -595,7 +695,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var runner = new FakeRunner(Paths);
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         var code = server.CreateRecoveryKey();
         var dump = await server.BackupAsync(Path.Combine(_root.FullName, "sicherung"), Ct);
@@ -611,28 +711,204 @@ public sealed class LocalServerTests : IDisposable
 
         // Datenbank aus, App zu: starten, sichern, wieder beenden; die API startet nicht.
         var runner = new FakeRunner(Paths) { DatabaseExists = true };
-        var task = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false));
-        var dump = await task.BackupUnattendedAsync(folder, () => false, Ct);
+        var task = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false));
+        var dump = await task.BackupUnattendedAsync(folder, Ct);
         Assert.True(File.Exists(dump));
         Assert.Equal(["pg_ctl status", "pg_ctl status", "pg_ctl start", "psql", "pg_dump", "pg_ctl stop"], runner.Calls);
 
         // Ist die App inzwischen gestartet, bleibt die Datenbank an.
         runner.Calls.Clear();
-        await task.BackupUnattendedAsync(folder, () => true, Ct);
-        Assert.DoesNotContain("pg_ctl stop", runner.Calls);
+        var app = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await app.StartAsync(ct: Ct);
 
         // Lief die Datenbank schon (App offen), wird sie weder gestartet noch beendet.
         runner.Calls.Clear();
-        await task.BackupUnattendedAsync(folder, () => false, Ct);
+        await task.BackupUnattendedAsync(folder, Ct);
         Assert.Equal(["pg_ctl status", "pg_dump"], runner.Calls);
+    }
+
+    /// <summary>Wie die echte API: antwortet, bis sie die Stopp-Datei sieht.</summary>
+    private static Func<Uri, CancellationToken, Task<bool>> Ready(FakeRunner runner) => (_, _) =>
+    {
+        runner.ApiStarted &= !File.Exists(runner.StopFile);
+        return Task.FromResult(runner.ApiStarted);
+    };
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task App_schliesst_waehrend_der_Sicherung_danach_sind_Server_und_Datenbank_aus(bool appOpensFirst)
+    {
+        await BackedUpAsync();
+        var runner = new FakeRunner(Paths) { DatabaseExists = true, HoldDump = new() };
+        var app = Server(Paths, runner, new PlainProtector(), Ready(runner));
+        var task = Server(Paths, runner, new PlainProtector(), Ready(runner));
+        if (appOpensFirst)
+        {
+            await app.StartAsync(ct: Ct);
+        }
+
+        var backup = task.BackupUnattendedAsync(Path.Combine(_root.FullName, "abends"), Ct);
+        await app.StartAsync(ct: Ct);
+        await app.CloseAsync();
+        Assert.True(runner.DatabaseRunning);
+        runner.HoldDump.SetResult();
+
+        Assert.True(File.Exists(await backup));
+        Assert.False(runner.ApiStarted);
+        Assert.False(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Sicherung_laesst_der_offenen_App_Server_und_Datenbank_bis_sie_schliesst()
+    {
+        await BackedUpAsync();
+        var runner = new FakeRunner(Paths) { DatabaseExists = true };
+        var app = Server(Paths, runner, new PlainProtector(), Ready(runner));
+        // Zweimal gestartet, z. B. nach „Erneut versuchen“: zählt als ein Fenster.
+        await app.StartAsync(ct: Ct);
+        await app.StartAsync(ct: Ct);
+
+        await Server(Paths, runner, new PlainProtector(), Ready(runner)).BackupUnattendedAsync(Path.Combine(_root.FullName, "abends"), Ct);
+        Assert.True(runner.ApiStarted);
+        Assert.True(runner.DatabaseRunning);
+
+        await app.CloseAsync();
+        Assert.False(runner.ApiStarted);
+        Assert.False(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task App_schliesst_im_eigenen_Start_waehrend_der_Sicherung_und_laesst_keinen_Server_zurueck()
+    {
+        await BackedUpAsync();
+        var runner = new FakeRunner(Paths) { DatabaseExists = true, HoldDump = new() };
+        var backup = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false))
+            .BackupUnattendedAsync(Path.Combine(_root.FullName, "abends"), Ct);
+        var app = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false));
+        var start = app.StartAsync(ct: Ct);
+        while (!runner.ApiStarted)
+        {
+            await Task.Delay(20, Ct);
+        }
+
+        await app.CloseAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => start);
+        Assert.False(runner.ApiStarted);
+        Assert.True(runner.DatabaseRunning);
+
+        runner.HoldDump.SetResult();
+        await backup;
+        Assert.False(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Fenster_das_die_Sperre_beim_Schliessen_nicht_bekommt_zaehlt_fuer_das_naechste_nicht_mehr()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var first = Server(Paths, runner, new PlainProtector(), Ready(runner));
+        var second = Server(Paths, runner, new PlainProtector(), Ready(runner));
+        await first.StartAsync(ct: Ct);
+        await second.StartAsync(ct: Ct);
+
+        using (HoldLock())
+        {
+            await first.CloseAsync();
+        }
+
+        Assert.True(runner.DatabaseRunning);
+        await second.CloseAsync();
+        Assert.False(runner.ApiStarted);
+        Assert.False(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Schliessen_bricht_den_Neustart_der_API_ab_und_ein_neues_Fenster_wartet_so_lange()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var answers = true;
+        Func<Uri, CancellationToken, Task<bool>> ready = (_, _) => Task.FromResult(answers && runner.ApiStarted);
+        var closing = Server(Paths, runner, new PlainProtector(), ready);
+        await closing.StartAsync(ct: Ct);
+        answers = false;
+        var restart = closing.SetCentralAsync(null, Ct);
+        var start = Server(Paths, runner, new PlainProtector(), ready).StartAsync(ct: Ct);
+        await Task.WhenAny(start, Task.Delay(300, Ct));
+        Assert.Equal(2, runner.Calls.Count(c => c == "api"));
+
+        // Gespeichert ist die Einstellung schon; sie gilt ab dem nächsten Start.
+        await closing.CloseAsync();
+        Assert.False(await restart);
+
+        answers = true;
+        await start;
+        Assert.Equal(3, runner.Calls.Count(c => c == "api"));
+        Assert.True(runner.ApiStarted);
+        Assert.True(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Server_der_nie_geantwortet_hat_bleibt_beim_Schliessen_nicht_zurueck()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        Func<Uri, CancellationToken, Task<bool>> ready = (_, _) => Task.FromResult(false);
+        var other = Server(Paths, runner, new PlainProtector(), ready, apiTimeout: TimeSpan.Zero);
+        await Assert.ThrowsAsync<LocalServerException>(() => other.StartAsync(ct: Ct));
+        runner.Crash();
+        var app = Server(Paths, runner, new PlainProtector(), ready, apiTimeout: TimeSpan.Zero);
+        await Assert.ThrowsAsync<LocalServerException>(() => app.StartAsync(ct: Ct));
+        Assert.True(runner.ApiStarted);
+
+        await app.CloseAsync();
+
+        Assert.False(runner.ApiStarted);
+        Assert.True(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Rest_eines_Absturzes_zaehlt_nicht_als_Fenster()
+    {
+        InstallPackage();
+        Directory.CreateDirectory(Paths.Instances);
+        var left = Path.Combine(Paths.Instances, "absturz.lock");
+        await File.WriteAllTextAsync(left, "", Ct);
+        var runner = new FakeRunner(Paths);
+        var server = Server(Paths, runner, new PlainProtector(), Ready(runner));
+
+        await server.StartAsync(ct: Ct);
+        Assert.False(File.Exists(left));
+
+        await server.CloseAsync();
+        Assert.False(runner.DatabaseRunning);
+    }
+
+    [Fact]
+    public async Task Sicherung_wartet_solange_eine_App_noch_beendet()
+    {
+        await BackedUpAsync();
+        var runner = new FakeRunner(Paths) { DatabaseExists = true };
+        var task = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false));
+
+        Task<string> backup;
+        using (HoldLock())
+        {
+            backup = task.BackupUnattendedAsync(Path.Combine(_root.FullName, "abends"), Ct);
+            Assert.Empty(runner.Calls);
+        }
+
+        Assert.True(File.Exists(await backup));
+        Assert.Equal("pg_ctl stop", runner.Calls[^1]);
     }
 
     [Fact]
     public async Task Sicherung_ohne_lokale_Datenbank_meldet_den_Grund()
     {
         InstallPackage();
-        var server = new LocalServer(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
-        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.BackupUnattendedAsync(_root.FullName, () => false, Ct));
+        var server = Server(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.BackupUnattendedAsync(_root.FullName, Ct));
         Assert.Contains("keine lokale Datenbank", error.Message, StringComparison.Ordinal);
     }
 
@@ -642,22 +918,22 @@ public sealed class LocalServerTests : IDisposable
         var (_, _, _) = await BackedUpAsync();
         var runner = new FakeRunner(Paths) { DatabaseExists = true };
         var time = new ManualTime(new DateTimeOffset(2026, 10, 19, 21, 0, 0, TimeSpan.Zero));
-        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false), time: time);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(false), time: time);
         var settings = new MemorySettingsStore();
         var log = new StringWriter();
 
         // Kein Einzelplatz oder kein Ordner: nichts zu tun.
-        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, () => false, Ct));
+        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, Ct));
         Assert.DoesNotContain("pg_dump", runner.Calls);
 
         var folder = Path.Combine(_root.FullName, "abends");
         settings.Save(new DesktopSettings(Standalone: true, BackupFolder: folder, LastBackupAt: time.GetUtcNow().AddHours(-3)));
-        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, () => false, Ct));
+        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, Ct));
         Assert.DoesNotContain("pg_dump", runner.Calls);
         Assert.Contains("Nicht fällig", log.ToString(), StringComparison.Ordinal);
 
         time.Advance(TimeSpan.FromHours(10));
-        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, () => false, Ct));
+        Assert.Equal(0, await ScheduledBackup.RunAsync(server, settings, time, log, Ct));
         Assert.Contains("pg_dump", runner.Calls);
         Assert.Equal(time.GetUtcNow(), settings.Load().LastBackupAt);
         Assert.Single(Directory.GetFiles(folder, "*.dump"));
@@ -666,7 +942,7 @@ public sealed class LocalServerTests : IDisposable
         runner.DumpFails = true;
         var last = settings.Load().LastBackupAt;
         time.Advance(TimeSpan.FromDays(1));
-        Assert.Equal(1, await ScheduledBackup.RunAsync(server, settings, time, log, () => false, Ct));
+        Assert.Equal(1, await ScheduledBackup.RunAsync(server, settings, time, log, Ct));
         Assert.Contains("Fehlgeschlagen: Die Sicherung ist fehlgeschlagen", log.ToString(), StringComparison.Ordinal);
         Assert.Equal(last, settings.Load().LastBackupAt);
     }
@@ -693,6 +969,21 @@ public sealed class LocalServerTests : IDisposable
         Assert.Equal("FEHLER: Zugriff verweigert", await scheduler.RegisterAsync(Ct));
     }
 
+    [Fact]
+    public async Task Windows_Aufgabe_wird_bei_der_Deinstallation_geloescht()
+    {
+        var runner = new FakeRunner(Paths);
+        var scheduler = new WindowsBackupScheduler(runner, @"C:\Programme\AISPA\AispaStudio.Desktop.exe", _root.FullName);
+
+        Assert.Null(await scheduler.UnregisterAsync(Ct));
+        Assert.Equal(["schtasks"], runner.Calls);
+        // Ohne /F fragt schtasks nach und die Deinstallation wartet auf eine Antwort, die niemand geben kann.
+        Assert.Equal(["/Delete", "/TN", WindowsBackupScheduler.TaskName, "/F"], runner.LastArgs);
+
+        runner.SchtasksFails = true;
+        Assert.Equal("FEHLER: Zugriff verweigert", await scheduler.UnregisterAsync(Ct));
+    }
+
     private LocalServerPaths NewPc => new(Path.Combine(_root.FullName, "app"), Path.Combine(_root.FullName, "neuer-pc"));
 
     [Fact]
@@ -700,13 +991,13 @@ public sealed class LocalServerTests : IDisposable
     {
         var (code, dump, before) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 0 };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         var steps = new List<string>();
 
         await server.RestoreAsync(dump, code.ToLowerInvariant(), new SyncProgress(steps), Ct);
 
-        Assert.EndsWith($"-d aispadb --no-owner --no-privileges --exit-on-error {dump}", runner.RestoreArgs, StringComparison.Ordinal);
+        Assert.EndsWith($"-d aispadb --no-owner --no-privileges --exit-on-error --single-transaction {dump}", runner.RestoreArgs, StringComparison.Ordinal);
         Assert.Equal(["Lege die bisherigen Daten beiseite …", "Lege die lokale Datenbank neu an …", "Spiele die Sicherung ein …",
             "Starte AISPA Studio auf diesem PC …"], steps);
         var keyId = before["HealthData__CurrentKeyId"];
@@ -724,7 +1015,7 @@ public sealed class LocalServerTests : IDisposable
     {
         var (code, dump, _) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 1 };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.RestoreAsync(dump, code, ct: Ct));
@@ -742,7 +1033,7 @@ public sealed class LocalServerTests : IDisposable
         File.WriteAllText(Path.Combine(NewPc.Cluster, "PG_VERSION"), "17");
         File.WriteAllText(NewPc.Secrets, "kaputt");
         var runner = new FakeRunner(NewPc);
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
 
         await server.RestoreAsync(dump, code, ct: Ct);
@@ -757,7 +1048,7 @@ public sealed class LocalServerTests : IDisposable
     {
         var (code, dump, _) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 1 };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         File.WriteAllText(Path.Combine(NewPc.Cluster, "PG_VERSION"), "16");
         runner.TenantCount = 0;
@@ -775,7 +1066,7 @@ public sealed class LocalServerTests : IDisposable
     {
         var (_, dump, _) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 0 };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         var wrong = await Assert.ThrowsAsync<LocalServerException>(() => server.RestoreAsync(dump, RecoveryKey.NewCode(), ct: Ct));
@@ -790,7 +1081,7 @@ public sealed class LocalServerTests : IDisposable
     {
         var (code, dump, _) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 0, RestoreFails = true };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
 
         var error = await Assert.ThrowsAsync<LocalServerException>(() => server.RestoreAsync(dump, code, ct: Ct));
@@ -805,7 +1096,7 @@ public sealed class LocalServerTests : IDisposable
     {
         var (code, dump, _) = await BackedUpAsync();
         var runner = new FakeRunner(NewPc) { TenantCount = 0 };
-        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
         await server.StartAsync(ct: Ct);
         (runner.ApiExitsImmediately, runner.ApiStarted) = (true, false);
 
@@ -817,6 +1108,195 @@ public sealed class LocalServerTests : IDisposable
         runner.ApiExitsImmediately = false;
         await server.StartAsync(ct: Ct);
         Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
+    public async Task Wiederherstellen_wartet_solange_eine_andere_App_startet_oder_beendet()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0 };
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var steps = new List<string>();
+        Task restore;
+        using (new FileStream(NewPc.ServerLock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            restore = server.RestoreAsync(dump, code, new SyncProgress(steps), Ct);
+            await Task.WhenAny(restore, Task.Delay(500, Ct));
+            Assert.Empty(runner.Calls);
+            Assert.Contains("noch beschäftigt", Assert.Single(steps), StringComparison.Ordinal);
+        }
+
+        await restore;
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
+    public async Task Zweites_Fenster_startet_den_Server_erst_nach_dem_Einspielen()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0, HoldRestore = new() };
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var restore = server.RestoreAsync(dump, code, ct: Ct);
+        await runner.RestoreReached.Task;
+        var other = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+
+        var start = other.StartAsync(ct: Ct);
+        await Task.WhenAny(start, Task.Delay(500, Ct));
+
+        Assert.False(runner.ApiStarted);
+        runner.HoldRestore.SetResult();
+        await restore;
+        await start;
+        Assert.Single(runner.Calls, "api");
+    }
+
+    [Fact]
+    public async Task Schliessen_beim_Einspielen_beendet_die_Datenbank_erst_danach()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0, HoldRestore = new() };
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var restore = server.RestoreAsync(dump, code, ct: Ct);
+        await runner.RestoreReached.Task;
+
+        var close = server.CloseAsync();
+        await Task.WhenAny(close, Task.Delay(500, Ct));
+
+        Assert.True(runner.DatabaseRunning);
+        runner.HoldRestore.SetResult();
+        await restore;
+        await close;
+        Assert.False(runner.DatabaseRunning);
+        Assert.False(runner.ApiStarted);
+        Assert.True(File.Exists(Path.Combine(NewPc.Cluster, "PG_VERSION")));
+    }
+
+    [Fact]
+    public async Task Schliessen_beim_Einspielen_einer_unpassenden_Sicherung_legt_sie_beiseite()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0, HoldRestore = new(), ApiExitsImmediately = true };
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        var restore = server.RestoreAsync(dump, code, ct: Ct);
+        await runner.RestoreReached.Task;
+
+        var close = server.CloseAsync();
+        await Task.WhenAny(close, Task.Delay(200, Ct));
+        runner.HoldRestore.SetResult();
+
+        await Assert.ThrowsAsync<LocalServerException>(() => restore);
+        await close;
+        Assert.Single(Directory.GetDirectories(NewPc.DataDirectory, "pg-abgebrochen-*"));
+        runner.ApiExitsImmediately = false;
+        await Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted)).StartAsync(ct: Ct);
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
+    public async Task Wiederherstellen_beendet_zuerst_den_Server_eines_anderen_Fensters()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0 };
+        await Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted)).StartAsync(ct: Ct);
+
+        // Der andere Server reagiert nicht: nichts anfassen.
+        var stuck = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(true), stopTimeout: TimeSpan.FromMilliseconds(50));
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => stuck.RestoreAsync(dump, code, ct: Ct));
+        Assert.Contains("anderen Fenster", error.Message, StringComparison.Ordinal);
+        Assert.Equal("", runner.RestoreArgs);
+        Assert.Empty(Directory.GetDirectories(NewPc.DataDirectory, "pg-*"));
+
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) =>
+        {
+            runner.ApiStarted &= !File.Exists(runner.StopFile);
+            return Task.FromResult(runner.ApiStarted);
+        }, stopTimeout: TimeSpan.FromMilliseconds(50));
+        // Der Prozess antwortet nicht mehr, hält sein Protokoll aber noch offen: Der neue Server könnte nicht starten.
+        using (new FileStream(Path.Combine(NewPc.Logs, "api.log"), FileMode.Create, FileAccess.Write, FileShare.Read))
+        {
+            await Assert.ThrowsAsync<LocalServerException>(() => server.RestoreAsync(dump, code, ct: Ct));
+            Assert.Equal("", runner.RestoreArgs);
+        }
+
+        Assert.Contains("anderen Fenster", await File.ReadAllTextAsync(Path.Combine(NewPc.Logs, "wiederherstellung.log"), Ct), StringComparison.Ordinal);
+        runner.ApiStarted = true;
+        await server.RestoreAsync(dump, code, ct: Ct);
+
+        Assert.Equal(2, runner.Calls.Count(call => call == "api"));
+        Assert.Contains(runner.RestorePassword!, runner.ApiEnvironment!["ConnectionStrings__aispadb"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Wiederherstellen_beendet_den_fremden_Server_auch_wenn_der_eigene_abgestuerzt_ist()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0 };
+        var foreignRunning = false;
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) =>
+        {
+            foreignRunning &= !File.Exists(runner.StopFile);
+            return Task.FromResult(foreignRunning || runner.ApiStarted);
+        });
+        await server.StartAsync(ct: Ct);
+        runner.Crash();
+        foreignRunning = true;
+
+        await server.RestoreAsync(dump, code, ct: Ct);
+
+        Assert.False(foreignRunning);
+        Assert.Contains(runner.RestorePassword!, runner.ApiEnvironment!["ConnectionStrings__aispadb"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Zugangsdaten_aendern_sich_nicht_waehrend_eine_andere_App_die_Sperre_haelt()
+    {
+        await BackedUpAsync();
+        var server = Server(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
+        var before = await File.ReadAllBytesAsync(Paths.Secrets, Ct);
+
+        using (new FileStream(Paths.ServerLock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Throws<LocalServerException>(() => server.SetShareCode(null));
+            Assert.Throws<LocalServerException>(() => server.CreateRecoveryKey());
+            await Assert.ThrowsAsync<LocalServerException>(() => server.SetCentralAsync(null, Ct));
+            await Assert.ThrowsAsync<LocalServerException>(() => server.SetSharedAsync(true, Ct));
+        }
+
+        Assert.Equal(before, await File.ReadAllBytesAsync(Paths.Secrets, Ct));
+    }
+
+    [Fact]
+    public async Task Fehlen_die_Zugangsdaten_im_Betrieb_legt_das_Lesen_keine_neuen_an()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var server = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+        server.CreateRecoveryKey();
+        File.Delete(Paths.Secrets);
+
+        Assert.True(server.HasRecoveryKey);
+        Assert.False(File.Exists(Paths.Secrets));
+    }
+
+    [Fact]
+    public async Task Anderes_Fenster_ueberschreibt_die_wiederhergestellten_Zugangsdaten_nicht()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0 };
+        var other = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await other.StartAsync(ct: Ct);
+        await other.StopAsync();
+        runner.ApiStarted = false;
+        var server = Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.RestoreAsync(dump, code, ct: Ct);
+        await server.StopAsync();
+        runner.ApiStarted = false;
+
+        other.SetShareCode(null);
+
+        await Server(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted)).StartAsync(ct: Ct);
+        Assert.Contains(runner.RestorePassword!, runner.ApiEnvironment!["ConnectionStrings__aispadb"], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -836,7 +1316,7 @@ public sealed class LocalServerTests : IDisposable
     {
         InstallPackage();
         var plain = new FakeRunner(Paths);
-        var normal = new LocalServer(Paths, plain, new PlainProtector(), (_, _) => Task.FromResult(plain.ApiStarted));
+        var normal = Server(Paths, plain, new PlainProtector(), (_, _) => Task.FromResult(plain.ApiStarted));
         await normal.StartAsync(ct: Ct);
         // Die Testzahlung gibt es nur im Beispiel-Spa. Der echte Betrieb setzt beide Werte ausdrücklich, damit nichts aus der
         // Umgebung des PCs durchschlägt.
@@ -846,7 +1326,7 @@ public sealed class LocalServerTests : IDisposable
 
         const string Central = "Host=db.spa-am-see.at;Database=aispadb;Username=gmunden;Password=geheim;SSL Mode=Require";
         var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true };
-        var demo = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), demo: true);
+        var demo = Server(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), demo: true);
         await demo.StartAsync(ct: Ct);
         Assert.True(await demo.SetCentralAsync(Central, Ct));
 
@@ -876,6 +1356,9 @@ public sealed class LocalServerTests : IDisposable
         public List<string> Calls { get; } = [];
 
         public bool DatabaseRunning { get; set; }
+
+        /// <summary><c>pg_ctl start</c> endet erst, wenn das hier fertig ist.</summary>
+        public TaskCompletionSource? HoldDatabaseStart { get; init; }
 
         public string StopFile => paths.StopFile;
 
@@ -922,6 +1405,14 @@ public sealed class LocalServerTests : IDisposable
 
         public bool RestoreFails { get; set; }
 
+        /// <summary><c>pg_dump</c> endet erst, wenn das hier fertig ist.</summary>
+        public TaskCompletionSource? HoldDump { get; set; }
+
+        /// <summary><c>pg_restore</c> endet erst, wenn das hier fertig ist.</summary>
+        public TaskCompletionSource? HoldRestore { get; init; }
+
+        public TaskCompletionSource RestoreReached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         public string RestoreArgs { get; private set; } = "";
 
         public string? RestorePassword { get; private set; }
@@ -961,7 +1452,7 @@ public sealed class LocalServerTests : IDisposable
                     StartArgs = args[^1];
                     DatabaseRunning = true;
                     File.WriteAllText(Path.Combine(paths.Cluster, "postmaster.pid"), "1");
-                    return Done(0);
+                    return HoldDatabaseStart is null ? Done(0) : HoldDatabaseStart.Task.ContinueWith(_ => new ProcessResult(0, ""), TaskScheduler.Default);
                 case "psql" when args[^1].Contains("pg_tables", StringComparison.Ordinal):
                     return Done(0, TenantCount is null ? "0\n" : "1\n");
                 case "psql" when args[^1].Contains("Tenants", StringComparison.Ordinal):
@@ -976,18 +1467,27 @@ public sealed class LocalServerTests : IDisposable
                 case "pg_restore":
                     RestoreArgs = string.Join(' ', args);
                     RestorePassword = env!["PGPASSWORD"];
-                    return Done(RestoreFails ? 1 : 0, RestoreFails ? "pg_restore: Fehler: kaputte Sicherung" : "");
+                    RestoreReached.TrySetResult();
+                    return HoldRestore is null
+                        ? Done(RestoreFails ? 1 : 0, RestoreFails ? "pg_restore: Fehler: kaputte Sicherung" : "")
+                        : HoldRestore.Task.ContinueWith(_ => new ProcessResult(0, ""), TaskScheduler.Default);
                 case "createdb":
                     DatabaseExists = true;
                     return Done(0);
                 case "schtasks":
-                    LastXml = File.ReadAllText(args[args.ToList().IndexOf("/XML") + 1], Encoding.Unicode);
+                    if (args[0] == "/Create")
+                    {
+                        LastXml = File.ReadAllText(args[args.ToList().IndexOf("/XML") + 1], Encoding.Unicode);
+                    }
+
                     return Done(SchtasksFails ? 1 : 0, SchtasksFails ? "FEHLER: Zugriff verweigert\n" : "");
                 case "pg_dump":
                     DumpArgs = string.Join(' ', args);
                     DumpPassword = env!["PGPASSWORD"];
                     File.WriteAllText(args[args.ToList().IndexOf("-f") + 1], "PGDMP");
-                    return Done(DumpFails ? 1 : 0, DumpFails ? "pg_dump: Fehler: Platte voll" : "");
+                    return HoldDump is null
+                        ? Done(DumpFails ? 1 : 0, DumpFails ? "pg_dump: Fehler: Platte voll" : "")
+                        : HoldDump.Task.ContinueWith(_ => new ProcessResult(0, ""), TaskScheduler.Default);
                 default:
                     return Done(0);
             }
@@ -1141,6 +1641,17 @@ public sealed class LocalStartTests
         Assert.Equal("Einzelplatz startet nicht", vm.ConnectionTitle);
         Assert.Equal("Für den Einzelplatz-Betrieb fehlt pg_ctl.", vm.StatusText);
         Assert.Empty(api.Calls);
+    }
+
+    [Fact]
+    public async Task Scheitert_der_Start_an_einer_Datei_steht_der_Grund_auf_dem_Startbildschirm()
+    {
+        var vm = new AispaStudio.Desktop.ViewModels.MainViewModel(new StubApi().Client(), local: new FakeLocal(new IOException("Die Datei ist belegt.")));
+
+        await vm.StartAsync();
+
+        Assert.Equal("Einzelplatz startet nicht", vm.ConnectionTitle);
+        Assert.Equal("Die Datei ist belegt.", vm.StatusText);
     }
 
     [Fact]

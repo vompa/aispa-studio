@@ -40,7 +40,7 @@ Die Seite sehen alle Rollen mit Kalender. Das Backoffice sieht sie nicht. Kunden
 - „Rechnungsempfänger“: Firma, Anschrift und UID (Umsatzsteuer-Identifikationsnummer) für Rechnungen an der Kassa.
 - „Rabatt“: dauerhafter Rabatt, den die Kassa selbst abzieht.
 - „Werbung per Mail“: ob der Gast Werbung per Mail möchte (Ja, Nein, nicht gefragt) und seit wann.
-- Rechts steht „Termine“: oben die Kachel **Nächster Termin**, darunter **Zuletzt** mit den letzten drei Terminen. **Alle Termine** klappt die ganze Liste auf, mit Datum, Uhrzeit, Behandlung, Status und Preis.
+- Rechts steht „Termine“: oben die Kachel **Nächster Termin**, darunter **Zuletzt** mit den letzten drei Terminen. **Alle Termine** klappt die ganze Liste auf, geordnet nach „Geplant“ und Jahren. Jede Zeile nennt Datum, Uhrzeit, Behandlung, Person und Preis.
 - Alle Einzelheiten stehen unter [Kundenkarte lesen](hilfe:kunden-kundenkarte).
 
 ## Was hier nicht geht {#grenzen}

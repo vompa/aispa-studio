@@ -63,10 +63,14 @@ public partial class RestoreViewModel(ILocalServer local, Func<Task> restored, I
             Message = T(TextKeys.Keys.Startup.Restore.Done);
             await restored().ConfigureAwait(true);
         }
-        catch (LocalServerException ex)
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
         {
             ErrorText = ex.Message;
             Message = null;
+        }
+        catch (OperationCanceledException)
+        {
+            // Die App schließt gerade.
         }
         finally
         {

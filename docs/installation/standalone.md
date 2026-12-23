@@ -141,12 +141,14 @@ Start auf den neuen Stand gebracht.
 ## Entfernen
 
 **Mit Setup:** Windows-Einstellungen › Apps › AISPA Studio › Deinstallieren. Das löscht nur das Programm unter
-`%LOCALAPPDATA%\AispaStudioApp`; die Daten bleiben stehen.
+`%LOCALAPPDATA%\AispaStudioApp` und die Windows-Aufgabe „AISPA Studio Sicherung“; die Daten und die Sicherungen bleiben
+stehen. Die Meldung „Deinstallation abgeschlossen“ mit „OK“ schließen und den PC nicht vorher neu starten: Erst danach
+verschwindet der Programmordner ganz.
 
-**Mit ZIP-Datei:** die App schließen und den Programmordner löschen.
+**Mit ZIP-Datei:** die App schließen, den Programmordner löschen und in der Windows-Aufgabenplanung die Aufgabe
+„AISPA Studio Sicherung“ löschen. Sonst startet Windows jeden Abend eine App, die es nicht mehr gibt.
 
-**In beiden Fällen:** In der Windows-Aufgabenplanung die Aufgabe „AISPA Studio Sicherung“ löschen, wenn die Sicherung
-nicht mehr laufen soll. Die Daten nur löschen, wenn sie wirklich weg sollen (`%LOCALAPPDATA%\AispaStudio`); vorher prüfen,
+**In beiden Fällen:** Die Daten nur löschen, wenn sie wirklich weg sollen (`%LOCALAPPDATA%\AispaStudio`); vorher prüfen,
 ob eine aktuelle Sicherung existiert.
 
 ## Wenn etwas nicht geht

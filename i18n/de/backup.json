@@ -59,6 +59,8 @@
   "restore": {
     "filesMissing": "Sicherung oder Schlüsseldatei nicht gefunden. Beide liegen im Ordner der Sicherung: aispa-….dump und aispa-….schluessel.json.",
     "spaExists": "Auf diesem PC ist schon ein Spa eingerichtet. Wiederherstellen geht nur in eine leere Installation, damit nichts überschrieben wird.",
+    "otherWindow": "AISPA Studio ist in einem anderen Fenster noch offen. Schließen Sie es und starten Sie das Wiederherstellen erneut.",
+    "busy": "AISPA Studio ist auf diesem PC noch beschäftigt. Das Wiederherstellen geht gleich weiter.",
     "settingAside": "Lege die bisherigen Daten beiseite …",
     "recreating": "Lege die lokale Datenbank neu an …",
     "importing": "Spiele die Sicherung ein …",

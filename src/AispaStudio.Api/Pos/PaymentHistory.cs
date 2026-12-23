@@ -14,6 +14,9 @@ namespace AispaStudio.Api.Pos;
 /// </summary>
 public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
 {
+    /// <summary>Pseudo-Benutzer auf Belegen, die ohne Person online entstehen: Anzahlung und Gutscheinkauf.</summary>
+    internal static readonly string[] OnlineUsers = [ReceiptOnlineDepositHandler.OnlineUser, IssueOnlineVoucherHandler.OnlineUser];
+
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
     /// <summary>Behandlung, Person und Beginn eines Termins einer Zahlung.</summary>
@@ -91,8 +94,8 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
             // Ein Verkauf ohne Termin (Gutschein, Artikel, freie Zeile) nennt die Ware, sonst wüsste niemand, wofür bezahlt wurde.
             var goods = deposit is null && appointmentIds.Count == 0 ? $" für {Goods(original.Lines)}" : "";
 
-            // Der Anzahlungsbeleg einer Online-Zahlung trägt einen Pseudo-Benutzer; er steht ohne Person als „online“.
-            var actor = receipt.CreatedByUserId is { } userId && userId != ReceiptOnlineDepositHandler.OnlineUser ? people.GetValueOrDefault(userId, Sync.HistoryActor.DeletedPersonName) : null;
+            // Der Beleg einer Online-Zahlung trägt einen Pseudo-Benutzer; er steht ohne Person als „online“.
+            var actor = receipt.CreatedByUserId is { } userId && !OnlineUsers.Contains(userId) ? people.GetValueOrDefault(userId, Sync.HistoryActor.DeletedPersonName) : null;
             var sentenceActor = actor is null ? null : people.GetValueOrDefault(receipt.CreatedByUserId!, Sync.HistoryActor.DeletedPerson);
             var by = actor is null ? "" : $" von {sentenceActor}";
             var collectedBy = actor is null ? "" : $" kassiert von {sentenceActor}";
@@ -104,10 +107,10 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
                 ActivityKind.Deposit => $"Anzahlung {Money(depositSumByReceipt[original.Id])} {Way(receipt.Payments)}{collectedBy} (Beleg {code} Nr. {receipt.Number})",
                 _ => $"Bezahlt {Way(receipt.Payments)}: {Money(receipt.Total)}{collectedBy}{goods} (Beleg {code} Nr. {receipt.Number})",
             };
-            // Eine Anzahlung ist nur mit dem Pseudo-Benutzer online; eine ohne Person kassierte (Beispieldaten) gehört an die Rezeption.
+            // Eine Zahlung ist nur mit einem Pseudo-Benutzer online; eine ohne Person kassierte (Beispieldaten) gehört an die Rezeption.
             var channel = actor is not null ? ActivityChannel.Reception
-                : kind != ActivityKind.Deposit ? ActivityChannel.Background
-                : receipt.CreatedByUserId == ReceiptOnlineDepositHandler.OnlineUser ? ActivityChannel.Online : ActivityChannel.Reception;
+                : receipt.CreatedByUserId is not null ? ActivityChannel.Online
+                : kind == ActivityKind.Deposit ? ActivityChannel.Reception : ActivityChannel.Background;
             var appointmentId = deposit?.AppointmentId ?? (appointmentIds.Count == 1 ? appointmentIds[0] : null);
             Guid? fee = feeByReceipt.TryGetValue(original.Id, out var feeAppointmentId) ? feeAppointmentId : null;
             appointmentId ??= fee;

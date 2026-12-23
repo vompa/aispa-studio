@@ -4,6 +4,8 @@ using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -163,6 +165,97 @@ public sealed partial class ViewTests
         Assert.True(timeline.Bounds.Y >= good.Bounds.Bottom);
         return calendar;
     });
+
+    [Theory]
+    [InlineData("hell", TextSize.Normal, 1440)]
+    [InlineData("dunkel", TextSize.Normal, 1100)]
+    [InlineData("hell", TextSize.ExtraLarge, 1440)]
+    public Task Kundenkarte_Alle_Termine_zeigt_Datum_Uhrzeit_und_Preis_ungekuerzt(string theme, TextSize size, int width) => Render(theme, $"kunden-alle-termine-{size}-{width}", async (window, main) =>
+    {
+        try
+        {
+            var calendar = await SignedInCalendar(main);
+            var shell = (ShellViewModel)main.Content!;
+            window.Width = width;
+            window.Height = 1400;
+            ChooseTextSize(main, size);
+            await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
+            await Pump();
+            var toggle = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "AllVisitsToggle");
+            var place = toggle.TranslatePoint(default, window);
+
+            // When „Alle Termine“ aufgeklappt ist
+            shell.Customers.ToggleAllVisitsCommand.Execute(null);
+            await Pump();
+
+            // Then ist jeder Text ungekürzt und innerhalb der Liste, die Kurzfassungen sind weg und der Link steht, wo er war.
+            var list = window.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Name == "AllVisitsList");
+            var texts = list.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).ToList();
+            Assert.Contains(texts, t => t.Text == "Nicht erschienen");
+            Assert.All(texts, t =>
+            {
+                var needed = new Avalonia.Media.TextFormatting.TextLayout(t.Text, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight), t.FontSize, null).Width;
+                Assert.True(t.TextWrapping == TextWrapping.Wrap || needed <= t.Bounds.Width + 1, $"„{t.Text}“ braucht {needed:0}, hat {t.Bounds.Width:0} px");
+                Assert.DoesNotContain(t.TextLayout.TextLines, line => line.HasCollapsed);
+                var right = t.TranslatePoint(new Point(t.Bounds.Width, 0), list)!.Value.X;
+                Assert.True(right <= list.Bounds.Width + 1, $"„{t.Text}“ endet bei {right:0} von {list.Bounds.Width:0} px");
+            });
+            Assert.All(list.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill") && b.IsEffectivelyVisible),
+                b => Assert.True(b.TranslatePoint(new Point(b.Bounds.Width, 0), list)!.Value.X <= list.Bounds.Width + 0.5, "Die Pille ragt über die Liste hinaus."));
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<Control>(), c => c.Name is "LaterList" or "RecentBlock" && c.IsEffectivelyVisible);
+            Assert.Equal(place, toggle.TranslatePoint(default, window));
+            SaveShot(window, $"kunden-alle-termine-{size}-{width}-offen", theme);
+            return calendar;
+        }
+        finally
+        {
+            ResetTextSize();
+        }
+    }, Api().On($"GET /api/customers/{SpaSample.Customers[0].Id}/appointments", VisitsWithSpaDay()));
+
+    [Fact]
+    public Task Kundenkarte_Aeltere_Termine_zeigen_behaelt_Fokus_und_Rollstand() => Render("hell", "kunden-aeltere-termine", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
+        shell.Customers.ToggleAllVisitsCommand.Execute(null);
+        await Pump();
+
+        // Given der Fokus liegt mit der Tastatur auf „Ältere Termine zeigen“, weit unten in der Karte
+        var older = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "OlderVisitsButton");
+        older.Focus(NavigationMethod.Tab);
+        await Pump();
+        var scroll = older.FindAncestorOfType<ScrollViewer>()!;
+        var offset = scroll.Offset;
+        Assert.True(offset.Y > 0);
+
+        // When Enter gedrückt wird
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await Pump();
+
+        // Then sind alle Termine da, der Fokus liegt auf „Alle Termine“ und die Karte steht, wo sie war.
+        Assert.False(older.IsEffectivelyVisible);
+        Assert.Equal("AllVisitsToggle", (window.FocusManager!.GetFocusedElement() as Control)?.Name);
+        Assert.Equal(offset, scroll.Offset);
+        return calendar;
+    }, Api().On($"GET /api/customers/{SpaSample.Customers[0].Id}/appointments", Enumerable.Range(1, 30)
+        .Select(week => SpaSample.CustomerHistory()[2] with { Id = Guid.NewGuid(), Start = SpaSample.CustomerHistory()[2].Start.AddDays(-7 * week), End = SpaSample.CustomerHistory()[2].End.AddDays(-7 * week) }).ToList()));
+
+    /// <summary>Der Beispielverlauf mit einem Spa-Tag aus drei Teilen, einem langen Namen, einem Teil für einen Gast ohne Namen und einer Absage.</summary>
+    private static List<AppointmentDto> VisitsWithSpaDay()
+    {
+        var history = SpaSample.CustomerHistory();
+        var first = history[0];
+        return
+        [
+            first with { Id = Guid.NewGuid(), Start = first.Start.AddHours(3), End = first.End.AddHours(3), TreatmentName = "Hamam-Ritual mit Schaumwaschung", PlaceholderGuest = 2 },
+            first with { Id = Guid.NewGuid(), Start = first.Start.AddHours(1.5), End = first.End.AddHours(1.5), TreatmentName = "Gesichtsbehandlung Klassik mit Augenbrauenkorrektur und Wimpernfärben" },
+            .. history,
+            history[^1] with { Id = Guid.NewGuid(), Start = history[^1].Start.AddDays(-300), End = history[^1].End.AddDays(-300), Status = AppointmentStatus.Cancelled },
+        ];
+    }
 
     [Fact]
     public Task Kundenkarte_ohne_Angaben_zeigt_keine_Abschnitte_nur_noch_nicht_erfasst() => Render("hell", "kunden-leer", async (window, main) =>

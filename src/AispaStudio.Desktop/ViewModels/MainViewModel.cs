@@ -402,10 +402,15 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             })).ConfigureAwait(true);
             return true;
         }
-        catch (LocalServerException ex)
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             ConnectionTitle = T(TextKeys.Keys.Startup.Connection.StandaloneFailed);
             StatusText = ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // Die App schließt gerade.
             return false;
         }
     }

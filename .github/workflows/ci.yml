@@ -193,6 +193,17 @@ jobs:
             throw "Das Paket braucht PostgreSQL $expectedPostgresMajor, der Runner liefert '$postgresVersion'. Ein Wechsel der Hauptversion braucht einen eigenen Umzug der Daten."
           }
 
+      # Nur PostgreSQL braucht die Visual-C++-Laufzeit. Sie liegt neben seinen Programmen, damit das Setup sie nicht
+      # installieren muss: Das verlangt Administratorrechte (ADR 0104, Nachtrag).
+      - name: Visual-C++-Laufzeit ins Paket
+        shell: pwsh
+        run: |
+          python -m unittest scripts/tests/test_vc_runtime.py
+          if ($LASTEXITCODE -ne 0) { throw "Tests von vc-runtime.py fehlgeschlagen" }
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          python -X utf8 scripts/vc-runtime.py --package publish/desktop --redist (Join-Path $vs 'VC/Redist/MSVC')
+          if ($LASTEXITCODE -ne 0) { throw "Visual-C++-Laufzeit nicht ins Paket gelegt" }
+
       # Lizenzhinweise (ADR 0088): aus den echten Abhängigkeiten dieses Stands erzeugt, nicht aus der Datei im Repository,
       # damit ein Paket-Update (Dependabot) die CI nicht rot macht.
       - name: Lizenzhinweise ins Paket
@@ -208,16 +219,6 @@ jobs:
           AISPA_LOCAL_PACKAGE: ${{ github.workspace }}/publish/desktop
         run: dotnet test --project tests/AispaStudio.Desktop.Tests -c Release --filter-class "*LocalServerPackageTests"
 
-      # Nur Ausgabe für die Entscheidung, ob das Setup die VC++-Laufzeit (vcredist143-x64) wirklich braucht (Probe T-130):
-      # welche DLLs postgres.exe beim Start verlangt. Bricht nie ab.
-      - name: Importe von postgres.exe ins Protokoll
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-          $dumpbin = Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Recurse -Filter dumpbin.exe | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1
-          & $dumpbin.FullName /dependents publish/desktop/postgres/bin/postgres.exe
-
       # Setup und Updates (ADR 0104, Entscheidung 1): Velopack, ohne Signatur. Die ZIP-Datei bleibt daneben.
       - name: Setup mit Velopack packen
         shell: pwsh
@@ -229,7 +230,7 @@ jobs:
           # --delta None: zum Start keine Delta-Pakete, es liegt immer nur das Vollpaket der neuesten Fassung im Release.
           dotnet tool run vpk pack --packId AispaStudioApp --packVersion 1.0.${{ github.run_number }} --packDir publish/desktop `
             --mainExe AispaStudio.Desktop.exe --packTitle "AISPA Studio" --icon src/AispaStudio.Desktop/Assets/aispa.ico `
-            --runtime win-x64 --framework webview2,vcredist143-x64 --shortcuts StartMenuRoot --noPortable --delta None --outputDir publish/setup
+            --runtime win-x64 --framework webview2 --shortcuts StartMenuRoot --noPortable --delta None --outputDir publish/setup
           if ($LASTEXITCODE -ne 0) { throw "vpk pack fehlgeschlagen" }
           Get-ChildItem publish/setup | Select-Object Name, Length
 

@@ -7,7 +7,7 @@ Setup und Updates der Windows-App (Vorabstand). Dieses Release wird nie gelösch
 3. Das Setup installiert das Programm nach `%LOCALAPPDATA%\AispaStudioApp`, legt einen Eintrag im Startmenü an und holt die WebView2-Runtime nach, falls sie fehlt. Datenbank und Server sind im Paket.
 4. AISPA Studio über das Startmenü starten.
 
-Die Daten liegen getrennt unter `%LOCALAPPDATA%\AispaStudio`. Eine Deinstallation (Windows-Einstellungen › Apps) löscht nur das Programm, die Daten bleiben.
+Die Daten liegen getrennt unter `%LOCALAPPDATA%\AispaStudio`. Eine Deinstallation (Windows-Einstellungen › Apps) löscht nur das Programm und die Windows-Aufgabe für die abendliche Sicherung, die Daten bleiben. Die Meldung am Ende mit „OK“ schließen.
 
 ## Updates
 

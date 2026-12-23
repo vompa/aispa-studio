@@ -122,6 +122,8 @@
   },
   "localServer": {
     "packageIncomplete": "Für den Einzelplatz-Betrieb fehlt {{file}}. Bitte das vollständige Windows-Paket entpacken.",
+    "tryAgain": "AISPA Studio ist auf diesem PC gerade beschäftigt. Versuchen Sie es gleich noch einmal.",
+    "busy": "AISPA Studio ist auf diesem PC noch beschäftigt. Der Start geht gleich weiter.",
     "startingApp": "Starte AISPA Studio auf diesem PC …",
     "creatingDatabase": "Lege die lokale Datenbank an …",
     "startingDatabase": "Starte die lokale Datenbank …",

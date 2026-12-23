@@ -949,6 +949,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Microsoft Visual C++ Runtime (eigene Lizenz)
+
+- Microsoft Visual C++ Runtime aus Visual Studio beim Paketbau (Programm): Copyright (c) Microsoft Corporation. All rights reserved.; https://aka.ms/VCRedistLicense
+
+```text
+Die Dateien vcruntime140.dll, vcruntime140_1.dll und msvcp140.dll im Ordner postgres/bin sind unveränderter
+Distributable Code von Microsoft. Für sie gilt nicht die MIT-Lizenz von AISPA Studio, sondern es gelten die
+Lizenzbedingungen von Microsoft: https://aka.ms/VCRedistLicense. Wer AISPA Studio nutzt oder weitergibt, muss sie für
+diese Dateien einhalten.
+```
+
 ## OFL-1.1
 
 - Liberation Sans 2.1.5 (Schrift (API, eingebettet)): Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine; Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation; https://github.com/liberationfonts/liberation-fonts

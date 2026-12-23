@@ -56,6 +56,7 @@ Zum Ansehen in der Startauswahl **Beispiel-Spa ansehen** wählen. Für Skripte u
 - Beendet sich AISPA Studio im Hintergrund, startet die App es wieder. Sie prüft das, sobald keine Verbindung besteht.
 - Solange steht oben „AISPA Studio antwortet auf diesem PC nicht“. Buchen und Kassieren warten. Es wird nichts vorgemerkt, und es gibt keinen Ersatzbeleg.
 - Ist die App zweimal offen, läuft der Einzelplatz weiter, bis das letzte Fenster schließt.
+- Nach dem Schließen beendet die App die Datenbank noch im Hintergrund. Wer die App gleich wieder öffnet, sieht dann kurz „AISPA Studio ist auf diesem PC noch beschäftigt“. Der Start geht von selbst weiter.
 - Die Datenbank läuft nur mit der PostgreSQL-Version, die sie angelegt hat. Bringt ein Update eine andere Version mit, startet die App die Datenbank nicht. Die App nennt beide Versionen. Die Daten gehen dabei nicht verloren. Ein Wechsel der Version braucht einen eigenen Umzug der Daten. Dafür den Support rufen.
 - Die Setup-Installation und der ZIP-Ordner teilen sich diesen Datenordner. Hat die neuere App die Daten schon umgestellt, startet die ältere App nicht. Die App meldet, dass die Datenbank zu einem neueren Stand gehört. Die Daten bleiben unverändert. Dann die neuere App starten.
 - Daten aus einer älteren Vorabversion öffnet die App nicht. Sie meldet dann „ältere Vorabversion“. Die Daten bleiben unverändert. Für die neue Version die App schließen und den Ordner `%LOCALAPPDATA%\AispaStudio\daten` umbenennen. Beim nächsten Start legt die App einen leeren Ordner an.
@@ -145,6 +146,7 @@ Der Link „Aus einer Sicherung wiederherstellen …“ steht unter „Spa einri
 
 - Wiederherstellen geht nur, solange auf diesem PC noch kein Spa eingerichtet ist. So überschreibt das Wiederherstellen nie etwas.
 - AISPA Studio legt vorhandene Daten auf diesem PC beiseite und löscht sie nicht. Die Daten liegen dann in einem Ordner mit „vor-wiederherstellung“ und Datum im Namen.
+- Wer die App beim Einspielen schließt, verliert nichts: AISPA Studio spielt die Sicherung im Hintergrund zu Ende ein. Schaltet sich der PC mittendrin aus, bleibt nichts Halbes zurück. Dann das Wiederherstellen neu starten.
 - Danach meldet sich jede Person an wie zum Zeitpunkt der Sicherung. Alle Eingaben nach der Sicherung fehlen.
 - War der PC „Im Netz“ freigegeben, den PC neu freigeben. Dabei entsteht ein neuer Verbindungscode.
 - Gespeicherte Zugänge stehen nicht in der Sicherung. Dazu zählen der TSE-Zugang, die Zahlungszugänge, das Mailkonto und der KI-Schlüssel. Auf einem neuen PC sind sie unlesbar. Diese Zugänge nach dem Wiederherstellen neu eintragen, bevor die Kassa bucht.

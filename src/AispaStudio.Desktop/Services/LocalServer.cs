@@ -108,6 +108,12 @@ public sealed record LocalServerPaths(string AppDirectory, string DataDirectory)
     /// <summary>Legt die App diese Datei an, beendet sich die API geordnet (<c>Hosting:StopFile</c>).</summary>
     public string StopFile => Path.Combine(DataDirectory, "api.stop");
 
+    /// <summary>Exklusiv offen, solange eine App Datenbank und API startet oder beendet; endet die App, gibt das Betriebssystem sie frei.</summary>
+    public string ServerLock => Path.Combine(DataDirectory, "server.lock");
+
+    /// <summary>Je Fenster und je laufender Sicherung eine Datei (<see cref="ServerUsers"/>).</summary>
+    public string Instances => Path.Combine(DataDirectory, "instances");
+
     /// <summary>
     /// Schlüssel für Gesundheitsdaten, mit dem Wiederherstellungsschlüssel verschlüsselt, für „Passwort vergessen“ in der API
     /// (<c>Hosting:RecoveryFile</c>). Ohne den Code nutzlos; dieselbe Datei liegt neben jeder Sicherung.
@@ -183,7 +189,7 @@ public interface IProcessRunner
 
 public sealed class LocalServerException(string message) : Exception(message);
 
-public sealed class LocalServer : ILocalServer
+public sealed class LocalServer : ILocalServer, IDisposable
 {
     public const string DatabaseName = "aispadb";
     // Nicht „aispa“: heißt das Konto wie ein Schema, steht dieses Schema über "$user" vorn im search_path, und EF sucht die
@@ -207,6 +213,7 @@ public sealed class LocalServer : ILocalServer
         typeof(LocalServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 
     private readonly LocalServerPaths _paths;
+    private readonly ServerUsers _users;
     private readonly IProcessRunner _runner;
     private readonly ISecretProtector _protector;
     private readonly Func<Uri, CancellationToken, Task<bool>> _isApiReady;
@@ -215,8 +222,12 @@ public sealed class LocalServer : ILocalServer
     private LocalServerConfig _config;
     private readonly TimeProvider _time;
     private IRunningProcess? _api;
+    private bool _apiAnswered;
     private LocalSecrets? _secrets;
     private int _recovering;
+    private readonly CancellationTokenSource _closing = new();
+    private readonly Lock _startsLock = new();
+    private Task _starts = Task.CompletedTask;
     private readonly bool _demo;
     private readonly ITranslator _translator;
     private readonly string? _appVersion;
@@ -232,6 +243,7 @@ public sealed class LocalServer : ILocalServer
         _demo = demo;
         _time = time ?? TimeProvider.System;
         _paths = paths;
+        _users = new ServerUsers(paths.Instances);
         _runner = runner;
         _protector = protector;
         _isApiReady = isApiReady ?? PingAsync;
@@ -244,7 +256,41 @@ public sealed class LocalServer : ILocalServer
 
     public LocalServerConfig Config => _config;
 
-    public async Task StartAsync(IProgress<string>? progress = null, CancellationToken ct = default)
+    public Task StartAsync(IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        return Track(StartLockedAsync(progress, ct));
+    }
+
+    /// <summary>Damit <see cref="CloseAsync"/> auf jeden eigenen Start, Neustart der API und jede Wiederherstellung wartet.</summary>
+    private T Track<T>(T work)
+        where T : Task
+    {
+        lock (_startsLock)
+        {
+            _starts = BothEndedAsync(_starts, work);
+        }
+
+        return work;
+    }
+
+    /// <summary>Wartet nur auf das Ende; Fehler sieht, wer die Arbeit aufgerufen hat.</summary>
+    private static async Task BothEndedAsync(Task earlier, Task work)
+    {
+        await earlier.ConfigureAwait(false);
+        await work.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+    }
+
+    private async Task StartLockedAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        EnsurePackageComplete();
+        Directory.CreateDirectory(_paths.Logs);
+        // Schließen bricht nur das Warten ab, nie einen laufenden Schritt der Datenbank: initdb ließe sonst einen halben Ordner zurück.
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(ct, _closing.Token);
+        using var gate = await WaitForServerLockAsync(progress, TextKeys.Keys.Startup.LocalServer.Busy, waiting.Token).ConfigureAwait(false);
+        await StartServicesAsync(progress, ct, waiting.Token).ConfigureAwait(false);
+    }
+
+    private void EnsurePackageComplete()
     {
         foreach (var required in new[] { _paths.Tool("pg_ctl"), _paths.Api })
         {
@@ -254,20 +300,72 @@ public sealed class LocalServer : ILocalServer
                     _translator.Translate(TextKeys.Keys.Startup.LocalServer.PackageIncomplete, new { file = required }));
             }
         }
+    }
 
-        Directory.CreateDirectory(_paths.Logs);
+    /// <summary>Datenbank und API starten; der Aufrufer hält die Sperre.</summary>
+    /// <param name="waiting">Bricht nur das Warten auf die API ab.</param>
+    private async Task StartServicesAsync(IProgress<string>? progress, CancellationToken ct, CancellationToken waiting)
+    {
+        _users.SignOn();
         var secrets = _secrets = LoadOrCreateSecrets();
         await StartDatabaseAsync(secrets, progress, ct).ConfigureAwait(false);
 
-        if (await _isApiReady(ApiAddress, ct).ConfigureAwait(false))
+        if (await _isApiReady(ApiAddress, waiting).ConfigureAwait(false))
         {
             return;
         }
 
+        waiting.ThrowIfCancellationRequested();
         await SaveBeforeUpdateAsync(secrets, ct).ConfigureAwait(false);
+        waiting.ThrowIfCancellationRequested();
         progress?.Report(_translator.Translate(TextKeys.Keys.Startup.LocalServer.StartingApp));
-        await StartApiAsync(secrets, ct).ConfigureAwait(false);
+        await StartApiAsync(secrets, waiting).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Nach dem Schließen beendet die App API und Datenbank noch im Hintergrund. Wer sie gleich wieder öffnet, wartet hier, statt sich
+    /// mit einem Server zu verbinden, der gerade endet.
+    /// </summary>
+    private async Task<FileStream> WaitForServerLockAsync(IProgress<string>? progress, string busyText, CancellationToken ct)
+    {
+        var reported = false;
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (TryTakeServerLock() is { } gate)
+            {
+                return gate;
+            }
+
+            if (!reported)
+            {
+                progress?.Report(_translator.Translate(busyText));
+                reported = true;
+            }
+
+            await Task.Delay(200, ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary><c>null</c>, wenn eine andere App die Sperre hält; andere Fehler (kein Zugriff, Platte voll) gehen an den Aufrufer.</summary>
+    private FileStream? TryTakeServerLock() => TryOpenExclusively(_paths.ServerLock);
+
+    private static FileStream? TryOpenExclusively(string file)
+    {
+        try
+        {
+            return new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException ex) when (IsInUse(ex))
+        {
+            return null;
+        }
+    }
+
+    internal static bool IsInUse(IOException error) => (error.HResult & 0xFFFF) == FileInUse;
+
+    /// <summary>ERROR_SHARING_VIOLATION unter Windows, sonst EWOULDBLOCK.</summary>
+    private static int FileInUse => OperatingSystem.IsWindows() ? 32 : OperatingSystem.IsMacOS() ? 35 : 11;
 
     /// <summary>
     /// Nach einem Update migriert die API die Datenbank sofort. Weicht die App-Fassung von der Marke im Datenordner ab, legt der Start
@@ -414,7 +512,9 @@ public sealed class LocalServer : ILocalServer
 
     public string? CentralDescription => _secrets?.CentralConnectionString is { } central ? CentralConnection.Describe(central, _translator) : null;
 
-    public async Task<bool> SetCentralAsync(string? connectionString, CancellationToken ct = default)
+    public Task<bool> SetCentralAsync(string? connectionString, CancellationToken ct = default) => Track(ApplyCentralAsync(connectionString, ct));
+
+    private async Task<bool> ApplyCentralAsync(string? connectionString, CancellationToken ct)
     {
         var central = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
         if (central is not null)
@@ -422,36 +522,27 @@ public sealed class LocalServer : ILocalServer
             CentralConnection.Validate(central, _config.DatabasePort, _translator);
         }
 
-        var secrets = (_secrets ?? LoadOrCreateSecrets()) with { CentralConnectionString = central };
-        SaveSecrets(secrets);
-        _secrets = secrets;
-        if (_api is not { HasExited: false } running)
-        {
-            return false;
-        }
-
+        var secrets = UpdateSecrets(saved => saved with { CentralConnectionString = central });
         // Die API liest den Abschnitt Sync nur beim Start; die Datenbank läuft weiter.
-        await StopApiAsync(running).ConfigureAwait(false);
-        await StartApiAsync(secrets, ct).ConfigureAwait(false);
-        return true;
+        return await RestartApiAsync(secrets, ct).ConfigureAwait(false);
     }
 
     public NetworkShareInfo? Network => _config.Shared && NetworkCode(_secrets ?? TryLoadSecrets()) is { } code
         ? new NetworkShareInfo(NetworkShare.Addresses(_config.NetworkPort), code)
         : null;
 
-    public async Task<bool> SetSharedAsync(bool share, CancellationToken ct = default)
+    public Task<bool> SetSharedAsync(bool share, CancellationToken ct = default) => Track(ApplySharedAsync(share, ct));
+
+    private async Task<bool> ApplySharedAsync(bool share, CancellationToken ct)
     {
-        var secrets = _secrets ?? LoadOrCreateSecrets();
+        var secrets = ReadSecrets();
         if (share && NetworkCode(secrets) is null)
         {
             var password = NewDatabasePassword();
             using var certificate = NetworkShare.CreateCertificate(Environment.MachineName, _time.GetUtcNow());
             Directory.CreateDirectory(_paths.DataDirectory);
             await File.WriteAllBytesAsync(_paths.NetworkCertificate, certificate.Export(X509ContentType.Pfx, password), ct).ConfigureAwait(false);
-            secrets = secrets with { NetworkCertificatePassword = password };
-            SaveSecrets(secrets);
-            _secrets = secrets;
+            secrets = UpdateSecrets(saved => saved with { NetworkCertificatePassword = password });
         }
 
         _config = _config with
@@ -460,15 +551,33 @@ public sealed class LocalServer : ILocalServer
             NetworkPort = _config.NetworkPort > 0 ? _config.NetworkPort : FreeNetworkPort(NetworkShare.DefaultPort, _translator),
         };
         SaveConfig(_config);
-        if (_api is not { HasExited: false } running)
+        // Kestrel liest die Endpunkte nur beim Start; die Datenbank läuft weiter.
+        return await RestartApiAsync(secrets, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Unter der Sperre, damit ein neues Fenster nicht daneben eine zweite API startet. <c>false</c>, wenn die neue Einstellung erst ab dem
+    /// nächsten Start gilt: Die API lief nicht, oder die App schließt gerade.
+    /// </summary>
+    private async Task<bool> RestartApiAsync(LocalSecrets secrets, CancellationToken ct)
+    {
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(ct, _closing.Token);
+        try
+        {
+            using var gate = await WaitForServerLockAsync(null, TextKeys.Keys.Startup.LocalServer.Busy, waiting.Token).ConfigureAwait(false);
+            if (_api is not { HasExited: false } running)
+            {
+                return false;
+            }
+
+            await StopApiAsync(running).ConfigureAwait(false);
+            await StartApiAsync(secrets, waiting.Token).ConfigureAwait(false);
+            return true;
+        }
+        catch (OperationCanceledException) when (_closing.IsCancellationRequested)
         {
             return false;
         }
-
-        // Kestrel liest die Endpunkte nur beim Start; die Datenbank läuft weiter.
-        await StopApiAsync(running).ConfigureAwait(false);
-        await StartApiAsync(secrets, ct).ConfigureAwait(false);
-        return true;
     }
 
     /// <summary>Verbindungscode des gespeicherten Zertifikats; <c>null</c>, wenn es fehlt oder nicht lesbar ist (z. B. nach dem Wiederherstellen).</summary>
@@ -502,27 +611,22 @@ public sealed class LocalServer : ILocalServer
         var normalized = code is null
             ? KeySeal.NewCode()
             : string.Join('-', code.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).Chunk(4).Select(c => new string(c)));
-        var secrets = (_secrets ?? LoadOrCreateSecrets()) with { ShareCode = normalized };
-        SaveSecrets(secrets);
-        _secrets = secrets;
+        UpdateSecrets(saved => saved with { ShareCode = normalized });
         return normalized;
     }
 
-    public bool HasRecoveryKey => (_secrets ?? LoadOrCreateSecrets()).RecoveryBlob is not null;
+    public bool HasRecoveryKey => ReadSecrets().RecoveryBlob is not null;
 
     public string CreateRecoveryKey()
     {
-        var secrets = _secrets ?? LoadOrCreateSecrets();
         var code = RecoveryKey.NewCode();
-        secrets = secrets with { RecoveryBlob = RecoveryKey.Seal(secrets.KeyId, secrets.HealthKey, code) };
-        SaveSecrets(secrets);
-        _secrets = secrets;
+        UpdateSecrets(saved => saved with { RecoveryBlob = RecoveryKey.Seal(saved.KeyId, saved.HealthKey, code) });
         return code;
     }
 
     public async Task<string> BackupAsync(string folder, CancellationToken ct = default)
     {
-        var secrets = _secrets ?? LoadOrCreateSecrets();
+        var secrets = ReadSecrets();
         if (secrets.RecoveryBlob is null)
         {
             throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.RecoveryKeyFirst));
@@ -562,38 +666,74 @@ public sealed class LocalServer : ILocalServer
 
     /// <summary>
     /// Sicherung ohne laufende App (Windows-Aufgabe, <see cref="ScheduledBackup"/>): startet die Datenbank nur, wenn sie nicht läuft,
-    /// und beendet sie danach wieder, außer die App ist inzwischen gestartet (<paramref name="appRunning"/>) und braucht sie.
+    /// und beendet am Ende Datenbank und API, außer ein Fenster ist offen und braucht sie.
     /// </summary>
-    public async Task<string> BackupUnattendedAsync(string folder, Func<bool> appRunning, CancellationToken ct = default)
+    public async Task<string> BackupUnattendedAsync(string folder, CancellationToken ct = default)
     {
         if (!File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")))
         {
             throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.NoDatabase));
         }
 
-        var secrets = _secrets = LoadOrCreateSecrets();
-        var status = await _runner.RunAsync(_paths.Tool("pg_ctl"), ["status", "-D", _paths.Cluster], ct: ct).ConfigureAwait(false);
-        var startedHere = status.ExitCode != 0;
-        if (startedHere)
-        {
-            Directory.CreateDirectory(_paths.Logs);
-            await StartDatabaseAsync(secrets, null, ct).ConfigureAwait(false);
-        }
-
         try
         {
+            using (await WaitForServerLockAsync(null, TextKeys.Keys.Startup.LocalServer.Busy, ct).ConfigureAwait(false))
+            {
+                _users.SignOn();
+                var secrets = _secrets = LoadOrCreateSecrets();
+                var status = await _runner.RunAsync(_paths.Tool("pg_ctl"), ["status", "-D", _paths.Cluster], ct: ct).ConfigureAwait(false);
+                if (status.ExitCode != 0)
+                {
+                    Directory.CreateDirectory(_paths.Logs);
+                    await StartDatabaseAsync(secrets, null, ct).ConfigureAwait(false);
+                }
+            }
+
             return await BackupAsync(folder, ct).ConfigureAwait(false);
         }
         finally
         {
-            if (startedHere && !appRunning())
-            {
-                await StopAsync().ConfigureAwait(false);
-            }
+            await LeaveAsync().ConfigureAwait(false);
         }
     }
 
-    public async Task RestoreAsync(string dumpFile, string recoveryCode, IProgress<string>? progress = null, CancellationToken ct = default)
+    public Task RestoreAsync(string dumpFile, string recoveryCode, IProgress<string>? progress = null, CancellationToken ct = default) =>
+        Track(RestoreLoggedAsync(dumpFile, recoveryCode, progress, ct));
+
+    /// <summary>Ist das Fenster schon zu, sieht niemand die Meldung; der Grund steht deshalb auch in <c>wiederherstellung.log</c>.</summary>
+    private async Task RestoreLoggedAsync(string dumpFile, string recoveryCode, IProgress<string>? progress, CancellationToken ct)
+    {
+        try
+        {
+            await RestoreLockedAsync(dumpFile, recoveryCode, progress, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
+        {
+            TryLogRestoreFailure(ex);
+            throw;
+        }
+    }
+
+    private void TryLogRestoreFailure(Exception error)
+    {
+        try
+        {
+            Directory.CreateDirectory(_paths.Logs);
+            var log = Path.Combine(_paths.Logs, "wiederherstellung.log");
+            LogRotation.RotateIfTooLarge(log);
+            File.AppendAllText(log, $"{_time.GetUtcNow():u} Nicht wiederhergestellt: {error.Message}{Environment.NewLine}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Ohne Protokoll zählt die eigentliche Meldung.
+        }
+    }
+
+    /// <summary>
+    /// Hält die Sperre bis zum Ende: Kein anderer Start migriert in die halb eingespielte Datenbank, und Schließen wartet. Schließen bricht
+    /// auch den ersten Start der API nicht ab, denn erst er zeigt, ob die Sicherung zur App passt.
+    /// </summary>
+    private async Task RestoreLockedAsync(string dumpFile, string recoveryCode, IProgress<string>? progress, CancellationToken ct)
     {
         var keyFile = Path.ChangeExtension(dumpFile, ".schluessel.json");
         if (!File.Exists(dumpFile) || !File.Exists(keyFile))
@@ -604,12 +744,26 @@ public sealed class LocalServer : ILocalServer
 
         var sealedKey = await File.ReadAllTextAsync(keyFile, ct).ConfigureAwait(false);
         var (keyId, healthKey) = RecoveryKey.Open(sealedKey, recoveryCode, _translator);
+        EnsurePackageComplete();
+        Directory.CreateDirectory(_paths.Logs);
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(ct, _closing.Token);
+        using var gate = await WaitForServerLockAsync(progress, TextKeys.Keys.Backup.Restore.Busy, waiting.Token).ConfigureAwait(false);
         if (File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")) && TryLoadSecrets() is { } current)
         {
             if (await HasReadableSpaAsync(current, ct).ConfigureAwait(false))
             {
                 throw new LocalServerException(
                     _translator.Translate(TextKeys.Keys.Backup.Restore.SpaExists));
+            }
+        }
+
+        // Der Server eines anderen Fensters liefe sonst mit dem alten Passwort und Schlüssel weiter.
+        if (_api is not { HasExited: false } && await _isApiReady(ApiAddress, ct).ConfigureAwait(false))
+        {
+            await StopForeignApiAsync().ConfigureAwait(false);
+            if (await _isApiReady(ApiAddress, ct).ConfigureAwait(false) || !await ApiLogIsFreeAsync(ct).ConfigureAwait(false))
+            {
+                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.Restore.OtherWindow));
             }
         }
 
@@ -623,21 +777,21 @@ public sealed class LocalServer : ILocalServer
 
         if (File.Exists(_paths.Secrets))
         {
-            File.Move(_paths.Secrets, Path.Combine(_paths.DataDirectory, $"zugang-vor-wiederherstellung-{stamp}.bin"));
+            // Kopie statt Verschieben: Fehlte die Datei, legte ein anderes Fenster neue Zugangsdaten an.
+            File.Copy(_paths.Secrets, Path.Combine(_paths.DataDirectory, $"zugang-vor-wiederherstellung-{stamp}.bin"));
         }
 
         // Neue Datenbank mit neuem Passwort, aber dem Schlüssel aus der Sicherung; der Wiederherstellungsschlüssel gilt weiter.
         var secrets = new LocalSecrets(NewDatabasePassword(), healthKey, keyId, RecoveryBlob: sealedKey);
         SaveSecrets(secrets);
         _secrets = secrets;
-        Directory.CreateDirectory(_paths.Logs);
         progress?.Report(_translator.Translate(TextKeys.Keys.Backup.Restore.Recreating));
         await StartDatabaseAsync(secrets, null, ct).ConfigureAwait(false);
 
         progress?.Report(_translator.Translate(TextKeys.Keys.Backup.Restore.Importing));
         var restored = await _runner.RunAsync(_paths.Tool("pg_restore"),
         [
-            .. Connection(), "-d", DatabaseName, "--no-owner", "--no-privileges", "--exit-on-error", dumpFile,
+            .. Connection(), "-d", DatabaseName, "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction", dumpFile,
         ], new Dictionary<string, string> { ["PGPASSWORD"] = secrets.DatabasePassword }, ct).ConfigureAwait(false);
         if (restored.ExitCode != 0)
         {
@@ -649,7 +803,7 @@ public sealed class LocalServer : ILocalServer
 
         try
         {
-            await StartAsync(progress, ct).ConfigureAwait(false);
+            await StartServicesAsync(progress, ct, waiting: ct).ConfigureAwait(false);
         }
         catch (LocalServerException)
         {
@@ -657,6 +811,29 @@ public sealed class LocalServer : ILocalServer
             await StopAsync().ConfigureAwait(false);
             Directory.Move(_paths.Cluster, $"{_paths.Cluster}-abgebrochen-{stamp}");
             throw;
+        }
+    }
+
+    /// <summary>Erst mit dem Ende des Prozesses gibt das andere Fenster <c>api.log</c> frei; vorher könnte die neue API nicht starten.</summary>
+    private async Task<bool> ApiLogIsFreeAsync(CancellationToken ct)
+    {
+        var waited = Stopwatch.StartNew();
+        while (true)
+        {
+            using (var log = TryOpenExclusively(Path.Combine(_paths.Logs, "api.log")))
+            {
+                if (log is not null)
+                {
+                    return true;
+                }
+            }
+
+            if (waited.Elapsed >= _stopTimeout)
+            {
+                return false;
+            }
+
+            await Task.Delay(100, ct).ConfigureAwait(false);
         }
     }
 
@@ -758,20 +935,32 @@ public sealed class LocalServer : ILocalServer
         WriteRecoveryFile(secrets);
         if (_api is not { HasExited: false })
         {
+            _apiAnswered = false;
             _api = _runner.Start(_paths.Api, [], ApiEnvironment(secrets), Path.Combine(_paths.Logs, "api.log"));
         }
 
         var api = _api;
         var deadline = DateTime.UtcNow + _apiTimeout;
-        while (!await _isApiReady(ApiAddress, ct).ConfigureAwait(false))
+        try
         {
-            if (api.HasExited || DateTime.UtcNow > deadline)
+            while (!await _isApiReady(ApiAddress, ct).ConfigureAwait(false))
             {
-                var log = Path.Combine(_paths.Logs, "api.log");
-                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.ApiNotStarting, new { error = LastError(log), log }));
+                if (api.HasExited || DateTime.UtcNow > deadline)
+                {
+                    var log = Path.Combine(_paths.Logs, "api.log");
+                    throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.ApiNotStarting, new { error = LastError(log), log }));
+                }
+
+                await Task.Delay(500, ct).ConfigureAwait(false);
             }
 
-            await Task.Delay(500, ct).ConfigureAwait(false);
+            _apiAnswered = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // Die App schließt: Wer danach als Letzter geht, fände eine API nicht, die noch nicht antwortet.
+            await StopApiAsync(api).ConfigureAwait(false);
+            throw;
         }
     }
 
@@ -791,6 +980,10 @@ public sealed class LocalServer : ILocalServer
         {
             // Die App steht weiter auf „Keine Verbindung“; die nächste Prüfung versucht es wieder.
         }
+        catch (OperationCanceledException) when (_closing.IsCancellationRequested)
+        {
+            // Die App schließt gerade.
+        }
         finally
         {
             Volatile.Write(ref _recovering, 0);
@@ -798,23 +991,65 @@ public sealed class LocalServer : ILocalServer
     }
 
     /// <summary>
-    /// Beim Schließen eines Fensters: Läuft die App noch ein zweites Mal, bleiben API und Datenbank an. Das letzte Fenster beendet
-    /// beide, auch eine API, die ein früheres Fenster gestartet hat.
+    /// Beim Schließen eines Fensters: Ein noch laufender eigener Start hört auf zu warten, eine Wiederherstellung läuft zu Ende. Danach
+    /// wie <see cref="LeaveAsync"/>.
     /// </summary>
-    public async Task CloseAsync(Func<bool> otherAppRunning)
+    public async Task CloseAsync()
     {
-        if (otherAppRunning())
+        await _closing.CancelAsync().ConfigureAwait(false);
+        Task starts;
+        lock (_startsLock)
+        {
+            starts = _starts;
+        }
+
+        await starts.ConfigureAwait(false);
+        await LeaveAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Der Letzte beendet API und Datenbank, auch eine API, die ein früheres Fenster gestartet hat; braucht sie noch ein Fenster oder die
+    /// abendliche Sicherung, bleiben beide an. Abgemeldet wird vor dem Warten auf die Sperre: Wer sie gerade hält, sieht dann schon, dass
+    /// er der Letzte ist.
+    /// </summary>
+    private async Task LeaveAsync()
+    {
+        _users.SignOff();
+        using var gate = await TakeServerLockForClosingAsync().ConfigureAwait(false);
+        if (_api is { HasExited: false } unanswered && !_apiAnswered && !await _isApiReady(ApiAddress, CancellationToken.None).ConfigureAwait(false))
+        {
+            // Ihr Start lief ins Zeitlimit: Wer als Letzter geht, fände sie nicht.
+            await StopApiAsync(unanswered).ConfigureAwait(false);
+        }
+
+        if (gate is null || _users.AnyOther())
         {
             _api = null;
             return;
         }
 
-        if (_api is null && await _isApiReady(ApiAddress, CancellationToken.None).ConfigureAwait(false))
+        if (_api is not { HasExited: false } && await _isApiReady(ApiAddress, CancellationToken.None).ConfigureAwait(false))
         {
             await StopForeignApiAsync().ConfigureAwait(false);
         }
 
         await StopAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>Wer die Sperre länger als eine Sekunde hält, startet, beendet oder stellt wieder her und räumt danach selbst auf.</summary>
+    private async Task<FileStream?> TakeServerLockForClosingAsync()
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            if (TryTakeServerLock() is { } gate)
+            {
+                return gate;
+            }
+
+            await Task.Delay(200).ConfigureAwait(false);
+        }
+
+        return null;
     }
 
     private async Task StopForeignApiAsync()
@@ -836,8 +1071,16 @@ public sealed class LocalServer : ILocalServer
         }
     }
 
+    /// <summary>Meldet nur ab und beendet nichts; in der App geht <see cref="CloseAsync"/> voraus.</summary>
+    public void Dispose()
+    {
+        _users.Dispose();
+        _closing.Dispose();
+    }
+
     public async Task StopAsync()
     {
+        _users.SignOff();
         if (_api is { HasExited: false } running)
         {
             await StopApiAsync(running).ConfigureAwait(false);
@@ -1026,6 +1269,24 @@ public sealed class LocalServer : ILocalServer
         File.WriteAllText(_paths.Config, JsonSerializer.Serialize(config, ApiClient.Json));
     }
 
+    /// <summary>
+    /// Aus der Datei statt aus <c>_secrets</c>: Ein anderes Fenster kann inzwischen eine Sicherung wiederhergestellt haben. Fehlt die Datei im
+    /// Betrieb, gelten die geladenen Daten weiter; neue passten nicht zur vorhandenen Datenbank.
+    /// </summary>
+    private LocalSecrets ReadSecrets() => TryLoadSecrets() ?? _secrets ?? LoadOrCreateSecrets();
+
+    /// <summary>Lesen, Ändern und Speichern unter der Sperre, damit eine Wiederherstellung in einem anderen Fenster nicht dazwischenkommt.</summary>
+    private LocalSecrets UpdateSecrets(Func<LocalSecrets, LocalSecrets> change)
+    {
+        Directory.CreateDirectory(_paths.DataDirectory);
+        using var gate = TryTakeServerLock()
+            ?? throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.TryAgain));
+        // Ist die Datei da, aber nicht lesbar, wird nichts mit älteren Daten überschrieben.
+        var secrets = change(File.Exists(_paths.Secrets) ? LoadOrCreateSecrets() : ReadSecrets());
+        SaveSecrets(secrets);
+        return _secrets = secrets;
+    }
+
     private LocalSecrets LoadOrCreateSecrets()
     {
         if (File.Exists(_paths.Secrets))
@@ -1062,7 +1323,7 @@ public sealed class LocalServer : ILocalServer
         {
             return File.Exists(_paths.Secrets) ? LoadOrCreateSecrets() : null;
         }
-        catch (LocalServerException)
+        catch (Exception ex) when (ex is LocalServerException or IOException)
         {
             return null;
         }

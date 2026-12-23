@@ -16,7 +16,13 @@ sealed class Program
         // Velopack zuerst (Setup, ADR 0104): beantwortet die Aufrufe des Installers (--veloapp-*) und beendet sich danach;
         // spielt ein geladenes Update beim Start ein, aber nicht in der Sicherung und nicht neben einer laufenden App.
         // vpk pack verlangt diesen Aufruf in Main.
-        VelopackApp.Build().SetAutoApplyOnStartup(AppUpdate.MayApplyOnStartup(args, ScheduledBackup.OtherAppRunning)).Run();
+        var velopack = VelopackApp.Build().SetAutoApplyOnStartup(AppUpdate.MayApplyOnStartup(args, ScheduledBackup.OtherAppRunning));
+        if (OperatingSystem.IsWindows())
+        {
+            velopack.OnBeforeUninstallFastCallback(_ => ScheduledBackup.RemoveTaskOnUninstall());
+        }
+
+        velopack.Run();
 
         // Abendliche Sicherung aus der Windows-Aufgabe (ADR 0041, Schritt 5): ohne Fenster sichern und wieder beenden.
         if (args.Contains(Services.ScheduledBackup.Argument, StringComparer.OrdinalIgnoreCase))
