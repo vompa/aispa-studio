@@ -69,7 +69,7 @@
     { "ressource": "DateFieldWidth", "normal": 160, "gross": 164, "sehrGross": 180 },
     { "ressource": "TableHeadWrapWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
     { "ressource": "WideTablesStackBelow", "normal": 1000, "gross": 1120, "sehrGross": 1240 },
-    { "ressource": "TileMinWidth", "normal": 176, "gross": 190, "sehrGross": 220 },
+    { "ressource": "TileMinWidth", "normal": 171, "gross": 190, "sehrGross": 220 },
     { "ressource": "StockListMinWidth", "normal": 882, "gross": 906, "sehrGross": 930 },
     { "ressource": "CompactSearchWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
     { "ressource": "RightsNameWidth", "normal": 220, "gross": 250, "sehrGross": 290 },

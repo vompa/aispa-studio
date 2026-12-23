@@ -47,8 +47,8 @@
   <sys:Double x:Key="TableHeadWrapWidth">110</sys:Double>
   <!-- Breite, unter der zwei Tabellen mit je drei umbrechenden Köpfen untereinander stehen -->
   <sys:Double x:Key="WideTablesStackBelow">1000</sys:Double>
-  <!-- Mindestbreite einer Kennzahl-Kachel: das längste Wort einer Beschriftung („Behandlungsstunde“, halbfett) steht in jeder Stufe ganz (Handtest T-184) -->
-  <sys:Double x:Key="TileMinWidth">176</sys:Double>
+  <!-- Mindestbreite einer Kennzahl-Kachel: das längste Wort einer Beschriftung („Behandlungsstunde“, halbfett) steht in jeder Stufe ganz (Handtest T-184), und fünf Leitkennzahlen passen im kleinsten Fenster in eine Zeile (höchstens 172) -->
+  <sys:Double x:Key="TileMinWidth">171</sys:Double>
   <!-- So breit bleibt das Lager neben einer offenen Seitenleiste mindestens: die Bestandsliste samt Spalte „Code“ steht in jeder Stufe ganz (T-303) -->
   <sys:Double x:Key="StockListMinWidth">882</sys:Double>
   <!-- Breite der aufgeklappten Suche im schmalen Kalenderkopf: Lupe und Platzhalter „Suchen“ stehen in jeder Stufe ganz (Handtest T-345) -->

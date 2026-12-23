@@ -79,6 +79,8 @@
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <!-- Transitiv über System.Security.Cryptography.Pkcs: Microsoft.Bcl.Cryptography 10.0.2 hat eine bekannte Schwachstelle (GHSA-jhxf-6qff-p2jg). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <!-- Aspire.Hosting 17.0.1 zieht YamlDotNet 18.1.0 mit einer bekannten Schwachstelle (GHSA-r5w3-c3gf-w53h, behoben in 18.1.2). -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />

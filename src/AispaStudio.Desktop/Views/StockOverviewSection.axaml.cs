@@ -16,10 +16,14 @@ public partial class StockOverviewSection : UserControl
     /// <summary>Breite der Spalte „Reicht für“ samt Abstand; so viel braucht die Liste über <c>StockListMinWidth</c> hinaus, damit neben ihr die Namen Platz haben.</summary>
     private const double ReachColumnWidth = 156;
 
+    /// <summary>So viele Schriftgrößen breit sind „100 von 100 Materialien“ und „Zurücksetzen“ nebeneinander; so viel braucht die Zählzeile in der Titelzeile.</summary>
+    private const double CountWidthInLetters = 19;
+
     public StockOverviewSection()
     {
         InitializeComponent();
         SizeChanged += (_, _) => MeasureNarrow();
+        TitleRow.SizeChanged += (_, _) => Classes.Set("countfits", TitleRow.ColumnDefinitions[2].ActualWidth >= CountWidthInLetters * FontSize);
         DataContextChanged += (_, _) =>
         {
             MeasureNarrow();

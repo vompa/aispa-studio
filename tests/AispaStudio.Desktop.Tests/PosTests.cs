@@ -1,6 +1,7 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
+using Avalonia.Threading;
 
 namespace AispaStudio.Desktop.Tests;
 
@@ -637,15 +638,14 @@ public sealed class PosTests
     }
 
     [Fact]
-    public async Task Rechnung_Rueckkehr_des_Uebernehmens_von_Beleg_A_laesst_die_Erfassung_von_Beleg_B_offen()
+    public Task Rechnung_Rueckkehr_des_Uebernehmens_von_Beleg_A_laesst_die_Erfassung_von_Beleg_B_offen() => ViewTests.Session.Dispatch(async () =>
     {
         var gate = new TaskCompletionSource();
         var stub = Api();
         var (pos, _, first, second) = await PaidLargeWithJournal(stub);
         stub.On($"POST /api/pos/receipts/{first.Id}/recipient", first with { Recipient = SpaSample.Recipient })
             .Hold($"POST /api/pos/receipts/{first.Id}/recipient", gate.Task);
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Confirmed);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
@@ -655,12 +655,16 @@ public sealed class PosTests
         var adding = pos.AddRecipientCommand.ExecuteAsync(null);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        // Das Wiederherstellen der Auswahl aus dem Belegwechsel läuft erst jetzt; der gewählte Beleg B bleibt trotzdem stehen.
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(second.Id, pos.SelectedReceiptItem?.Receipt.Id);
         gate.SetResult();
         await adding;
 
         Assert.True(pos.IsInvoicing);
         Assert.Equal("Beleg Nr. 1843", pos.InvoiceSubtitle);
-    }
+        return true;
+    }, TestContext.Current.CancellationToken);
 
     [Fact]
     public async Task Rechnung_UID_Pruefung_nach_Abbrechen_und_neuer_Erfassung_gehoert_nicht_zum_neuen_Beleg()
@@ -671,8 +675,7 @@ public sealed class PosTests
         var stub = Api().On("POST /api/pos/vat-checks", valid).Hold("POST /api/pos/vat-checks", gate.Task);
         var (pos, _, first, second) = await PaidLargeWithJournal(stub);
         pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
         pos.RecipientVatId = "ATU87654321";
@@ -827,8 +830,7 @@ public sealed class PosTests
         var (pos, _, first, second) = await PaidLargeWithJournal();
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
         pos.Dialogs = dialogs;
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
         pos.RecipientName = "Lac SA";
@@ -893,8 +895,7 @@ public sealed class PosTests
         stub.On($"GET /api/pos/registers/{SpaSample.Register.Id}/receipts?date=2026-10-18", new List<ReceiptDto> { first, second });
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
         pos.Dialogs = dialogs;
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
         pos.RecipientName = "Lac SA";
@@ -974,8 +975,7 @@ public sealed class PosTests
         var (pos, _, first, _) = await PaidLargeWithJournal(stub);
         stub.On($"POST /api/pos/receipts/{first.Id}/recipient", first with { Recipient = SpaSample.Recipient })
             .Hold($"POST /api/pos/receipts/{first.Id}/recipient", gate.Task);
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Confirmed);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
@@ -1015,8 +1015,7 @@ public sealed class PosTests
         pos.CloseReceiptCommand.Execute(null);
         var afterClose = pos.IsInvoicing;
 
-        pos.ShowReceiptsCommand.Execute(null);
-        await pos.LoadReceiptsAsync();
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
         pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
         var openForFirst = pos.IsInvoicing;

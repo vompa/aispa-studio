@@ -292,6 +292,12 @@ public partial class PosViewModel
         // Die Liste schreibt ihre Auswahl erst nach diesem Setter zurück und zeigt sonst weiter den angeklickten Beleg; ein Zwischenschritt „keiner“ zwingt sie, den bisherigen wieder zu zeigen.
         Dispatcher.UIThread.Post(() =>
         {
+            // Ist die Rückfrage schon beantwortet und der andere Beleg gewählt, gibt es nichts mehr wiederherzustellen.
+            if (SelectedReceiptItem != current)
+            {
+                return;
+            }
+
             _restoringSelection = true;
             SelectedReceiptItem = null;
             SelectedReceiptItem = current;

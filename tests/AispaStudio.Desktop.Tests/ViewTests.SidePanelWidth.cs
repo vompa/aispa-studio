@@ -290,9 +290,9 @@ public sealed partial class ViewTests
             Assert.True(RightOf(window, Named<ContentControl>(window, "PageHost")) > panelLeft, "Die Seite wird gestaucht statt überdeckt.");
             Assert.Equal(520, ((Control)Named<ContentControl>(window, "HelpPageHost").GetVisualParent()!).Margin.Right);
 
+            // Die Leiste blendet 120 ms lang aus und gibt den Rand erst danach frei.
             shell.Companion.IsOpen = false;
-            await Pump(Settling);
-            await Pump(Settling);
+            await PumpRealTime();
             Assert.Equal(0, Named<Grid>(window, "Banners").Margin.Right);
         });
         return true;

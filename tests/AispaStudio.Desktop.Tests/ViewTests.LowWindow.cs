@@ -93,6 +93,23 @@ public sealed partial class ViewTests
         var rows = items.Count(r => TopOf(window, r) >= TopOf(window, scroll) - 0.5 && BottomOf(window, r) <= BottomOf(window, scroll) + 0.5);
         Assert.True(rows >= 2, $"nur {rows} Zeilen sichtbar, die zweite endet bei {BottomOf(window, items[1]):F0}, der Rollbereich bei {BottomOf(window, scroll):F0}");
 
+        // Ein Filter lässt die Liste stehen und zeigt „Zurücksetzen“; der Wert eines gewählten Lagerorts bleibt sichtbar, der des Standorts steht nur in der Leiste
+        var top = TopOf(window, Named<ListBox>(window, "StockList"));
+        stock.Overview.OnlyBelow = true;
+        await Pump(Settling);
+        SaveShot(window, "t304-lager-sehr-gross-1100-filter", "hell");
+        Assert.Equal(top, TopOf(window, Named<ListBox>(window, "StockList")), 0.5);
+        Assert.True(ResetIn(Named<ListCountBar>(window, "StockCountBar")).IsEffectivelyVisible);
+        Assert.False(Named<TextBlock>(window, "ValueLine").IsVisible);
+        stock.Overview.OnlyBelow = false;
+        var wholeSite = stock.SelectedPlace;
+        stock.SelectedPlace = stock.PlaceFilter[1];
+        await Pump(Settling);
+        SaveShot(window, "t304-lager-sehr-gross-1100-lagerort", "hell");
+        Assert.True(Named<TextBlock>(window, "ValueLine").IsEffectivelyVisible);
+        stock.SelectedPlace = wholeSite;
+        await Pump(Settling);
+
         // im hohen Fenster stehen wieder Kacheln mit Hinweis und der Knopf „Einrichtung“; das Menü behält Export und Import
         await SetWindowSize(window, 1600, 1100);
         Assert.True(more.IsEffectivelyVisible);

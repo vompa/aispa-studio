@@ -17,7 +17,7 @@ public static class TypeScale
         "TableHeadWrapWidth", "WideTablesStackBelow", "TileMinWidth", "StockListMinWidth", "CompactSearchWidth", "RightsNameWidth", "CostNameWidth", "TreatmentListWidth",
     ];
 
-    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 40, 34, 32, 18, 8, 100, 300, 160, 110, 1000, 176, 882, 110, 220, 200, 300];
+    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 40, 34, 32, 18, 8, 100, 300, 160, 110, 1000, 171, 882, 110, 220, 200, 300];
 
     private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 44, 38, 36, 20, 10, 108, 340, 164, 126, 1120, 190, 906, 126, 250, 240, 310];
 

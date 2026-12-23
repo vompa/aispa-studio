@@ -17,6 +17,12 @@
       <Setter Property="Grid.Row" Value="1" />
       <Setter Property="Grid.ColumnSpan" Value="5" />
       <Setter Property="Margin" Value="0,12,0,0" />
+      <Setter Property="IsVisible" Value="{Binding HasValue}" />
+    </Style>
+    <Style Selector="ui|ListCountBar#StockCountBar">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.ColumnSpan" Value="5" />
+      <Setter Property="Margin" Value="10,12,10,0" />
     </Style>
     <Style Selector="Grid.stockrow">
       <Setter Property="Margin" Value="0,6" />
@@ -33,6 +39,19 @@
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="views|StockOverviewSection.low ui|ListCountBar#StockCountBar">
+      <Setter Property="Margin" Value="10,8,10,0" />
+    </Style>
+    <!-- Bei „Alle Lagerorte“ steht dieselbe Zahl schon in der Leiste oben („Lagerwert“); ihren Platz in der Titelzeile nimmt die Zählzeile, sonst wäre nur eine Zeile der Liste zu sehen. Ist die Zeile dafür zu schmal (offene Leiste rechts), bleibt beides, wo es ist -->
+    <Style Selector="views|StockOverviewSection.low.countfits TextBlock#ValueLine.site">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="views|StockOverviewSection.low.countfits ui|ListCountBar#StockCountBar.site">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
     <Style Selector="views|StockOverviewSection.low Grid.stockrow">
       <Setter Property="Margin" Value="0,2" />
     </Style>
@@ -45,20 +64,19 @@
   </UserControl.Styles>
   <Border Classes="card" VerticalAlignment="Top">
     <StackPanel x:Name="CardStack" Grid.IsSharedSizeScope="True">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16">
+      <Grid x:Name="TitleRow" ColumnDefinitions="Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16">
         <TextBlock Text="{loc:T stock.overview.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <CheckBox x:Name="OnlyBelowBox" Grid.Column="1" IsChecked="{Binding OnlyBelow}" Content="{loc:T stock.overview.onlyBelowBox.content}" VerticalAlignment="Center" />
         <!-- „Neu“ steht fest über der Liste (ADR 0099): der Knopf öffnet das leere Formular „Material anlegen“ als Seitenleiste (ADR 0115) -->
         <Button x:Name="NewItemButton" Grid.Column="3" Content="{loc:T stock.overview.newItemButton.content}" Command="{Binding NewItemCommand}" IsVisible="{Binding CanCreate}" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="4" Topic="lager" Section="bestand" />
-        <TextBlock x:Name="ValueLine" Classes="muted small" IsVisible="{Binding HasValue}">
+        <TextBlock x:Name="ValueLine" Classes="muted small" Classes.site="{Binding !PlaceView}">
           <Run Text="{loc:T stock.overview.run.text}" /><Run Text="{Binding ValueText}" /><Run Text=" " /><Run Text="{Binding ValueNote}" />
         </TextBlock>
+        <!-- Zählzeile (T-425): immer gleich hoch, „Zurücksetzen“ steht direkt neben der Anzahl statt am rechten Rand der breiten Karte -->
+        <ui:ListCountBar x:Name="StockCountBar" Classes.site="{Binding !PlaceView}" Text="{Binding CountText}" HasFilter="{Binding HasFilter}" ResetCommand="{Binding ResetFiltersCommand}"
+                         HorizontalAlignment="Left" IsVisible="{Binding HasItems}" />
       </Grid>
-
-      <!-- Zählzeile (T-425): immer gleich hoch, „Zurücksetzen“ steht direkt neben der Anzahl statt am rechten Rand der breiten Karte -->
-      <ui:ListCountBar x:Name="StockCountBar" Text="{Binding CountText}" HasFilter="{Binding HasFilter}" ResetCommand="{Binding ResetFiltersCommand}" HorizontalAlignment="Left" Margin="10,0"
-                       IsVisible="{Binding HasItems}" />
 
       <!-- Der Bestand steht rechtsbündig direkt neben dem Namen (design.md 5.7, T-302); die Abstände hängen an den Zellen, damit mit der Spalte „Code“ auch ihr Abstand entfällt -->
       <Grid Margin="10,0" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !ShowEmpty}">
