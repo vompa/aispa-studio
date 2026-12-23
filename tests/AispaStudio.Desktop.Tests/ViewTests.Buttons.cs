@@ -286,7 +286,8 @@ public sealed partial class ViewTests
             {
                 // Inhalte eines Flyouts oder Tooltips (Eigenschaftselemente wie Button.Flyout) gehören nicht zur Beschriftung des Knopfes.
                 var own = button.DescendantsAndSelf().Where(e => e == button || !e.Ancestors().TakeWhile(a => a != button).Any(a => a.Name.LocalName.Contains('.', StringComparison.Ordinal)));
-                foreach (var element in own)
+                // Die Erklärzeile einer Auswahlkarte (Brief 5.31) ist keine Beschriftung; sie darf länger sein, solange sie umbricht.
+                foreach (var element in own.Where(e => e.Attribute("Classes")?.Value != "choicetext" || e.Attribute("TextWrapping")?.Value != "Wrap"))
                 {
                     var text = element == button ? element.Attribute("Content")?.Value
                         : element.Name.LocalName == "TextBlock" ? element.Attribute("Text")?.Value : null;
