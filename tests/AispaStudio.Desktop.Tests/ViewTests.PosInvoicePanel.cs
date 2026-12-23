@@ -130,6 +130,32 @@ public sealed partial class ViewTests
         }, stub);
     }
 
+    // T-408: Fällt um, wenn die Leiste während der Rückfrage verschwindet oder der Fokus nach „Weiter bearbeiten“ nicht im selben Feld steht.
+    [Fact]
+    public Task Kassa_Esc_mit_Eingaben_fragt_und_die_Rechnungsleiste_bleibt_dabei_stehen()
+    {
+        var stub = PaidStub();
+        return Render("hell", "kassa-rechnung-leiste-esc-eingaben", async (window, main) =>
+        {
+            var pos = await PayLargeBill(window, main);
+            await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+            pos.RecipientName = "Lac SA";
+            await Pump(Settling);
+            var before = Focused(window);
+
+            Press(window, PhysicalKey.Escape);
+            await Pump(Settling);
+            var question = Assert.IsType<ConfirmDialogViewModel>(main.DialogHost.Current);
+            Assert.True(RecipientPanel(window) is { IsOpen: true, IsEffectivelyVisible: true }, "Die Leiste bleibt hinter der Rückfrage stehen");
+
+            question.CancelCommand.Execute(null);
+            await Pump(Settling);
+            Assert.True(pos.IsInvoicing);
+            Assert.Same(before, Focused(window));
+            return pos;
+        }, stub);
+    }
+
     [Fact]
     public Task Kassa_Rechnung_Belegliste_zeigt_nach_Weiter_bearbeiten_wieder_den_Beleg_der_Erfassung()
     {

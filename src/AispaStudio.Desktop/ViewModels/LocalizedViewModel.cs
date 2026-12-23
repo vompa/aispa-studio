@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Localization;
 using Avalonia.Utilities;
 
@@ -20,6 +21,18 @@ public abstract class LocalizedViewModel(ITranslator? translator, params string[
     {
         FollowLanguage();
         return Translator.Translate(key, values);
+    }
+
+    /// <summary>
+    /// Text der Zählzeile über einer Liste mit Suche (design.md 5.6): ohne Suche und Filter die Gesamtzahl („24 Personen“), sonst „9 von 24 Personen“.
+    /// Zahlen mit Tausenderpunkt; Ein- und Mehrzahl richten sich nach der Gesamtzahl. Die Schlüssel tragen die Platzhalter shown und total.
+    /// </summary>
+    protected string ListCountText(string countKey, string filteredKey, int shown, int total, bool isFiltered)
+    {
+        string Number(int value) => value.ToString("#,##0", GermanNumbers.Format);
+        return isFiltered
+            ? T(filteredKey, new { count = total, shown = Number(shown), total = Number(total) })
+            : T(countKey, new { count = total, total = Number(total) });
     }
 
     /// <summary>

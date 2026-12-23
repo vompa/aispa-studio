@@ -125,4 +125,5 @@ Neue Entscheidungen bekommen die nächste freie Nummer und die Vorlage [`vorlage
 | 0123 | [Dienstplan: Export-Dialog mit echter Vorschau und Versand an die Mitarbeitenden](0123-dienstplan-export-mit-vorschau-und-versand.md) | 15.12.2026 | Auftraggeber (Mockup, Arten des Exports), Ausgestaltung Claude, autonom nach ADR 0019 |
 | 0124 | [Kompression der JSON-Antworten, Antworten mit Geheimnissen ausgenommen](0124-kompression-der-json-antworten.md) | 17.12.2026 | Auftraggeber (Maßnahme 1 aus dem Prüfbericht), Ausgestaltung Claude, autonom nach ADR 0019 |
 | 0126 | [Testbudget: die ganze Prüfkette in 15 Minuten](0126-testbudget-15-minuten.md) | 18.12.2026 | Auftraggeber |
+| 0127 | [Eine Migration je Datenbankbereich, die die Datenbank anlegt](0127-eine-migration-je-datenbankbereich.md) | 23.12.2026 | Auftraggeber |
 

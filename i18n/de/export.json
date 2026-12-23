@@ -2,6 +2,7 @@
   "file": {
     "calendarLabel": "Kalenderdatei (iCal)",
     "notCreated": "Der Export konnte nicht erstellt werden.",
+    "notLogged": "Der Export steht nicht im Protokoll: {{error}}",
     "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
     "excelType": "Excel-Arbeitsmappe",
     "wordType": "Word-Dokument",

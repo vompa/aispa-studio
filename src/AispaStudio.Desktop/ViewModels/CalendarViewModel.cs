@@ -287,8 +287,19 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public bool IsFitted => Zoom is null;
 
+    /// <summary>
+    /// Ein anderer Tag, Zeitraum oder Standort wird geladen: Raster und Zähler zeigen „Wird geladen …“ statt des vorigen Tags, damit kein Klick einen
+    /// Termin vom falschen Tag trifft (Handtest T-253). Neuladen desselben Tags setzt es nicht.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OverviewChip), nameof(OverviewCompact), nameof(OverviewTip), nameof(OverviewLabel))]
+    public partial bool IsDayLoading { get; private set; }
+
+    /// <summary>Standort, Tag und Zeitraum, die Raster und Zähler gerade zeigen.</summary>
+    private (Guid Location, DateOnly Date, int Span)? _shownDay;
+
     /// <summary>Kurzfassung des Tagesüberblicks für die Kopfzeile, z. B. „17 Termine · 2 da · 1 offen · 3 unbestätigt · 1 überfällig“.</summary>
-    public string OverviewChip => Overview is { } o
+    public string OverviewChip => IsDayLoading ? T(TextKeys.Keys.Calendar.View.DayLoading) : Overview is { } o
         ? string.Join(" · ", new[]
         {
             T(TextKeys.Keys.Calendar.View.OverviewChip, new { appointments = o.Appointments, checkedIn = o.CheckedIn, open = o.Open }),
@@ -298,7 +309,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         : "";
 
     /// <summary>Kompakte Kopfzeile: Zahl der Termine statt der Kurzfassung.</summary>
-    public string OverviewCompact => Overview is { } o ? o.Appointments.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–";
+    public string OverviewCompact => !IsDayLoading && Overview is { } o ? o.Appointments.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–";
 
     /// <summary>Hinweis am Zähler; in der kompakten Kopfzeile steht hier der Text, den der Chip nicht zeigt.</summary>
     /// <summary>Text des Zählers in der Kopfzeile: die Kurzfassung, kompakt nur die Zahl der Termine.</summary>
@@ -688,10 +699,12 @@ public partial class CalendarViewModel : LocalizedViewModel
 
         var date = Date;
         var span = SpanDays;
+        IsDayLoading = _shownDay != (location.Id, date, span);
         var loaded = await LoadDaysAsync(location, date, span).ConfigureAwait(true);
         if (loaded.Days is null)
         {
             Error = loaded.Error;
+            IsDayLoading = false;
             return;
         }
 
@@ -706,6 +719,8 @@ public partial class CalendarViewModel : LocalizedViewModel
             : null;
         _week = span > 1 ? loaded.Days : null;
         _day = span > 1 ? Merge(loaded.Days) : loaded.Days[0];
+        _shownDay = (location.Id, date, span);
+        IsDayLoading = false;
         ShowPending();
         if (Booking is { } booking && booking.Date == Date)
         {

@@ -76,6 +76,22 @@ public sealed class BookingOutsideHoursTests
     }
 
     [Fact]
+    public async Task Given_die_Meldung_Zeitraum_belegt_When_der_Beginn_geaendert_wird_Then_verschwindet_sie()
+    {
+        var api = Api().On("POST /api/appointments", new BookingRejected("Zeitraum ist belegt.",
+            [new BookingConflict(ResourceKind.Employee, TestData.Anna.Id, "Anna", "ist zu dieser Zeit schon belegt", TestData.At(10), TestData.At(11), Guid.NewGuid())]), HttpStatusCode.Conflict);
+        var booking = await OpenAsync(api);
+        booking.StartText = "10:00";
+        await booking.BookCommand.ExecuteAsync(null);
+        Assert.NotNull(booking.Conflict);
+
+        booking.StartText = "11:00";
+
+        // Die Meldung gilt nur für die Zeit, zu der sie kam.
+        Assert.Null(booking.Conflict);
+    }
+
+    [Fact]
     public async Task Ohne_Warnung_geht_die_Buchung_ohne_Bestaetigung_an_den_Server()
     {
         var api = Api();

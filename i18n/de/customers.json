@@ -482,7 +482,8 @@
     "cardLoadError": {
       "actionText": "Erneut laden"
     },
-    "employeeChoiceKept": "Bisherige Person (nicht in der Auswahl)",
+    "employeeChoiceKept": "Bisherige Person",
+    "bookingPersonLeft": "{{name}} (nicht mehr im Team)",
     "employeeChoiceLabel": "Keine Vorliebe",
     "forLabel": "Kontakt als vCard",
     "flagChoiceLabel": "Braucht mehr Zeit",
@@ -493,6 +494,10 @@
     "historySectionViewModelTitle": "Änderungen",
     "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
     "removeConfirm": "Entfernen",
+    "count_one": "{{total}} Kunde",
+    "count_other": "{{total}} Kunden",
+    "countFiltered_one": "{{shown}} von {{total}} Kunden",
+    "countFiltered_other": "{{shown}} von {{total}} Kunden",
     "hitCount_one": "{{count}} Treffer",
     "hitCount_other": "{{count}} Treffer",
     "recentHeading": "Zuletzt geöffnet",

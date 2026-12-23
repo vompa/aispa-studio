@@ -54,9 +54,21 @@ internal sealed class ActivityExport(ActivityFeed feed)
         IReadOnlyList<ActivityValue> values = entry.Values.Count == 0 ? [new ActivityValue("", null, null)] : entry.Values;
         return values.Select(v => new object?[]
         {
-            DateOnly.FromDateTime(at), TimeOnly.FromDateTime(at), entry.LocationName, KindText(entry.Kind), entry.Text, entry.CustomerName, entry.Actor, ChannelText(entry.Channel),
+            DateOnly.FromDateTime(at), TimeOnly.FromDateTime(at), entry.LocationName, KindText(entry.Kind), TextOf(entry), entry.CustomerName, entry.Actor, ChannelText(entry.Channel),
             v.Label.Length == 0 ? null : v.Label, v.Old, v.New, entry.Amount, Capitalized(entry.PaymentMethod), entry.ReceiptNumber, entry.OriginalReceiptNumber,
         });
+    }
+
+    /// <summary>Wie in der App steht die geänderte Behandlung bzw. die Person des Zugangs vor dem Satz. Beim Dienstplan fehlt die Person: Krankenstand ist ein Gesundheitsdatum und gehört nicht mit Namen in die Datei.</summary>
+    private static string TextOf(ActivityEntry entry)
+    {
+        var subject = entry.Kind switch
+        {
+            ActivityKind.TreatmentChanged => entry.TreatmentName,
+            ActivityKind.AccessChanged => entry.EmployeeName,
+            _ => null,
+        };
+        return string.IsNullOrWhiteSpace(subject) ? entry.Text : $"{subject} · {entry.Text}";
     }
 
     private static string? Capitalized(string? text) => string.IsNullOrEmpty(text) ? text : $"{char.ToUpper(text[0], German)}{text[1..]}";
@@ -79,6 +91,8 @@ internal sealed class ActivityExport(ActivityFeed feed)
         ActivityKind.RosterChanged => "Dienstplan",
         ActivityKind.AccessChanged => "Zugang",
         ActivityKind.Request => "Anfrage",
+        ActivityKind.Exported => "Export",
+        ActivityKind.Imported => "Import",
         _ => "Firmendaten",
     };
 

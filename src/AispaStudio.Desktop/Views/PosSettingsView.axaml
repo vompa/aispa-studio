@@ -8,11 +8,11 @@
              ui:SaveShortcut.IsScope="True">
   <!--
     Kassa-Einstellungen (R05 Slice 96): dieselben Felder, Texte und Hilfe wie web/src/admin/PosTab.tsx. Aufbau nach docs/gestaltung/masken.md wie die Firmendaten:
-    Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Leiste „Speichern / Verwerfen“ fest im Fuß, Strg+S speichert.
+    Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Leiste „Speichern / Verwerfen“ direkt unter dem Formular, Strg+S speichert.
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,4">
         <ui:InfoBar Severity="Error" Title="{loc:T pos.settings.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                     ActionText="{loc:T pos.settings.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
         <TextBlock Text="{loc:T pos.settings.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
@@ -45,7 +45,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -55,5 +55,5 @@
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
       </StackPanel>
     </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </UserControl>

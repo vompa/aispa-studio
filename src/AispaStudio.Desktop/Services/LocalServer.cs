@@ -647,7 +647,17 @@ public sealed class LocalServer : ILocalServer
             throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.Restore.Failed, new { output = restored.Output.Trim() }));
         }
 
-        await StartAsync(progress, ct).ConfigureAwait(false);
+        try
+        {
+            await StartAsync(progress, ct).ConfigureAwait(false);
+        }
+        catch (LocalServerException)
+        {
+            // Z. B. eine Sicherung aus einer alten Vorabversion (ADR 0127): Bliebe sie liegen, startete die App nie mehr. Die Sicherungsdatei bleibt.
+            await StopAsync().ConfigureAwait(false);
+            Directory.Move(_paths.Cluster, $"{_paths.Cluster}-abgebrochen-{stamp}");
+            throw;
+        }
     }
 
     /// <summary>

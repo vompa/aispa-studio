@@ -29,7 +29,7 @@ Jeder Eintrag hat Ansprechperson, Telefon, Mail und die Zuständigkeit, zum Beis
 ## Nachschlagen und verwalten {#verwalten}
 
 1. In der Windows-App unter „Verwaltung“ **Zahlen** öffnen und den Reiter **Betriebsinfo** wählen.
-2. Links stehen die Einträge nach Kategorie. **Suchen** (Bezeichnung, Firma, Ansprechperson, Zuständigkeit) und **Kategorie** engen die Liste ein.
+2. Links stehen die Einträge nach Kategorie. **Suchen** (Bezeichnung, Firma, Ansprechperson, Zuständigkeit) und **Kategorie** engen die Liste ein. Über der Liste steht die Anzahl, mit Suche oder Kategorie „2 von 9 Einträgen“. **Zurücksetzen** daneben leert Suche und Kategorie.
 3. Einen Eintrag anklicken. Rechts stehen Telefon, Mobil und E-Mail als Links zum Anrufen und Schreiben.
   **Kopieren** legt die Nummer oder die Adresse in die Zwischenablage. **Alles kopieren** legt alle Angaben dort ab.
 4. Wer verwalten darf, ändert die Felder und klickt auf **Speichern**. Mit **Neuer Eintrag** legt diese Person einen neuen Eintrag an.

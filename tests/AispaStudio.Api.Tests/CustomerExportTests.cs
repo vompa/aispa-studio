@@ -69,7 +69,7 @@ public sealed class CustomerExportTests(ApiFixture fixture)
         Assert.Equal("Zahlt mit Firmenkarte", row.Cell(20).GetString());
 
         var history = await spa.GetAsync<List<HistoryEntry>>("/api/exports/history", Ct);
-        Assert.Equal("Export Kundenliste (Excel, 1 Zeile, Suche „huber“) von Test Person", Assert.Single(history).Text);
+        Assert.Equal("Export Kundenliste (Excel, 1 Zeile, mit Suche) von Test Person", Assert.Single(history).Text);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class CustomerExportTests(ApiFixture fixture)
 
         var history = await spa.GetAsync<List<HistoryEntry>>("/api/exports/history", Ct);
         Assert.Contains(history, h => h.Text == "Export Kundenliste (vCard, 4 Zeilen) von Test Person");
-        Assert.Contains(history, h => h.Text == "Export Kontakt (vCard, 1 Zeile, Anna Huber) von Test Person");
+        Assert.Contains(history, h => h.Text == "Export Kontakt (vCard, 1 Zeile) von Test Person");
     }
 
     [Fact]

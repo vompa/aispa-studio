@@ -45,6 +45,10 @@ function ZoomDialog({ url, alt, onClose }: { url: string; alt: string; onClose: 
       className="help-zoom-dialog"
       aria-label={alt}
       onClose={onClose}
+      onKeyDown={(e) => {
+        // React reicht Ereignisse durch das Portal weiter: Esc schließt nur das Bild, nicht auch die Hilfe-Leiste darum.
+        if (e.key === 'Escape') e.stopPropagation()
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

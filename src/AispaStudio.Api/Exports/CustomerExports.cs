@@ -60,7 +60,7 @@ internal static class CustomerExports
                 var customers = await query.OrderBy(c => c.LastName).ThenBy(c => c.FirstName).ToListAsync(ct);
                 var zone = await ZoneAsync(db, ct);
                 var today = LocalTime.LocalDate(time.GetUtcNow(), zone);
-                var filter = string.IsNullOrWhiteSpace(search) ? null : $"Suche „{search.Trim()}“";
+                var filter = string.IsNullOrWhiteSpace(search) ? null : "mit Suche";
                 var consents = await db.MarketingConsents.AsNoTracking().ToDictionaryAsync(m => m.CustomerId, ct);
 
                 if (newsletter)
@@ -100,7 +100,7 @@ internal static class CustomerExports
                 }
 
                 var access = (await accessService.CurrentAsync(ct))!;
-                await log.RecordAsync("Kontakt", ExportFormat.Vcf, 1, customer.LegalName, ct);
+                await log.RecordAsync("Kontakt", ExportFormat.Vcf, 1, null, ct, customer.Id);
                 return TypedResults.File(VCardWriter.Write([Contact(customer, access.IsOwnerLevel, time.GetUtcNow())]), ExportFiles.ContentType(ExportFormat.Vcf),
                     ExportFiles.Name($"Kontakt {customer.LastName}", ExportFormat.Vcf));
             })

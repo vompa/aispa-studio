@@ -78,7 +78,8 @@ internal static class StockItemImportEndpoints
                 + "ohne Code wird neu angelegt und ein Code vergeben (außer es gibt schon ein Material mit gleicher Bezeichnung und Einheit, dann Fehler, wenn allowDuplicateNames nicht gesetzt ist). "
                 + "Der Import legt nur Material an, nie Kassa-Artikel, und deaktiviert nichts. Mit Fehlern in der Datei wird nichts geschrieben (alles oder nichts). Mit dryRun=true nur zählen. "
                 + "Ein Anfangsbestand (Spalten Anfangsbestand, Lagerort, Charge, Ablaufdatum; locationId ist dann Pflicht) wird nur für neu angelegte Zeilen als Wareneingang mit dem Grund „Erstbefüllung per Import“ "
-                + "gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert.");
+                + "gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert. Nach einem echten Lauf enthält resultFile die Ergebnisdatei "
+                + "(Excel) mit dem ausgeführten Status und dem vergebenen Code je Zeile.");
 
         group.MapPost("/result", async Task<Results<FileContentHttpResult, ValidationProblem, ProblemHttpResult>> (
                 IFormFile file, [FromForm] bool? allowDuplicateNames, [FromForm] Guid? locationId, AccessService access, StockItemImport import, CancellationToken ct) =>
@@ -101,7 +102,8 @@ internal static class StockItemImportEndpoints
             })
             .WithName("StockItemImportResult")
             .WithSummary("Prüft die Datei wie die Vorschau und liefert eine Excel-Datei lager-import-ergebnis.xlsx mit einer Zeile je Datenzeile: Zeile (wie in Excel), Status "
-                + "(neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“; die vergebenen Codes liefert der Import), Bezeichnung und Meldung. Ändert nichts.");
+                + "(neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“), Bezeichnung und Meldung. Ändert nichts. Gilt für den Stand vor dem Import; "
+                + "die Ergebnisdatei eines echten Laufs liefert der Import selbst (resultFile).");
 
         return routes;
     }

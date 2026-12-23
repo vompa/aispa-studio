@@ -9,9 +9,9 @@
              ui:SaveShortcut.IsScope="True">
   <!--
     Team (R05 Slice 98, P5): links „Person hinzufügen“ und „Person einladen“ fest über der Liste, Suche, Standorte, alle Personen mit Rolle und einem Kennzeichen bei Abweichung, „Ausgeschiedene zeigen“, rechts die
-    Personenkarte (PersonCardView). Leiste „Speichern / Verwerfen“ fest im Fuß für die ganze Karte, Strg+S speichert (SaveShortcut).
+    Personenkarte (PersonCardView). Leiste „Speichern / Verwerfen“ direkt unter der Karte für die ganze Karte (Brief 5.1), Strg+S speichert (SaveShortcut).
   -->
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,Auto,*">
     <StackPanel Spacing="8" Margin="0,0,16,0">
       <ui:InfoBar Severity="Error" Title="{loc:T team.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                   ActionText="{loc:T team.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
@@ -77,8 +77,9 @@
                     IsVisible="{Binding ShowsPayrollView}" />
 
     <!-- Rechte und Zuständigkeiten (ADR 0098): „Wer darf was?“ und „Zuständigkeiten“ als Abschnitte untereinander, jeder nur mit seinem Recht -->
-    <ScrollViewer Grid.Row="2" x:Name="RightsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsRightsView}">
-      <Grid Margin="0,0,16,16">
+    <ui:FooterPanel Grid.Row="2" IsVisible="{Binding ShowsRightsView}">
+    <ScrollViewer x:Name="RightsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="0,0,16,4">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="1200" />
           <ColumnDefinition Width="Auto" />
@@ -110,10 +111,28 @@
       </Grid>
     </ScrollViewer>
 
+    <!-- „Speichern / Verwerfen“ der Zuständigkeiten direkt unter den Abschnitten, nicht im rollenden Inhalt (Brief 5.1) -->
+    <Grid Margin="0,12,16,0" x:Name="DutiesFooter">
+      <Grid.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="ShowsRightsView" />
+          <Binding Path="ShowsDutiesSection" />
+        </MultiBinding>
+      </Grid.IsVisible>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="12" DataContext="{Binding Duties}" x:DataType="vm:DutyOverviewViewModel">
+        <ui:InfoBar Severity="Error" Title="{loc:T duty.overview.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+        <ui:SaveBar x:Name="DutyTypesSaveBar" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+      </StackPanel>
+    </Grid>
+    </ui:FooterPanel>
+
     <Grid Grid.Row="2" ColumnDefinitions="270,*" IsVisible="{Binding ShowsPeopleView}">
-      <!-- Liste (ADR 0099 Regel 1, ADR 0098 Nachtrag P5): „Person hinzufügen“ fest über der Liste, darunter Suche, Standorte als Chips und die Personen; ein Kennzeichen am Zeilenende nur bei einer Abweichung -->
+      <!-- Liste (ADR 0099 Regel 1, ADR 0098 Nachtrag P5): „Person hinzufügen“ fest über der Liste, darunter Suche, Standort als Auswahlfeld und die Personen; ein Kennzeichen am Zeilenende nur bei einer Abweichung -->
       <Border Classes="card" Padding="8" Margin="0,0,16,0">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="8">
           <Button x:Name="AddPersonButton" Classes="primary" Command="{Binding AddPersonCommand}" IsVisible="{Binding CanAddPerson}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T team.view.addPersonButton.automationName}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
@@ -123,19 +142,19 @@
           <Button Grid.Row="1" x:Name="NewAccessButton" Command="{Binding InviteCommand}" IsVisible="{Binding CanInvite}" HorizontalAlignment="Stretch"
                   Content="{Binding InviteLabel}" AutomationProperties.Name="{Binding InviteLabel}" />
           <ui:SearchField Grid.Row="2" x:Name="TeamSearch" Text="{Binding Search}" PlaceholderText="{loc:T team.view.teamSearch.placeholderText}" ShowAdd="False" AutomationProperties.Name="{loc:T team.view.teamSearch.automationName}" />
-          <ItemsControl Grid.Row="3" x:Name="LocationChips" ItemsSource="{Binding LocationChips}" IsVisible="{Binding ShowsLocationChips}" AutomationProperties.Name="{loc:T team.view.locationChips.automationName}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel ItemSpacing="6" LineSpacing="6" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
+          <!-- Standort als Auswahlfeld statt Chips: bei vielen Standorten wurde die Chip-Wolke höher als die Liste (masken.md R10, Auftraggeber 21.12.2026) -->
+          <ComboBox Grid.Row="3" x:Name="LocationFilter" ItemsSource="{Binding LocationChips}" SelectedItem="{Binding LocationChoice}" IsVisible="{Binding ShowsLocationChips}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T team.view.locationChips.automationName}">
+            <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:CardTab">
-                <ui:TabButton Classes="headchip" IsSelected="{Binding IsOn}" Content="{Binding Label}" Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Label}" />
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <ListBox Grid.Row="4" x:Name="TeamList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding ListSelection}" AutomationProperties.Name="{loc:T team.view.teamList.automationName}">
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <!-- Zählzeile (T-424): immer da und gleich hoch, nur „Zurücksetzen“ erscheint -->
+          <ui:ListCountBar Grid.Row="4" x:Name="TeamCountBar" Text="{Binding CountText}" HasFilter="{Binding HasFilter}" ResetCommand="{Binding ResetFiltersCommand}"
+                           Margin="8,0,0,0" IsVisible="{Binding IsLoaded}" />
+          <ListBox Grid.Row="5" x:Name="TeamList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding ListSelection}" AutomationProperties.Name="{loc:T team.view.teamList.automationName}">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist Name, Rolle und Kennzeichen; sonst liest der Screenreader den Record-Typ -->
               <Style Selector="ListBoxItem" x:DataType="vm:TeamEntry">
@@ -160,17 +179,38 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Grid.Row="4" x:Name="TeamEmpty" Text="{loc:T team.view.teamEmpty.text}" Classes="muted" TextWrapping="Wrap" Margin="8,4"
-                     IsVisible="{Binding HasNoEntries}" />
-          <StackPanel Grid.Row="5">
+          <StackPanel Grid.Row="5" Spacing="8" Margin="8,4" IsVisible="{Binding HasNoEntries}">
+            <TextBlock x:Name="TeamEmpty" Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap" />
+            <Button x:Name="TeamEmptyResetButton" Content="{loc:T controls.listCountBar.reset}" Command="{Binding ResetFiltersCommand}" HorizontalAlignment="Left" IsVisible="{Binding HasFilter}" />
+          </StackPanel>
+          <StackPanel Grid.Row="6">
             <CheckBox x:Name="OnlyWithoutAccessBox" Content="{loc:T team.view.onlyWithoutAccessBox.content}" IsChecked="{Binding OnlyWithoutAccess}" IsVisible="{Binding CanFilterWithoutAccess}" />
             <CheckBox x:Name="ShowFormerBox" Content="{loc:T team.view.showFormerBox.content}" IsChecked="{Binding ShowFormer}" IsVisible="{Binding CanShowFormer}" />
           </StackPanel>
         </Grid>
       </Border>
 
-      <ContentControl Grid.Column="1" x:Name="CardHost" Content="{Binding Card}" />
-      <TextBlock Grid.Column="1" Text="{loc:T team.view.textBlock5.text}" Classes="muted" VerticalAlignment="Top" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}" />
+      <!-- Karte der Person, „Speichern / Verwerfen“ direkt darunter (Brief 5.1); die Seitenleisten danach liegen über beidem -->
+      <ui:FooterPanel Grid.Column="1">
+        <Panel>
+          <ContentControl x:Name="CardHost" Content="{Binding Card}" />
+          <TextBlock Text="{loc:T team.view.textBlock5.text}" Classes="muted" VerticalAlignment="Top" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Panel>
+        <Grid Margin="0,12,16,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="760" />
+          </Grid.ColumnDefinitions>
+          <StackPanel x:Name="Footer" Spacing="12">
+          <ui:InfoBar Severity="Warning" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
+          <ui:InfoBar Severity="Error" Title="{loc:T team.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                      ActionText="{loc:T team.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+          <Grid ColumnDefinitions="*" IsVisible="{Binding HasSaveBar}">
+            <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}"
+                        SaveAlways="{Binding IsNewPerson}" />
+          </Grid>
+          </StackPanel>
+        </Grid>
+      </ui:FooterPanel>
 
       <!--
         Geöffneter Tag der Zeiten auf der Karte (T-212), im selben Platz wie „Verlauf“. Der Rahmen blendet ihn in anderen Bereichen der Karte aus, offen und mit Eingaben bleibt er.
@@ -225,38 +265,6 @@
       <!-- Verlauf der Person als Seitenleiste (ADR 0098, Brief 5.12): liegt rechts über der Karte, denn beim Mindestfenster bliebe neben Liste und Leiste zu wenig für das Profil -->
       <ui:HistoryPanel Grid.Column="1" x:Name="CardHistory" HorizontalAlignment="Right" DataContext="{Binding Card}" x:DataType="vm:PersonCardViewModel"
                        Sections="{Binding HistorySections}" Subtitle="{Binding Title}" IsOpen="{Binding IsHistoryOpen, Mode=TwoWay}" />
-    </Grid>
-
-    <!-- „Speichern / Verwerfen“ der Zuständigkeiten fest im Fuß, nicht im rollenden Inhalt (Brief 5.1) -->
-    <Grid Grid.Row="3" Margin="0,12,16,0" x:Name="DutiesFooter">
-      <Grid.IsVisible>
-        <MultiBinding Converter="{x:Static BoolConverters.And}">
-          <Binding Path="ShowsRightsView" />
-          <Binding Path="ShowsDutiesSection" />
-        </MultiBinding>
-      </Grid.IsVisible>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MaxWidth="760" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Spacing="12" DataContext="{Binding Duties}" x:DataType="vm:DutyOverviewViewModel">
-        <ui:InfoBar Severity="Error" Title="{loc:T duty.overview.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
-        <ui:SaveBar x:Name="DutyTypesSaveBar" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
-      </StackPanel>
-    </Grid>
-
-    <Grid Grid.Row="3" Margin="270,12,16,0" IsVisible="{Binding ShowsPeopleView}">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MaxWidth="760" />
-      </Grid.ColumnDefinitions>
-      <StackPanel x:Name="Footer" Spacing="12">
-      <ui:InfoBar Severity="Warning" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
-      <ui:InfoBar Severity="Error" Title="{loc:T team.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="{loc:T team.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
-      <Grid ColumnDefinitions="*" IsVisible="{Binding HasSaveBar}">
-        <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}"
-                    SaveAlways="{Binding IsNewPerson}" />
-      </Grid>
-      </StackPanel>
     </Grid>
   </Grid>
 </UserControl>

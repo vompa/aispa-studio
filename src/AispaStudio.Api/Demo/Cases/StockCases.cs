@@ -70,7 +70,7 @@ internal static class StockCases
         var sessions = new StockCountSessions(context.Db, context.Stock, context.Clock);
         var (started, errors) = await sessions.StartAsync(context.Location.Id, place, context.ReceptionUserId, ct);
         var session = started ?? throw new InvalidOperationException(errors?.First);
-        Require(await sessions.SetLineAsync(session, item.Id, 8, ct));
+        Require(await sessions.SetLineAsync(session, item.Id, new StockCountLineInput(8), ct));
         if (status == StockCountSessionStatus.Submitted)
         {
             Require(await sessions.SubmitAsync(session, ct));

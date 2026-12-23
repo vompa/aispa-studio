@@ -130,6 +130,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasForm))]
+    [NotifyPropertyChangedFor(nameof(CanAccept))]
     public partial IReadOnlyList<ScanQuestionRow> Questions { get; private set; } = [];
 
     [ObservableProperty]

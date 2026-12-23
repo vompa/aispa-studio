@@ -315,6 +315,7 @@ public sealed class TreatmentsTests
         Assert.Empty(sent.RequiredQualificationIds);
         Assert.Equal("Kräuterstempel", treatments.SelectedEntry?.Title);
         Assert.False(editor.IsNew);
+        Assert.Null(editor.QualificationNotice);
     }
 
     [Fact]
@@ -880,5 +881,26 @@ public sealed class TreatmentsTests
 
         Assert.Same(created, treatments.Editor);
         Assert.Equal("Änderungen speichern?", dialogs.AssertRules().Asked.Single().Title);
+    }
+
+    [Fact]
+    public async Task Eine_verspaetete_Antwort_zu_nicht_mehr_angebotenen_zaehlt_nach_dem_Ausschalten_nicht_mit()
+    {
+        var gate = new TaskCompletionSource();
+        var retired = FootBath with { Id = Guid.NewGuid(), Name = "Altes Fußbad", IsActive = false };
+        var api = Api()
+            .On("GET /api/treatments?includeInactive=true", new List<TreatmentDto> { HotStone60, Facial, FootBath, retired })
+            .Hold("GET /api/treatments?includeInactive=true", gate.Task);
+        var treatments = await Loaded(api);
+        var before = treatments.CountText;
+
+        treatments.ShowInactive = true;
+        await Until(() => api.Calls.Any(c => c.Route == "GET /api/treatments?includeInactive=true"));
+        treatments.ShowInactive = false;
+        gate.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain(treatments.Entries, e => e.Title == "Altes Fußbad");
+        Assert.Equal(before, treatments.CountText);
     }
 }

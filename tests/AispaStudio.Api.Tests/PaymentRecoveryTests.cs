@@ -4,6 +4,7 @@ using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
@@ -213,16 +214,28 @@ public sealed class PaymentRecoveryTests(ApiFixture fixture)
         await WaitForDepositAsync(spa, booked.Appointment.Id, OnlineDepositStatus.Refunded);
     }
 
+    /// <summary>
+    /// Server mit eigener Datenbank und damit eigener Queue. An der gemeinsamen Datenbank führen auch die Server anderer Tests
+    /// geplante Wiederholungen aus, und die beenden sich mitten im Lauf.
+    /// </summary>
+    private async Task<WebApplicationFactory<Program>> OwnQueueAsync()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        return fixture.Factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:aispadb", connection));
+    }
+
     [Fact]
     public async Task Mail_uebersteht_einen_kurzen_Ausfall_des_Mailservers()
     {
         var email = NewEmail();
         fixture.Mailbox.FailFor(email, times: 1);
+        await using var host = await OwnQueueAsync();
 
-        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        await using var scope = host.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(new SendMail(new OutgoingMail(email, "Test", "Test")));
 
-        await fixture.Mailbox.WaitForAsync(email, _ => true, Ct);
+        // Geduld, keine geprüfte Dauer: Unter Volllast kommt die Wiederholung später als nach den üblichen 15 Sekunden.
+        await fixture.Mailbox.WaitForAsync(email, _ => true, Ct, TimeSpan.FromSeconds(60));
         Assert.Equal(2, fixture.Mailbox.AttemptsFor(email));
         Assert.Single(fixture.Mailbox.To(email));
     }
@@ -230,13 +243,14 @@ public sealed class PaymentRecoveryTests(ApiFixture fixture)
     [Fact]
     public async Task Betreiber_sieht_die_Fehlerablage_nach_allen_Versuchen()
     {
-        using var operatorClient = fixture.CreateClient();
+        await using var host = await OwnQueueAsync();
+        using var operatorClient = host.CreateClient();
         operatorClient.DefaultRequestHeaders.Add("X-Aispa-Operator-Key", ApiFixture.OperatorKey);
         var before = (await operatorClient.GetFromJsonAsync<OperatorQueueHealth>("/api/operator/queue-health", TestSpa.Json, Ct))!;
         var email = NewEmail();
         fixture.Mailbox.FailFor(email);
 
-        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        await using var scope = host.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(new SendMail(new OutgoingMail(email, "Test", "Test")));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);

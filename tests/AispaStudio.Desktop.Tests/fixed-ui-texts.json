@@ -34,7 +34,7 @@
   "ViewModels/RosterDayEditorViewModel.cs": 1,
   "ViewModels/StockItemFormViewModel.cs": 1,
   "ViewModels/StockOverviewViewModel.cs": 1,
-  "ViewModels/StockViewModel.cs": 1,
+  "ViewModels/StockViewModel.Refresh.cs": 1,
   "ViewModels/TimesheetViewModel.Export.cs": 1,
   "ViewModels/TimesheetViewModel.cs": 1,
   "ViewModels/TreatmentEditorViewModel.cs": 1,

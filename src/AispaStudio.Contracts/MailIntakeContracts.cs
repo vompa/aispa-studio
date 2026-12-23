@@ -206,6 +206,9 @@ public sealed record NewCustomerFromMailInput(string? FirstName = null, string? 
 /// <summary>Angaben eines neuen Kunden, zu denen es schon einen geben könnte.</summary>
 public sealed record DuplicateCheckInput(string? FirstName, string? LastName, string? Email, string? Phone, DateOnly? BirthDate = null);
 
+/// <summary>Frage des Kalenders: Welche dieser Gäste (die des angezeigten Tages) passen zum Suchtext der Kundensuche?</summary>
+public sealed record CustomerMatchInput(string Search, IReadOnlyList<Guid> CustomerIds);
+
 /// <summary>Weitere Mailadresse eines Kunden (die Hauptadresse steht im Kunden selbst).</summary>
 public sealed record CustomerEmailDto(Guid Id, string Address);
 

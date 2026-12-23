@@ -2,6 +2,7 @@ using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
@@ -61,8 +62,12 @@ public sealed partial class ViewTests
         ClickCenter(window, profile);
         await Pump(Settling);
         Assert.True(profile.Flyout!.IsOpen);
+        var menu = (Control)((Flyout)profile.Flyout!).Content!;
+        Assert.False(menu.GetVisualDescendants().OfType<StackPanel>().First(p => p.Name == "PinPanel").IsVisible);
         SaveShot(window, "anmeldung-abmelden", "hell");
-        await TypeInto(window, ((Control)((Flyout)profile.Flyout!).Content!).GetVisualDescendants().OfType<TextBox>().First(t => t.Name == "PinBox"), "482913");
+        ClickCenter(window, menu.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PinRow"));
+        await Pump(Settling);
+        await TypeInto(window, menu.GetVisualDescendants().OfType<TextBox>().First(t => t.Name == "PinBox"), "482913");
         await Pump(Settling);
         SaveShot(window, "anmeldung-pin-festlegen", "hell");
         return shell;

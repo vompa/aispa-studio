@@ -21,6 +21,9 @@ public sealed partial class ToastState(TimeProvider time) : ObservableObject
     private int _clock;
     private bool _held;
 
+    /// <summary>Der Mauszeiger liegt auf dem Toast, die Frist steht.</summary>
+    internal bool IsHeld => _held;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsShown))]
     public partial string? Text { get; private set; }

@@ -138,6 +138,7 @@
     "text2": "Zählung verwerfen",
     "reload": "Zählung verworfen.",
     "text3": "Inventur buchen?",
+    "nothingLeft": "Was am Lagerort „{{name}}“ abwich, wurde seither neu gezählt. Die Zählung wird abgeschlossen, gebucht wird nichts.",
     "text4": "Die Zählung am Lagerort „{{name}}“ stimmt mit dem Bestand überein. Sie wird abgeschlossen, gebucht wird nichts.",
     "text5": "Inventur buchen",
     "handyHeadingMany": "{{count}} Zählungen vom Handy warten",
@@ -154,12 +155,16 @@
     "unknownError": "unbekannter Fehler",
     "booked_one": "Inventur gebucht: {{count}} Position.",
     "booked_other": "Inventur gebucht: {{count}} Positionen.",
-    "bookMessage_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
-    "bookMessage_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
-    "bookMessageWorth_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
-    "bookMessageWorth_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessage_one": "Am Lagerort „{{place}}“ wird bei einer Position die Differenz zum Soll gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessage_other": "Am Lagerort „{{place}}“ wird bei {{count}} Positionen die Differenz zum Soll gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_one": "Am Lagerort „{{place}}“ wird bei einer Position die Differenz zum Soll gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_other": "Am Lagerort „{{place}}“ wird bei {{count}} Positionen die Differenz zum Soll gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
     "notBooked": "nicht gebucht",
-    "countedName": "Gezählt {{value}}"
+    "countedName": "Gezählt {{value}}",
+    "bookingUnclear": "Auf eine Buchung kam keine Antwort. Bitte unter „Bewegungen“ prüfen, ob sie da ist. Wenn ja, das Material neu zählen.",
+    "bookedSinceCount": "Seit dem Zählen gebucht, bleibt erhalten: {{list}}. Schon mitgezählt? Dann die Zählung verwerfen und neu zählen.",
+    "recountedSince": "Seit dem Zählen schon neu gezählt, wird nicht gebucht: {{list}}.",
+    "bookedMeanwhile": "Während der Zählung gebucht und eingerechnet: {{list}}. Schon mitgezählt? Dann die Menge unter „Gezählt“ berichtigen."
   },
   "demand": {
     "textBlock": {
@@ -519,6 +524,11 @@
     "textBlock5": {
       "text": "Status"
     },
+    "count_one": "{{total}} Material",
+    "count_other": "{{total}} Materialien",
+    "countFiltered_one": "{{shown}} von {{total}} Material",
+    "countFiltered_other": "{{shown}} von {{total}} Materialien",
+    "emptyFiltered": "Kein Material passt zu Suche und Filter.",
     "textBlock6": {
       "text": "Noch kein Material angelegt."
     },
@@ -877,8 +887,7 @@
       "label": "Standort"
     },
     "stockExportButton": {
-      "toolTip": "Eine Liste des Lagers als Datei speichern",
-      "automationName": "Exportieren"
+      "toolTip": "Eine Liste des Lagers als Datei speichern"
     },
     "textBlock2": {
       "text": "Exportieren"
@@ -950,7 +959,6 @@
     "found": "{{name}} gefunden.",
     "stockImportButton": {
       "toolTip": "Lagerartikel aus einer Excel- oder CSV-Datei übernehmen",
-      "automationName": "Lagerartikel importieren",
       "content": "Importieren"
     }
   },
@@ -970,6 +978,7 @@
     "itemsText": "Alle Artikel mit Preis und Mindestbestand, für das ganze Spa",
     "countSheetTitle": "Zählliste (zum Ausdrucken oder Ausfüllen)",
     "countSheetText": "Artikel je Lagerort mit leerer Spalte „Gezählt“",
+    "countSheetPlaceText": "Artikel von {{place}} mit leerer Spalte „Gezählt“",
     "message": "Eine Liste von {{location}} als Datei speichern.",
     "confirm": "Exportieren",
     "lockedName": "{{title}}, gesperrt: {{reason}}"
@@ -1067,7 +1076,6 @@
     "notChecked": "Die Datei konnte nicht geprüft werden. Versuchen Sie es noch einmal.",
     "failed": "Der Import hat nicht geklappt. Es wurde nichts geändert. Versuchen Sie es noch einmal.",
     "notApplied": "Die Datei hat Fehler. Es wurde nichts importiert. Prüfen Sie die Datei noch einmal.",
-    "resultFailed": "Die Ergebnisdatei konnte nicht erstellt werden. Versuchen Sie es noch einmal.",
     "resultName": "lager-import-ergebnis.xlsx",
     "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
     "saveType": "Excel-Arbeitsmappe",

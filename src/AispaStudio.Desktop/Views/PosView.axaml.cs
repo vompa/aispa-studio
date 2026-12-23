@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.Views;
 
@@ -159,12 +160,23 @@ public partial class PosView : UserControl
             return;
         }
 
-        if (e.Key is not (Key.Down or Key.Up))
+        if (e.Key is not (Key.Down or Key.Up or Key.Enter))
         {
             return;
         }
 
         var items = ArticleItems();
+        if (e.Key == Key.Enter)
+        {
+            if (focused is Button { Command: IAsyncRelayCommand command } item && items.Contains(item))
+            {
+                e.Handled = true;
+                AddKeepingFocus(item, command);
+            }
+
+            return;
+        }
+
         if (focused is Button current && items.Contains(current))
         {
             var origin = PositionOf(current);
@@ -187,6 +199,24 @@ public partial class PosView : UserControl
         {
             first.Focus(NavigationMethod.Directional);
             e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Enter auf einem Artikel: Solange das Hinzufügen läuft, ist der Knopf gesperrt und verliert den Fokus (Handtest T-347). Danach bekommt er ihn zurück,
+    /// wenn ihn inzwischen nichts anderes hat; so bleiben Auswahl und Esc in der Spalte.
+    /// </summary>
+    private async void AddKeepingFocus(Button item, IAsyncRelayCommand command)
+    {
+        if (!command.CanExecute(null))
+        {
+            return;
+        }
+
+        await command.ExecuteAsync(null).ConfigureAwait(true);
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null && item.IsEffectivelyVisible)
+        {
+            item.Focus(NavigationMethod.Directional);
         }
     }
 

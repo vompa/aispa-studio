@@ -66,7 +66,7 @@ internal static class StockCountDocumentEndpoints
         var codes = await StockCodeLookup.AllAsync(db, ct);
         var currency = await db.Locations.AsNoTracking().Where(l => l.Id == session.LocationId).Select(l => l.Currency).FirstAsync(ct);
         return new StockCountDocument.Data(dto.StoragePlaceName, dto.SubmittedAt ?? dto.StartedAt, dto.StartedBy, false,
-            [.. dto.Lines.Select(l => new StockCountDocument.Line(l.Name, l.Unit, l.Expected ?? 0, l.Counted, costs.GetValueOrDefault(l.ItemId), codes.GetValueOrDefault(l.ItemId)))], currency);
+            [.. dto.Lines.Select(l => new StockCountDocument.Line(l.Name, l.Unit, l.Expected ?? 0, l.Counted, costs.GetValueOrDefault(l.ItemId), codes.GetValueOrDefault(l.ItemId), l.RecountedSince))], currency);
     }
 
     /// <summary>Alle aktiven Materialien mit dem Bestand des Lagerorts; null, wenn es den Lagerort an diesem Standort nicht gibt.</summary>

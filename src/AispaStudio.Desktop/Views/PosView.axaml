@@ -406,6 +406,11 @@
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
+              <MenuItem Classes="menugroup" Header="{loc:T pos.view.posRevenueTreatmentsGroup.header}" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueTreatmentsGroup.automationName}">
+                <MenuItem.Icon>
+                  <Border Width="16" Height="16" />
+                </MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="PosRevenueTreatmentsExcelItem" Header="{loc:T pos.view.posRevenueTreatmentsExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[6]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T pos.view.posRevenueTreatmentsExcelItem.automationName}">
                 <MenuItem.Icon>
                 <Border Width="16" Height="16" />
@@ -455,13 +460,17 @@
                   <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
                 </Button>
               </Grid>
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <ui:FormField Label="{loc:T pos.view.formField.label}" Error="{Binding RangeError}" Size="Date">
-                  <ui:DateField x:Name="VoucherListFromField" Value="{Binding From}" />
-                </ui:FormField>
-                <ui:FormField Label="{loc:T pos.view.formField2.label}" Size="Date">
-                  <ui:DateField x:Name="VoucherListUntilField" Value="{Binding Until}" />
-                </ui:FormField>
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <ui:FormField Label="{loc:T pos.view.formField.label}" Size="Date">
+                    <ui:DateField x:Name="VoucherListFromField" Value="{Binding From}" />
+                  </ui:FormField>
+                  <ui:FormField Label="{loc:T pos.view.formField2.label}" Error="{Binding RangeError}" HideMessage="True" Size="Date">
+                    <ui:DateField x:Name="VoucherListUntilField" Value="{Binding Until}" />
+                  </ui:FormField>
+                </StackPanel>
+                <!-- Die Meldung steht unter dem Paar über die ganze Breite, sonst schiebt sie „bis“ aus der Karte (R8, HideMessage, T-412) -->
+                <ui:FormField Error="{Binding RangeError}" />
               </StackPanel>
               <ui:FormField Label="{loc:T pos.view.formField3.label}" Size="Select">
                 <ComboBox x:Name="VoucherListStatus" ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" AutomationProperties.Name="{loc:T pos.view.voucherListStatus.automationName}">
@@ -599,9 +608,9 @@
             <ui:InfoBar x:Name="OpenBillsErrorBar" Severity="Warning" Stacked="True" Margin="10,10,10,0" Message="{loc:T pos.view.openBillsError.message}" IsVisible="{Binding HasOpenBillsError}"
                         ActionText="{loc:T pos.view.openBillsError.actionText}" ActionCommand="{Binding LoadDayCommand}" />
 
-            <StackPanel Spacing="2" IsVisible="{Binding OpenBills.Count}">
+            <StackPanel Spacing="2" IsVisible="{Binding ShownOpenBills.Count}">
               <TextBlock Text="{loc:T pos.view.textBlock16.text}" Classes="group" Margin="10,10,10,4" />
-              <ItemsControl ItemsSource="{Binding OpenBills}">
+              <ItemsControl ItemsSource="{Binding ShownOpenBills}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="c:BillDto">
                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7"
@@ -688,7 +697,7 @@
                 <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted"
                            TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                            IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, FallbackValue=False, TargetNullValue=False}" />
-                <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small"
+                <TextBlock Text="{Binding NoPrinterHint}" Classes="muted small" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                            IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
               </StackPanel>
             </Grid>
@@ -985,17 +994,18 @@
                 <TextBlock Text="{Binding NoHitsText}" TextWrapping="Wrap" />
                 <Button Content="{loc:T pos.articlePanel.clearSearch}" Command="{Binding BackCommand}" HorizontalAlignment="Left" />
               </StackPanel>
-              <TextBlock Text="{Binding HitCountText}" Classes="group" Margin="8,6,8,2" IsVisible="{Binding HasHits}" />
-              <!-- Warengruppe oder „Alle Artikel“: zurück, Titel, Anzahl -->
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding HasBackHeader}" Margin="0,0,12,4">
-                <Button x:Name="BackToGroupsButton" Classes="ghost" Command="{Binding BackCommand}" Padding="8,0" MinHeight="34" AutomationProperties.Name="{loc:T pos.articlePanel.backName}">
+              <!-- Zählzeile (T-425) an der Stelle von „n Treffer“; ohne „Zurücksetzen“, das Suchfeld hat sein eigenes Kreuz -->
+              <ui:ListCountBar x:Name="SalesCountBar" Text="{Binding HitCountText}" Margin="8,0" IsVisible="{Binding HasHits}" />
+              <!-- Warengruppe oder „Alle Artikel“: oben zurück, darunter Titel und Anzahl (in der 232 px schmalen Spalte bliebe dem Titel neben dem Knopf kein Platz) -->
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" IsVisible="{Binding HasBackHeader}" Margin="0,0,12,4">
+                <Button x:Name="BackToGroupsButton" Grid.ColumnSpan="2" HorizontalAlignment="Left" Classes="ghost" Command="{Binding BackCommand}" Padding="8,0" MinHeight="34" AutomationProperties.Name="{loc:T pos.articlePanel.backName}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
                     <TextBlock Text="{Binding GroupsTitle}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
-                <TextBlock Grid.Column="1" Text="{Binding ListTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <TextBlock Grid.Column="2" Text="{Binding ListCount}" Classes="num muted" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="1" Text="{Binding ListTitle}" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ListCount}" Classes="num muted" VerticalAlignment="Center" />
               </Grid>
               <ItemsControl x:Name="ArticleRowsList" KeyboardNavigation.TabNavigation="Once" ItemsSource="{Binding ArticleRows}" ItemTemplate="{StaticResource ArticleRowTemplate}" IsVisible="{Binding HasArticleList}" />
               <!-- Übersicht: häufig verkauft, Warengruppen, A bis Z -->
@@ -1169,7 +1179,8 @@
       <StackPanel Spacing="12" Margin="0,0,0,2">
         <TextBlock Text="{loc:T pos.view.textBlock31.text}" Classes="h2" />
         <!-- Ohne Verbindung (ADR 0096): die Rechnung gibt es nur an diesem Gerät, bezahlt wird mit einem Ersatzbeleg -->
-        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{Binding SubstituteMessage}" IsVisible="{Binding IsSubstitute}" />
+        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{Binding SubstituteMessage}" IsVisible="{Binding ShowSubstituteInfo}" />
+        <ui:InfoBar x:Name="TakenOverInfo" Severity="Info" Title="{loc:T pos.view.takenOverInfo.title}" Message="{Binding TakenOverNotice}" IsVisible="{Binding HasTakenOverNotice}" />
         <ItemsControl ItemsSource="{Binding PackageHints}" IsVisible="{Binding HasPackageHints}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PackageHint">
@@ -1307,6 +1318,8 @@
           <StackPanel Grid.Row="3" Margin="12,0,4,4" Spacing="4">
             <ui:InfoBar x:Name="ReceiptsErrorBar" Severity="Error" Title="{loc:T pos.view.receiptsError.title}" Message="{Binding ReceiptsError}" IsVisible="{Binding HasReceiptsError}"
                         ActionText="{loc:T pos.view.receiptsError.actionText}" ActionCommand="{Binding RetryReceiptsCommand}" />
+            <!-- Zählzeile (Design-Brief 5.6): immer gleich hoch, ohne „Zurücksetzen“, das Suchfeld hat sein eigenes Kreuz -->
+            <ui:ListCountBar x:Name="ReceiptCountBar" Text="{Binding ReceiptsCountText}" IsVisible="{Binding !HasReceiptsError}" />
             <TextBlock Text="{loc:T pos.receipts.loading}" Classes="muted" IsVisible="{Binding IsLoadingReceipts}" />
             <TextBlock Text="{Binding ReceiptsLimitHint}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding ReceiptsLimitHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
@@ -1366,7 +1379,7 @@
               <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted"
                          TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                          IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.HasPrinter, FallbackValue=False, TargetNullValue=False}" />
-              <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small"
+              <TextBlock Text="{Binding NoPrinterHint}" Classes="muted small" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                          IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
             </StackPanel>
           </Grid>
@@ -1592,7 +1605,7 @@
   </Panel>
 
   <!-- Rechnung mit Empfänger als Seitenleiste (Brief 5.12): Felder rollen, „Empfänger übernehmen“ und „Abbrechen“ stehen fest im Fuß; Esc und Kreuz brechen ab -->
-  <ui:SidePanel Grid.Column="1" x:Name="RecipientPanel" Title="{loc:T pos.view.recipientPanel.title}" Subtitle="{Binding InvoiceSubtitle}" IsOpen="{Binding IsRecipientPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+  <ui:SidePanel Grid.Column="1" x:Name="RecipientPanel" RestoresFocusOnReopen="True" Title="{loc:T pos.view.recipientPanel.title}" Subtitle="{Binding InvoiceSubtitle}" IsOpen="{Binding IsRecipientPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
     <ui:SidePanel.Body>
       <Grid RowDefinitions="*,Auto">
         <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -1620,7 +1633,7 @@
     </ui:SidePanel.Body>
   </ui:SidePanel>
 
-  <ui:SidePanel Grid.Column="1" x:Name="ArticleFormPanel" Title="{Binding ArticleForm?.Title}" IsOpen="{Binding IsArticleFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+  <ui:SidePanel Grid.Column="1" x:Name="ArticleFormPanel" RestoresFocusOnReopen="True" Title="{Binding ArticleForm?.Title}" IsOpen="{Binding IsArticleFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
     <ui:SidePanel.Body>
       <views:PosArticleFormView DataContext="{Binding ArticleForm}" />
     </ui:SidePanel.Body>

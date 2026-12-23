@@ -79,6 +79,8 @@ public partial class CalendarView : UserControl
         }
 
         SidePanel.PropertyChanged += ReportShownWidth;
+        // Wächst der Fuß (Warnung, Konfliktmeldung), schrumpft der Rollbereich darüber: Das fokussierte Feld bleibt im Blick, sonst läge sein Fokusrahmen über der Meldung.
+        BookingFoot.SizeChanged += (_, _) => Dispatcher.UIThread.Post(KeepPanelFocusInView, DispatcherPriority.Background);
         SidePanel.Child!.PropertyChanged += ReportShownWidth;
         var noticesAt = PageMain.Children.IndexOf(Notices);
         PageMain.PropertyChanged += (_, e) =>
@@ -111,6 +113,9 @@ public partial class CalendarView : UserControl
             ReportViewport();
             Subscribe();
         };
+
+        DatePicker.AddHandler(PointerReleasedEvent, OnDatePicked, handledEventsToo: true);
+        DatePicker.AddHandler(KeyDownEvent, OnDateKey, handledEventsToo: true);
 
         // Tunnel, damit Pfeiltasten nicht vorher vom ScrollViewer verbraucht werden.
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
@@ -247,14 +252,22 @@ public partial class CalendarView : UserControl
     private void OpenDatePicker() => DateButton.Flyout?.ShowAt(DateButton);
 
     /// <summary>
-    /// Ein gewählter Tag und „Heute“ schließen das Datums-Flyout; vorher blieb es offen, bis man daneben klickte (Auftraggeber, 23.10.2026).
-    /// Das Schließen kommt nach dem Ereignis: der Calendar meldet die Auswahl, bevor die Bindung den Tag ins ViewModel schreibt, und
-    /// ein sofort geschlossenes Flyout nimmt dem Inhalt den DataContext (der Tag ginge verloren).
+    /// Ein angeklickter Tag und „Heute“ schließen das Datums-Flyout; vorher blieb es offen, bis man daneben klickte (Auftraggeber, 23.10.2026).
+    /// Geprüft wird der Klick, nicht die Auswahl: Der Calendar schreibt den Tag beim Klick schon vor seinem Ereignis ins ViewModel (T-413).
+    /// Das Schließen kommt danach, denn ein sofort geschlossenes Flyout nimmt dem Inhalt den DataContext (der Tag ginge verloren).
     /// </summary>
-    private void OnDatePicked(object? sender, SelectionChangedEventArgs e)
+    private void OnDatePicked(object? sender, PointerReleasedEventArgs e)
     {
-        // Beim Öffnen setzt die Bindung den aktuellen Tag; das ist keine Auswahl und darf das Flyout nicht schließen.
-        if (e.AddedItems.Count > 0 && e.AddedItems[0] is DateTime picked && ViewModel is { } vm && DateOnly.FromDateTime(picked) != vm.Date)
+        if (e.Source is Visual source && source.FindAncestorOfType<CalendarDayButton>(includeSelf: true) is not null)
+        {
+            Dispatcher.UIThread.Post(() => DateButton.Flyout?.Hide());
+        }
+    }
+
+    /// <summary>Die Pfeiltasten wählen im Blatt weiter, Enter übernimmt den Tag und schließt; auf den Monatspfeilen blättert Enter.</summary>
+    private void OnDateKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && e.Source is (CalendarDayButton or not Button))
         {
             Dispatcher.UIThread.Post(() => DateButton.Flyout?.Hide());
         }
@@ -302,6 +315,14 @@ public partial class CalendarView : UserControl
             target.Focus(NavigationMethod.Tab);
             target.GetVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("panelcard"))?.BringIntoView();
         }, DispatcherPriority.Background);
+
+    private void KeepPanelFocusInView()
+    {
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Control focused && PanelScroll.IsVisualAncestorOf(focused))
+        {
+            focused.BringIntoView();
+        }
+    }
 
     private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

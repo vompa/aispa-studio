@@ -12,9 +12,9 @@
     Buchhaltung (R05 Slice 102), native Maske nach web/src/accounting/AccountingPage.tsx: Export für die Steuerberatung, Erlöskonten und Kontenzuordnung untereinander.
     Die Exportdatei kommt unverändert von der API; „Speichern / Verwerfen“ gilt nur für die Kontenzuordnung (Strg+S).
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
   <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-    <Grid Margin="0,0,16,16">
+    <Grid Margin="0,0,16,4">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -142,7 +142,7 @@
       </StackPanel>
 
       <!-- Kontenzuordnung -->
-      <StackPanel Spacing="12" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" IsVisible="{Binding IsLoaded}">
+      <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
           <TextBlock Text="{loc:T accounting.view.textBlock15.text}" Classes="h2" VerticalAlignment="Center" />
           <ui:HelpButton Grid.Column="1" Topic="buchhaltung" Section="kontenzuordnung" />
@@ -196,8 +196,8 @@
     </StackPanel>
     </Grid>
   </ScrollViewer>
-  <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
-  <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+  <!-- „Speichern / Verwerfen“ direkt unter dem Formular (Brief 5.1), nicht im rollenden Formular -->
+  <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
     </Grid.ColumnDefinitions>
@@ -208,5 +208,5 @@
                   IsVisible="{Binding CanEditSettings}" />
     </StackPanel>
   </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </views:FocusRequestView>

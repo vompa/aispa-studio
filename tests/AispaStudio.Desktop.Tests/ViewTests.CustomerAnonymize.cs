@@ -43,5 +43,6 @@ public sealed partial class ViewTests
         var notice = window.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "AnonymizedNotice");
         Assert.True(notice.IsEffectivelyVisible);
         return calendar;
-    }, EmptyGuestApi().On("GET /api/customers?search=", new List<CustomerDto> { SpaSample.Customers[0] }).On($"GET /api/customers/{EmptyGuest.Id}", EmptyGuest with { DeletedAt = new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero) }));
+    }, EmptyGuestApi().On("GET /api/customers?search=", new List<CustomerDto> { SpaSample.Customers[0] })
+        .On("GET /api/customers/hits?search=&skip=0&take=25", new CustomerSearchPage([SpaSample.Customers[0]], 1)).On($"GET /api/customers/{EmptyGuest.Id}", EmptyGuest with { DeletedAt = new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero) }));
 }

@@ -32,7 +32,7 @@ Bei bis zu 12 Artikeln steht eine einfache Liste. Bei mehr Artikeln zeigt die Ü
 
 ![Übersicht der Artikel mit Häufig verkauft und Warengruppen](images/app/kassa-artikel-54.png)
 
-Zur Suche das Feld „Name oder Barcode“ anklicken oder **Strg+F** drücken. Die Suche folgt diesen Regeln:
+Zur Suche das Feld „Name oder Barcode“ anklicken oder **Strg+F** drücken. Über den Treffern steht ihre Zahl, zum Beispiel „4 von 120 Artikeln“. Die Suche folgt diesen Regeln:
 
 - Alle getippten Wörter müssen passen. Die Reihenfolge ist egal, und Wortteile genügen.
 - „oel“ findet „Öl“, und „ss“ findet „ß“. Ebenso stehen „ae“, „oe“ und „ue“ für „ä“, „ö“ und „ü“.

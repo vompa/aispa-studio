@@ -1,5 +1,9 @@
 using System.Net;
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Stock;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -202,6 +206,186 @@ public sealed class StockCountSessionTests(ApiFixture fixture)
         Assert.DoesNotContain(await Movements(shop), m => m.Kind == StockMovementKind.Count);
     }
 
+    // ---------- Buchungen nach dem Zählen bleiben erhalten (T-421) ----------
+
+    [Fact]
+    public async Task Given_eine_Lieferung_nach_dem_Zaehlen_When_die_Leitung_schliesst_Then_bleibt_sie_und_nur_die_gezaehlte_Differenz_wird_gebucht()
+    {
+        var shop = await ShopAsync();
+        var submitted = await SubmittedAsync(shop);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 5m);
+        await MoveAsync(shop, shop.Oil, StockMovementKind.Correction, -40m);
+
+        var waiting = await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{submitted.Id}", Ct);
+        var closed = await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{submitted.Id}/close");
+
+        // 7 gezählt bei Soll 10, danach 5 geliefert: 12. Vom Öl stimmte alles, danach 40 ml verschüttet: 460.
+        Assert.Equal([("Massageöl", 500m, 0m, 40m), ("Tuchmaske", 10m, 5m, 0m)], waiting.Lines.Select(l => (l.Name, l.Expected!.Value, l.BookedIn!.Value, l.BookedOut!.Value)));
+        Assert.Equal((12m, 460m), (await QuantityAsync(shop, shop.Masks), await QuantityAsync(shop, shop.Oil)));
+        Assert.Equal(-3m, Assert.Single(await Movements(shop), m => m.Kind == StockMovementKind.Count).Quantity);
+        // Nach dem Abschluss stimmt das Soll noch, der Hinweis entfällt.
+        Assert.Equal([(500m, null), (10m, (decimal?)null)], closed.Lines.Select(l => (l.Expected!.Value, l.BookedIn)));
+    }
+
+    [Fact]
+    public async Task Given_eine_Lieferung_When_die_Menge_danach_neu_eingegeben_wird_Then_gilt_der_Bestand_mit_der_Lieferung()
+    {
+        var shop = await ShopAsync();
+        var started = await StartAsync(shop.Spa.Client, shop);
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 7m);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 5m);
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 12m);
+        await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{started.Id}/submit");
+
+        var closed = await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{started.Id}/close");
+
+        Assert.Equal(15m, Assert.Single(closed.Lines).Expected);
+        Assert.Equal(12m, await QuantityAsync(shop, shop.Masks));
+    }
+
+    [Fact]
+    public async Task Given_ohne_Netz_vor_der_Lieferung_gezaehlt_When_das_Handy_spaeter_sendet_Then_zaehlt_der_Zeitpunkt_des_Zaehlens_aber_nie_vor_dem_Start()
+    {
+        var shop = await ShopAsync();
+        var started = await StartAsync(shop.Spa.Client, shop);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 5m);
+
+        // Eine Stunde her, die Zählung läuft aber erst seit eben: Es gilt ihr Start, sonst wäre das Soll 0.
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 8m, ageSeconds: 3600);
+        await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{started.Id}/submit");
+        var closed = await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{started.Id}/close");
+
+        Assert.Equal(10m, Assert.Single(closed.Lines).Expected);
+        Assert.Equal(13m, await QuantityAsync(shop, shop.Masks));
+    }
+
+    [Fact]
+    public async Task Given_ein_negatives_Alter_When_die_Zeile_gespeichert_wird_Then_400()
+    {
+        var shop = await ShopAsync();
+        var started = await StartAsync(shop.Spa.Client, shop);
+
+        var response = await shop.Spa.Client.PutAsJsonAsync($"{Base(shop)}/count-sessions/{started.Id}/lines/{shop.Masks}", new StockCountLineInput(8m, -1), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Given_eine_neuere_Inventur_am_PC_When_die_Zaehlung_vom_Handy_schliesst_Then_gilt_die_neuere_und_nichts_wird_doppelt_gebucht()
+    {
+        var shop = await ShopAsync();
+        var submitted = await SubmittedAsync(shop);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.Count, 6m);
+
+        var waiting = await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{submitted.Id}", Ct);
+        var closed = await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{submitted.Id}/close");
+        using var export = await shop.Spa.Client.GetAsync($"{Base(shop)}/export?list=count&sessionId={submitted.Id}&format=xlsx", Ct);
+        var sheet = await ExportResponses.SheetAsync(export, Ct);
+        var pdf = PdfText.Text(await shop.Spa.Client.GetByteArrayAsync($"/api/locations/{shop.Spa.Location.Id}/stock-counts/{submitted.Id}/pdf", Ct));
+
+        Assert.Equal([("Massageöl", false), ("Tuchmaske", true)], waiting.Lines.Select(l => (l.Name, l.RecountedSince)));
+        // Auch danach ist zu sehen, dass die Zeile nicht gebucht ist: Export und Inventurliste nennen keine Differenz.
+        Assert.Equal([false, true], closed.Lines.Select(l => l.RecountedSince));
+        Assert.True(sheet.Row(3).Cell(7).IsEmpty());
+        var words = string.Join(' ', pdf.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        Assert.Contains("neu gezählt", words, StringComparison.Ordinal);
+        Assert.Contains("Summe der Differenzen (0 Positionen)", words, StringComparison.Ordinal);
+        Assert.Equal(6m, await QuantityAsync(shop, shop.Masks));
+        Assert.Single(await Movements(shop), m => m.Kind == StockMovementKind.Count);
+    }
+
+    [Fact]
+    public async Task Given_mehr_verbraucht_als_gezaehlt_When_die_Leitung_schliesst_Then_scheitert_der_Abschluss_nicht_am_negativen_Bestand()
+    {
+        var shop = await ShopAsync();
+        var submitted = await SubmittedAsync(shop);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.Correction, -9m);
+
+        await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{submitted.Id}/close");
+
+        Assert.Equal(-2m, await QuantityAsync(shop, shop.Masks));
+    }
+
+    [Fact]
+    public async Task Given_eine_Buchung_nach_dem_Zaehlen_When_das_Handy_weiterzaehlt_Then_bleibt_es_blind()
+    {
+        var shop = await ShopAsync();
+        using var lena = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [shop.Spa.Location.Id]);
+        var started = await StartAsync(lena, shop);
+        await SetAsync(lena, shop, started.Id, shop.Masks, 7m);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 5m);
+
+        var again = await StartAsync(lena, shop);
+
+        var line = Assert.Single(again.Lines);
+        Assert.Equal((null, null, null, false), (line.Expected, line.BookedIn, line.BookedOut, line.RecountedSince));
+    }
+
+    [Fact]
+    public async Task Given_ohne_Netz_zwischen_zwei_Lieferungen_gezaehlt_When_das_Handy_sendet_Then_trennt_das_Alter_davor_und_danach()
+    {
+        var shop = await ShopAsync();
+        var started = await StartAsync(shop.Spa.Client, shop);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 7m);
+        await Task.Delay(4000, Ct);
+        await MoveAsync(shop, shop.Masks, StockMovementKind.GoodsReceipt, 50m);
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 17m, ageSeconds: 2);
+
+        var line = Assert.Single((await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{started.Id}", Ct)).Lines);
+
+        Assert.Equal((17m, 50m), (line.Expected!.Value, line.BookedIn!.Value));
+    }
+
+    [Fact]
+    public async Task Given_zwei_Handys_When_die_aeltere_Eingabe_spaeter_ankommt_Then_gilt_die_neuere()
+    {
+        var shop = await ShopAsync();
+        var started = await StartAsync(shop.Spa.Client, shop);
+        await Task.Delay(7000, Ct);
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 9m);
+
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 6m, ageSeconds: 7);
+        var kept = await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{started.Id}", Ct);
+        await SetAsync(shop.Spa.Client, shop, started.Id, shop.Masks, 8m, ageSeconds: 1);
+        var corrected = await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{started.Id}", Ct);
+
+        // Eine Sekunde ist nur die Unschärfe des Weges: Dieselbe Hand hat sich berichtigt.
+        Assert.Equal((9m, 8m), (Assert.Single(kept.Lines).Counted, Assert.Single(corrected.Lines).Counted));
+    }
+
+    [Fact]
+    public async Task Given_ein_Termin_wird_erst_nach_dem_Abschluss_beendet_When_sein_Verbrauch_aelter_ist_Then_bleibt_die_Inventurliste_wie_gebucht()
+    {
+        var shop = await ShopAsync();
+        var submitted = await SubmittedAsync(shop);
+        await PostAsync<StockCountSessionDto>(shop.Spa.Client, $"{Base(shop)}/count-sessions/{submitted.Id}/close");
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(shop.Spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            db.StockMovements.Add(new StockMovement
+            {
+                ItemId = shop.Masks,
+                LocationId = shop.Spa.Location.Id,
+                StoragePlaceId = shop.Cabinet.Id,
+                Kind = StockMovementKind.Consumption,
+                Quantity = -4m,
+                At = submitted.StartedAt.AddMinutes(-10),
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var later = await shop.Spa.GetAsync<StockCountSessionDto>($"{Base(shop)}/count-sessions/{submitted.Id}", Ct);
+
+        Assert.Equal(10m, later.Lines.Single(l => l.ItemId == shop.Masks).Expected);
+    }
+
+    private static Task<List<StockMovementDto>> MoveAsync(Shop shop, Guid itemId, StockMovementKind kind, decimal quantity) =>
+        shop.Spa.PostAsync<List<StockMovementDto>>($"{Base(shop)}/movements", new StockMovementInput(itemId, kind, quantity, StoragePlaceId: shop.Cabinet.Id, Reason: "Test"), Ct);
+
+    private static async Task<decimal> QuantityAsync(Shop shop, Guid itemId) =>
+        (await shop.Spa.GetAsync<StoragePlaceLevelsDto>($"{Base(shop)}/storage-places/{shop.Cabinet.Id}/levels", Ct)).Items.Single(l => l.ItemId == itemId).Quantity;
+
     private sealed record Shop(TestSpa Spa, StoragePlaceDto Cabinet, Guid Masks, Guid Oil);
 
     private static string Base(Shop shop) => $"/api/stock/locations/{shop.Spa.Location.Id}";
@@ -236,9 +420,9 @@ public sealed class StockCountSessionTests(ApiFixture fixture)
     private static Task<StockCountSessionDto> StartAsync(HttpClient client, Shop shop) =>
         PostAsync<StockCountSessionDto>(client, $"{Base(shop)}/storage-places/{shop.Cabinet.Id}/count-sessions");
 
-    private static async Task SetAsync(HttpClient client, Shop shop, Guid sessionId, Guid itemId, decimal counted)
+    private static async Task SetAsync(HttpClient client, Shop shop, Guid sessionId, Guid itemId, decimal counted, int? ageSeconds = null)
     {
-        var response = await client.PutAsJsonAsync($"{Base(shop)}/count-sessions/{sessionId}/lines/{itemId}", new StockCountLineInput(counted), TestSpa.Json, Ct);
+        var response = await client.PutAsJsonAsync($"{Base(shop)}/count-sessions/{sessionId}/lines/{itemId}", new StockCountLineInput(counted, ageSeconds), TestSpa.Json, Ct);
         response.EnsureSuccessStatusCode();
     }
 

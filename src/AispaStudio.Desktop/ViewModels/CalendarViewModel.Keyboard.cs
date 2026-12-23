@@ -954,6 +954,28 @@ public partial class CalendarViewModel
             return;
         }
 
+        // Telefon und E-Mail stehen nicht im Termin: Die API sagt, welche Gäste des angezeigten Tages zum Suchtext passen.
+        var open = _day.Appointments.Where(a => a.Status != AppointmentStatus.Cancelled).ToList();
+        if (open.Count > 0)
+        {
+            var matching = await _api.PostAsync<List<Guid>>(
+                "api/customers/matching", new CustomerMatchInput(text, [.. open.Select(a => a.CustomerId).Distinct()])).ConfigureAwait(true);
+            if (version != _searchVersion)
+            {
+                return;
+            }
+
+            // Eine neue Liste: die bisherige ist schon an die Trefferanzeige gebunden und darf sich nicht still ändern.
+            var shown = day;
+            var found = (matching.Value ?? []).ToHashSet();
+            day =
+            [
+                .. shown,
+                .. open.Where(a => found.Contains(a.CustomerId) && shown.All(h => h.AppointmentId != a.Id)).OrderBy(a => a.Start).Select(Hit).Take(8 - shown.Count),
+            ];
+            SearchHits = day;
+        }
+
         var customers = await _api.GetAsync<List<CustomerDto>>($"api/customers?search={Uri.EscapeDataString(text)}").ConfigureAwait(true);
         if (version != _searchVersion || customers.Value is null)
         {

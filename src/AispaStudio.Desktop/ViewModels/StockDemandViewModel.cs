@@ -43,6 +43,9 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
     private readonly TimeProvider _time;
     private int _version;
 
+    /// <summary>Ein sichtbares Laden steht aus. Überholt es ein leises, meldet dieses den Fehler wie das sichtbare.</summary>
+    private bool _isLoud;
+
     internal StockDemandViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator)
     {
         _owner = owner;
@@ -85,13 +88,17 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
     public bool HasCodes => Rows.Any(r => r.Code.Length > 0);
 
     [RelayCommand]
-    public async Task LoadAsync()
+    public Task LoadAsync() => LoadAsync(quiet: false);
+
+    /// <param name="quiet">Neuladen im Hintergrund: bei einem Fehler bleibt der alte Stand ohne Fehlerleiste stehen.</param>
+    internal async Task LoadAsync(bool quiet)
     {
         if (_owner.Location is not { } location)
         {
             return;
         }
 
+        _isLoud |= !quiet;
         var version = ++_version;
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         var query = string.Create(CultureInfo.InvariantCulture, $"from={today:yyyy-MM-dd}&until={today.AddDays(SelectedPeriod.Days - 1):yyyy-MM-dd}");
@@ -99,6 +106,14 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         if (version != _version)
         {
             return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
+        }
+
+        var isLoud = _isLoud;
+        _isLoud = false;
+        if (!isLoud && result.Value is null)
+        {
+            _owner.MarkRestDue();
+            return;
         }
 
         LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Demand.LoadError) : null;
@@ -109,6 +124,7 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
     internal void Reset()
     {
         _version++;
+        _isLoud = false;
         LoadError = null;
         Show(null);
     }

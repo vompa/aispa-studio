@@ -195,6 +195,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.False((await asking).IsConfirmed);
         Assert.Same(trigger, Focused(window));
+        Assert.Contains(":focus-visible", trigger.Classes);
         return calendar;
     });
 

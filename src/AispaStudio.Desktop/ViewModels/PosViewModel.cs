@@ -242,9 +242,12 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Wartende und spätere Zeilen des Tages vor der Suche; <see cref="Unbilled"/> zeigt davon, was zur Suche passt.</summary>
     private List<UnbilledItem> _dayRows = [];
 
+    /// <summary>Die Tagesliste dieser Kassa ist geladen; vorher und nach einem Ladefehler heißt eine leere Liste nicht „alles abgerechnet“.</summary>
+    private bool _dayLoaded;
+
     public PosViewModel(IWorkstationApi api, TimeProvider time, ISettingsStore? settings = null, Func<string, IReceiptPrinter>? printer = null,
         TimeSpan? cardPoll = null, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(DoneTitle), nameof(SubstituteMessage), nameof(DiscountPreview), nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
+        : base(translator, nameof(DoneTitle), nameof(SubstituteMessage), nameof(DiscountPreview), nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReceiptsCountText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
             nameof(RememberRecipientText), nameof(PaidChangeText),
             nameof(DiscountLimitHint), nameof(DiscountTitle), nameof(PlatformPrepaidText), nameof(CashDiscountText), nameof(ReportPeriod), nameof(ReportTaxes), nameof(ReportCash),
             nameof(OnlineRefundTitle), nameof(OnlineRefundText), nameof(SubstitutesTitle), nameof(VoidDisabledHint), nameof(ShownDifferenceText), nameof(PastClosingsHint))
@@ -257,6 +260,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         IsSalesColumnOpen = _settings.Load().PosSalesPanelOpen;
         _printer = printer ?? (address => ReceiptPrinters.Create(address, _settings.Load().PrinterConnection, translator, _settings));
         _cardPoll = cardPoll ?? TimeSpan.FromSeconds(1.5);
+        OpenBills.CollectionChanged += (_, _) => RefreshShownOpenBills();
         var ui = SynchronizationContext.Current;
         if (api.Offline is { } offline)
         {
@@ -277,15 +281,22 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
         api.ConnectivityChanged += () =>
         {
+            _resumeDue |= api.IsOffline; // Gleich hier: bis die Oberfläche dran ist, kann die Verbindung schon wieder da sein.
             if (ui is null || SynchronizationContext.Current == ui)
             {
-                OnPropertyChanged(nameof(ShowWarning));
+                ConnectionChanged();
             }
             else
             {
-                ui.Post(_ => OnPropertyChanged(nameof(ShowWarning)), null);
+                ui.Post(_ => ConnectionChanged(), null);
             }
         };
+
+        void ConnectionChanged()
+        {
+            OnPropertyChanged(nameof(ShowWarning));
+            OnPropertyChanged(nameof(ShowSubstituteInfo));
+        }
     }
 
     /// <summary>Die Artikelspalte der Kassa: Suche, Warengruppen und Artikelliste auf dem Katalog des Standorts.</summary>
@@ -352,11 +363,11 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     public IReadOnlyList<TextSegment> HitSegments(ArticleDto article) =>
         _articleHitSegments.TryGetValue(article.Id, out var segments) ? segments : [new TextSegment(article.Name, false)];
 
-    /// <summary>Weder Zeilen noch Artikel passen zur Suche.</summary>
-    public bool ShowNoHits => ScanText.Trim().Length > 0 && Unbilled.Count == 0 && ArticleHits.Count == 0;
+    /// <summary>Weder Zeilen noch Artikel noch geparkte Rechnungen passen zur Suche.</summary>
+    public bool ShowNoHits => ScanText.Trim().Length > 0 && Unbilled.Count == 0 && ArticleHits.Count == 0 && ShownOpenBills.Count == 0;
 
     /// <summary>Heute ist nichts mehr abzurechnen (ohne Suche).</summary>
-    public bool ShowAllBilled => ScanText.Trim().Length == 0 && Unbilled.Count == 0;
+    public bool ShowAllBilled => _dayLoaded && ScanText.Trim().Length == 0 && Unbilled.Count == 0;
 
     public ObservableCollection<ArticleDto> Articles { get; } = [];
 
@@ -476,6 +487,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Stand der Eingaben nach dem Vorbelegen; weicht der aktuelle davon ab, gehen beim Schließen getippte Eingaben verloren.</summary>
     private string _invoiceBaseline = "";
 
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+
     private string InvoiceInputSnapshot() => string.Join('\u001f', RecipientName, RecipientAddress, RecipientVatId);
 
     /// <summary>Die Leiste ist offen und der Nutzer hat gegenüber der Vorbelegung etwas geändert.</summary>
@@ -493,8 +506,33 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         {
             if (!value)
             {
-                _ = CancelInvoiceAsync();
+                CloseSidePanel(nameof(IsRecipientPanelOpen), HasUnsavedInvoiceInput, CancelInvoiceAsync);
             }
+        }
+    }
+
+    /// <summary>Kreuz und Esc haben die Leiste schon geschlossen: mit Eingaben öffnet sie wieder, dann wird gefragt (Muster „Tag der Zeiten“, T-408).</summary>
+    private void CloseSidePanel(string openProperty, bool hasInput, Func<Task> close)
+    {
+        if (!hasInput)
+        {
+            _ = close();
+            return;
+        }
+
+        if (_ui is null)
+        {
+            Reopen();
+        }
+        else
+        {
+            _ui.Post(_ => Reopen(), null);
+        }
+
+        void Reopen()
+        {
+            OnPropertyChanged(openProperty);
+            _ = close();
         }
     }
 
@@ -574,6 +612,19 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     public string DiscountTitle => DiscountLine is { } line ? T(TextKeys.Keys.Pos.Cash.DiscountTitle, new { description = line.Description, unit = DiscountInPercent ? "%" : Currency }) : "";
 
     public ObservableCollection<BillDto> OpenBills { get; } = [];
+
+    /// <summary>Die geparkten Rechnungen, die die Liste zeigt: ohne Suche alle, sonst die, deren Gast den Text enthält („Laufkundschaft“ ohne Gast).</summary>
+    public IReadOnlyList<BillDto> ShownOpenBills { get; private set; } = [];
+
+    private void RefreshShownOpenBills()
+    {
+        var search = ScanText.Trim();
+        ShownOpenBills = search.Length == 0
+            ? [.. OpenBills]
+            : [.. OpenBills.Where(b => (b.CustomerName ?? T(TextKeys.Keys.Pos.View.WalkIn)).Contains(search, StringComparison.CurrentCultureIgnoreCase))];
+        OnPropertyChanged(nameof(ShownOpenBills));
+        OnPropertyChanged(nameof(ShowNoHits));
+    }
 
     /// <summary>Die offenen Rechnungen ließen sich nicht laden; ohne diese Angabe sähe das aus wie „keine offenen Rechnungen“.</summary>
     [ObservableProperty]
@@ -844,6 +895,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         OpenBills.Clear();
         HasOpenBillsError = false;
         _dayRows.Clear();
+        _dayLoaded = false;
         _dayVisits.Clear();
         Done.Clear();
         OnPropertyChanged(nameof(DoneTitle));
@@ -1021,6 +1073,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             Error = error;
         }
 
+        _dayLoaded = day.Value is not null;
         var list = day.Value ?? new PosDayListDto([], [], []);
         if (day.Value is not null)
         {
@@ -1044,7 +1097,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         OpenBills.Clear();
-        foreach (var bill in open.Where(b => b.Id != Bill?.Id))
+        foreach (var bill in open.Where(b => IsSubstitute || b.Id != Bill?.Id))
         {
             OpenBills.Add(bill);
         }
@@ -1122,7 +1175,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             }
         }
 
-        OnPropertyChanged(nameof(ShowNoHits));
+        RefreshShownOpenBills();
         OnPropertyChanged(nameof(ShowAllBilled));
     }
 
@@ -1131,6 +1184,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Termin auf die Rechnung; ohne offene Rechnung wird eine für die Kundin angelegt.</summary>
     public async Task AddAppointmentAsync(AppointmentDto appointment)
     {
+        await TakeOverFinishedAsync().ConfigureAwait(true);
         if (Register is null)
         {
             return;
@@ -1155,7 +1209,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         var result = Bill is null
-            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, appointment.CustomerId, [appointment.Id])).ConfigureAwait(true)
+            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, appointment.CustomerId, [appointment.Id], Id: NewBillId())).ConfigureAwait(true)
             : await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines",
                 new BillLineInput(BillLineKind.Appointment, appointment.Id, null, 1, null, 0, null, null, null, null, null)).ConfigureAwait(true);
         if (result.Status == 0 && Bill is null && MaySubstitute)
@@ -1170,6 +1224,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Eintritt in einen Bereich auf die Rechnung; die Personenzahl wird zur Menge, den Preis bestimmt der Artikel am Bereich.</summary>
     public async Task AddVisitAsync(AreaVisitDto visit)
     {
+        await TakeOverFinishedAsync().ConfigureAwait(true);
         if (Register is null)
         {
             return;
@@ -1194,7 +1249,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         var result = Bill is null
-            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, visit.CustomerId, [], [visit.Id])).ConfigureAwait(true)
+            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, visit.CustomerId, [], [visit.Id], Id: NewBillId())).ConfigureAwait(true)
             : await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines",
                 new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visit.Id)).ConfigureAwait(true);
         if (result.Status == 0 && Bill is null && MaySubstitute)
@@ -1217,6 +1272,23 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         var appointment = item.Appointment!;
+        // Schon vorgemerkt: die Zeile zeigt noch den Stand vor dem Ausfall, ein zweites Einchecken lehnte der Server ab.
+        if (item.NeedsCheckIn && QueuedStatus(appointment.Id) is { Status: AppointmentStatus.CheckedIn or AppointmentStatus.Completed } queued)
+        {
+            if (!_api.IsOffline)
+            {
+                await SyncWhenReachableAsync().ConfigureAwait(true);
+            }
+
+            await AddAppointmentAsync(queued).ConfigureAwait(true);
+            if (IsSubstitute)
+            {
+                QueuedCheckIns = [.. QueuedCheckIns.Union([queued.CustomerName])];
+            }
+
+            return;
+        }
+
         if (item.NeedsCheckIn)
         {
             // Ohne Verbindung wird das Einchecken vorgemerkt und vor dem Ersatzbeleg gesendet (ADR 0096); ohne lokalen Stand geht nichts.
@@ -1356,6 +1428,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Position auf die Rechnung; ohne offene Rechnung wird eine für Laufkundschaft angelegt.</summary>
     private async Task AddLineAsync(BillLineInput line)
     {
+        await TakeOverFinishedAsync().ConfigureAwait(true);
         if (Register is null)
         {
             return;
@@ -1375,7 +1448,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
         if (Bill is null)
         {
-            var created = await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, null, [])).ConfigureAwait(true);
+            var created = await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, null, [], Id: NewBillId())).ConfigureAwait(true);
             if (created.Status == 0 && MaySubstitute)
             {
                 AddSubstituteLine(line);
@@ -1494,15 +1567,10 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     [RelayCommand]
     private async Task CancelInvoiceAsync()
     {
-        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        if (await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
         {
-            // Kreuz und Esc haben die Leiste schon geschlossen: wieder öffnen.
-            OnPropertyChanged(nameof(IsRecipientPanelOpen));
-            OnPropertyChanged(nameof(IsSidePanelOpen));
-            return;
+            CancelInvoice();
         }
-
-        CancelInvoice();
     }
 
     /// <summary>Wahr, wenn nichts zu verlieren ist oder der Nutzer „Verwerfen“ wählt.</summary>
@@ -1806,18 +1874,24 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     [RelayCommand]
     private async Task RemoveLineAsync(BillLineItem line)
     {
-        if (Bill is null)
+        if (await CurrentLineAsync(line.Line).ConfigureAwait(true) is not { } current || Bill is null)
         {
             return;
         }
 
         if (IsSubstitute)
         {
-            SetSubstituteBill([.. Bill.Lines.Where(l => l.Id != line.Line.Id)], Bill.CustomerId, Bill.CustomerName);
+            if (Bill.Lines.Count == 1)
+            {
+                await DiscardSubstituteBillAsync(Bill.Id).ConfigureAwait(true);
+                return;
+            }
+
+            SetSubstituteBill([.. Bill.Lines.Where(l => l.Id != current.Id)], Bill.CustomerId, Bill.CustomerName);
             return;
         }
 
-        var result = await _api.DeleteAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{line.Line.Id}").ConfigureAwait(true);
+        var result = await _api.DeleteAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{current.Id}").ConfigureAwait(true);
         await ShowBillAsync(result).ConfigureAwait(true);
     }
 
@@ -1827,7 +1901,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Offene Rechnung öffnen, wie ein Klick in der Liste; auch für „offene Rechnung …“ aus „KI und Hilfe“ (Ä319).</summary>
     public async Task OpenBillByIdAsync(Guid billId)
     {
-        if (Register is not { IsActive: true, OtherSite: false } selected || CardBlocks())
+        await TakeOverFinishedAsync().ConfigureAwait(true);
+        if (Register is not { IsActive: true, OtherSite: false } selected || CardBlocks() || !await ReleaseSubstituteBillAsync().ConfigureAwait(true))
         {
             return;
         }
@@ -1880,6 +1955,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     [RelayCommand]
     private async Task DiscardBillAsync()
     {
+        await TakeOverFinishedAsync().ConfigureAwait(true);
         if (Bill is null || CardBlocks())
         {
             return;
@@ -1887,7 +1963,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
         if (IsSubstitute)
         {
-            SetBill(null);
+            await DiscardSubstituteBillAsync(Bill.Id).ConfigureAwait(true);
             return;
         }
 
@@ -1898,6 +1974,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             return;
         }
 
+        // Eine stehende Meldung (etwa die abgelehnte Zahlung) gehört zur Rechnung und geht mit ihr.
+        Error = null;
         SetBill(null);
         await LoadDayAsync().ConfigureAwait(true);
     }
@@ -1918,6 +1996,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             return;
         }
 
+        Error = null;
         SetBill(null);
         await LoadDayAsync().ConfigureAwait(true);
     }
@@ -1982,7 +2061,11 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
         if (IsSubstitute)
         {
-            await IssueSubstituteAsync(bill).ConfigureAwait(true);
+            if (_api.IsOffline || (!await TakeOverBeforePayAsync().ConfigureAwait(true) && IsSubstitute && Bill is not null))
+            {
+                await IssueSubstituteAsync(Bill!).ConfigureAwait(true);
+            }
+
             return;
         }
 
@@ -2188,6 +2271,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         if (bill?.Id != Bill?.Id)
         {
             TipText = "";
+            TakenOverNotice = null;
             QueuedCheckIns = [];
         }
 
@@ -2195,6 +2279,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         {
             IsSubstitute = false;
             QueuedCheckIns = [];
+            _newBillId = null;
             _substituteArticles.Clear();
         }
 
@@ -2264,18 +2349,18 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
     private async Task SetQuantityAsync(BillLineItem line, int quantity)
     {
-        if (Bill is null)
+        if (await CurrentLineAsync(line.Line).ConfigureAwait(true) is not { } current || Bill is null)
         {
             return;
         }
 
         if (IsSubstitute)
         {
-            SetSubstituteQuantity(line.Line, quantity);
+            SetSubstituteQuantity(current, quantity);
             return;
         }
 
-        var result = await _api.PutAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{line.Line.Id}/quantity", new LineQuantityInput(quantity)).ConfigureAwait(true);
+        var result = await _api.PutAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{current.Id}/quantity", new LineQuantityInput(quantity)).ConfigureAwait(true);
         await ShowBillAsync(result).ConfigureAwait(true);
     }
 
@@ -2399,6 +2484,9 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
 
     /// <summary>Ersatzbeleg (ADR 0096): ohne Verbindung am Gerät ausgegeben, noch ohne Nummer der Kasse und ohne Signatur.</summary>
     public bool IsSubstitute => Receipt is { Number: 0, SubstituteNumber: not null };
+
+    /// <summary>Hinweis ohne Bondrucker; beim Ersatzbeleg entsteht die Zweitschrift dann von Hand (§ 17 RKSV, T-397).</summary>
+    public string NoPrinterHint => IsSubstitute ? T(TextKeys.Keys.Pos.Substitute.NoPrinter) : T(TextKeys.Keys.Pos.View.NoPrinterHint);
 
     /// <summary>„Nacherfassung zu Ersatzbeleg E-… vom 16.11.2026 10:42“ auf dem nacherfassten Beleg, sonst null.</summary>
     public string? SubstituteNote => Receipt is { Number: > 0, SubstituteNumber: { } number, SubstituteIssuedAt: { } at }

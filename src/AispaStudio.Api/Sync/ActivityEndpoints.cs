@@ -25,7 +25,7 @@ internal static class ActivityEndpoints
 
     private static readonly ActivityKind[] RequestKinds = [ActivityKind.Request];
 
-    private static readonly ActivityKind[] LeadershipKinds = [ActivityKind.RosterChanged, ActivityKind.AccessChanged, ActivityKind.CompanyChanged];
+    private static readonly ActivityKind[] LeadershipKinds = [ActivityKind.RosterChanged, ActivityKind.AccessChanged, ActivityKind.CompanyChanged, ActivityKind.Exported, ActivityKind.Imported];
 
     /// <summary>Welche Arten dieser Zugang sehen darf; die App zeigt nur dafür Chips.</summary>
     public static IReadOnlySet<ActivityKind> AllowedKinds(UserAccess access)
@@ -76,7 +76,7 @@ internal static class ActivityEndpoints
         + "mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). "
         + "appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. "
         + "Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. "
-        + "Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). ";
+        + "Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“) sowie die Zahl der Treffer (matching) und der Einträge ohne die übrigen Filter (all). ";
 
     public static IEndpointRouteBuilder MapActivityEndpoints(this IEndpointRouteBuilder routes)
     {

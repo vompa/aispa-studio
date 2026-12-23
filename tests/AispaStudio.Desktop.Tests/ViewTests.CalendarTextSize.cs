@@ -3,6 +3,7 @@ using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
@@ -105,6 +106,47 @@ public sealed partial class ViewTests
         Assert.True(body.Extent.Width <= body.Viewport.Width + 0.5, $"Vergrößert: Inhalt {body.Extent.Width:0.#} breiter als sichtbar {body.Viewport.Width:0.#}");
         return calendar;
     });
+
+    // Handtest T-345 vom 20.12.2026: In „Sehr groß“ schnitt die feste Zeitspalte die Uhrzeit ab („16:30–17:“).
+    [Fact]
+    public async Task Freie_Zeit_zeigt_die_Uhrzeit_in_Sehr_gross_ganz_und_alle_Zeilen_buendig()
+    {
+        try
+        {
+            await Render("hell", "freie-zeit-sehr-gross", async (window, main) =>
+            {
+                var calendar = await SignedInCalendar(main);
+                ChooseTextSize(main, TextSize.ExtraLarge);
+                await Pump(Settling);
+                Assert.True(calendar.HandleKey(Key.N, KeyModifiers.Control));
+                calendar.FreeTime!.Treatment = calendar.FreeTime.Treatments.First(t => t.Id == SpaSample.Treatments[1].Id);
+                await Pump(Settling);
+                var list = Named<ListBox>(window, "FreeTimeList");
+                var rows = list.GetVisualDescendants().OfType<ListBoxItem>().Where(i => i.IsEffectivelyVisible && i.DataContext is FreeSlotRow).ToList();
+                Assert.True(rows.Count >= 2, $"Nur {rows.Count} freie Zeiten sichtbar");
+                var starts = new List<double>();
+                foreach (var row in rows)
+                {
+                    var slot = (FreeSlotRow)row.DataContext!;
+                    var texts = row.GetVisualDescendants().OfType<TextBlock>().ToList();
+                    var time = texts.Single(t => t.Text == slot.Time);
+                    Assert.True(time.TextLayout.Width <= time.Bounds.Width + 0.5, $"{slot.Time}: braucht {time.TextLayout.Width:0.#}, hat {time.Bounds.Width:0.#}");
+                    starts.Add(texts.First(t => t.Text == slot.Who).TranslatePoint(new Point(0, 0), row)!.Value.X);
+                }
+
+                Assert.True(starts.Max() - starts.Min() < 0.5, "Die Namen stehen nicht bündig: " + string.Join(", ", starts.Select(s => $"{s:0.#}")));
+                return calendar;
+            });
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
 
     private sealed record NormalLines(Dictionary<Guid, (bool IsCompact, bool ShowSubtitle)> Lines);
 

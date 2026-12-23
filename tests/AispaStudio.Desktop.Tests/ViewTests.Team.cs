@@ -349,6 +349,22 @@ public sealed partial class ViewTests
         }, TeamApi());
 
     [Fact]
+    public Task Verwaltung_Team_Standortfeld_zeigt_nach_dem_Neuladen_weiter_Alle() =>
+        Render("hell", "verwaltung-team-standort-neu-geladen", async (window, main) =>
+        {
+            // Given das Team mit zwei Standorten, im Feld „Standort“ steht „Alle“
+            var team = await OpenTeam(window, main);
+            var filter = Named<ComboBox>(window, "LocationFilter");
+            Assert.Equal("Alle Standorte", (filter.SelectedItem as CardTab)?.Label);
+            // When die Liste neu geladen wird (wie nach dem Speichern einer neuen Person, Handtest T-208)
+            await team.EnsureLoadedAsync();
+            await Pump(Settling);
+            // Then steht weiter „Alle“ im Feld.
+            Assert.Equal("Alle Standorte", (filter.SelectedItem as CardTab)?.Label);
+            return team;
+        }, TeamApi().On("GET /api/locations", new List<LocationDto> { SpaSample.Vienna, SpaSample.Salzburg }));
+
+    [Fact]
     public Task Verwaltung_Team_Aenderung_und_Suche_fragt_beim_Klick_auf_eine_andere_Zeile() =>
         Render("hell", "verwaltung-team-suche", async (window, main) =>
         {

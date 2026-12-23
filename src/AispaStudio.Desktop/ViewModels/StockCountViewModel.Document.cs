@@ -28,6 +28,8 @@ public sealed partial class StockCountViewModel
         ? T(TextKeys.Keys.Stock.Count.DocumentHint)
         : T(TextKeys.Keys.Stock.Count.DocumentHint2);
 
+    partial void OnDocumentChanged(DocumentActionsViewModel? oldValue, DocumentActionsViewModel? newValue) => _owner.CatchUpAfter(oldValue, newValue);
+
     [RelayCommand]
     private void ToggleDocument()
     {
@@ -41,9 +43,16 @@ public sealed partial class StockCountViewModel
     {
         OnPropertyChanged(nameof(DocumentButtonText));
         OnPropertyChanged(nameof(DocumentHint));
-        Document = _documentOpen && _owner.Location is { } location && SelectedPlace is { } place
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage, _owner.PartTranslator), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
+        var source = _documentOpen && _owner.Location is { } location && SelectedPlace is { } place
+            ? DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage, _owner.PartTranslator)
             : null;
+        if (source == Document?.Source)
+        {
+            return; // Ein laufender Druck und seine Meldung bleiben am selben Knopfblock.
+        }
+
+        Document = source is null ? null
+            : new DocumentActionsViewModel(source, _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text };
     }
 
     /// <summary>Pfad der Inventurliste der übernommenen Zählung, sonst der Zählliste des Lagerorts; die Inventur druckt nur die Leitung (wie die API).</summary>

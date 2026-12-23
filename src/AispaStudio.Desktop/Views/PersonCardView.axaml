@@ -41,13 +41,30 @@
           <ui:HelpButton Topic="team" Section="person" Grid.Column="5" />
         </Grid>
         <TextBlock Text="{loc:T person.card.textBlock2.text}" Classes="muted" IsVisible="{Binding IsReadOnly}" />
-        <ItemsControl x:Name="CardFlags" ItemsSource="{Binding FlagItems}" IsVisible="{Binding HasFlags}" AutomationProperties.Name="{loc:T person.card.cardFlags.automationName}" Margin="0,4,0,0">
+        <!--
+          Kennzeichen (Brief 5, Verwaltung): je Art eine Zeile, links die Beschriftung (Stufe „Beschriftung“ 14/600 in fg-2, alle gleich breit), rechts die Einträge in Grundschrift 14 fg.
+          Die Einträge brechen um, gekürzt wird nichts.
+        -->
+        <ItemsControl x:Name="CardFlags" ItemsSource="{Binding FlagItems}" IsVisible="{Binding HasFlags}" AutomationProperties.Name="{loc:T person.card.cardFlags.automationName}" Margin="0,4,0,0"
+                      Grid.IsSharedSizeScope="True">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FlagLine">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" IsVisible="{Binding IsWarning}" />
-                <TextBlock Text="{Binding Text}" Classes="small" TextWrapping="Wrap" />
-              </StackPanel>
+              <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="FlagLabel" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                  <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" IsVisible="{Binding IsWarning}" />
+                  <TextBlock Text="{Binding Label}" Classes="group" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+              </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -76,7 +93,7 @@
     </StackPanel>
 
     <ScrollViewer Grid.Row="1" x:Name="CardScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="16" Margin="0,12,16,16">
+      <StackPanel Spacing="16" Margin="0,12,16,4">
 
         <!-- Profil: Stammdaten und Zugang gleichrangig nebeneinander (untereinander unter 640), darunter Qualifikationen und Zuständigkeiten in voller Breite -->
         <ui:MainSideColumns x:Name="ProfileColumns" Share="0.5" Spacing="16" LineSpacing="16" StackBelow="860" MaxWidth="{StaticResource ListMaxWidth}" HorizontalAlignment="Left">
@@ -100,8 +117,8 @@
         </Border>
 
         <!-- Arbeitszeit: Dienstplan und Abwesenheit (Slice 99) mit Urlaubskonto und Kalenderdatei, die Regelarbeitszeit als Wochenraster (P5), darunter die Zeiten -->
-        <!-- So breit wie die Wochentabelle (912, RosterPlanView) plus Innenabstand 2 × 20 -->
-        <Border x:Name="RosterSection" Classes="card" IsVisible="{Binding ShowsRoster}" MaxWidth="952" HorizontalAlignment="Left">
+        <!-- So breit wie die Wochentabelle (912, RosterPlanView) plus Innenabstand 2 × 20 und Rahmen 2 × 1 -->
+        <Border x:Name="RosterSection" Classes="card" IsVisible="{Binding ShowsRoster}" MaxWidth="954" HorizontalAlignment="Left">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
               <TextBlock Text="{loc:T person.card.textBlock4.text}" Classes="h3" VerticalAlignment="Center" />

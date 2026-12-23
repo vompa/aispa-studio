@@ -964,10 +964,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“. */
+        /** Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“. Mit Suchtext nennt die erste Seite auch die Zahl aller Kunden (all). */
         get: operations["SearchCustomerHits"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/matching": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Welche der genannten Gäste (höchstens 500) zum Suchtext der Kundensuche passen; die Antwort nennt ihre Ids. Der Kalender findet so die Termine des angezeigten Tages über Telefon oder E-Mail. */
+        post: operations["MatchCustomersAmong"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1333,6 +1350,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exports/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Schreibt einen Export ins Protokoll, nachdem die Datei gespeichert ist. Den Beleg liefert ein Export mit der Kopfzeile X-Export-Confirm: after-save im Kopf X-Export-Receipt; er gilt 24 Stunden und nur für die Person, die die Datei geholt hat. Eine Wiederholung schreibt keine zweite Zeile. */
+        post: operations["ConfirmExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/locations/{locationId}/export": {
         parameters: {
             query?: never;
@@ -1408,7 +1442,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listen des Personals als Excel oder CSV, nur für die Leitung: list=hours (Stundenliste je Person und Tag für month=JJJJ-MM), absences (Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId. */
+        /** Listen des Personals als Excel oder CSV, nur für die Leitung: list=hours (Stundenliste je Person und Tag für month=JJJJ-MM), absences (Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId, dann ohne Besetzung. */
         get: operations["ExportStaffList"];
         put?: never;
         post?: never;
@@ -1459,7 +1493,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge. */
+        /** Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“) sowie die Zahl der Treffer (matching) und der Einträge ohne die übrigen Filter (all). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge. */
         get: operations["GetLocationHistory"];
         put?: never;
         post?: never;
@@ -1476,7 +1510,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin. */
+        /** Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“) sowie die Zahl der Treffer (matching) und der Einträge ohne die übrigen Filter (all). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin. */
         get: operations["GetHistory"];
         put?: never;
         post?: never;
@@ -1890,7 +1924,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Importiert die Lagerartikel der Datei. Schlüssel ist der Code: ein bekannter Code ändert (nur nicht-leere Zellen überschreiben), ein unbekannter legt neu an, ohne Code wird neu angelegt und ein Code vergeben (außer es gibt schon ein Material mit gleicher Bezeichnung und Einheit, dann Fehler, wenn allowDuplicateNames nicht gesetzt ist). Der Import legt nur Material an, nie Kassa-Artikel, und deaktiviert nichts. Mit Fehlern in der Datei wird nichts geschrieben (alles oder nichts). Mit dryRun=true nur zählen. Ein Anfangsbestand (Spalten Anfangsbestand, Lagerort, Charge, Ablaufdatum; locationId ist dann Pflicht) wird nur für neu angelegte Zeilen als Wareneingang mit dem Grund „Erstbefüllung per Import“ gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert. */
+        /** Importiert die Lagerartikel der Datei. Schlüssel ist der Code: ein bekannter Code ändert (nur nicht-leere Zellen überschreiben), ein unbekannter legt neu an, ohne Code wird neu angelegt und ein Code vergeben (außer es gibt schon ein Material mit gleicher Bezeichnung und Einheit, dann Fehler, wenn allowDuplicateNames nicht gesetzt ist). Der Import legt nur Material an, nie Kassa-Artikel, und deaktiviert nichts. Mit Fehlern in der Datei wird nichts geschrieben (alles oder nichts). Mit dryRun=true nur zählen. Ein Anfangsbestand (Spalten Anfangsbestand, Lagerort, Charge, Ablaufdatum; locationId ist dann Pflicht) wird nur für neu angelegte Zeilen als Wareneingang mit dem Grund „Erstbefüllung per Import“ gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert. Nach einem echten Lauf enthält resultFile die Ergebnisdatei (Excel) mit dem ausgeführten Status und dem vergebenen Code je Zeile. */
         post: operations["ImportStockItems"];
         delete?: never;
         options?: never;
@@ -1907,7 +1941,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Prüft die Datei wie die Vorschau und liefert eine Excel-Datei lager-import-ergebnis.xlsx mit einer Zeile je Datenzeile: Zeile (wie in Excel), Status (neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“; die vergebenen Codes liefert der Import), Bezeichnung und Meldung. Ändert nichts. */
+        /** Prüft die Datei wie die Vorschau und liefert eine Excel-Datei lager-import-ergebnis.xlsx mit einer Zeile je Datenzeile: Zeile (wie in Excel), Status (neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“), Bezeichnung und Meldung. Ändert nichts. Gilt für den Stand vor dem Import; die Ergebnisdatei eines echten Laufs liefert der Import selbst (resultFile). */
         post: operations["StockItemImportResult"];
         delete?: never;
         options?: never;
@@ -3473,6 +3507,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/registers/{registerId}/receipts/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zahl der Belege einer Kassa zu einem Suchtext, ohne die Grenze der Liste, und Zahl aller ihrer Belege. */
+        get: operations["CountReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/registers/{registerId}/bills": {
         parameters: {
             query?: never;
@@ -4878,7 +4929,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten; mit employeeId nur für diese Person. */
+        /** Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten und zu Schließzeiten; mit employeeId nur für diese Person. */
         get: operations["GetRoster"];
         put?: never;
         post?: never;
@@ -7974,7 +8025,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist. */
+        /** Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist. ageSeconds nennt, vor wie vielen Sekunden gezählt wurde, wenn das Handy die Menge ohne Verbindung gemerkt hat. */
         put: operations["SetStockCountLine"];
         post?: never;
         delete?: never;
@@ -8042,7 +8093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Zählung abschließen: bucht jede abweichende Zeile als Inventur am Lagerort (derselbe Weg wie die Inventur in der Windows-App). Nur eine abgeschickte Zählung, nur einmal. */
+        /** Zählung abschließen: bucht je Zeile die Differenz zum Bestand beim Zählen als Inventur am Lagerort; spätere Buchungen bleiben erhalten. Zeilen, deren Material seither schon neu gezählt wurde, bucht der Abschluss nicht. Nur eine abgeschickte Zählung, nur einmal. */
         post: operations["CloseStockCountSession"];
         delete?: never;
         options?: never;
@@ -10008,9 +10059,11 @@ export interface components {
             originalReceiptId?: null | string;
             /** Format: date-time */
             originalReceiptIssuedAt?: null | string;
+            treatments?: null | components["schemas"]["ActivityTreatment"][];
+            actorInText?: null | string;
         };
         /** @enum {unknown} */
-        ActivityKind: "Booked" | "Moved" | "Cancelled" | "Restored" | "StatusChanged" | "AppointmentChanged" | "Paid" | "Deposit" | "ReceiptVoided" | "CustomerCreated" | "CustomerChanged" | "TreatmentChanged" | "RosterChanged" | "AccessChanged" | "CompanyChanged" | "Request";
+        ActivityKind: "Booked" | "Moved" | "Cancelled" | "Restored" | "StatusChanged" | "AppointmentChanged" | "Paid" | "Deposit" | "ReceiptVoided" | "CustomerCreated" | "CustomerChanged" | "TreatmentChanged" | "RosterChanged" | "AccessChanged" | "CompanyChanged" | "Request" | "Exported" | "Imported";
         ActivityPage: {
             items: components["schemas"]["ActivityEntry"][];
             /** Format: int64 */
@@ -10020,6 +10073,16 @@ export interface components {
                 [key: string]: number;
             };
             daySums?: null | components["schemas"]["ActivityDaySum"][];
+            /** Format: int32 */
+            matching?: null | number;
+            /** Format: int32 */
+            all?: null | number;
+        };
+        ActivityTreatment: {
+            name: null | string;
+            employeeName: null | string;
+            /** Format: date-time */
+            start: string;
         };
         ActivityValue: {
             label: string;
@@ -10719,6 +10782,9 @@ export interface components {
             customerId: null | string;
             appointmentIds: string[];
             areaVisitIds?: null | string[];
+            articles?: null | components["schemas"]["SubstituteArticle"][];
+            /** Format: uuid */
+            id?: null | string;
         };
         BillLineDto: {
             /** Format: uuid */
@@ -11946,6 +12012,11 @@ export interface components {
             purchases?: null | components["schemas"]["GuestPurchase"][];
             /** Format: int32 */
             appointmentCount?: null | number;
+            preferredEmployeeName?: null | string;
+        };
+        CustomerMatchInput: {
+            search: string;
+            customerIds: string[];
         };
         CustomerNameChange: {
             /** Format: date-time */
@@ -12026,6 +12097,8 @@ export interface components {
             items: components["schemas"]["CustomerDto"][];
             /** Format: int32 */
             total: number;
+            /** Format: int32 */
+            all?: null | number;
         };
         CustomerSession: {
             email: string;
@@ -12527,6 +12600,9 @@ export interface components {
             /** Format: date */
             validUntil: string;
             isExpired: boolean;
+        };
+        ExportConfirmation: {
+            receipt: string;
         };
         ExportPreview: {
             columns: string[];
@@ -14574,6 +14650,12 @@ export interface components {
             categoryIntervals?: null | components["schemas"]["RebookCategoryIntervalDto"][];
             silentTreatmentIds?: null | string[];
         };
+        ReceiptCountDto: {
+            /** Format: int32 */
+            matching: number;
+            /** Format: int32 */
+            all: number;
+        };
         ReceiptDto: {
             /** Format: uuid */
             id: string;
@@ -15785,10 +15867,18 @@ export interface components {
             counted: number;
             /** Format: double */
             expected: null | number;
+            /** Format: double */
+            bookedIn?: null | number;
+            /** Format: double */
+            bookedOut?: null | number;
+            /** @default false */
+            recountedSince: boolean;
         };
         StockCountLineInput: {
             /** Format: double */
             counted: null | number;
+            /** Format: int32 */
+            ageSeconds?: null | number;
         };
         StockCountSessionDto: {
             /** Format: uuid */
@@ -15929,6 +16019,8 @@ export interface components {
             assignedCodes: components["schemas"]["StockImportAssignedCode"][];
             /** Format: int32 */
             openingBooked: number;
+            /** Format: byte */
+            resultFile?: null | string;
         };
         StockImportRowPreview: {
             /** Format: int32 */
@@ -16337,6 +16429,8 @@ export interface components {
              */
             tip: number;
             areaVisitIds?: null | string[];
+            /** Format: uuid */
+            billId?: null | string;
         };
         SupervisorApproval: {
             userId: string;
@@ -19708,6 +19802,39 @@ export interface operations {
             };
         };
     };
+    MatchCustomersAmong: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerMatchInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListRecentCustomers: {
         parameters: {
             query?: {
@@ -20660,6 +20787,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ConfirmExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportConfirmation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -26667,6 +26834,55 @@ export interface operations {
             };
         };
     };
+    CountReceipts: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptCountDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListOpenBills: {
         parameters: {
             query?: never;
@@ -27253,7 +27469,9 @@ export interface operations {
     };
     DeleteBill: {
         parameters: {
-            query?: never;
+            query?: {
+                takenOver?: boolean;
+            };
             header?: never;
             path: {
                 billId: string;

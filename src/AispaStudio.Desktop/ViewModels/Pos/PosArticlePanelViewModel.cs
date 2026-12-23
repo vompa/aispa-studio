@@ -187,8 +187,8 @@ public sealed partial class PosArticlePanelViewModel : LocalizedViewModel
     [ObservableProperty]
     public partial int ListCount { get; private set; }
 
-    /// <summary>„3 Treffer“ über den Suchtreffern.</summary>
-    public string HitCountText => T(TextKeys.Keys.Pos.ArticlePanel.HitCount, new { count = ListCount });
+    /// <summary>„4 von 120 Artikeln“ über den Suchtreffern: Treffer und alle Artikel der Kassa (design.md 5.6). Die Zeile steht nur in der Suche, deshalb gibt es keinen Text ohne „von“.</summary>
+    public string HitCountText => ListCountText(TextKeys.Keys.Pos.ArticlePanel.HitCount, TextKeys.Keys.Pos.ArticlePanel.HitCount, ListCount, _rows.Count, isFiltered: true);
 
     /// <summary>Die Suche hat nichts gefunden: „Kein Artikel zu „xyz“.“.</summary>
     public bool HasNoHits => Mode == PosArticleMode.Search && ListCount == 0;

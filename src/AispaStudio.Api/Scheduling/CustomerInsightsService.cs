@@ -92,7 +92,17 @@ internal static class CustomerInsightsService
 
         return new CustomerInsights(done.Count, lastYear, done.Count == 0 ? null : DateOnly.FromDateTime(done[^1].Start.UtcDateTime),
             IntervalDays(done.Select(a => a.Start).ToList()), stars, starsText, noShows, late, employees, finance ? revenue : null, packages,
-            mayNote, note, nameChanges, await BirthdayAsync(db, customerId, home, now, ct), cash.Vouchers, cash.Purchases, appointments.Count);
+            mayNote, note, nameChanges, await BirthdayAsync(db, customerId, home, now, ct), cash.Vouchers, cash.Purchases, appointments.Count,
+            await PreferredEmployeeNameAsync(db, customerId, ct));
+    }
+
+    /// <summary>Name der bevorzugten Person, auch wenn sie aus dem Team genommen ist: Die Liste der aktiven Personen kennt sie dann nicht mehr.</summary>
+    private static async Task<string?> PreferredEmployeeNameAsync(AispaDbContext db, Guid customerId, CancellationToken ct)
+    {
+        var person = await db.Customers.AsNoTracking().Where(c => c.Id == customerId && c.PreferredEmployeeId != null)
+            .Join(db.Employees, c => c.PreferredEmployeeId, e => e.Id, (c, e) => new { e.DisplayName, e.PreferredName })
+            .FirstOrDefaultAsync(ct);
+        return person is null ? null : EmployeeNames.InHouse(person.DisplayName, person.PreferredName);
     }
 
     /// <summary>Höchstens so viele letzte Käufe zeigt die Kundenkarte.</summary>
@@ -115,12 +125,8 @@ internal static class CustomerInsightsService
         var today = LocalTime.LocalDate(now, LocalTime.Zone(homeZone));
 
         var receipts = db.Receipts.AsNoTracking().Where(r => r.CustomerId == customerId);
-        var receiptIds = receipts.Select(r => r.Id);
-        var paid = receipts.SelectMany(r => r.Payments).Where(p => p.VoucherId != null).Select(p => p.VoucherId);
-        var credited = receipts.SelectMany(r => r.Lines).Where(l => l.VoucherId != null).Select(l => l.VoucherId);
-        var open = await db.Vouchers.AsNoTracking()
-            .Where(v => v.Status == VoucherStatus.Active && v.Units == null && v.Balance > 0 && (v.ValidUntil == null || v.ValidUntil >= today)
-                && (v.CustomerId == customerId || receiptIds.Contains(v.SoldOnReceiptId) || paid.Contains(v.Id) || credited.Contains(v.Id)))
+        var open = await CustomerVouchers.Of(db, customerId)
+            .Where(v => v.Status == VoucherStatus.Active && v.Units == null && v.Balance > 0 && (v.ValidUntil == null || v.ValidUntil >= today))
             .OrderBy(v => v.CreatedAt).ThenBy(v => v.Code)
             .Select(v => new { v.Kind, v.Code, v.TreatmentId, v.Balance, v.ValidUntil, v.SoldOnReceiptId })
             .ToListAsync(ct);

@@ -94,7 +94,6 @@ internal static class ReceiptDocument
                 receipt.Taxes.Select(t => DocumentRow.Of($"{DocumentBuilder.Number(t.Percent)} % USt", Money(t.Net), Money(t.Tax), Money(t.Gross))));
         }
 
-        pdf.Heading("Zahlung");
         var payments = receipt.Payments
             .Select(p => (PaymentMethods.Label(p.Method) + (p.VoucherCode is { } code ? $" {code}" : ""), Money(p.Amount)))
             .ToList();
@@ -108,7 +107,13 @@ internal static class ReceiptDocument
             payments.Add(("Rückgeld", Money(receipt.Change)));
         }
 
-        pdf.KeyValues(payments);
+        // Null-, Start-, Monats- und Jahresbeleg haben keine Zahlung: dann keine leere Überschrift (Handtest T-300)
+        if (payments.Count > 0)
+        {
+            pdf.Heading("Zahlung");
+            pdf.KeyValues(payments);
+        }
+
         if (receipt.IssuedVouchers.Count > 0)
         {
             pdf.Heading("Gutscheine");

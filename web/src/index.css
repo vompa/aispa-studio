@@ -2777,6 +2777,7 @@ label.stacked textarea {
 
 .help-body {
   overflow: auto;
+  overflow-wrap: break-word;
   padding: 0 16px 32px;
   line-height: 1.5;
 }

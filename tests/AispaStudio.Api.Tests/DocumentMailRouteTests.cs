@@ -90,12 +90,7 @@ public sealed class DocumentMailRouteTests(ApiFixture fixture)
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var receipt = await ReceiptPdfTests.SellTeaAsync(spa);
-        await using (var scope = ScopeOf(spa))
-        {
-            // Das Geheimnis wird hier nie gelesen: Die Queue ist in diesem Host durch die Aufzeichnung ersetzt.
-            Db(scope).SpaMailboxes.Add(new SpaMailbox { Kind = MailboxKind.Graph, Address = $"spa-{Guid.NewGuid():N}@example.test", SendReplies = true, ProtectedSecret = "test" });
-            await Db(scope).SaveChangesAsync(Ct);
-        }
+        await AddSendingMailboxAsync(spa);
 
         var (response, published) = await SendAsync(spa, $"/api/pos/receipts/{receipt.Id}/send");
 
@@ -109,8 +104,35 @@ public sealed class DocumentMailRouteTests(ApiFixture fixture)
         Assert.Single(await Db(check).SentDocuments.AsNoTracking().ToListAsync(Ct));
     }
 
+    [Fact]
+    public async Task Ein_gesendeter_Bericht_steht_sofort_im_Export_Protokoll_auch_wenn_der_Client_erst_nach_dem_Speichern_bestaetigen_will()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await AddSendingMailboxAsync(spa);
+        var query = $"from={TestSpa.Monday:yyyy-MM-dd}&until={TestSpa.Monday:yyyy-MM-dd}";
+
+        var (response, _) = await SendAsync(spa, $"/api/reports/locations/{spa.Location.Id}/management/send?{query}", confirmsExport: true);
+
+        using (response)
+        {
+            Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+            Assert.False(response.Headers.Contains(ExportConfirmation.ReceiptHeader));
+        }
+
+        await using var scope = ScopeOf(spa);
+        Assert.Single(await Db(scope).Exports.AsNoTracking().ToListAsync(Ct));
+    }
+
+    private async Task AddSendingMailboxAsync(TestSpa spa)
+    {
+        await using var scope = ScopeOf(spa);
+        // Das Geheimnis wird hier nie gelesen: Die Queue ist in diesem Host durch die Aufzeichnung ersetzt.
+        Db(scope).SpaMailboxes.Add(new SpaMailbox { Kind = MailboxKind.Graph, Address = $"spa-{Guid.NewGuid():N}@example.test", SendReplies = true, ProtectedSecret = "test" });
+        await Db(scope).SaveChangesAsync(Ct);
+    }
+
     /// <summary>Sendet an einer API ohne gemeinsamen Versand; die Queue ist durch eine Aufzeichnung ersetzt, damit „nichts in der Queue“ ohne Warten prüfbar ist.</summary>
-    private async Task<(HttpResponseMessage Response, IReadOnlyList<object> Published)> SendAsync(TestSpa spa, string path, object? body = null)
+    private async Task<(HttpResponseMessage Response, IReadOnlyList<object> Published)> SendAsync(TestSpa spa, string path, object? body = null, bool confirmsExport = false)
     {
         var published = new List<object>();
         var bus = DispatchProxy.Create<IMessageBus, RecordingBus>();
@@ -122,6 +144,11 @@ public sealed class DocumentMailRouteTests(ApiFixture fixture)
         }));
         using var client = host.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         client.DefaultRequestHeaders.Add("Cookie", spa.Cookie);
+        if (confirmsExport)
+        {
+            client.DefaultRequestHeaders.Add(ExportConfirmation.RequestHeader, ExportConfirmation.AfterSave);
+        }
+
         var response = await client.PostAsJsonAsync(path, body ?? new SendDocumentRequest("anna@example.at"), TestSpa.Json, Ct);
         await response.Content.LoadIntoBufferAsync(Ct);
         return (response, published);

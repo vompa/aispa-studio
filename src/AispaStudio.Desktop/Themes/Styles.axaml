@@ -1294,6 +1294,54 @@
     <Setter Property="Background" Value="{DynamicResource RailHoverBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource RailFgBrush}" />
   </Style>
+  <!-- Tastaturfokus auf der dunklen Leiste (Brief 4.5, Nachtrag 20.12.2026): Rahmen rail-fg statt accent; accent hätte dort nur 1,55:1, auf dem gewählten Eintrag 1,07:1 -->
+  <Style Selector="Border.rail Button.navbtn, Border.rail ListBox.nav ListBoxItem">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource RailFgBrush}" BorderThickness="2" CornerRadius="14" Margin="-4" AdornerLayer.IsClipEnabled="False" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Konto-Menü (Brief 5.13 und 5.21, Auftraggeber 20.12.2026): Fläche surface, Rahmen 1 px line, Radius 8, Innenabstand 4, Breite 300; Zeilen wie Menüeinträge -->
+  <Style Selector="FlyoutPresenter.accountmenu">
+    <Setter Property="Width" Value="300" />
+    <Setter Property="MaxWidth" Value="300" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
+  </Style>
+  <Style Selector="Button.menurow, ToggleButton.menurow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.menurow /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.menurow /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.menurow:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+  <Style Selector="Button.menurow:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.menurow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+  </Style>
+  <Style Selector="Button.menurow:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.menurow:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surface3Brush}" />
+  </Style>
+  <Style Selector="ToggleButton.menurow:checked c|Icon.chevron">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
 
   <!-- Listen in Karten: ruhige Auswahl statt Fluent-Blau -->
   <Style Selector="ListBox.plain">

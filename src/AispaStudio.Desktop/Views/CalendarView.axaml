@@ -260,13 +260,17 @@
           <Border x:Name="RestoreSlotsCard" Classes="panelcard" IsVisible="{Binding ShowRestoreSlots}">
             <StackPanel Spacing="8">
               <TextBlock Text="{loc:T calendar.view.textBlock9.text}" FontWeight="Medium" />
-              <ItemsControl ItemsSource="{Binding RestoreSlots}">
+              <ItemsControl ItemsSource="{Binding RestoreSlots}" Grid.IsSharedSizeScope="True">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:FreeSlotRow">
                     <Button Classes="ghost slot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding AccessibleName}"
                             Command="{Binding #Root.((vm:CalendarViewModel)DataContext)?.Selected?.ChooseRestoreSlotCommand}" CommandParameter="{Binding}">
-                      <Grid ColumnDefinitions="96,*">
-                        <StackPanel VerticalAlignment="Center">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" MinWidth="96" SharedSizeGroup="RestoreTime" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
                           <TextBlock Text="{Binding DayText}" IsVisible="{Binding HasDay}" Classes="small warn" FontWeight="SemiBold" />
                           <TextBlock Text="{Binding Time}" FontWeight="SemiBold" Classes="num" />
                         </StackPanel>
@@ -1075,13 +1079,18 @@
             <StackPanel Spacing="4">
               <TextBlock Text="{loc:T calendar.view.textBlock47.text}" Classes="group" />
               <TextBlock Text="{loc:T calendar.view.textBlock48.text}" Classes="muted small" IsVisible="{Binding !HasRecent}" />
-              <ItemsControl ItemsSource="{Binding Recent}">
+              <!-- Die Datumsspalte wächst mit der Schriftstufe, in allen Zeilen gleich breit (Handtest T-345) -->
+              <ItemsControl ItemsSource="{Binding Recent}" Grid.IsSharedSizeScope="True">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:RecentVisitRow">
                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,5" Margin="-8,0" Command="{Binding OpenCommand}"
                             ToolTip.Tip="{loc:T calendar.view.button27.toolTip}" AutomationProperties.Name="{Binding Name}">
-                      <Grid ColumnDefinitions="78,*">
-                        <TextBlock Text="{Binding DateText}" Classes="num small" FontWeight="Medium" VerticalAlignment="Top" />
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" MinWidth="78" SharedSizeGroup="RecentDate" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding DateText}" Classes="num small" FontWeight="Medium" VerticalAlignment="Top" Margin="0,0,8,0" />
                         <StackPanel Grid.Column="1">
                           <TextBlock Text="{Binding Treatment}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{Binding Person}" Classes="muted small" TextTrimming="CharacterEllipsis" />
@@ -2181,7 +2190,7 @@
       <Setter Property="PlaceholderForeground" Value="Transparent" />
     </Style>
     <Style Selector="Grid#HeaderRow1.tight TextBox#SearchBox:focus-within, Grid#HeaderRow1.tight TextBox#SearchBox.filled">
-      <Setter Property="Width" Value="110" />
+      <Setter Property="Width" Value="{DynamicResource CompactSearchWidth}" />
       <Setter Property="PlaceholderForeground" Value="{DynamicResource Fg2Brush}" />
     </Style>
     <!-- Notizen in den Eingaben der Seitenleiste wachsen mit dem Text von 68 bis 200, danach scrollen sie (Ä148, Nachtrag zu Brief 5.16) -->
@@ -2219,6 +2228,11 @@
     <Style Selector="Border.edgefade">
       <Setter Property="Width" Value="8" />
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- Beim Tageswechsel behalten die Spaltenköpfe ihre Höhe, damit das Raster nicht springt; sie sind nur unsichtbar und nicht bedienbar (T-404) -->
+    <Style Selector="ItemsControl.dayloading">
+      <Setter Property="Opacity" Value="0" />
       <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
   </UserControl.Styles>
@@ -2262,7 +2276,7 @@
                   </StackPanel>
                   <!-- Datumswahl: ein Klick auf den Tag schließt das Flyout (Code-behind), „Heute“ springt ohne Suchen (Auftraggeber, 23.10.2026) -->
                   <Calendar x:Name="DatePicker" SelectedDate="{Binding PickerDate, Mode=TwoWay}" DisplayDate="{Binding PickerDate, Mode=OneWay}"
-                            BorderThickness="0" Background="Transparent" FirstDayOfWeek="Monday" SelectedDatesChanged="OnDatePicked" />
+                            BorderThickness="0" Background="Transparent" FirstDayOfWeek="Monday" />
                   <Button x:Name="PickToday" Content="{loc:T calendar.view.pickToday.content}" HorizontalAlignment="Stretch" Click="OnPickToday" IsEnabled="{Binding !IsToday}" />
                 </StackPanel>
               </Flyout>
@@ -2726,7 +2740,7 @@
 
       <!-- Die Meldungen liegen über dem oberen Rand des Kalenders (gleiche Zeile, oben ausgerichtet) statt in einer eigenen Zeile: Das Gitter bleibt an seiner Stelle,
            wenn eine Meldung erscheint oder verschwindet, und der nächste Klick trifft dieselbe Zeit (T-162). -->
-      <StackPanel Grid.Row="2" x:Name="Notices" ZIndex="10" VerticalAlignment="Top" Spacing="8" Margin="8">
+      <StackPanel Grid.Row="2" x:Name="Notices" ui:SidePanelGrip.StaysClear="True" ZIndex="10" VerticalAlignment="Top" Spacing="8" Margin="8">
         <!-- Fehler und Warnungen einer Aktion (statt Toast, meldungen.md M1/M2): bleibt stehen, bis es geschlossen wird; Fehler zuerst -->
         <ui:InfoBar Severity="{Binding Problem?.Severity, TargetNullValue=Error}" Title="{Binding Problem?.Title, TargetNullValue=''}" Message="{Binding Problem?.Message, TargetNullValue=''}"
                     ActionText="{Binding Problem?.ActionText, TargetNullValue=''}" ActionCommand="{Binding Problem?.Action}"
@@ -2746,7 +2760,7 @@
           <Grid x:Name="CalendarBody" ColumnDefinitions="60,*" RowDefinitions="Auto,*" Classes="blurhost" Classes.blurred="{Binding ShowKeyHelp}">
             <Border Grid.ColumnSpan="2" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
             <ScrollViewer Grid.Column="1" x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,8,10">
+              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,8,10" Classes.dayloading="{Binding IsDayLoading}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="8" />
@@ -2844,11 +2858,15 @@
               </Canvas>
             </ScrollViewer>
 
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DayLoadingText" Text="{loc:T calendar.view.dayLoading}" Classes="muted" Margin="16"
+                       HorizontalAlignment="Center" VerticalAlignment="Top" ZIndex="1" IsVisible="{Binding IsDayLoading}" />
             <!-- Spalten -->
             <ScrollViewer Grid.Row="1" Grid.Column="1" x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
               <Panel x:Name="Host" Width="{Binding ColumnsWidth}" Height="{Binding DayHeight}" Margin="8,10,8,8"
                      HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent">
-                <ItemsControl ItemsSource="{Binding Columns}">
+                <!-- Beim Wechsel auf einen anderen Tag stehen bis zur Antwort keine Termine des vorigen Tags da (Handtest T-253); der Host behält seine Größe,
+                     damit die Bildlaufposition bleibt -->
+                <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding !IsDayLoading}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <StackPanel Orientation="Horizontal" Spacing="8" />
@@ -3449,7 +3467,7 @@
             <Panel>
               <Panel IsVisible="{Binding Booking, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <StackPanel Spacing="8" DataContext="{Binding Booking}" x:DataType="vm:BookingViewModel">
-                  <ui:InfoBar Severity="Warning" Message="{Binding OutsideHours}" ActionText="{loc:T calendar.view.infoBar3.actionText}" ActionCommand="{Binding BookAnywayCommand}"
+                  <ui:InfoBar Severity="Warning" Message="{Binding OutsideHours}" ActionText="{loc:T calendar.view.infoBar3.actionText}" ActionCommand="{Binding BookAnywayCommand}" Stacked="True"
                               IsVisible="{Binding OutsideHours, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <ContentControl Content="{Binding Conflict}" IsVisible="{Binding Conflict, Converter={x:Static ObjectConverters.IsNotNull}}" />

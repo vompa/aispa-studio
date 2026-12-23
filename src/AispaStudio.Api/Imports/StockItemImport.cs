@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using AispaStudio.Api.Exports;
 using AispaStudio.Api.Stock;
 using AispaStudio.Contracts;
 
@@ -167,7 +168,8 @@ internal sealed class StockItemImport(IStockItemRepository items, StockItems sto
 
     private static StockImportResult Result(IReadOnlyList<StockImportRow> rows, IReadOnlyList<string> warnings, bool dryRun, bool applied, IReadOnlyList<StockImportAssignedCode> assigned) =>
         new(dryRun, applied, Count(rows, StockImportRowStatus.New), Count(rows, StockImportRowStatus.Update), Count(rows, StockImportRowStatus.Unchanged),
-            Count(rows, StockImportRowStatus.Invalid), warnings, [.. rows.SelectMany(r => r.Problems)], assigned, applied || dryRun ? OpeningCount(rows) : 0);
+            Count(rows, StockImportRowStatus.Invalid), warnings, [.. rows.SelectMany(r => r.Problems)], assigned, applied || dryRun ? OpeningCount(rows) : 0,
+            applied ? TableExport.ToExcel(StockItemImportResultTable.Build(rows, assigned)) : null);
 
     private static int OpeningCount(IReadOnlyList<StockImportRow> rows) => rows.Count(r => r.Status == StockImportRowStatus.New && r.Opening is not null);
 

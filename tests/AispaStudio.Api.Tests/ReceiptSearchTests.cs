@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,10 @@ public sealed class ReceiptSearchTests(ApiFixture fixture)
 
     private static string Url(CashRegisterDto register, string? q) =>
         $"/api/pos/registers/{register.Id}/receipts" + (q is null ? "" : $"?q={Uri.EscapeDataString(q)}");
+
+    private static string CountUrl(CashRegisterDto register, string q) => $"/api/pos/registers/{register.Id}/receipts/count?q={Uri.EscapeDataString(q)}";
+
+    private static DateOnly ViennaToday => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Europe/Vienna").DateTime);
 
     private static async Task<CashRegisterDto> RegisterAsync(TestSpa spa) =>
         await spa.PostAsync<CashRegisterDto>("/api/pos/registers",
@@ -86,5 +91,43 @@ public sealed class ReceiptSearchTests(ApiFixture fixture)
             using var client = await TestUsers.ClientAsync(fixture, Ct, role, [spa.Location.Id]);
             Assert.Equal(expected, (await client.GetAsync(Url(register, spa.Customer.LastName), Ct)).StatusCode);
         }
+    }
+
+    [Fact]
+    public async Task Die_Zahl_zaehlt_alle_Treffer_auch_ueber_die_Grenze_der_Liste_und_alle_Belege_nur_dieser_Kassa()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        for (var i = 0; i < IReceiptSearchQuery.MaximumHits + 1; i++)
+        {
+            await SellAsync(spa, register, spa.Customer.Id);
+        }
+
+        await SellAsync(spa, register, null);
+        await SellAsync(spa, await RegisterAsync(spa), spa.Customer.Id);
+
+        var count = await spa.GetAsync<ReceiptCountDto>(CountUrl(register, spa.Customer.LastName), Ct);
+        var everyDay = await spa.GetAsync<List<ReceiptDto>>($"/api/pos/registers/{register.Id}/receipts?date={ViennaToday:yyyy-MM-dd}", Ct);
+
+        Assert.Equal(IReceiptSearchQuery.MaximumHits, (await SearchAsync(spa, register, spa.Customer.LastName)).Count);
+        Assert.Equal(new ReceiptCountDto(IReceiptSearchQuery.MaximumHits + 1, everyDay.Count), count);
+    }
+
+    [Fact]
+    public async Task Die_Zahl_braucht_dasselbe_Recht_wie_die_Belegliste_einen_Suchtext_und_die_eigene_Kassa()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var other = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+
+        foreach (var (role, expected) in new[] { (StaffRole.Reception, HttpStatusCode.OK), (StaffRole.Backoffice, HttpStatusCode.OK), (StaffRole.Therapist, HttpStatusCode.Forbidden) })
+        {
+            using var client = await TestUsers.ClientAsync(fixture, Ct, role, [spa.Location.Id]);
+            Assert.Equal(expected, (await client.GetAsync(CountUrl(register, "x"), Ct)).StatusCode);
+            Assert.Equal(expected, (await client.GetAsync(Url(register, "x"), Ct)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await spa.Client.GetAsync(CountUrl(register, " "), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.GetAsync(CountUrl(await RegisterAsync(other), "x"), Ct)).StatusCode);
     }
 }

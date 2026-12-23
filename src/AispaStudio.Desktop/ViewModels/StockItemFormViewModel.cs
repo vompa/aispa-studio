@@ -485,9 +485,12 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
     private async Task CloseAndReloadAsync(string message, IReadOnlyList<string>? warnings = null)
     {
         var fromDetail = _owner.OpenedFromDetail;
-        Clear();
-        _owner.ShowItemWarning(warnings);
-        await _owner.ReloadAsync(message).ConfigureAwait(true);
+        await _owner.WhileBusyAsync(() =>
+        {
+            Clear();
+            _owner.ShowItemWarning(warnings);
+            return _owner.ReloadAsync(message);
+        }).ConfigureAwait(true);
         if (fromDetail)
         {
             _owner.Overview.RequestRowReturn();

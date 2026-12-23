@@ -527,7 +527,14 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 throw PosFailure.NotFound("Kunde");
             }
 
-            var bill = new Bill { RegisterId = register.Id, CustomerId = input.CustomerId, CreatedAt = time.GetUtcNow() };
+            await DiscardTakenOverBillAsync(register, input.Id, ct);
+            if (input.Id is { } reused && await db.Bills.AnyAsync(b => b.Id == reused, ct))
+            {
+                // Schon kassiert und storniert: ihre Belege bleiben, also auch sie.
+                throw PosFailure.Conflict(TakenOverElsewhere);
+            }
+
+            var bill = new Bill { Id = input.Id ?? Guid.CreateVersion7(), RegisterId = register.Id, CustomerId = input.CustomerId, CreatedAt = time.GetUtcNow() };
             db.Bills.Add(bill);
             foreach (var appointmentId in input.AppointmentIds ?? [])
             {
@@ -539,8 +546,38 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 await AddLineAsync(register, bill, new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visitId), ct);
             }
 
+            foreach (var article in input.Articles ?? [])
+            {
+                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.Article, null, article.ArticleId, article.Quantity, null, 0, null, null, null, null, null), ct);
+            }
+
             return bill.Id;
         }, ct);
+
+    private const string TakenOverElsewhere = "Diese Rechnung ist an der Kassa schon bezahlt oder weiterbearbeitet. Unter „Offene Rechnungen“ und „Belege“ nachsehen.";
+
+    /// <summary>
+    /// Die Rechnung mit der Id, die die Windows-App vergeben hat (ADR 0096), falls sie schon hier liegt: Ging nur die Antwort der Übernahme verloren, macht sie
+    /// der nächsten Übernahme oder der Nacherfassung Platz. Eine bezahlte bleibt, und der Aufruf wird abgelehnt.
+    /// </summary>
+    private async Task DiscardTakenOverBillAsync(CashRegister register, Guid? billId, CancellationToken ct)
+    {
+        if (billId is not { } id || await db.Bills.AsNoTracking().Include(b => b.Lines).FirstOrDefaultAsync(b => b.Id == id, ct) is not { } known)
+        {
+            return;
+        }
+
+        // Nur was die App ohne Verbindung selbst anlegen kann: eine Rechnung mit Gutschein, Anzahlung oder Rabatt von Hand hat hier jemand weiterbearbeitet.
+        if (known.RegisterId != register.Id || known.Status != BillStatus.Open
+            || known.Lines.Any(l => l.Kind is not (BillLineKind.Appointment or BillLineKind.AreaVisit or BillLineKind.Article) || HasManualDiscount(l)))
+        {
+            throw PosFailure.Conflict(TakenOverElsewhere);
+        }
+
+        await DiscardOpenBillAsync(register, id, ct);
+        // Gleich schreiben: dieselbe Id und dieselben Termine kommen in dieser Transaktion wieder.
+        await db.SaveChangesAsync(ct);
+    }
 
     public async Task<PosResult<BillDto>> AddLineAsync(Guid billId, BillLineInput input, bool supervisor, CancellationToken ct) =>
         await BillTransactionAsync(await RegisterOfBillAsync(billId, ct), async register =>
@@ -742,37 +779,50 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
     /// Offene Rechnung ohne bezahlte Position verwerfen. Das ist kein Umsatz und braucht keinen Beleg. Gibt es nach einem Storno schon
     /// Belege zur Rechnung, bleibt sie mit ihnen bestehen: die Positionen fallen weg, die Rechnung ist abgeschlossen.
     /// </summary>
-    public async Task<PosError?> DeleteBillAsync(Guid billId, CancellationToken ct)
+    /// <param name="onlyTakenOver">Aufräumen der Windows-App nach einer verlorenen Antwort (ADR 0096): eine hier weiterbearbeitete Rechnung bleibt.</param>
+    public async Task<PosError?> DeleteBillAsync(Guid billId, CancellationToken ct, bool onlyTakenOver = false)
     {
         var result = await BillTransactionAsync(await RegisterOfBillAsync(billId, ct), async register =>
         {
-            var bill = await LoadOpenBillAsync(register, billId, ct);
-            if (bill.Lines.Any(l => l.PaidAmount != 0))
+            if (onlyTakenOver)
             {
-                throw PosFailure.Invalid("billId", "Auf diese Rechnung wurde schon bezahlt; zuerst die Belege stornieren.");
-            }
-
-            var cards = await db.CardPayments.Where(c => c.BillId == billId).ToListAsync(ct);
-            // Auf einem Beleg verbuchte Kartenzahlungen sind mit dessen Storno erledigt; nur offene sperren.
-            if (cards.Any(c => c.ReceiptId is null
-                    && c.Status is CardPaymentStatus.Pending or CardPaymentStatus.Approved or CardPaymentStatus.ReversalPending))
-            {
-                throw PosFailure.Invalid("billId", "Am Terminal läuft oder liegt eine Kartenzahlung für diese Rechnung; zuerst kassieren oder stornieren.");
-            }
-
-            if (await db.Receipts.AnyAsync(r => r.BillId == billId, ct))
-            {
-                CloseWithoutLines(bill);
+                await DiscardTakenOverBillAsync(register, billId, ct);
             }
             else
             {
-                db.CardPayments.RemoveRange(cards);
-                db.Bills.Remove(bill);
+                await DiscardOpenBillAsync(register, billId, ct);
             }
 
-            return bill.Id;
+            return billId;
         }, ct, loadAfter: false);
         return result.Error;
+    }
+
+    private async Task DiscardOpenBillAsync(CashRegister register, Guid billId, CancellationToken ct)
+    {
+        var bill = await LoadOpenBillAsync(register, billId, ct);
+        if (bill.Lines.Any(l => l.PaidAmount != 0))
+        {
+            throw PosFailure.Invalid("billId", "Auf diese Rechnung wurde schon bezahlt; zuerst die Belege stornieren.");
+        }
+
+        var cards = await db.CardPayments.Where(c => c.BillId == billId).ToListAsync(ct);
+        // Auf einem Beleg verbuchte Kartenzahlungen sind mit dessen Storno erledigt; nur offene sperren.
+        if (cards.Any(c => c.ReceiptId is null
+                && c.Status is CardPaymentStatus.Pending or CardPaymentStatus.Approved or CardPaymentStatus.ReversalPending))
+        {
+            throw PosFailure.Invalid("billId", "Am Terminal läuft oder liegt eine Kartenzahlung für diese Rechnung; zuerst kassieren oder stornieren.");
+        }
+
+        if (await db.Receipts.AnyAsync(r => r.BillId == billId, ct))
+        {
+            CloseWithoutLines(bill);
+        }
+        else
+        {
+            db.CardPayments.RemoveRange(cards);
+            db.Bills.Remove(bill);
+        }
     }
 
     public async Task<BillDto?> GetBillAsync(Guid billId, CancellationToken ct)
@@ -1393,6 +1443,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 throw PosFailure.NotFound("Kunde");
             }
 
+            await DiscardTakenOverBillAsync(register, input.BillId, ct);
             var bill = new Bill { RegisterId = register.Id, CustomerId = input.CustomerId, CreatedAt = now };
             db.Bills.Add(bill);
             foreach (var appointmentId in input.AppointmentIds ?? [])

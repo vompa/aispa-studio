@@ -103,6 +103,47 @@ public sealed class LoadFailureTests
     }
 
     [Fact]
+    public async Task Ein_haengendes_Neuladen_laesst_die_geladenen_Termine_stehen()
+    {
+        var customer = SpaSample.Customers[0];
+        var route = $"GET /api/customers/{customer.Id}/appointments";
+        var stub = CustomerApi(customer).On(route, SpaSample.CustomerHistory());
+        var customers = new CustomersViewModel(stub.Client(), new SampleTime());
+        await customers.InitializeAsync();
+        customers.Selected = customer;
+        await customers.ReloadVisitsAsync();
+        var shown = customers.Visits.Count;
+        Assert.NotEqual(0, shown);
+
+        var answer = new TaskCompletionSource();
+        stub.Hold(route, answer.Task);
+        var reload = customers.ReloadVisitsAsync();
+
+        Assert.Equal(shown, customers.Visits.Count);
+        Assert.False(customers.ShowNoVisits);
+        answer.SetResult();
+        await reload;
+        Assert.Equal(shown, customers.Visits.Count);
+    }
+
+    [Fact]
+    public async Task Nicht_geladene_Termine_gelten_nicht_als_keine_Termine()
+    {
+        var customer = SpaSample.Customers[0];
+        var route = $"GET /api/customers/{customer.Id}/appointments";
+        var stub = CustomerApi(customer).On(route, null, HttpStatusCode.InternalServerError);
+        var customers = new CustomersViewModel(stub.Client(), new SampleTime());
+        await customers.InitializeAsync();
+        customers.Selected = customer;
+        await customers.ReloadVisitsAsync();
+        Assert.False(customers.ShowNoVisits);
+
+        stub.On(route, new List<AppointmentDto>());
+        await customers.ReloadVisitsAsync();
+        Assert.True(customers.ShowNoVisits);
+    }
+
+    [Fact]
     public async Task Nicht_geladene_Raeume_gelten_nicht_als_keine_Raeume()
     {
         var route = $"GET /api/locations/{TestData.LocationId}/resources";

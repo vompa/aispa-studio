@@ -130,6 +130,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     public event Action? Saved;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial bool IsLoaded { get; private set; }
 
     [ObservableProperty]
@@ -145,7 +146,21 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     [NotifyCanExecuteChangedFor(nameof(StartCloseCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteLocationCommand))]
     [NotifyPropertyChangedFor(nameof(HeadingText))]
+    [NotifyPropertyChangedFor(nameof(ListChoice))]
     public partial LocationChoice? SelectedChoice { get; set; }
+
+    /// <summary>Auswahl der Liste. Der neue Standort steht nicht in ihr: Sie zeigt dann nichts an und darf die Auswahl nicht leeren.</summary>
+    public LocationChoice? ListChoice
+    {
+        get => IsNew ? null : SelectedChoice;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedChoice = value;
+            }
+        }
+    }
 
     /// <summary>„Standort anlegen“ ist gewählt.</summary>
     public bool IsNew => SelectedChoice is { Id: null };

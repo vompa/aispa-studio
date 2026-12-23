@@ -8,6 +8,30 @@ namespace AispaStudio.Desktop.Tests;
 public sealed class RegistersTests
 {
     [Fact]
+    public async Task Bankverbindung_zeigt_im_Ruhezustand_Inhaber_und_IBAN_ohne_Angaben_den_Hinweis_und_nach_dem_Speichern_den_neuen_Stand()
+    {
+        var path = $"/api/pos/registers/{SpaSample.Register.Id}/bank-account";
+        var toast = new ToastState(TimeProvider.System);
+        var filled = new StubApi().On($"GET {path}", new RegisterBankAccountDto("Day-Spa Wien GmbH", "AT611904300234573201", null))
+            .On($"PUT {path}", new RegisterBankAccountDto("Day-Spa Graz GmbH", "AT611904300234573201", null));
+        var account = new RegisterBankAccountViewModel(filled.Client(), SpaSample.Register.Id, toast);
+        Assert.Null(account.Summary);
+
+        await account.LoadAsync();
+        Assert.Equal("Day-Spa Wien GmbH · AT61 1904 3002 3457 3201", account.Summary);
+
+        await account.EditCommand.ExecuteAsync(null);
+        account.PayeeName = "Day-Spa Graz GmbH";
+        await account.SaveCommand.ExecuteAsync(null);
+        Assert.Equal("Day-Spa Graz GmbH · AT61 1904 3002 3457 3201", account.Summary);
+
+        var empty = new StubApi().On($"GET {path}", new RegisterBankAccountDto(null, null, null));
+        var none = new RegisterBankAccountViewModel(empty.Client(), SpaSample.Register.Id, toast);
+        await none.LoadAsync();
+        Assert.Equal("Noch keine Bankverbindung hinterlegt.", none.Summary);
+    }
+
+    [Fact]
     public async Task Decommission_targets_the_confirmed_register_and_updates_the_selected_row()
     {
         var register = SpaSample.Register with { IsPractice = true };

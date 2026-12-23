@@ -74,8 +74,9 @@
     <!-- Ist am Tag nichts mehr frei, kommen die Vorschläge von den Folgetagen; der Hinweis steht klein darüber -->
     <TextBlock Text="{Binding DayHint}" IsVisible="{Binding HasDayHint}" Classes="small warn" FontWeight="SemiBold" TextWrapping="Wrap" />
     <Border Classes="panelcard" Padding="4" IsVisible="{Binding HasSlots}">
+      <!-- Die Zeitspalte wächst mit der Schriftstufe, in allen Zeilen gleich breit (Handtest T-345) -->
       <ListBox Classes="plain" ItemsSource="{Binding Slots}" SelectedItem="{Binding Active, Mode=OneWay}" MaxHeight="420"
-               x:Name="FreeTimeList">
+               x:Name="FreeTimeList" Grid.IsSharedSizeScope="True">
         <ListBox.Styles>
           <!-- Der Name der Zeile ist ihr sichtbarer Inhalt; sonst liest der Screenreader den Record-Typ -->
           <Style Selector="ListBoxItem" x:DataType="vm:FreeSlotRow">
@@ -85,8 +86,13 @@
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:FreeSlotRow">
             <!-- Kennzeichen nur bei Abweichung (Durchsicht Kalender 1, 7a): „passt genau“ steht nicht an jeder Zeile, sondern als Hinweis an der Zeile; eine Lücke nennt die Zeile selbst -->
-            <Grid ColumnDefinitions="96,*,Auto" Background="Transparent" Tapped="OnSlotTapped" ToolTip.Tip="{Binding SnugTip}">
-              <StackPanel VerticalAlignment="Center">
+            <Grid Background="Transparent" Tapped="OnSlotTapped" ToolTip.Tip="{Binding SnugTip}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MinWidth="96" SharedSizeGroup="SlotTime" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
                 <TextBlock Text="{Binding DayText}" IsVisible="{Binding HasDay}" Classes="small warn" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding Time}" FontWeight="SemiBold" Classes="num" />
               </StackPanel>

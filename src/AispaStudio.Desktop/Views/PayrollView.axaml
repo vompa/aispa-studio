@@ -10,9 +10,9 @@
     Ansicht „Lohn“ im Bereich Team (R05 Slice 100, Ä191, Ä250), nach web/src/payroll/PayrollPage.tsx: Monat, Monatswerte, Export als Datei und Einstellungen der
     Lohnverrechnung. Die Personalnummern stehen auf der Personenkarte im Reiter „Lohn“. Die Datei kommt unverändert von der API; „Speichern / Verwerfen“ gilt nur für die Einstellungen (Strg+S).
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
   <ScrollViewer x:Name="PayrollFormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+  <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,4">
     <ui:InfoBar Severity="Error" Title="{loc:T payroll.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                 ActionText="{loc:T payroll.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
 
@@ -131,8 +131,8 @@
     </StackPanel>
   </StackPanel>
   </ScrollViewer>
-  <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
-  <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+  <!-- „Speichern / Verwerfen“ direkt unter dem Formular (Brief 5.1), nicht im rollenden Formular -->
+  <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
     </Grid.ColumnDefinitions>
@@ -142,5 +142,5 @@
                   IsVisible="{Binding IsEditable}" />
     </StackPanel>
   </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </UserControl>

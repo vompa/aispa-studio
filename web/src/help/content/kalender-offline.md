@@ -63,5 +63,8 @@ Außerdem gilt beim Abgleich:
 - Die App lädt dabei den Kalender der nächsten sieben Tage aller Standorte vor. Dazu kommen die Kundenkarten dieser Gäste und die Kassa-Artikel.
 - Der lokale Stand liegt verschlüsselt im Windows-Benutzerprofil. Die App speichert Gesundheitsdaten nie zwischen.
 - Beim Abmelden und beim Wechsel der Person am Empfangsgerät löscht die App den Stand.
-- Vorgemerktes, das noch nicht gesendet ist, bleibt dabei erhalten. Die App sendet das Vorgemerkte mit der nächsten Anmeldung aus demselben Spa. Im Änderungsprotokoll steht dann die Person, die gerade angemeldet ist.
+- Besteht beim Abmelden eine Verbindung, sendet die App das eigene Vorgemerkte zuerst. Die Zeile **Abmelden** zeigt dabei „Gleicht ab …“, höchstens 10 Sekunden lang.
+- Vorgemerktes, das noch nicht gesendet ist, bleibt dabei erhalten. Die App sendet es erst, wenn sich die Person wieder anmeldet, die es vorgemerkt hat.
+- Meldet sich eine andere Person an, steht oben „Vorgemerkt von anderen Personen“. Darunter stehen Name und Anzahl.
+- Kommt die Person nicht wieder, **Unter meinem Namen senden** wählen und die Rückfrage mit **Senden** bestätigen. Im Änderungsprotokoll steht dann der eigene Name.
 - Im Einzelplatz-Betrieb arbeitet die Windows-App mit eigener Datenbank. Wie sie sich mit einer zentralen Datenbank abgleicht, steht unter [Abgleich](hilfe:abgleich).

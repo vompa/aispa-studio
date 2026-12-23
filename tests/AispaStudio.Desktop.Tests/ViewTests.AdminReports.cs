@@ -188,6 +188,19 @@ public sealed partial class ViewTests
     }, ReportsApi());
 
     [Fact]
+    public Task Betriebsinfo_Zustaendig_fuer_und_Adresse_fuellen_das_Formular() => Render("hell", "verwaltung-betriebsinfo-breite", async (window, main) =>
+    {
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.BusinessInfoTab);
+        reports.BusinessInfo!.SelectedRow = reports.BusinessInfo.Rows.Single(r => r.Id == ContactId);
+        await Pump(Settling);
+
+        // Die Fill-Felder enden an der Kante des Formulars (720), nicht an den zwei Spalten darüber (280 + 12 + 280)
+        Assert.InRange(Named<TextBox>(window, "BusinessResponsibilityField").Bounds.Width, 719, 722);
+        Assert.InRange(Named<TextBox>(window, "BusinessAddressField").Bounds.Width, 719, 722);
+        return shell.AdminPage;
+    }, ReportsApi());
+
+    [Fact]
     public Task Betriebskontakt_archiviert_im_Menue_und_hat_keinen_eigenen_Knopf_Archivieren()
     {
         var api = ReportsApi().On($"POST /api/business-contacts/{ContactId}/archive", Contact(archived: true));
@@ -256,6 +269,18 @@ public sealed partial class ViewTests
         var help = window.GetVisualDescendants().OfType<Controls.HelpButton>().First(h => h.Topic == "buchhaltung" && h.Section == "export");
         var gap = Avalonia.VisualExtensions.TranslatePoint(help, default, window)!.Value.X - Avalonia.VisualExtensions.TranslatePoint(title, new Avalonia.Point(title.Bounds.Width, 0), window)!.Value.X;
         Assert.InRange(gap, 0, 12);
+        return shell.AdminPage;
+    }, ReportsApi());
+
+    [Fact]
+    public Task Buchhaltung_Steuerschluessel_fuellen_die_Breite_des_Formulars() => Render("hell", "verwaltung-buchhaltung-breite", async (window, main) =>
+    {
+        var shell = await OpenArea(window, main, "Buchhaltung");
+        await Pump(Settling);
+
+        // Die Listenfelder enden an der Kante des Formulars (720), nicht an den zwei Spalten darüber (280 + 12 + 280)
+        Assert.InRange(Named<TextBox>(window, "DatevTaxKeysField").Bounds.Width, 719, 722);
+        Assert.InRange(Named<TextBox>(window, "RevenueCodesField").Bounds.Width, 719, 722);
         return shell.AdminPage;
     }, ReportsApi());
 

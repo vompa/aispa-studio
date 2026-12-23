@@ -65,6 +65,23 @@ public sealed partial class ViewTests
         });
 
     [Fact]
+    public Task Leistenplatz_legt_die_Leiste_nicht_ueber_den_Inhalt_wenn_das_Runden_einen_Bruchteil_kostet() =>
+        InWindow("hell", () =>
+        {
+            var host = HostWithPanel(true);
+            host.ReplacesContent = true;
+            // Handtest T-304 bei 175 %: Die Leiste lässt dem Inhalt genau die Mindestbreite, das Runden auf Bildpunkte macht sie einen Bruchteil breiter.
+            // Der Rand von 0,6 stellt das nach: Die Leiste braucht etwas mehr als ihre eigene Breite.
+            host.Children[1].Margin = new Thickness(0.6, 0, 0, 0);
+            return host;
+        }, 960, 500, window =>
+        {
+            var (content, panel) = HostParts(window);
+            Assert.True(!content.IsVisible || content.Bounds.Right <= panel.Bounds.X, $"Inhalt bis {content.Bounds.Right}, Leiste ab {panel.Bounds.X}");
+            return Task.CompletedTask;
+        });
+
+    [Fact]
     public Task Leistenplatz_ersetzt_auf_Wunsch_den_Inhalt_im_schmalen_Fenster_und_stellt_die_Leiste_im_breiten_daneben() =>
         InWindow("hell", () =>
         {

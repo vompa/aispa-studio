@@ -88,14 +88,20 @@ internal sealed class StubApi : HttpMessageHandler
     }
 
     /// <summary>Eine Datei mit Namen, z. B. ein PDF der Dokumente (ADR 0092) oder ein Export (ADR 0091): <c>Content-Disposition: attachment; filename*=…</c> wie bei <c>TypedResults.File</c>.</summary>
-    public StubApi OnFile(string route, byte[] body, string fileName, string contentType = "application/pdf")
+    public StubApi OnFile(string route, byte[] body, string fileName, string contentType = "application/pdf", string? exportReceipt = null)
     {
-        _routes[route] = _ =>
+        _routes[route] = request =>
         {
             var content = new ByteArrayContent(body);
             content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
             content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileNameStar = fileName };
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+            if (exportReceipt is not null && request.Headers.Contains(ExportConfirmation.RequestHeader))
+            {
+                response.Headers.Add(ExportConfirmation.ReceiptHeader, exportReceipt);
+            }
+
+            return response;
         };
         return this;
     }

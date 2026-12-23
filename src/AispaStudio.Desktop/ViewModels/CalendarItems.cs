@@ -424,10 +424,10 @@ public sealed record CalendarItem(
     public bool ShowWhoInTitle => ShowWho && Place.LaneCount <= 1;
 
     /// <summary>
-    /// Uhrzeit vor dem Namen in der einzeiligen Karte. Bei halber Spaltenbreite entfällt sie, sonst bleibt vom Namen nichts übrig (Handtest 30.11.2026);
+    /// Uhrzeit vor dem Namen in der einzeiligen Karte, bei gemeldeter Verspätung stattdessen „kommt 10:15“ (der Beginn ergibt sich aus der Lage). Bei halber Spaltenbreite entfällt sie, sonst bleibt vom Namen nichts übrig (Handtest 30.11.2026);
     /// sie ergibt sich aus der Lage im Raster und steht in der Hover-Karte und im Namen für Screenreader.
     /// </summary>
-    public string CompactTime => Place.LaneCount > 1 ? "" : TimeText;
+    public string CompactTime => Place.LaneCount > 1 ? "" : LateLabel ?? TimeText;
 
     /// <summary>Halbe Spaltenbreite mit Platz für die Zeile der Behandlung: die Kennzeichen stehen dort statt neben dem Namen.</summary>
     public bool FlagsInSubtitle => HasFlags && Place.LaneCount > 1 && ShowSubtitle;
@@ -573,7 +573,7 @@ public sealed record CalendarItem(
     /// („12:30 Schulung Peeling, Gesperrt“). Ende, Kennzeichen und Hinweise stehen in der Hover-Karte.
     /// </summary>
     public string AccessibleName => $"{TimeText.Split('–')[0]} " + string.Join(", ", new[] { Title, Subtitle, IsRunning ? RunningName(Texts) : Status is { } status ? StatusName(status, Texts) : null }
-        .Where(s => !string.IsNullOrEmpty(s)));
+        .Append(LateLabel).Where(s => !string.IsNullOrEmpty(s)));
 
     private void Set(ref bool field, bool value, string name)
     {

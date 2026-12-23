@@ -92,6 +92,7 @@ public sealed partial class ViewTests
                 logs.Selected = logs.Rows.Single(r => r.Entry.Error is not null);
                 await Pump(Settling);
 
+                Assert.Equal("300 Einträge", Named<ListCountBar>(window, "LogCountBar").Text);
                 var list = Named<ListBox>(window, "List");
                 Assert.InRange(list.GetRealizedContainers().Count(), 1, 60);
                 Assert.True(Named<Border>(window, "SidePanel").IsEffectivelyVisible);

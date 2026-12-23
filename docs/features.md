@@ -425,6 +425,7 @@ Die Wochenarbeitszeit aus den Stammdaten ist der Normalfall. Im „Dienstplan“
 - mehr als 10 Stunden am Tag;
 - weniger als 11 Stunden Ruhe;
 - mehr als 48 Stunden pro Woche;
+- ein Dienst in einer Schließzeit seines Standorts;
 - 7 Tage am Stück ohne freien Tag.
 
 Der Wochenplan des Teams ist eine Zeitachse (T-346, [Design-Brief](design.md) 5.32): Jeder Dienst ist ein Balken an seiner Uhrzeit, ein geteilter Dienst sind zwei Balken in einer Zeile. Die Achse reicht von der frühesten Öffnung bis zum spätesten Schluss der Woche (`RosterWeek.Openings`); Tage ohne Öffnung und ohne Eintrag sind schmal und heißen „geschlossen“. Heute trägt eine Jetzt-Linie. Leere Zellen bleiben leer und zeigen beim Daraufzeigen ein „+“. Ein Entwurf hat einen gestrichelten Rand; der Stand unter dem Wochentitel nennt Kalenderwoche, Veröffentlichung oder die Zahl der Entwürfe.

@@ -45,7 +45,13 @@ public static class ToolTipBehavior
     /// <summary>Nach einem Mausklick so lange gilt ein Fokuswechsel als Folge des Klicks (öffnet er ein Seitenpanel, springt der Fokus hinein), nicht als Tastaturfokus.</summary>
     private const int PointerFocusWindowMilliseconds = 500;
 
+    /// <summary>So weit darf sich der Zeiger nach einem Klick bewegen und gilt noch als ruhend (Zittern der Hand, Bewegung an derselben Stelle nach einem Layoutwechsel).</summary>
+    private const double RestingTolerance = 4;
+
     private static readonly ConditionalWeakTable<TopLevel, StrongBox<long>> LastPointerPress = new();
+
+    /// <summary>Stelle des letzten Mausklicks je Fenster, solange der Zeiger seitdem ruht.</summary>
+    private static readonly ConditionalWeakTable<TopLevel, StrongBox<Point>> RestingPress = new();
 
     private static bool Registered;
     private static Control? FocusTip;
@@ -168,6 +174,10 @@ public static class ToolTipBehavior
         ToolTip.TipProperty.Changed.AddClassHandler<Control>((control, _) => ApplyDefaults(control));
         InputElement.KeyDownEvent.AddClassHandler<TopLevel>(OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerMovedEvent.AddClassHandler<TopLevel>(OnPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // Ein Klick ordnet den Inhalt neu (Zeile fällt weg, Abschnitt klappt auf) und schiebt einen anderen Knopf unter den ruhenden Zeiger:
+        // dessen Tooltip läge über dem, was der Klick gerade gezeigt hat. Er erscheint erst, wenn der Zeiger sich wegbewegt hat und wiederkommt.
+        ToolTip.ToolTipOpeningEvent.AddClassHandler<Control>(OnToolTipOpening);
         // Reicher Inhalt (Hover-Karte eines Termins, Hinweis am Spaltenkopf) bekommt die helle, breitere Karte; Text bleibt der schlichte Tooltip.
         ContentControl.ContentProperty.Changed.AddClassHandler<ToolTip>((tip, e) => tip.Classes.Set(RichClass, e.NewValue is not (null or string)));
         // Ein aufgeklappter Kopf (Mehr, Änderungen) hat seinen Inhalt unter sich; sein Tooltip läge beim erneuten Daraufzeigen über der ersten Zeile (T-160).
@@ -260,8 +270,30 @@ public static class ToolTipBehavior
         }
     }
 
-    private static void OnPointerPressed(TopLevel top, PointerPressedEventArgs e) =>
+    private static void OnPointerPressed(TopLevel top, PointerPressedEventArgs e)
+    {
         LastPointerPress.AddOrUpdate(top, new StrongBox<long>(Environment.TickCount64));
+        RestingPress.AddOrUpdate(top, new StrongBox<Point>(e.GetPosition(top)));
+    }
+
+    private static void OnPointerMoved(TopLevel top, PointerEventArgs e)
+    {
+        if (RestingPress.TryGetValue(top, out var press) && Point.Distance(press.Value, e.GetPosition(top)) > RestingTolerance)
+        {
+            RestingPress.Remove(top);
+        }
+    }
+
+    /// <summary>Kein Tooltip per Überfahren, solange der Zeiger seit dem letzten Klick an derselben Stelle ruht; der Tooltip des Tastaturfokus bleibt.</summary>
+    private static void OnToolTipOpening(Control control, CancelRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.Source, control) && !ReferenceEquals(FocusTip, control) && TopLevel.GetTopLevel(control) is { } top
+            && RestingPress.TryGetValue(top, out var press) && control.TranslatePoint(default, top) is { } origin
+            && new Rect(origin, control.Bounds.Size).Contains(press.Value))
+        {
+            e.Cancel = true;
+        }
+    }
 
     /// <summary>Tastaturfokus (Tab, Pfeile) auf ein Steuerelement mit Tooltip: nach der Verzögerung erscheint er wie beim Überfahren mit der Maus.
     /// Nicht kurz nach einem Mausklick: der Fokus, den ein geöffnetes Seitenpanel in sich holt, ist kein Tastaturfokus, und sein Tooltip läge über dem ersten Eintrag (T-160).</summary>

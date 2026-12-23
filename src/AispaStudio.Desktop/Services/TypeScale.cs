@@ -14,14 +14,14 @@ public static class TypeScale
         "FontSizeTitle", "LineHeightTitle", "FontSizeHeading", "LineHeightHeading", "FontSizeSubheading", "LineHeightSubheading",
         "FontSizeText", "LineHeightText", "FontSizeSmall", "LineHeightSmall", "FontSizeLabel", "LineHeightLabel",
         "FontSizeMini", "LineHeightMini", "RowMinHeight", "ControlMinHeight", "ItemMinHeight", "ToggleMarkSize", "ToggleDotSize", "RailWidth", "SearchFieldWidth", "DateFieldWidth",
-        "TableHeadWrapWidth", "WideTablesStackBelow", "TileMinWidth", "StockListMinWidth",
+        "TableHeadWrapWidth", "WideTablesStackBelow", "TileMinWidth", "StockListMinWidth", "CompactSearchWidth", "RightsNameWidth", "CostNameWidth", "TreatmentListWidth",
     ];
 
-    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 40, 34, 32, 18, 8, 100, 300, 160, 110, 1000, 160, 882];
+    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 40, 34, 32, 18, 8, 100, 300, 160, 110, 1000, 176, 882, 110, 220, 200, 300];
 
-    private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 44, 38, 36, 20, 10, 108, 340, 164, 126, 1120, 190, 906];
+    private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 44, 38, 36, 20, 10, 108, 340, 164, 126, 1120, 190, 906, 126, 250, 240, 310];
 
-    private static readonly double[] ExtraLarge = [28, 34, 22, 28, 20, 26, 18, 24, 16, 22, 18, 24, 14, 18, 48, 42, 40, 22, 12, 120, 380, 180, 142, 1240, 220, 930];
+    private static readonly double[] ExtraLarge = [28, 34, 22, 28, 20, 26, 18, 24, 16, 22, 18, 24, 14, 18, 48, 42, 40, 22, 12, 120, 380, 180, 142, 1240, 220, 930, 142, 290, 280, 330];
 
     /// <summary>Alle Ressourcen der Stufe: Schlüssel in <c>Type.axaml</c> auf Wert.</summary>
     public static IReadOnlyDictionary<string, double> For(TextSize size)

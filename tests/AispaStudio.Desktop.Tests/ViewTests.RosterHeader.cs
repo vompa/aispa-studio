@@ -161,7 +161,14 @@ public sealed partial class ViewTests
             await SaveExportFrame(window, dialog, $"p6-export-aushang-1920{suffix}");
             Assert.True(dialog.HasPreviewImage, dialog.PreviewError);
 
-            dialog.Kinds[1].IsSelected = true;
+            // Die Arten sind eine Optionsgruppe (Brief 5.2): ↓ wählt die nächste, und nur die gewählte ist ein Tab-Stopp.
+            Press(window, PhysicalKey.ArrowDown);
+            await Pump(Settling);
+            Assert.True(dialog.Kinds[1].IsSelected, "↓ wählt die nächste Art");
+            var kinds = card.GetVisualDescendants().OfType<RadioButton>().Where(r => r.Name == "ExportKind").ToList();
+            Assert.Same(kinds[1], Focused(window));
+            Assert.Equal([false, true, false, false], kinds.Select(k => k.IsTabStop));
+
             await SaveExportFrame(window, dialog, $"p6-export-persoenlich-1920{suffix}");
             Assert.True(dialog.ShowsMissing);
             // Ohne Mailadresse steht im festen Bereich unten, ohne Rollen sichtbar.
@@ -218,6 +225,7 @@ public sealed partial class ViewTests
             await Pump(Settling);
             Assert.True(TopLevel.GetTopLevel(card) is null, "Esc schließt den Dialog");
             Assert.Same(export, Focused(window));
+            Assert.Contains(":focus-visible", export.Classes);
 
             // Das Kreuz schließt ebenso und gibt den Fokus zurück.
             Press(window, PhysicalKey.Enter);
@@ -227,6 +235,7 @@ public sealed partial class ViewTests
             await Pump(Settling);
             Assert.True(TopLevel.GetTopLevel(again) is null, "Das Kreuz schließt den Dialog");
             Assert.Same(export, Focused(window));
+            Assert.DoesNotContain(":focus-visible", export.Classes);
             return team;
         }, api);
     }

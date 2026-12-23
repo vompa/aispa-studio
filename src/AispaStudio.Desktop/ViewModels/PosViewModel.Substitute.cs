@@ -63,7 +63,11 @@ public partial class PosViewModel
         }
 
         var shown = SelectedSubstitute?.Id;
-        var rows = offline.Pending.Where(p => p.Substitute is not null).Select(p => Row(p.Id, p.Substitute!, SubstituteWaiting, rejected: false))
+        var user = offline.User?.Id;
+        // Vorgemerkt von einer anderen Person: wartet auf deren Anmeldung (T-398).
+        var rows = offline.Pending.Where(p => p.Substitute is not null)
+            .Select(p => Row(p.Id, p.Substitute!, p.UserId is { } owner && user is not null && owner != user
+                ? T(TextKeys.Keys.Pos.Offline.WaitingFor, new { name = p.UserName ?? owner }) : SubstituteWaiting, rejected: false))
             .Concat(offline.Failed.Where(f => f.Substitute is not null).Select(f => Row(f.Id, f.Substitute!, T(TextKeys.Keys.Pos.Offline.Rejected, new { reason = f.Reason }), rejected: true)))
             .OrderBy(r => r.Receipt.IssuedAt).ToList();
         Substitutes.Clear();
@@ -97,6 +101,7 @@ public partial class PosViewModel
 
     /// <summary>Die offene Rechnung gibt es nur an diesem Gerät; bezahlt wird sie mit einem Ersatzbeleg.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSubstituteInfo))]
     public partial bool IsSubstitute { get; private set; }
 
     /// <summary>Ersatzbelege gehen nur mit lokalem Stand (Server- und Mehrplatzbetrieb), nicht im Einzelplatz.</summary>
@@ -215,13 +220,267 @@ public partial class PosViewModel
             _substituteArticles.Remove(removed);
         }
 
-        var id = IsSubstitute && Bill is { } current ? current.Id : Guid.CreateVersion7();
+        var id = IsSubstitute && Bill is { } current ? current.Id : _newBillId ?? Guid.CreateVersion7();
         var total = lines.Sum(l => l.Amount);
         Error = null;
         IsSubstitute = true;
         // Kein Barzahlungsrabatt ohne Verbindung: die Nacherfassung bucht, was auf dem Ersatzbeleg steht.
         SetBill(new BillDto(id, Register.Id, customerId, customerName, BillStatus.Open, lines, total, 0, total, []));
     }
+
+    /// <summary>Ergebnis der Übernahme einer am Gerät begonnenen Rechnung: übernommen, fachlich abgelehnt (Grund in <see cref="Error"/>) oder Kassa nicht erreichbar.</summary>
+    private enum TakeOver
+    {
+        Done,
+        Refused,
+        Outage,
+    }
+
+    /// <summary>Die Verbindung war weg: beim nächsten Durchgang mit Verbindung die begonnene Rechnung einmal übernehmen und die Tagesliste neu laden.</summary>
+    private bool _resumeDue;
+
+    private Task<TakeOver>? _takeOver;
+
+    /// <summary>Sagt, dass die Kassa die ohne Verbindung begonnene Rechnung übernommen hat, mit dem neuen offenen Betrag, wenn er sich geändert hat; steht, bis die Rechnung weg ist.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTakenOverNotice))]
+    public partial string? TakenOverNotice { get; private set; }
+
+    public bool HasTakenOverNotice => TakenOverNotice is not null;
+
+    /// <summary>Die Leiste „Ersatzbeleg“ steht nur ohne Verbindung; mit Verbindung übernimmt die Kassa die Rechnung, oder die Fehlerleiste nennt den Grund.</summary>
+    public bool ShowSubstituteInfo => IsSubstitute && _api.IsOffline;
+
+    /// <summary>
+    /// Nach einem Ausfall, wenn der Abgleich durch ist (Durchgang der Shell): die Kassa übernimmt die begonnene Rechnung, und die Tagesliste lädt neu. Nach einer Ablehnung kein
+    /// zweiter Versuch von selbst, nach einem Serverfehler beim nächsten Durchgang wieder. Solange ein Einchecken wartet, bleibt es beim nächsten Durchgang fällig.
+    /// </summary>
+    public async Task ResumeAfterOutageAsync()
+    {
+        if (!_resumeDue || _api.IsOffline || (IsSubstitute && WaitingCheckIn() is not null))
+        {
+            return;
+        }
+
+        _resumeDue = false;
+        foreach (var id in _discardedOffline.ToList())
+        {
+            _discardedOffline.Remove(id);
+            await DeleteTakenOverAsync(id).ConfigureAwait(true);
+        }
+
+        if (!IsSubstitute)
+        {
+            await LoadDayAsync().ConfigureAwait(true);
+        }
+        else if (await TakeOverSubstituteBillAsync().ConfigureAwait(true) is var outcome and not TakeOver.Done && !_api.IsOffline)
+        {
+            _resumeDue = outcome == TakeOver.Outage; // Ein Serverfehler ist keine Ablehnung: der nächste Durchgang versucht es wieder.
+            var reason = Error;
+            await LoadDayAsync().ConfigureAwait(true);
+            Error ??= reason;
+        }
+    }
+
+    /// <summary>
+    /// „Bezahlen“ an einer Rechnung vom Gerät: mit Verbindung übernimmt sie zuerst die Kassa, und bezahlt wird mit dem nächsten Klick, wenn der Betrag der Kassa dasteht.
+    /// Falsch, wenn die Kassa nicht erreichbar ist oder mit einem Serverfehler antwortet: dann gibt es den Ersatzbeleg.
+    /// </summary>
+    private async Task<bool> TakeOverBeforePayAsync()
+    {
+        Busy = true;
+        try
+        {
+            var status = await SyncWhenReachableAsync().ConfigureAwait(true);
+            if (!status.Ok)
+            {
+                Error = status.Error;
+                return !IsOutage(status.Status);
+            }
+
+            return await TakeOverSubstituteBillAsync().ConfigureAwait(true) != TakeOver.Outage;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    /// <summary>Erst fragen, dann abgleichen: bei einem Serverfehler gälte sonst alles Vorgemerkte als abgelehnt.</summary>
+    private async Task<ApiResult<SystemStatus>> SyncWhenReachableAsync()
+    {
+        var status = await _api.GetAsync<SystemStatus>("api/system/status").ConfigureAwait(true);
+        if (status.Ok)
+        {
+            await _api.SyncAsync().ConfigureAwait(true);
+        }
+
+        return status;
+    }
+
+    /// <summary>
+    /// Die Id einer neuen Rechnung vergibt die App: Kommt der Aufruf an und geht nur die Antwort verloren, trägt die Rechnung am Gerät dieselbe Id,
+    /// und Übernahme oder Nacherfassung ersetzen die schon angelegte.
+    /// </summary>
+    private Guid NewBillId()
+    {
+        var id = Guid.CreateVersion7();
+        _newBillId = id;
+        return id;
+    }
+
+    private Guid? _newBillId;
+
+    /// <summary>
+    /// Rechnung am Gerät verwerfen. Hat die Kassa sie schon angelegt (die Antwort ging verloren), geht sie auch dort weg; sonst bliebe der Termin auf einer
+    /// Rechnung, die hier niemand sieht.
+    /// </summary>
+    private async Task DiscardSubstituteBillAsync(Guid id)
+    {
+        Error = null; // Eine Ablehnung gehört zur Rechnung und geht mit ihr.
+        SetBill(null);
+        if (_api.IsOffline)
+        {
+            _discardedOffline.Add(id);
+            return;
+        }
+
+        await DeleteTakenOverAsync(id).ConfigureAwait(true);
+        await LoadDayAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Ohne Verbindung verworfene Rechnungen: nach der Wiederverbindung gehen sie auch an der Kassa weg, falls sie dort schon angekommen waren.</summary>
+    private readonly List<Guid> _discardedOffline = [];
+
+    /// <summary>Meist kennt die Kassa die Rechnung nicht (404). Hat dort jemand sie weiterbearbeitet, bleibt sie und steht unter „Offene Rechnungen“.</summary>
+    private Task<ApiResult<object>> DeleteTakenOverAsync(Guid id) => _api.DeleteAsync<object>($"api/pos/bills/{id}?takenOver=true");
+
+    /// <summary>
+    /// Vor dem Öffnen einer Rechnung der Kassa: Die begonnene vom Gerät übernimmt zuerst die Kassa und steht dann unter „Offene Rechnungen“. Geht das nicht, bleibt sie
+    /// stehen, und die andere öffnet nicht; sonst gälte die fremde Rechnung als die vom Gerät.
+    /// </summary>
+    private async Task<bool> ReleaseSubstituteBillAsync()
+    {
+        if (!IsSubstitute)
+        {
+            return true;
+        }
+
+        if (!_api.IsOffline && !(await SyncWhenReachableAsync().ConfigureAwait(true)).Ok)
+        {
+            Error = T(TextKeys.Keys.Pos.Offline.FinishFirst);
+            return false;
+        }
+
+        if (!IsSubstitute)
+        {
+            return true; // Inzwischen hat der Durchgang der Shell sie übernommen.
+        }
+
+        if (!_api.IsOffline && await TakeOverSubstituteBillAsync().ConfigureAwait(true) == TakeOver.Done)
+        {
+            return true;
+        }
+
+        Error = string.Join(" ", new[] { _api.IsOffline ? null : Error, T(TextKeys.Keys.Pos.Offline.FinishFirst) }.Where(t => t is not null));
+        return false;
+    }
+
+    /// <summary>Die Zeile nach einer laufenden Übernahme: die Kassa hat eigene Zeilen angelegt, gesucht wird dieselbe Position.</summary>
+    private async Task<BillLineDto?> CurrentLineAsync(BillLineDto line)
+    {
+        await TakeOverFinishedAsync().ConfigureAwait(true);
+        return Bill?.Lines.FirstOrDefault(l => l.Id == line.Id)
+            ?? Bill?.Lines.FirstOrDefault(l => l.Kind == line.Kind && l.ArticleId == line.ArticleId && l.AppointmentId == line.AppointmentId && l.AreaVisitId == line.AreaVisitId);
+    }
+
+    private static bool IsOutage(System.Net.HttpStatusCode status) => status == 0 || status >= System.Net.HttpStatusCode.InternalServerError;
+
+    /// <summary>Wartet, bis eine laufende Übernahme fertig ist: was die Rezeption währenddessen wählt, kommt auf die Rechnung der Kassa.</summary>
+    private Task TakeOverFinishedAsync() => _takeOver ?? Task.CompletedTask;
+
+    private async Task<TakeOver> TakeOverSubstituteBillAsync()
+    {
+        if (_takeOver is { } running)
+        {
+            return await running.ConfigureAwait(true);
+        }
+
+        var run = SendSubstituteBillAsync();
+        _takeOver = run;
+        try
+        {
+            return await run.ConfigureAwait(true);
+        }
+        finally
+        {
+            _takeOver = null;
+        }
+    }
+
+    private async Task<TakeOver> SendSubstituteBillAsync()
+    {
+        if (!IsSubstitute || Bill is not { } bill || Register is not { } register)
+        {
+            return TakeOver.Refused;
+        }
+
+        if (WaitingCheckIn() is { } name)
+        {
+            Error = T(TextKeys.Keys.Pos.Offline.CheckInWaits, new { name });
+            return TakeOver.Refused;
+        }
+
+        IsWorking = true;
+        ApiResult<BillDto> result;
+        try
+        {
+            // Dieselbe Id: ging nur die Antwort verloren, ersetzt die Kassa die Rechnung, statt eine zweite anzulegen.
+            result = await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(register.Id, bill.CustomerId,
+                [.. bill.Lines.Where(l => l.AppointmentId is not null).Select(l => l.AppointmentId!.Value)],
+                [.. bill.Lines.Where(l => l.AreaVisitId is not null).Select(l => l.AreaVisitId!.Value)],
+                [.. bill.Lines.Where(l => _substituteArticles.ContainsKey(l.Id)).Select(l => _substituteArticles[l.Id])], bill.Id)).ConfigureAwait(true);
+        }
+        finally
+        {
+            IsWorking = false;
+        }
+
+        if (result.Value is not { } taken)
+        {
+            Error = result.Error;
+            return IsOutage(result.Status) ? TakeOver.Outage : TakeOver.Refused;
+        }
+
+        if (Bill?.Id != bill.Id || Register?.Id != register.Id)
+        {
+            return TakeOver.Refused; // Inzwischen andere Kassa: die Rechnung steht dort unter „Offene Rechnungen“.
+        }
+
+        var entered = Payments.Where(p => p.Method is PaymentMethod.Cash or PaymentMethod.Card).Select(p => (Entry: p, p.Amount)).ToList();
+        _substituteArticles.Clear();
+        QueuedCheckIns = [];
+        IsSubstitute = false;
+        Error = null;
+        SetBill(taken);
+        foreach (var (entry, amount) in entered)
+        {
+            entry.Amount = amount;
+        }
+
+        TakenOverNotice = taken.Open == bill.Open
+            ? T(TextKeys.Keys.Pos.Offline.TakenOver)
+            : T(TextKeys.Keys.Pos.Offline.TakenOverChanged, new { before = Format(bill.Open), after = Format(taken.Open) });
+        await LoadDayAsync().ConfigureAwait(true);
+        return TakeOver.Done;
+    }
+
+    /// <summary>Der Gast eines Termins auf der Rechnung, dessen Einchecken noch nicht beim Server ist; ohne es lehnte die Kassa ab.</summary>
+    private string? WaitingCheckIn() =>
+        Bill?.Lines.Where(l => l.AppointmentId is not null).Select(l => QueuedStatus(l.AppointmentId!.Value)).FirstOrDefault(a => a is not null)?.CustomerName;
+
+    /// <summary>Der Termin mit dem zuletzt vorgemerkten Stand; null, wenn nichts Eigenes zu ihm wartet. Fremdes sendet der Abgleich nicht (T-398).</summary>
+    private AppointmentDto? QueuedStatus(Guid appointmentId) => _api.Offline?.Sendable.LastOrDefault(p => p.Preview?.Id == appointmentId)?.Preview;
 
     /// <summary>Einchecken ohne Verbindung vormerken und den Termin auf die Rechnung legen; der Abgleich sendet das Einchecken vor dem Ersatzbeleg.</summary>
     private async Task CheckInForSubstituteAsync(AppointmentDto appointment)
@@ -343,7 +602,7 @@ public partial class PosViewModel
         var input = new SubstituteReceiptInput(id, number, now, bill.CustomerId,
             [.. bill.Lines.Where(l => l.AppointmentId is not null).Select(l => l.AppointmentId!.Value)],
             [.. bill.Lines.Where(l => _substituteArticles.ContainsKey(l.Id)).Select(l => _substituteArticles[l.Id])], payments, total, tip,
-            [.. bill.Lines.Where(l => l.AreaVisitId is not null).Select(l => l.AreaVisitId!.Value)]);
+            [.. bill.Lines.Where(l => l.AreaVisitId is not null).Select(l => l.AreaVisitId!.Value)], bill.Id);
         var receipt = new ReceiptDto(id, register.Id, register.Code, 0, ReceiptKind.Sale, now, register.ReceiptHeader, null, bill.CustomerId, lines, [],
             [.. payments.Select(p => new PaymentDto(p.Method, p.Amount, null, null))], total, cashGiven - cashDue, null, null, null, null, false, [],
             Tip: tip, SubstituteNumber: number, SubstituteIssuedAt: now, IsPractice: register.IsPractice);
@@ -355,13 +614,29 @@ public partial class PosViewModel
         SetBill(null);
         MoveSubstitutedToDone();
         Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel, Translator);
-        if (_settings.Load().PrintAutomatically)
+        var settings = _settings.Load();
+        // Die Zweitschrift ist die Aufzeichnung des Betriebs (§ 17 RKSV, T-397): sie übersteht einen verlorenen lokalen Stand und druckt
+        // daher immer, unabhängig von „automatisch drucken“. Ohne Bondrucker entsteht sie von Hand (Hinweis am Beleg, NoPrinterHint).
+        if (string.IsNullOrWhiteSpace(settings.PrinterAddress))
         {
-            await PrintSubstituteAsync(receipt).ConfigureAwait(true);
+            ShowPrintText(null, null);
+            return;
         }
+
+        ShowPrintText(receipt.Id, T(TextKeys.Keys.Common.State.Printing));
+        // Scheitert der Gastbeleg, würde ein zweiter Auftrag nur noch einmal auf denselben Drucker warten; dann gleich von Hand notieren.
+        if (settings.PrintAutomatically && await SendSubstituteAsync(receipt, settings, secondCopy: false).ConfigureAwait(true) is { } guestError)
+        {
+            FinishPrintText(receipt.Id, T(TextKeys.Keys.Pos.Substitute.SecondCopyFailed, new { error = guestError }));
+            return;
+        }
+
+        FinishPrintText(receipt.Id, await SendSubstituteAsync(receipt, settings, secondCopy: true).ConfigureAwait(true) is { } error
+            ? T(TextKeys.Keys.Pos.Substitute.SecondCopyFailed, new { error })
+            : settings.PrintAutomatically ? T(TextKeys.Keys.Pos.Substitute.BothPrinted) : T(TextKeys.Keys.Pos.Substitute.SecondCopyPrinted));
     }
 
-    /// <summary>Ersatzbeleg am Bondrucker drucken; der Text entsteht am Gerät, weil der Server nicht erreichbar ist.</summary>
+    /// <summary>Ersatzbeleg für den Gast am Bondrucker (noch einmal) drucken; der Text entsteht am Gerät, weil der Server nicht erreichbar ist.</summary>
     public async Task PrintSubstituteAsync(ReceiptDto receipt)
     {
         var settings = _settings.Load();
@@ -372,20 +647,30 @@ public partial class PosViewModel
         }
 
         ShowPrintText(receipt.Id, T(TextKeys.Keys.Common.State.Printing));
-        var bytes = new List<byte> { 0x1B, 0x40, 0x1B, 0x74, 16 };
-        // Logo nur mit Verbindung: Der Ersatzbeleg entsteht meist, weil der Server nicht erreichbar ist; dann druckt er wie bisher ohne.
-        bytes.AddRange(await ReceiptLogo.FetchAsync(_api, Register?.LocationId, settings.PrinterWidth).ConfigureAwait(true));
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth, Translator)));
-        bytes.AddRange([0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
-        FinishPrintText(receipt.Id, await AppLog.Current.WatchPrintAsync("Bondrucker", _printer(settings.PrinterAddress).PrintAsync([.. bytes], CancellationToken.None))
-            .ConfigureAwait(true) is { } error
+        FinishPrintText(receipt.Id, await SendSubstituteAsync(receipt, settings, secondCopy: false).ConfigureAwait(true) is { } error
             ? T(TextKeys.Keys.Pos.View.PrintText, new { error })
             : T(TextKeys.Keys.Pos.View.PrintText2));
     }
 
-    /// <summary>Text des Ersatzbelegs für den Bondrucker: Kopf, Nummer, Zeit, Positionen, Summe, Zahlung und der Hinweis auf den signierten Beleg.</summary>
-    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width, ITranslator? translator = null)
+    /// <summary>Schickt Gastbeleg oder Zweitschrift an den Bondrucker; liefert den Fehler oder null.</summary>
+    private async Task<string?> SendSubstituteAsync(ReceiptDto receipt, DesktopSettings settings, bool secondCopy)
+    {
+        var bytes = new List<byte> { 0x1B, 0x40, 0x1B, 0x74, 16 };
+        // Logo nur mit Verbindung: Der Ersatzbeleg entsteht meist, weil der Server nicht erreichbar ist; dann druckt er wie bisher ohne.
+        bytes.AddRange(await ReceiptLogo.FetchAsync(_api, Register?.LocationId, settings.PrinterWidth).ConfigureAwait(true));
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth, Translator, secondCopy)));
+        bytes.AddRange([0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
+        return await AppLog.Current.WatchPrintAsync("Bondrucker", _printer(settings.PrinterAddress!).PrintAsync([.. bytes], CancellationToken.None))
+            .ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Text des Ersatzbelegs für den Bondrucker: Kopf, Nummer, Zeit, Positionen, Summe, Zahlung und der Hinweis auf den signierten Beleg;
+    /// die Zweitschrift (<paramref name="secondCopy"/>) trägt davor die Zeile, dass sie in der Kassa bleibt.
+    /// </summary>
+    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width, ITranslator? translator = null,
+        bool secondCopy = false)
     {
         var texts = translator ?? Translations.German;
         width = Math.Clamp(width, 24, 64);
@@ -422,6 +707,13 @@ public partial class PosViewModel
                 Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Practice));
                 Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.NotValid));
             }
+        }
+
+        // Übungskassa bleibt die erste Zeile, auch auf der Zweitschrift.
+        if (secondCopy)
+        {
+            Line(texts.Translate(TextKeys.Keys.Pos.Substitute.SecondCopy));
+            Line();
         }
 
         foreach (var part in receipt.ReceiptHeader.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))

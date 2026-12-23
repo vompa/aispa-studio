@@ -33,10 +33,10 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:RightsGroup">
             <StackPanel>
-              <!-- Der Gruppentitel steht über allen Spalten; die Wirkung ist so breit wie das längste Kennzeichen aller Gruppen (T-302) -->
+              <!-- Der Gruppentitel steht über allen Spalten; die Wirkung ist so breit wie das längste Kennzeichen aller Gruppen (T-302), der Name wächst mit der Schrift (RightsNameWidth) -->
               <Grid RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12" Margin="16,12,16,6">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="220" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="RightsName" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="RightsEffect" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
@@ -50,11 +50,11 @@
                     <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,10">
                       <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="220" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="RightsName" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RightsEffect" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="2">
+                        <StackPanel Spacing="2" Width="{DynamicResource RightsNameWidth}">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding Hint}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
                         </StackPanel>

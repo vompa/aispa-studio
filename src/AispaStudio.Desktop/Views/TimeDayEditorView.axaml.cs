@@ -2,6 +2,7 @@ using System.ComponentModel;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Threading;
 
 namespace AispaStudio.Desktop.Views;
@@ -62,6 +63,14 @@ public partial class TimeDayEditorView : UserControl
         {
             StartField.Focus();
             ShowEditor();
+            return;
+        }
+
+        // Nach „Verwerfen“ oder „Speichern“ verschwindet die Eingabe mit dem Fokus; er bleibt in der Leiste auf „Zeit nachtragen“, damit Esc sie schließt (Handtest T-212)
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if ((focused is null or TopLevel || focused is Visual { IsEffectivelyVisible: false }) && AddTimeButton.IsEffectivelyVisible)
+        {
+            AddTimeButton.Focus(NavigationMethod.Tab);
         }
     }
 

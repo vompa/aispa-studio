@@ -78,7 +78,7 @@ Die Leitung bucht im Reiter **Lieferung** eine Lieferung zu einer offenen Bestel
 1. In der Verwaltung **Lager** öffnen und den Reiter **Inventur** wählen.
    Über dem Lagerort steht „N Zählungen vom Handy warten“ mit Lagerort, zählender Person und Zeit.
 2. In der gewünschten Zeile auf **Übernehmen** klicken.
-   Die Zählliste zeigt das Gezählte, das Soll, die Differenz und den Wert.
+   Die Zählliste zeigt das Gezählte, das Soll beim Zählen, die Differenz und den Wert.
 3. Auf **Inventur buchen** klicken und mit **Inventur buchen** bestätigen.
    Das Lager bucht jede Abweichung als Inventur. Das Lager nimmt die Zählung aus der Liste.
 
@@ -89,7 +89,12 @@ Abschließen und verwerfen dürfen nur Personen mit dem Recht für den Standort.
 
 ## Gut zu wissen {#hinweise}
 
-- Das Lager bucht den Unterschied zum Bestand im Moment des Abschlusses. Es bucht nicht den Unterschied zum Bestand beim Zählen. Den Verbrauch dazwischen zieht das Lager ab.
+- Das Lager bucht den Unterschied zum Bestand beim Zählen. Lieferung, Verkauf und Verbrauch nach dem Zählen bleiben erhalten. Beispiel: 8 gezählt, danach 5 geliefert, neuer Bestand 13.
+- Ein Hinweis über der übernommenen Zählung nennt, was seit dem Zählen gebucht wurde. War die Ware beim Zählen schon im Regal, die Zählung verwerfen und neu zählen.
+- Hat jemand ein Material danach schon am Rechner neu gezählt, gilt die neuere Zählung. Der Hinweis nennt das Material, und das Lager bucht dafür nichts.
+- Stimmt die Zählung am Rechner genau mit dem Soll überein, bucht das Lager nichts. Diese Zählung erkennt das Lager später nicht. Dann die Zählung vom Handy verwerfen.
+- Am besten zählen, wenn keine Behandlung läuft. Den Verbrauch bucht das Lager erst zum Ende des Termins. Im Regal fehlt die Ware schon vorher.
+- Beim Zählen ohne Verbindung merkt sich das Handy auch den Zeitpunkt.
 - Die Windows-Inventur am Rechner bleibt: [Inventur buchen](hilfe:lager-inventur).
 - Mit einem Handscanner am Rechner geht es schneller: [Lager, Mit dem Handscanner arbeiten](hilfe:lager#scanner).
 - Das Rezept nennt, wie viel Material die Behandlungen brauchen. Die Inventuren zeigen, wie viel fehlt: [Lager, Verbrauch](hilfe:lager#verbrauch).

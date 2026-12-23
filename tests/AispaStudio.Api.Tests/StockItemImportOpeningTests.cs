@@ -117,6 +117,20 @@ public sealed class StockItemImportOpeningTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Given_ein_echter_Lauf_When_er_fertig_ist_Then_liefert_er_die_Ergebnisdatei_mit_dem_ausgefuehrten_Status_und_den_vergebenen_Codes()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await PostAsync<StockImportResult>(spa.Client, Import, Form(Csv(";Öl;ml;0,04;;;;")));
+        var oil = (await spa.GetAsync<List<StockItemDto>>("/api/stock/items", Ct)).Single().Barcode!;
+
+        var result = await PostAsync<StockImportResult>(spa.Client, Import, Form(Csv($"{oil};;;0,05;;;;", ";Salz;g;;;;;")));
+        var sheet = Worksheet(result.ResultFile!);
+
+        var salt = Assert.Single(result.AssignedCodes).Code;
+        Assert.Equal([("geändert", oil), ("neu", salt)], Enumerable.Range(2, 2).Select(r => (sheet.Cell(r, 2).GetString(), sheet.Cell(r, 3).GetString())));
+    }
+
+    [Fact]
     public async Task Given_eine_echte_Excel_Datei_When_gelesen_wird_Then_bleibt_ein_Text_Code_mit_fuehrender_Null_und_eine_lange_Zahl_wird_abgelehnt()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

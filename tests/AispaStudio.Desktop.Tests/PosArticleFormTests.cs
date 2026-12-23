@@ -107,11 +107,14 @@ public sealed class PosArticleFormTests
         form.SelectedArticle = form.ArticleChoices.Single(c => c.Article.Id == stopped.Id);
         Assert.Equal(("Badesalz alt", "9,90", TaxCategory.Special, shop.Id, true, false),
             (form.ArticleName, form.Price, form.SelectedTax.Value, form.SelectedAccount?.Id, form.StopSelling, form.IsDirty));
+        Assert.False(form.SaveCommand.CanExecute(null));
 
         form.Price = "11,50";
         form.StopSelling = false;
+        Assert.True(form.SaveCommand.CanExecute(null));
         form.DiscardCommand.Execute(null);
         Assert.Equal(("9,90", true, false), (form.Price, form.StopSelling, form.IsDirty));
+        Assert.False(form.SaveCommand.CanExecute(null));
 
         form.ArticleName = " Badesalz neu ";
         form.Price = "11,50";

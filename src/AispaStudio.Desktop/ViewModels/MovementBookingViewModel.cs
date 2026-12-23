@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Localization;
-using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -55,7 +54,6 @@ public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocu
     ];
 
     private readonly StockViewModel _owner;
-    private readonly IWorkstationApi _api;
     private bool _applying;
     private bool _closing;
     private bool _reopening;
@@ -63,11 +61,7 @@ public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocu
     /// <summary>Die Eingaben, wie sie vorbelegt (oder nach dem Buchen geleert) waren; ohne Leiste <c>null</c>.</summary>
     private Entries? _preset;
 
-    internal MovementBookingViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(UnitCostLabel), nameof(PlaceLabel), nameof(TargetLabel), nameof(AmountLabel), nameof(AmountHelp), nameof(ReasonLabel))
-    {
-        _owner = owner;
-        _api = api;
-    }
+    internal MovementBookingViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(UnitCostLabel), nameof(PlaceLabel), nameof(TargetLabel), nameof(AmountLabel), nameof(AmountHelp), nameof(ReasonLabel)) => _owner = owner;
 
     public ObservableCollection<StockItemChoice> Items { get; } = [];
 
@@ -385,7 +379,7 @@ public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocu
             Kind is StockMovementKind.Refill or StockMovementKind.Transfer ? targetPlace : null,
             PackageLevel: level);
         IsBusy = true;
-        var result = await _api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
+        var result = await _owner.PostMovementsAsync(location.Id, body).ConfigureAwait(true);
         IsBusy = false;
         if (result.Value is not { } booked)
         {

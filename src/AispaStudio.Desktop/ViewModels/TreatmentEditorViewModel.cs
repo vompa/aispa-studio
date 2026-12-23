@@ -827,6 +827,9 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         _applying = true;
         var sectionsChange = Sections.Count == 0;
         _saved = treatment;
+        // Der Hinweis gilt dem Stand vor dem Speichern; ein gespeicherter oder neu geladener Stand fängt ohne ihn an.
+        _qualificationNoticed = false;
+        QualificationNotice = null;
         Name = treatment?.Name ?? "";
         Duration = treatment?.DurationMinutes ?? 60;
         Price = treatment?.BasePrice ?? treatment?.Price ?? 0;

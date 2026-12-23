@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ZoomableImage } from './ZoomableImage'
 
 function renderImage() {
@@ -22,6 +22,19 @@ describe('ZoomableImage', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('gibt Esc nicht an die umgebende Hilfe-Leiste weiter, die sonst das ganze Thema schließt', () => {
+    const outerKeyDown = vi.fn()
+    render(
+      <div onKeyDown={outerKeyDown}>
+        <ZoomableImage url="/bild.png" alt="Kalender mit einem Termin" size={{ width: 1440, height: 900 }} />
+      </div>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Bild vergrößern: Kalender mit einem Termin' }))
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(outerKeyDown).not.toHaveBeenCalled()
   })
 
   it('schaltet per Klick auf das Bild zwischen eingepasst und Originalgröße', () => {

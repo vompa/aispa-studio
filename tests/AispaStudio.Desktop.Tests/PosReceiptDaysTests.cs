@@ -143,6 +143,8 @@ public sealed class PosReceiptDaysTests
 
         Assert.Equal(["Nr. 29"], pos.Receipts.Select(r => r.Number));
         Assert.Equal("Suchergebnis", pos.ReceiptsTitle);
+        // Die Suche geht über alle Tage: Jeder Treffer nennt seinen Tag vor der Zahlungsart.
+        Assert.Matches(@"^\d{2}\.\d{2}\.\d{4}( · \S.*)?$", pos.Receipts[0].Payments);
 
         pos.ReceiptSearch = "zzz";
         await UntilAsync(() => pos.AppliedReceiptSearch == "zzz");
@@ -152,6 +154,88 @@ public sealed class PosReceiptDaysTests
 
         pos.ReceiptSearch = "";
         await UntilAsync(() => pos.AppliedReceiptSearch == "");
+        Assert.Equal(["Nr. 30"], pos.Receipts.Select(r => r.Number));
+        Assert.DoesNotMatch(@"^\d{2}\.\d{2}\.", pos.Receipts[0].Payments);
+    }
+
+    private static string CountUrl(string term) => $"GET /api/pos/registers/{SpaSample.Register.Id}/receipts/count?q={term}";
+
+    private static async Task SearchAsync(PosViewModel pos, string term)
+    {
+        pos.ReceiptSearch = term;
+        await UntilAsync(() => pos.AppliedReceiptSearch == term);
+    }
+
+    [Fact]
+    public async Task Die_Zaehlzeile_nennt_die_Belege_des_Tages_und_mit_Suche_x_von_y_aller_Belege_der_Kassa()
+    {
+        var api = Api()
+            .On(SearchUrl("huber"), new List<ReceiptDto> { SpaSample.Receipt() with { Number = 29 } })
+            .On(CountUrl("huber"), new ReceiptCountDto(63, 2914))
+            .On(SearchUrl("zzz"), new List<ReceiptDto>());
+        var pos = new PosViewModel(api.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        Assert.Null(pos.ReceiptsCountText);
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
+        Assert.Equal("1 Beleg", pos.ReceiptsCountText);
+
+        await SearchAsync(pos, "huber");
+        await UntilAsync(() => pos.ReceiptsCountText == "63 von 2.914 Belegen");
+
+        // Nennt der Server die Zahl nicht, steht nur die der gezeigten Belege da.
+        await SearchAsync(pos, "zzz");
+        await UntilAsync(() => pos.ReceiptsCountText == "0 Belege");
+        await SearchAsync(pos, "");
+        await UntilAsync(() => pos.ReceiptsCountText == "1 Beleg");
+    }
+
+    [Fact]
+    public async Task Die_Liste_wartet_nicht_auf_die_Zahl_und_eine_ueberholte_Zahl_erscheint_nicht()
+    {
+        var gate = new TaskCompletionSource();
+        var api = Api()
+            .On(SearchUrl("huber"), new List<ReceiptDto> { SpaSample.Receipt() with { Number = 29 } })
+            .On(CountUrl("huber"), new ReceiptCountDto(63, 2914))
+            .Hold(CountUrl("huber"), gate.Task);
+        var pos = new PosViewModel(api.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
+        pos.ReceiptSearch = "huber";
+
+        // Das Laden ist fertig, bevor die Zahl da ist: Nach einem Storno wartet der Druck darauf.
+        await pos.LoadReceiptsAsync().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Assert.Equal(["Nr. 29"], pos.Receipts.Select(r => r.Number));
+        // Die Zahl des Tages gehört nicht mehr zur Liste.
+        Assert.Null(pos.ReceiptsCountText);
+
+        pos.ReceiptSearch = "";
+        await pos.LoadReceiptsAsync();
+        gate.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Equal("1 Beleg", pos.ReceiptsCountText);
+    }
+
+    [Fact]
+    public async Task Ein_waehrend_der_Suche_geleertes_Suchfeld_zeigt_wieder_den_Tag()
+    {
+        var gate = new TaskCompletionSource();
+        var api = Api()
+            .On(SearchUrl("huber"), new List<ReceiptDto> { SpaSample.Receipt() with { Number = 29 } })
+            .On(CountUrl("huber"), new ReceiptCountDto(63, 2914))
+            .Hold(SearchUrl("huber"), gate.Task);
+        var pos = new PosViewModel(api.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.ShowReceiptsCommand.ExecuteAsync(null);
+        pos.ReceiptSearch = "huber";
+        await UntilAsync(() => api.Calls.Any(c => c.Route == SearchUrl("huber")));
+        var days = api.Calls.Count(c => c.Route == ReceiptsUrl("2026-10-19"));
+
+        pos.ReceiptSearch = "";
+        await UntilAsync(() => api.Calls.Count(c => c.Route == ReceiptsUrl("2026-10-19")) > days);
+        gate.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal(("Belege heute", "1 Beleg"), (pos.ReceiptsTitle, pos.ReceiptsCountText));
         Assert.Equal(["Nr. 30"], pos.Receipts.Select(r => r.Number));
     }
 }

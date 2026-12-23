@@ -326,6 +326,13 @@ public sealed class CalendarKeyboardTests
         var hit = Assert.Single(vm.SearchHits);
         Assert.Equal("Lena Gruber", hit.Title);
 
+        // Eine Telefonnummer steht nicht im Termin: Die API sagt, welche Gäste des Tages passen, auch wenn die Kundensuche sie auf ihrer ersten Seite nicht nennt.
+        api.On("GET /api/customers?search=0664", new List<CustomerDto>())
+            .On("POST /api/customers/matching", new List<Guid> { today.CustomerId });
+
+        await vm.SearchAsync("0664");
+        Assert.Equal(today.Id, Assert.Single(vm.SearchHits).AppointmentId);
+
         vm.OpenSearchHit(hit);
         await Until(() => vm.MarkedId == nextWeek.Id);
         Assert.Equal(TestData.Monday.AddDays(7), vm.Date);

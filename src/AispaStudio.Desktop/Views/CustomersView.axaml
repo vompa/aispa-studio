@@ -18,7 +18,12 @@
     <x:Static Member="design:DesignData.Customers" />
   </Design.DataContext>
 
-  <Grid ColumnDefinitions="380,*" RowDefinitions="Auto,*" Margin="16">
+  <Grid RowDefinitions="Auto,*" Margin="16">
+    <!-- Die rechte Spalte endet bei der Breite der Kundenkarte: Kopfzeile und Karte teilen dieselbe rechte Kante (design.md Abschnitt 6 Punkt 3) -->
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="380" />
+      <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
+    </Grid.ColumnDefinitions>
     <!-- Kopfzeile -->
     <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
       <StackPanel>
@@ -52,8 +57,8 @@
         <StackPanel Grid.Row="1">
           <ui:InfoBar Severity="Error" Margin="0,10,0,0" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ui:InfoBar Severity="Warning" Margin="0,10,0,0" Message="{Binding Notice}" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <!-- Zählerzeile (Design-Brief 5.16): alle Treffer der Suche, nicht nur die geladenen -->
-          <TextBlock x:Name="HitCountText" Text="{Binding HitCountText}" Classes="muted small" Margin="0,10,0,0" IsVisible="{Binding HasHits}" />
+          <!-- Zählzeile (Design-Brief 5.6 und 5.16): alle Treffer der Suche, nicht nur die geladenen; ohne „Zurücksetzen“, das Suchfeld hat sein eigenes Kreuz -->
+          <ui:ListCountBar x:Name="HitCountBar" Text="{Binding HitCountText}" Margin="0,4,0,0" IsVisible="{Binding HasHits}" />
         </StackPanel>
         <!-- Keine Treffer: „Neue Kundin ‚…‘ anlegen“ mit dem Suchtext als Namen -->
         <StackPanel Grid.Row="2" Margin="0,10,0,0" Spacing="8" IsVisible="{Binding ShowCreateFromSearch}">
@@ -474,7 +479,12 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <StackPanel Spacing="6" IsVisible="{Binding IsAddingFlag}" MaxWidth="560" HorizontalAlignment="Left">
+                  <!-- Spalte * mit Höchstbreite: „Grund“ füllt das Formular, unabhängig von der Länge des Hilfetexts (Handtest T-322) -->
+                  <Grid IsVisible="{Binding IsAddingFlag}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="560" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Spacing="6">
                     <TextBlock Text="{loc:T customers.view.textBlock19.text}" Classes="secondary small" IsVisible="{Binding !CanAddFlag}" />
                     <ui:FormField Label="{loc:T customers.view.formField16.label}" Size="Text" IsVisible="{Binding CanAddFlag}" Error="{Binding FlagError}">
                       <ComboBox x:Name="FlagBox" ItemsSource="{Binding FlagChoices}" SelectedItem="{Binding NewFlag}" />
@@ -489,6 +499,7 @@
                       <Button x:Name="CancelFlagButton" Classes="ghost" Content="{loc:T customers.view.cancelFlagButton.content}" Command="{Binding CancelFlagCommand}" />
                     </StackPanel>
                   </StackPanel>
+                  </Grid>
                 </StackPanel>
               </Border>
 
@@ -538,7 +549,13 @@
                     </Button>
                   </Grid>
                   <TextBlock Text="{Binding BookingText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingBooking}" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsEditingBooking}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Grid.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsEditingBooking" />
+                        <Binding Path="HasSuggestion" />
+                      </MultiBinding>
+                    </Grid.IsVisible>
                     <TextBlock Text="{Binding Suggestion?.Text, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.fromVisits}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Classes="small" Content="{loc:T customers.view.button10.content}" Command="{Binding TakeSuggestionCommand}" />
                   </Grid>
@@ -737,7 +754,7 @@
             <!-- Rechts der Verlauf (Variante C): nächster Termin als Kachel, „Zuletzt“ kurz mit der Stammperson einmal, Pakete, Gutscheine und Käufe als Chips, darunter alle Termine und die Änderungen -->
             <StackPanel x:Name="Timeline" Spacing="12">
               <TextBlock Text="{loc:T customers.view.textBlock32.text}" Classes="h2" />
-              <TextBlock Text="{loc:T customers.view.textBlock33.text}" Classes="secondary" IsVisible="{Binding !Visits.Count}" />
+              <TextBlock Text="{loc:T customers.view.textBlock33.text}" Classes="secondary" IsVisible="{Binding ShowNoVisits}" />
               <StackPanel Spacing="6" IsVisible="{Binding NoUpcomingPlanned}">
                 <TextBlock Text="{loc:T customers.view.textBlock34.text}" Classes="group" />
                 <TextBlock x:Name="NoUpcomingLine" Text="{loc:T customers.view.noUpcomingLine.text}" Classes="secondary" />

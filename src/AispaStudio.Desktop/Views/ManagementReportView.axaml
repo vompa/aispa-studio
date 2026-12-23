@@ -653,17 +653,21 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="{Binding Day}" VerticalAlignment="Center" />
-                      <Border Grid.Column="1" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Morning.IsWeak}" AutomationProperties.Name="{Binding Morning.Spoken}">
-                        <TextBlock Text="{Binding Morning.Text}" HorizontalAlignment="Center" Classes="num" />
+                      <Border Grid.Column="1" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Morning.IsWeak}" AutomationProperties.Name="{Binding Morning.Spoken}"
+                              AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                        <TextBlock Text="{Binding Morning.Text}" HorizontalAlignment="Center" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                       </Border>
-                      <Border Grid.Column="2" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Midday.IsWeak}" AutomationProperties.Name="{Binding Midday.Spoken}">
-                        <TextBlock Text="{Binding Midday.Text}" HorizontalAlignment="Center" Classes="num" />
+                      <Border Grid.Column="2" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Midday.IsWeak}" AutomationProperties.Name="{Binding Midday.Spoken}"
+                              AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                        <TextBlock Text="{Binding Midday.Text}" HorizontalAlignment="Center" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                       </Border>
-                      <Border Grid.Column="3" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Afternoon.IsWeak}" AutomationProperties.Name="{Binding Afternoon.Spoken}">
-                        <TextBlock Text="{Binding Afternoon.Text}" HorizontalAlignment="Center" Classes="num" />
+                      <Border Grid.Column="3" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Afternoon.IsWeak}" AutomationProperties.Name="{Binding Afternoon.Spoken}"
+                              AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                        <TextBlock Text="{Binding Afternoon.Text}" HorizontalAlignment="Center" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                       </Border>
-                      <Border Grid.Column="4" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Evening.IsWeak}" AutomationProperties.Name="{Binding Evening.Spoken}">
-                        <TextBlock Text="{Binding Evening.Text}" HorizontalAlignment="Center" Classes="num" />
+                      <Border Grid.Column="4" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Evening.IsWeak}" AutomationProperties.Name="{Binding Evening.Spoken}"
+                              AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
+                        <TextBlock Text="{Binding Evening.Text}" HorizontalAlignment="Center" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                       </Border>
                     </Grid>
                   </Border>

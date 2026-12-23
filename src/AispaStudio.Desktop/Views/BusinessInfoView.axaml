@@ -22,6 +22,8 @@
           <ComboBox x:Name="BusinessCategoryFilter" ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" />
         </ui:FormField>
         <CheckBox x:Name="BusinessArchivedBox" IsChecked="{Binding ShowArchived}" Content="{loc:T business.info.businessArchivedBox.content}" IsVisible="{Binding CanManage}" Margin="4,0" />
+        <!-- Zählzeile (T-425): immer da und gleich hoch, nur „Zurücksetzen“ erscheint mit Suche oder Kategorie -->
+        <ui:ListCountBar x:Name="BusinessCountBar" Text="{Binding CountText}" HasFilter="{Binding HasFilter}" ResetCommand="{Binding ResetFiltersCommand}" Margin="8,0,0,0" IsVisible="{Binding IsLoaded}" />
         <ui:InfoBar Severity="Error" Title="{loc:T business.info.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                     ActionText="{loc:T business.info.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
         <TextBlock Text="{loc:T business.info.textBlock.text}" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
@@ -37,7 +39,7 @@
               <StackPanel Spacing="4" Margin="0,4">
                 <TextBlock Text="{Binding GroupHeader}" Classes="group" IsVisible="{Binding HasGroupHeader}" />
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <TextBlock Text="{Binding Designation}" Classes="listname" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Designation}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Designation}" VerticalAlignment="Center" />
                   <Border Grid.Column="1" Classes="pill" IsVisible="{Binding IsArchived}">
                     <TextBlock Text="{loc:T business.info.textBlock2.text}" />
                   </Border>
@@ -51,9 +53,14 @@
       </StackPanel>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+    <ui:FooterPanel Grid.Column="1">
     <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16" IsVisible="{Binding IsLoaded}">
+      <!-- Spalte * mit Höchstbreite: die Fill-Felder füllen das Formular auch ohne langen Text (Handtest T-322) -->
+      <Grid Margin="0,0,16,4" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="20">
         <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
         <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowPlaceholder}" Text="{Binding PlaceholderText}" />
 
@@ -208,9 +215,10 @@
 
         </StackPanel>
       </StackPanel>
+      </Grid>
     </ScrollViewer>
-    <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding ShowForm}">
+    <!-- „Speichern / Verwerfen“ direkt unter dem Formular (Brief 5.1), nicht im rollenden Formular -->
+    <Grid Margin="0,12,16,0" IsVisible="{Binding ShowForm}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -221,6 +229,6 @@
                     IsVisible="{Binding IsEditable}" />
       </StackPanel>
     </Grid>
-    </Grid>
+    </ui:FooterPanel>
   </Grid>
 </views:FocusRequestView>

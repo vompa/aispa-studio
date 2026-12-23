@@ -9,13 +9,13 @@
   <!--
     Firmendaten (ADR 0052), erste native Maske der Verwaltung (R05 Slice 93): dieselben Felder, Platzhalter, Hinweise und Hilfe wie web/src/admin/CompanyTab.tsx.
     Aufbau nach docs/gestaltung/masken.md: Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Feld zu Feld 12, Gruppe zu Gruppe 20,
-    Überschrift zu erstem Feld 8; Leiste „Speichern / Verwerfen“ fest im Fuß, Strg+S speichert (SaveShortcut). Der Verlauf öffnet über „Verlauf“ im Kopf als Seitenleiste
+    Überschrift zu erstem Feld 8; Leiste „Speichern / Verwerfen“ direkt unter dem Formular, Strg+S speichert (SaveShortcut). Der Verlauf öffnet über „Verlauf“ im Kopf als Seitenleiste
     rechts (ADR 0098, masken.md R15, Brief 5.12).
   -->
   <Grid ColumnDefinitions="*,Auto">
-   <Grid RowDefinitions="*,Auto">
+   <ui:FooterPanel>
     <ScrollViewer x:Name="FieldsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <Grid Margin="0,0,16,16" HorizontalAlignment="Stretch">
+      <Grid Margin="0,0,16,4" HorizontalAlignment="Stretch">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
         </Grid.ColumnDefinitions>
@@ -171,12 +171,12 @@
             </Grid>
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="{loc:T company.view.textBlock10.text}" />
-            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+            <Grid ColumnDefinitions="280,280" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
               <ui:FormField Label="{loc:T company.view.formField13.label}" Size="Text">
                 <TextBox Text="{Binding AccountHolder}" />
               </ui:FormField>
               <ui:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="{loc:T company.view.formField14.label}" Size="Fill">
-                <TextBox Text="{Binding Iban}" />
+                <TextBox x:Name="IbanField" Text="{Binding Iban}" />
               </ui:FormField>
               <ui:FormField Grid.Row="2" Label="{loc:T company.view.formField15.label}" Size="Text">
                 <TextBox Text="{Binding Bic}" />
@@ -227,7 +227,7 @@
       </Grid>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -237,7 +237,7 @@
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
       </StackPanel>
     </Grid>
-   </Grid>
+   </ui:FooterPanel>
 
     <ui:HistoryPanel Grid.Column="1" x:Name="CompanyHistoryPanel" Subtitle="{loc:T company.view.companyHistoryPanel.subtitle}" Sections="{Binding HistorySections}" IsOpen="{Binding IsHistoryOpen}" />
   </Grid>

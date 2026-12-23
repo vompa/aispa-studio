@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
 
-/// <summary>Das Lager exportieren (P7): Knopf in der Kopfzeile, Dialog mit fünf Inhalten, Format und Zeitraum in Hell und Dunkel, gesperrte Liste mit Grund, Toast mit „Ordner öffnen“, Handbuchbilder.</summary>
+/// <summary>Das Lager exportieren (P7): Eintrag im Menü „⋯“ der Kopfzeile, Dialog mit fünf Inhalten, Format und Zeitraum in Hell und Dunkel, gesperrte Liste mit Grund, Toast mit „Ordner öffnen“, Handbuchbilder.</summary>
 public sealed partial class ViewTests
 {
     private static StubApi StockExportApi(StockExportAvailabilityDto availability) =>
@@ -19,7 +19,7 @@ public sealed partial class ViewTests
         stock.Files = new StockExportDialogTests.PathSaver();
         stock.FolderOpener = new StockExportDialogTests.FakeFolders();
         // Per Befehl statt per Klick: nach einem Klick bleibt der Tooltip des Knopfes im Bild.
-        Assert.Same(stock.OpenExportCommand, Named<Button>(window, "StockExportButton").Command);
+        await AssertStockMoreOffers(window, "StockMoreExport", stock.OpenExportCommand);
         _ = stock.OpenExportCommand.ExecuteAsync(null);
         await Pump(Settling);
         await Pump(Settling);
@@ -36,7 +36,6 @@ public sealed partial class ViewTests
     public Task Lager_exportieren_Dialog_mit_sieben_Inhalten_und_Format(string theme) => Render(theme, "lager-exportieren-seite", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
-        Assert.True(Named<Button>(window, "StockExportButton").IsEffectivelyVisible || Named<Button>(window, "StockMoreButton").IsEffectivelyVisible, "Export weder als Knopf noch im Menü ⋯");
         var dialog = await OpenExportDialog(window, main, stock, "lager-exportieren", theme);
 
         var card = Dialog(window);
@@ -55,6 +54,25 @@ public sealed partial class ViewTests
         dialog.CancelCommand.Execute(null);
         return shell.AdminPage;
     }, StockExportApi(StockExportDialogTests.All()));
+
+    [Fact]
+    public Task Lager_exportieren_im_kleinsten_Fenster_bei_Sehr_gross_zeigt_die_Knoepfe() => WithExtraLargeText(() => Render("hell", "lager-exportieren-klein-seite", async (window, main) =>
+    {
+        var (shell, stock) = await OpenStock(window, main);
+        ChooseTextSize(main, TextSize.ExtraLarge);
+        await SetMinimumWindow(window, shell);
+        var dialog = await OpenExportDialog(window, main, stock, "lager-exportieren-klein");
+
+        // Handtest T-304: Die Knöpfe stehen fest unten, der Inhalt rollt.
+        Assert.All([DialogButton(window, "ConfirmButton"), DialogButton(window, "CancelButton")], button =>
+        {
+            Assert.True(button.IsEffectivelyVisible);
+            Assert.True(BottomOf(window, button) <= window.Bounds.Height + 0.5, $"{button.Name} endet bei {BottomOf(window, button):F0}, das Fenster ist {window.Bounds.Height:F0} hoch");
+        });
+
+        dialog.CancelCommand.Execute(null);
+        return shell.AdminPage;
+    }, StockExportApi(StockExportDialogTests.All())));
 
     [Fact]
     public Task Lager_exportieren_Gesperrtes_nennt_den_Grund() => Render("hell", "lager-exportieren-gesperrt-seite", async (window, main) =>

@@ -12,9 +12,9 @@
     Kosten (R05 Slice 102), native Maske nach web/src/costs/CostsPage.tsx: oben Vollkosten je Behandlung für Standort und Monat (Zeile aufklappen zeigt die Herleitung),
     darunter Kostensätze, Räume und Stundensätze des Standorts mit einer Leiste „Speichern / Verwerfen“ (Strg+S). Alle Beträge rechnet die API.
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
   <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-    <Grid Margin="0,0,16,16">
+    <Grid Margin="0,0,16,4">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
     </Grid.ColumnDefinitions>
@@ -87,7 +87,10 @@
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Contribution" />
                           </Grid.ColumnDefinitions>
-                          <ui:AccordionHeader Classes="more" Margin="-12,0,0,0" IsChecked="{Binding IsOpen}" Content="{Binding Name}" AutomationProperties.Name="{Binding ToggleName}" HorizontalAlignment="Left" />
+                          <!-- Lange Namen brechen um, damit die Tabelle bei „Normal“ in ListMaxWidth passt; die Breite wächst mit der Schrift (CostNameWidth, Handtest T-302) -->
+                          <ui:AccordionHeader Classes="more" Margin="-12,0,0,0" IsChecked="{Binding IsOpen}" AutomationProperties.Name="{Binding ToggleName}" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" MaxWidth="{DynamicResource CostNameWidth}" />
+                          </ui:AccordionHeader>
                           <TextBlock Grid.Column="1" Text="{Binding NetPrice}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="2" Text="{Binding Material}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="3" Text="{Binding Staff}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -226,8 +229,8 @@
     </StackPanel>
     </Grid>
   </ScrollViewer>
-  <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
-  <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+  <!-- „Speichern / Verwerfen“ direkt unter dem Formular (Brief 5.1), nicht im rollenden Formular -->
+  <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
     </Grid.ColumnDefinitions>
@@ -238,5 +241,5 @@
                   IsVisible="{Binding CanEdit}" />
     </StackPanel>
   </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </views:FocusRequestView>

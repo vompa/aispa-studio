@@ -53,6 +53,10 @@
     "headingExpanded_one": "{{count}} Behandlung, aufgeklappt",
     "headingExpanded_other": "{{count}} Behandlungen, aufgeklappt",
     "notOfferedMeta": "{{meta}}, nicht angeboten",
+    "count_one": "{{total}} Behandlung",
+    "count_other": "{{total}} Behandlungen",
+    "countFiltered_one": "{{shown}} von {{total}} Behandlung",
+    "countFiltered_other": "{{shown}} von {{total}} Behandlungen",
     "withoutCategory": "Ohne Kategorie",
     "notOffered": "Diese Behandlung wird nicht mehr angeboten und steht deshalb nicht in der Liste.",
     "newTreatment": "Neue Behandlung"

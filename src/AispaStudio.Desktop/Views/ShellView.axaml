@@ -31,6 +31,10 @@
     <Style Selector="Border.rail.compact Button.navbtn">
       <Setter Property="Padding" Value="2,4" />
     </Style>
+    <!-- Bei enger Leiste entfällt der Vorname unter den Initialen, bevor ein Eintrag verdeckt wird; der volle Name steht im Hinweis -->
+    <Style Selector="Border.rail.compact TextBlock#AccountFirstName">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="StackPanel.navfoot">
       <Setter Property="Spacing" Value="6" />
       <Setter Property="Margin" Value="0,0,0,14" />
@@ -71,7 +75,7 @@
                      Foreground="{DynamicResource RailFgBrush}" />
         </StackPanel>
 
-        <ListBox Grid.Row="1" x:Name="NavList" Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" SelectionMode="AlwaysSelected">
+        <ListBox Grid.Row="1" x:Name="NavList" Classes="nav" IsEnabled="{Binding !IsSyncingBeforeSignOut}" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" SelectionMode="AlwaysSelected">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:NavItem">
               <StackPanel Spacing="4" HorizontalAlignment="Center">
@@ -146,32 +150,66 @@
               <TextBlock Text="{Binding ConnectionText}" />
             </StackPanel>
           </Border>
-          <Button Classes="ghost navbtn" ToolTip.Tip="{Binding UserText}" AutomationProperties.Name="{Binding AccountName}">
-            <Border Classes="avatar" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource RailSelectedBrush}"
-                    BorderBrush="{DynamicResource RailMarkBrush}" BorderThickness="1.5">
-              <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource RailFgBrush}" />
-            </Border>
+          <!-- Konto: Initialen mit Vorname; das Menü nach Brief 5.21 mit Kopf, PIN-Zeile und „Abmelden“ als letzter Zeile (Auftraggeber, 20.12.2026) -->
+          <Button x:Name="AccountButton" Classes="ghost navbtn" ToolTip.Tip="{Binding UserText}" AutomationProperties.Name="{Binding AccountName}">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Border Classes="avatar" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource RailSelectedBrush}" HorizontalAlignment="Center"
+                      BorderBrush="{DynamicResource RailMarkBrush}" BorderThickness="1.5">
+                <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource RailFgBrush}" />
+              </Border>
+              <TextBlock x:Name="AccountFirstName" Text="{Binding FirstName}" Classes="navtitle" FontSize="{DynamicResource FontSizeSmall}" FontWeight="Medium"
+                         HorizontalAlignment="Center" MaxWidth="76" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
             <Button.Flyout>
-              <Flyout Placement="RightEdgeAlignedBottom">
-                <StackPanel Spacing="10" MinWidth="220" Margin="4">
-                  <TextBlock Text="{Binding UserText}" TextWrapping="Wrap" />
-                  <StackPanel Spacing="6">
+              <Flyout Placement="RightEdgeAlignedBottom" FlyoutPresenterClasses="accountmenu">
+                <StackPanel Spacing="2">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="10,8,10,10">
+                    <Border Classes="avatar" Width="44" Height="44" CornerRadius="22" Background="{DynamicResource RailSelectedBrush}" VerticalAlignment="Center"
+                            BorderBrush="{DynamicResource RailMarkBrush}" BorderThickness="1.5">
+                      <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource RailFgBrush}" FontSize="{DynamicResource FontSizeText}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock x:Name="AccountMenuName" Text="{Binding User.DisplayName}" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold"
+                                 TextWrapping="Wrap" />
+                      <TextBlock x:Name="AccountRole" Text="{Binding UserRole}" Classes="muted small" TextWrapping="Wrap"
+                                 IsVisible="{Binding UserRole, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Classes="divider" Margin="-4,0" />
+                  <ToggleButton x:Name="PinRow" Classes="menurow" IsChecked="{Binding IsPinOpen}" AutomationProperties.Name="{loc:T shell.account.pin}"
+                                AutomationProperties.HelpText="{Binding PinState}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <ui:Icon Data="{x:Static ui:Icons.Lock}" Width="16" Height="16" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:T shell.account.pin}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="PinStateText" Text="{Binding PinState}" Classes="muted small" />
+                      </StackPanel>
+                      <ui:Icon Grid.Column="2" Classes="chevron" Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" VerticalAlignment="Center" />
+                    </Grid>
+                  </ToggleButton>
+                  <StackPanel x:Name="PinPanel" Spacing="6" Margin="10,4,10,8" IsVisible="{Binding IsPinOpen}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                       <ui:FormField Label="{Binding PinLabel}" Help="{Binding PinHelp}" Error="{Binding PinError}">
                         <TextBox x:Name="PinBox" Text="{Binding PinInput}" PasswordChar="•" MaxLength="8" Classes="num" />
                       </ui:FormField>
                       <Button Grid.Column="1" Content="{loc:T shell.pin.save}" Command="{Binding SavePinCommand}" VerticalAlignment="Top" Margin="0,22,0,0" />
                     </Grid>
-                    <Button Classes="ghost" Content="{loc:T shell.pin.remove}" Command="{Binding RemovePinCommand}" IsVisible="{Binding HasPin}" />
-                    <TextBlock Text="{Binding PinText}" Classes="muted small" TextWrapping="Wrap" MaxWidth="260"
+                    <TextBlock Text="{Binding PinText}" Classes="muted small" TextWrapping="Wrap"
                                IsVisible="{Binding PinText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Text="{loc:T shell.pin.explanation}"
-                               Classes="muted small" TextWrapping="Wrap" MaxWidth="260" />
+                    <TextBlock Text="{loc:T shell.pin.explanation}" Classes="muted small" TextWrapping="Wrap" />
+                    <Button Classes="ghost" Content="{loc:T shell.pin.remove}" Command="{Binding RemovePinCommand}" IsVisible="{Binding HasPin}" HorizontalAlignment="Left" />
                   </StackPanel>
-                  <Button Command="{Binding SignOutCommand}" HorizontalAlignment="Stretch">
+                  <Border Classes="divider" Margin="-4,0" />
+                  <Border x:Name="PendingHint" Classes="hint warn" Margin="4,4,4,2" IsVisible="{Binding HasPendingHint}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <ui:Icon Data="{x:Static ui:Icons.Warning}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" />
+                      <TextBlock Grid.Column="1" Text="{Binding PendingHint}" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}" />
+                    </Grid>
+                  </Border>
+                  <Button x:Name="SignOutRow" Classes="menurow" Command="{Binding SignOutCommand}" AutomationProperties.HelpText="{Binding PendingHint}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <ui:Icon Data="{x:Static ui:Icons.SignOut}" />
-                      <TextBlock Text="{Binding SignOutText}" />
+                      <ui:Icon Data="{x:Static ui:Icons.SignOut}" Width="16" Height="16" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding SignOutText}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
                 </StackPanel>
@@ -182,9 +220,10 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
+    <!-- Während „Abmelden“ noch abgleicht, ist die Arbeitsfläche gesperrt (das Konto-Menü liegt in einem eigenen Popup) -->
+    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*" IsEnabled="{Binding !IsSyncingBeforeSignOut}">
     <!-- Banner und Toasts bleiben auch bei breit angezeigtem „KI und Hilfe“ sichtbar und bedienbar (SidePanelGrip) -->
-    <Grid x:Name="Banners" Classes="abovepanel" ui:SidePanelGrip.StaysAbove="True" RowDefinitions="Auto,Auto,Auto,Auto">
+    <Grid x:Name="Banners" Classes="abovepanel" ui:SidePanelGrip.StaysAbove="True" ui:SidePanelGrip.StaysClear="True" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
     <!-- Beispiel-Spa (ADR 0100): über allen Seiten, nur mit dem Recht, den Standort zu verwalten; zählt nicht zu den höchstens zwei Bannern darunter -->
     <ui:InfoBar Grid.Row="0" x:Name="DemoBar" Severity="Info" Margin="16,12,16,0" Message="{loc:T shell.demo.bar}"
                 ActionText="{loc:T shell.demo.action}" ActionCommand="{Binding DeleteDemoCommand}" IsVisible="{Binding ShowDemoBar}" />
@@ -219,10 +258,26 @@
         </StackPanel>
       </StackPanel>
       <!-- Einzelplatz: letzte Sicherung fehlt oder ist älter als sieben Tage -->
-      <ui:InfoBar Grid.Row="3" Severity="Warning" Margin="16,12,16,0" Message="{Binding Backup?.ReminderText, TargetNullValue=''}"
+      <!-- Vorgemerkt von anderen Personen (T-398): wartet auf deren Anmeldung, lässt sich nach Rückfrage selbst senden -->
+      <StackPanel Grid.Row="3" Margin="16,12,16,0" Spacing="6" IsVisible="{Binding Banners.Waiting}">
+        <ui:InfoBar Severity="Warning" Title="{loc:T shell.waiting.title}" Message="{loc:T shell.waiting.message}" />
+        <ItemsControl Margin="12,0" ItemsSource="{Binding Waiting}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:WaitingRow">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="Medium" />
+                <Button Grid.Column="1" Classes="ghost" Content="{loc:T shell.waiting.takeOver}" Margin="8,0,0,0"
+                        AutomationProperties.Name="{Binding TakeOverName}"
+                        Command="{Binding #Root.((vm:ShellViewModel)DataContext).TakeOverCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <ui:InfoBar Grid.Row="4" Severity="Warning" Margin="16,12,16,0" Message="{Binding Backup?.ReminderText, TargetNullValue=''}"
                   ActionText="{loc:T shell.banners.openBackup}" ActionCommand="{Binding OpenBackupCommand}" IsVisible="{Binding Banners.Backup}" />
       <!-- Steht nur, wenn die dritte Meldung verborgen ist; dann ist das Sicherungs-Banner in derselben Zeile unsichtbar -->
-      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="16,8,16,0"
+      <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="16,8,16,0"
                   IsVisible="{Binding Banners.HiddenText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Banners.HiddenText}" Classes="muted" VerticalAlignment="Center" />
         <Button Classes="ghost" Content="{loc:T shell.banners.showAll}" Command="{Binding RevealBannersCommand}" />
@@ -239,20 +294,20 @@
         </ContentControl.Styles>
       </ContentControl>
       <!-- Die Hilfe-Seite bleibt, einmal angelegt (beim Vorwärmen nach dem Start oder beim ersten Öffnen), bestehen: ihr Browser (WebView2) läuft weiter
-           und zeigt die Startseite sofort, statt bei jedem Öffnen neu zu starten (T-333). Versteckt ist sie 1 × 1 groß statt unsichtbar: Eine unsichtbare
-           Seite wird nie gemessen, ihr Inhalt und damit der Browser entstünden nicht. -->
+           und zeigt die Startseite sofort, statt bei jedem Öffnen neu zu starten (T-333). Versteckt ist sie nicht unsichtbar, sondern in voller Größe
+           neben das Fenster geschoben: Eine unsichtbare Seite wird nie gemessen, ihr Inhalt und damit der Browser entstünden nicht; eine verkleinerte
+           Seite müsste der Browser beim Öffnen erst neu umbrechen, die Fläche bliebe rund 150 ms leer. -->
+      <Panel ui:SidePanelGrip.StaysClear="True">
       <ContentControl x:Name="HelpPageHost" Content="{Binding HelpHost, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding SelectedPage.Title}"
                       IsEnabled="{Binding ShowsHelpHost}" IsHitTestVisible="{Binding ShowsHelpHost}" ClipToBounds="True"
                       Classes.parked="{Binding !ShowsHelpHost}">
         <ContentControl.Styles>
           <Style Selector="ContentControl#HelpPageHost.parked">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Height" Value="1" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="-20000,0,20000,0" />
           </Style>
         </ContentControl.Styles>
       </ContentControl>
+      </Panel>
       <!-- Assistent „Betrieb einrichten“ (ADR 0104): ersetzt die Seite, solange er offen ist -->
       <ContentControl x:Name="SetupWizardHost" Content="{Binding SetupWizard}" IsVisible="{Binding IsSetupWizardOpen}" />
       <ContentControl x:Name="RegisterWizardHost" Content="{Binding RegisterWizard}" IsVisible="{Binding IsRegisterWizardOpen}" />
@@ -260,38 +315,9 @@
       <!-- Ein Sprung in die Verwaltung ging nicht, und die Person hat dort keinen Bereich (Slice 103): Warnung unten mittig, bleibt bis „Schließen“ (meldungen.md M1) -->
       <!-- Ohne Meldung auch unsichtbar: der Schließen-Knopf soll kein Tab-Halt sein, solange nichts steht -->
       <!-- 64 px vom unteren Rand: über der unteren Leiste jeder Seite (Tastenleiste im Kalender und Speichern-Leiste 50 px, Summe der Kassa 56 px; T-084) -->
-      <StackPanel Grid.Row="1" Classes="abovepanel" ui:SidePanelGrip.StaysAbove="True" ZIndex="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,64" Spacing="8">
-      <!-- Der eine Toast der App (design.md 5.10, meldungen.md M1): Bestätigung einer eigenen Aktion, unten mittig im Seitenbereich, eine Zeile,
-           5 Sekunden (mit Aktion 8), der Mauszeiger darüber hält ihn an. Die Seiten zeigen ihn über ToastState; er liegt über der Warnung. -->
-      <Border x:Name="ConfirmToast" Classes="toast" Classes.shown="{Binding Confirmation.IsShown}" IsVisible="{Binding Confirmation.IsShown}"
-              HorizontalAlignment="Center" CornerRadius="8" Padding="16,10,6,10" BoxShadow="{DynamicResource RaisedShadow}" MaxWidth="760"
-              PointerEntered="OnToastEntered" PointerExited="OnToastExited" AutomationProperties.LiveSetting="Polite">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock x:Name="ConfirmToastText" Classes="msg" Text="{Binding Confirmation.Text}" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center"
-                     MaxWidth="540" AutomationProperties.Name="{loc:T shell.toast.name}" ToolTip.Tip="{Binding Confirmation.FullText}" />
-          <Button x:Name="ConfirmToastAction" Classes="ghost" Content="{Binding Confirmation.ActionText}" Command="{Binding Confirmation.Action}"
-                  IsVisible="{Binding Confirmation.HasAction}" Foreground="{DynamicResource ToastFgBrush}" />
-          <Button Classes="ghost icon" Command="{Binding Confirmation.CloseCommand}" Foreground="{DynamicResource ToastFgBrush}" ToolTip.Tip="{loc:T shell.toast.closeTip}"
-                  AutomationProperties.Name="{loc:T shell.toast.closeName}">
-            <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
-          </Button>
-        </StackPanel>
-      </Border>
-      <Border x:Name="ShellToast" Classes="toast" Classes.shown="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
-              IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
-              HorizontalAlignment="Center" CornerRadius="8" Padding="16,10,6,10"
-              BoxShadow="{DynamicResource RaisedShadow}" MaxWidth="760" AutomationProperties.LiveSetting="Assertive">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center" />
-          <TextBlock Classes="msg" Text="{Binding Toast}" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center" MaxWidth="540"
-                     AutomationProperties.LiveSetting="Assertive" />
-          <Button Classes="ghost icon" Command="{Binding CloseToastCommand}" Foreground="{DynamicResource ToastFgBrush}" ToolTip.Tip="{loc:T shell.toast.closeTip}"
-                  AutomationProperties.Name="{loc:T shell.toast.closeName}">
-            <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
-          </Button>
-        </StackPanel>
-      </Border>
-      </StackPanel>
+      <!-- Bei offenem Dialog zeigt das Fenster die Meldungen über dem Dialog (MainWindow, T-405) -->
+      <views:ToastBar Grid.Row="1" Classes="abovepanel" ui:SidePanelGrip.StaysAbove="True" ZIndex="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,64"
+                      IsVisible="{Binding !$parent[Window].((vm:MainViewModel)DataContext).DialogHost.HasDialog, FallbackValue=True}" />
       <!-- KI und Hilfe: ein ruhiger Knopf, der sich nie von selbst meldet -->
       <Button Grid.Row="1" x:Name="CompanionFab" Classes="companionfab" Command="{Binding Companion.ToggleCommand}"
               IsVisible="{Binding !Companion.IsOpen}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,20"

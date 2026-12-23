@@ -97,15 +97,15 @@ internal sealed class ActivityFeed(
         var described = appointmentRows.Select((r, i) => (r.Seq, Text: appointmentTexts[i])).Concat(otherRows.Select((r, i) => (r.Seq, Text: otherTexts[i])))
             .ToDictionary(p => p.Seq, p => p.Text);
 
-        var userIds = rows.Values.Select(r => r.UserId).OfType<string>().Distinct().ToList();
+        var userIds = rows.Values.Select(r => r.UserId).Concat(rows.Values.Where(r => r.Table == "StaffAccess").Select(r => r.Subject)).OfType<string>().Distinct().ToList();
         var people = await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
         var customerIds = rows.Values.Select(r => r.CustomerId).Concat(facts.Values.Select(f => f.CustomerId)).Concat(events.Values.Select(e => e.CustomerId))
             .OfType<Guid>().Distinct().ToList();
         var customers = await db.Customers.AsNoTracking().Where(c => customerIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, c => PersonNames.InHouse(c.FirstName, c.LastName, c.PreferredName), ct);
-        var treatmentIds = facts.Values.Select(f => f.TreatmentId).Concat(events.Values.Select(e => e.First?.TreatmentId)).OfType<Guid>().Distinct().ToList();
+        var treatmentIds = facts.Values.Select(f => f.TreatmentId).Concat(rows.Values.Select(TreatmentSubject)).Concat(events.Values.SelectMany(e => e.Appointments).Select(a => (Guid?)a.TreatmentId)).OfType<Guid>().Distinct().ToList();
         var treatmentNames = await db.Treatments.AsNoTracking().Where(t => treatmentIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Name, ct);
-        var employeeIds = facts.Values.Select(f => f.EmployeeId).Concat(events.Values.Select(e => e.First?.EmployeeId)).OfType<Guid>().Distinct().ToList();
+        var employeeIds = facts.Values.Select(f => f.EmployeeId).Concat(rows.Values.Select(RosterSubject)).Concat(events.Values.SelectMany(e => e.Appointments).Select(a => (Guid?)a.EmployeeId)).OfType<Guid>().Distinct().ToList();
         var employeeNames = await db.Employees.AsNoTracking().Where(e => employeeIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id, e => e.DisplayName, ct);
         var deadlines = (await rules.ForAsync(locationIds, ct)).ToDictionary(r => r.Key, r => TimeSpan.FromHours(r.Value.CancellationDeadlineHours));
 
@@ -123,8 +123,12 @@ internal sealed class ActivityFeed(
                     items.Add(new ActivityEntry(e.Seq, e.At, e.Kind, e.Text, e.Actor, e.Channel, e.CustomerId, Name(customers, e.CustomerId), e.AppointmentId, e.TreatmentId, null, [], null,
                         e.ReceiptId, Amount: e.Amount, PaymentMethod: e.Method, ReceiptNumber: e.ReceiptNumber, TreatmentName: NameOf(treatmentNames, e.First?.TreatmentId),
                         EmployeeName: NameOf(employeeNames, e.First?.EmployeeId), AppointmentStart: e.First?.Start, LocationName: locationNames.GetValueOrDefault(e.Seq),
-                        MoreTreatments: e.MoreTreatments > 0 ? e.MoreTreatments : null, OriginalReceiptNumber: e.OriginalReceiptNumber, IsNoShowFee: e.IsNoShowFee ? true : null,
-                        OriginalReceiptId: e.OriginalReceiptId, OriginalReceiptIssuedAt: e.OriginalReceiptIssuedAt));
+                        MoreTreatments: e.Appointments.Count > 1 ? e.Appointments.Count - 1 : null, OriginalReceiptNumber: e.OriginalReceiptNumber, IsNoShowFee: e.IsNoShowFee ? true : null,
+                        OriginalReceiptId: e.OriginalReceiptId, OriginalReceiptIssuedAt: e.OriginalReceiptIssuedAt,
+                        Treatments: e.Appointments.Count > 1
+                            ? [.. e.Appointments.Select(a => new ActivityTreatment(NameOf(treatmentNames, a.TreatmentId), NameOf(employeeNames, a.EmployeeId), a.Start))]
+                            : null,
+                        ActorInText: InText(e.Actor)));
                 }
 
                 continue;
@@ -136,11 +140,12 @@ internal sealed class ActivityFeed(
             }
 
             var text = described[row.Seq];
-            var actor = row.UserId is { } userId ? people.GetValueOrDefault(userId, HistoryActor.DeletedPerson) : null;
+            var actor = row.UserId is { } userId ? people.GetValueOrDefault(userId, HistoryActor.DeletedPersonName) : null;
             var channel = ChannelOf(HistoryActor.Channel(row.Channel));
             var fact = facts.GetValueOrDefault(row.Seq);
-            var treatmentId = fact?.TreatmentId ?? (row.Table is "Treatments" or "TreatmentLocationPrices" or "TreatmentPriceRules" ? GuidOf(row.Subject) : null);
-            var employeeId = fact?.EmployeeId ?? (RosterTables.Contains(row.Table) ? GuidOf(row.Subject) : null);
+            var treatmentId = fact?.TreatmentId ?? TreatmentSubject(row);
+            var employeeId = fact?.EmployeeId ?? RosterSubject(row);
+            var employeeName = row is { Table: "StaffAccess", Subject: { } account } ? people.GetValueOrDefault(account) : NameOf(employeeNames, employeeId);
             var customerId = row.CustomerId ?? fact?.CustomerId;
             var requestId = row.Table == "InboundMails" ? IdOf(row.RowKey) : null;
             var appointmentId = fact?.Id ?? (requestId is null ? null : GuidInContext(row.Context, "AppointmentId"));
@@ -150,44 +155,63 @@ internal sealed class ActivityFeed(
                 : null;
             var owed = fact?.Id is { } factId ? money.GetValueOrDefault(factId) : null;
             var isCancelledOrNoShow = IsCancelledOrNoShow(row);
-            items.Add(new ActivityEntry(row.Seq, row.ChangedAt, kind, text.Text, actor, channel, customerId, Name(customers, customerId), appointmentId, treatmentId, employeeId,
-                text.Values, late, RequestId: requestId, TreatmentName: NameOf(treatmentNames, fact?.TreatmentId), EmployeeName: NameOf(employeeNames, fact?.EmployeeId),
+            items.Add(new ActivityEntry(row.Seq, row.ChangedAt, kind, WithoutKind(kind, text.Text), actor, channel, customerId, Name(customers, customerId), appointmentId, treatmentId, employeeId,
+                text.Values, late, RequestId: requestId, TreatmentName: NameOf(treatmentNames, treatmentId), EmployeeName: employeeName,
                 AppointmentStart: fact?.Start, LocationName: locationNames.GetValueOrDefault(row.Seq),
                 FeeAmount: isCancelledOrNoShow ? owed?.FeeAmount : null, FeeReceiptNumber: isCancelledOrNoShow ? owed?.FeeReceiptNumber : null,
-                UnrefundedDeposit: isCancelledOrNoShow ? owed?.UnrefundedDeposit : null));
+                UnrefundedDeposit: isCancelledOrNoShow ? owed?.UnrefundedDeposit : null, ActorInText: InText(actor)));
         }
 
         var totals = query is { Before: null, WithTotals: true } ? await TotalsAsync(query, locationIds, tenantId, zone, staff, ct) : null;
-        return new ActivityPage(items, more && page.Count > 0 ? page[^1].Seq : null, actors, totals?.KindCounts, totals?.DaySums);
+        return new ActivityPage(items, more && page.Count > 0 ? page[^1].Seq : null, actors, totals?.KindCounts, totals?.DaySums, totals?.Matching, totals?.All);
     }
 
-    private sealed record Totals(IReadOnlyDictionary<ActivityKind, int> KindCounts, IReadOnlyList<ActivityDaySum>? DaySums);
+    private static string? InText(string? actor) => actor == HistoryActor.DeletedPersonName ? HistoryActor.DeletedPerson : null;
+
+    /// <summary>„Export“ und „Import“ stehen schon als Art vor dem Satz; im Satz stünde das Wort doppelt („Export · Export Kundenliste“).</summary>
+    private static string WithoutKind(ActivityKind kind, string text) => kind switch
+    {
+        ActivityKind.Exported => text["Export ".Length..],
+        ActivityKind.Imported => text["Import ".Length..],
+        _ => text,
+    };
+
+    private sealed record Totals(IReadOnlyDictionary<ActivityKind, int> KindCounts, IReadOnlyList<ActivityDaySum>? DaySums, int Matching, int All);
 
     /// <summary>
-    /// Trefferzahlen je erlaubter Art (alle Filter außer „Art“) und Tagessummen der Zahlungen (alle Filter) in einer Abfrage über dieselbe Feed-Tabelle wie die Liste; die Beträge sind die
+    /// Trefferzahlen je erlaubter Art (alle Filter außer „Art“), die Zahl aller Treffer, die Zahl ohne Filter und Tagessummen der Zahlungen (alle Filter) über dieselbe Feed-Tabelle wie die Liste; die Beträge sind die
     /// der Einträge (<see cref="FeedCte"/>, Spalte <c>amount</c>). Tagessummen fehlen, wenn die Person keine Zahlungen sehen darf.
     /// </summary>
     private async Task<Totals> TotalsAsync(Query query, Guid[] locationIds, Guid tenantId, TimeZoneInfo zone, string[] staff, CancellationToken ct)
     {
         var visible = query.Visible ?? query.Kinds;
-#pragma warning disable EF1002
-        var rows = await db.Database.SqlQueryRaw<TotalRow>(TotalsSql, Parameters(query with { Kinds = visible }, locationIds, tenantId, zone, staff, query.Actor)).ToListAsync(ct);
-#pragma warning restore EF1002
+        var rows = await RowsAsync(query);
         var counts = visible.ToDictionary(k => k, _ => 0);
         foreach (var row in rows)
         {
             counts[Enum.Parse<ActivityKind>(row.Kind)] += row.Count;
         }
 
+        // Der Rahmen ohne die Filter der Liste: Standort und Zeitraum oder Termintag. Ohne Filter sind es dieselben Einträge, dann fragt niemand ein zweites Mal.
+        var frame = query with { Actor = null, Channel = null, CustomerId = null, Search = null, TimeFrom = null, TimeUntil = null, AppointmentId = null };
+        var unfiltered = frame == query ? counts.Values.Sum() : (await RowsAsync(frame)).Sum(r => r.Count);
+        var matching = counts.Where(c => query.Kinds.Contains(c.Key)).Sum(c => c.Value);
         if (!visible.Overlaps(ActivityEndpoints.PaymentKinds))
         {
-            return new Totals(counts, null);
+            return new Totals(counts, null, matching, unfiltered);
         }
 
         var days = rows.Where(r => r.Day is not null && query.Kinds.Contains(Enum.Parse<ActivityKind>(r.Kind))).GroupBy(r => r.Day!.Value).OrderByDescending(g => g.Key)
             .Select(g => new ActivityDaySum(g.Key, g.Where(r => r.Kind != nameof(ActivityKind.ReceiptVoided)).Sum(r => r.Amount), g.Where(r => r.Kind == nameof(ActivityKind.ReceiptVoided)).Sum(r => r.Amount)))
             .ToList();
-        return new Totals(counts, days);
+        return new Totals(counts, days, matching, unfiltered);
+
+        async Task<List<TotalRow>> RowsAsync(Query filters)
+        {
+#pragma warning disable EF1002
+            return await db.Database.SqlQueryRaw<TotalRow>(TotalsSql, Parameters(filters with { Kinds = visible }, locationIds, tenantId, zone, staff, filters.Actor)).ToListAsync(ct);
+#pragma warning restore EF1002
+        }
     }
 
     /// <summary>Rezeption (Team, Mitarbeiter-App), online vom Gast, Terminannahme über einen Kanal oder die KI, sonst Hintergrund (Job, Abgleich). Gegenstück zum SQL in <see cref="KeysAsync"/>.</summary>
@@ -246,11 +270,15 @@ internal sealed class ActivityFeed(
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? id) => id is { } known ? names.GetValueOrDefault(known) : null;
 
+    private static Guid? TreatmentSubject(HistoryRow row) => row.Table is "Treatments" or "TreatmentLocationPrices" or "TreatmentPriceRules" ? GuidOf(row.Subject) : null;
+
+    private static Guid? RosterSubject(HistoryRow row) => RosterTables.Contains(row.Table) ? GuidOf(row.Subject) : null;
+
     private static Guid? GuidOf(string? value) => Guid.TryParse(value, out var id) ? id : null;
 
     /// <summary>
     /// Der Name des Standorts je Eintrag (Schlüssel: Nummer des Eintrags): Termine, Dienstplan und Anfragen aus Verlaufszeile oder Datensatz, Zahlungen über die Kassa des Belegs.
-    /// Mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) haben keinen.
+    /// Mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten, Exporte und Importe) haben keinen.
     /// </summary>
     private async Task<Dictionary<long, string>> LocationNamesAsync(List<FeedKey> page, Dictionary<long, HistoryRow> rows, Dictionary<long, AppointmentFact> facts, CancellationToken ct)
     {
@@ -443,6 +471,8 @@ internal sealed class ActivityFeed(
             WHEN h.table_name IN ('RosterDays', 'RosterDayEntries') THEN 'RosterChanged'
             WHEN h.table_name = 'StaffAccess' THEN 'AccessChanged'
             WHEN h.table_name = 'Tenants' THEN 'CompanyChanged'
+            WHEN h.table_name = 'Exports' THEN 'Exported'
+            WHEN h.table_name = 'Imports' THEN 'Imported'
             WHEN h.table_name = 'InboundMails' THEN CASE
                 WHEN h.operation = 'I' THEN 'Request'
                 WHEN h.changes -> 'Status' ->> 1 IN ('Booked', 'Proposed', 'Ignored', 'Cancelled') THEN 'Request'
@@ -475,6 +505,7 @@ internal sealed class ActivityFeed(
                   WHEN h.table_name = 'Appointments' THEN COALESCE((h.context ->> 'TreatmentId')::uuid, a."TreatmentId")
                   WHEN h.table_name IN ('Treatments', 'TreatmentLocationPrices', 'TreatmentPriceRules') THEN h.subject::uuid END
               LEFT JOIN aispa."AspNetUsers" u ON u."Id" = h.user_id
+              LEFT JOIN aispa."AspNetUsers" s ON h.table_name = 'StaffAccess' AND s."Id" = h.subject
               LEFT JOIN aispa."Employees" e ON e."Id" = CASE WHEN h.table_name IN ('RosterDays', 'RosterDayEntries') THEN h.subject::uuid END
               LEFT JOIN aispa."InboundMails" m ON h.table_name = 'InboundMails' AND m."Id" = (h.row_key ->> 'Id')::uuid
               CROSS JOIN LATERAL (SELECT {{HistoryKindSql}} AS kind) k
@@ -498,8 +529,9 @@ internal sealed class ActivityFeed(
                     OR (h.table_name = 'Appointments' AND (h.row_key ->> 'Id')::uuid = {18})
                     OR (h.table_name = 'InboundMails' AND (h.context ->> 'AppointmentId')::uuid = {18}))
                AND ({9}::text IS NULL
-                    OR (c."FirstName" || ' ' || c."LastName") ILIKE {9} OR c."PreferredName" ILIKE {9} OR t."Name" ILIKE {9} OR u."DisplayName" ILIKE {9} OR e."DisplayName" ILIKE {9}
-                    OR (h.changes -> 'CancelReason' ->> 1) ILIKE {9} OR m."Subject" ILIKE {9} OR m."FromName" ILIKE {9} OR m."From" ILIKE {9})
+                    OR (c."FirstName" || ' ' || c."LastName") ILIKE {9} OR c."PreferredName" ILIKE {9} OR t."Name" ILIKE {9} OR u."DisplayName" ILIKE {9} OR s."DisplayName" ILIKE {9} OR e."DisplayName" ILIKE {9}
+                    OR (h.changes -> 'CancelReason' ->> 1) ILIKE {9} OR m."Subject" ILIKE {9} OR m."FromName" ILIKE {9} OR m."From" ILIKE {9}
+                    OR (h.table_name IN ('Exports', 'Imports') AND ((h.context ->> 'Kind') ILIKE {9} OR (h.context ->> 'Filter') ILIKE {9} OR (h.context ->> 'File') ILIKE {9})))
                AND NOT (h.table_name = 'RosterDays' AND h.operation = 'I'
                         AND EXISTS (SELECT 1 FROM sync.history x WHERE x.table_name = 'RosterDayEntries' AND x.subject = h.subject AND x.changed_at = h.changed_at))
                AND NOT (h.table_name = 'Tenants' AND h.operation = 'U' AND NOT (h.changes ?| {10}))

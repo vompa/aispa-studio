@@ -231,6 +231,23 @@ public sealed class StockExportDialogTests
     }
 
     [Fact]
+    public async Task Zaehlliste_gilt_fuer_den_Lagerort_aus_dem_Filter_der_Seite()
+    {
+        var name = "Zaehlliste_2027-03-01.xlsx";
+        var setup = await OpenAsync(Api().OnFile(FileRoute("countsheet", "xlsx", $"&placeId={StockSample.CabinetId}&includeStock=true"), File, name));
+        setup.Stock.SelectedPlace = setup.Stock.PlaceFilter.Single(p => p.Id == StockSample.CabinetId);
+
+        var (running, dialog) = await StartAsync(setup);
+        var countSheet = Assert.Single(dialog.Choices, c => c.List == "countsheet");
+        Assert.Contains("Schrank Zeder", countSheet.Description, StringComparison.Ordinal);
+        countSheet.IsSelected = true;
+        dialog.ExportCommand.Execute(null);
+        await running;
+
+        Assert.Equal(name, Assert.Single(setup.Files.Saved));
+    }
+
+    [Fact]
     public async Task Zeitraum_der_Bewegungen_wird_geprueft_und_nur_dort_gezeigt()
     {
         var setup = await OpenAsync(Api().OnFile(FileRoute("movements", "xlsx", "&from=2027-02-01&until=2027-02-28"), File, "Lagerbewegungen_2027-02-01.xlsx"));

@@ -11,7 +11,7 @@ public sealed class ReceiptPdfTests(ApiFixture fixture)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    internal static async Task<ReceiptDto> SellTeaAsync(TestSpa spa, int quantity = 2, decimal paid = 30m)
+    internal static async Task<ReceiptDto> SellTeaAsync(TestSpa spa, int quantity = 2, decimal paid = 30m, PaymentInput? payment = null)
     {
         var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers",
             new CashRegisterInput(spa.Location.Id, $"T-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
@@ -20,7 +20,7 @@ public sealed class ReceiptPdfTests(ApiFixture fixture)
         bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
             new BillLineInput(BillLineKind.Custom, null, null, quantity, 12.50m, 0, "Kräutertee „Bergblüte“", TaxCategory.Normal, null, null, null), Ct);
         return await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{bill.Id}/checkout",
-            new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, paid, null, null)]), Ct);
+            new CheckoutRequest(null, [payment ?? new PaymentInput(PaymentMethod.Cash, paid, null, null)]), Ct);
     }
 
     private static async Task<(HttpResponseMessage Response, byte[] Pdf)> PdfAsync(HttpClient client, Guid receiptId, string query = "")
@@ -168,6 +168,25 @@ public sealed class ReceiptPdfTests(ApiFixture fixture)
         Assert.Contains($"Stornobeleg Nr. {voided.Number}", text, StringComparison.Ordinal);
         Assert.Contains("Falsch kassiert", text, StringComparison.Ordinal);
         Assert.Contains("-25,00", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ein_Nullbeleg_traegt_Titel_und_QR_aber_keine_leere_Zahlung()
+    {
+        // Handtest T-300: Der Nullbeleg hat keine Zahlung; die Überschrift „Zahlung“ stand leer über dem QR-Code
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers",
+            new CashRegisterInput(spa.Location.Id, $"T-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
+                "Test-Spa GmbH", "AT61 1904 3002 3457 3201", null), Ct);
+        var nullReceipt = await spa.PostAsync<ReceiptDto>($"/api/pos/registers/{register.Id}/null-receipt", new { }, Ct);
+
+        var (response, pdf) = await PdfAsync(spa.Client, nullReceipt.Id);
+
+        response.EnsureSuccessStatusCode();
+        var text = PdfText.Text(pdf);
+        Assert.Contains($"Nullbeleg Nr. {nullReceipt.Number}", text, StringComparison.Ordinal);
+        Assert.Contains("Signierter Belegcode (RKSV)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Zahlung", text, StringComparison.Ordinal);
     }
 
     [Fact]

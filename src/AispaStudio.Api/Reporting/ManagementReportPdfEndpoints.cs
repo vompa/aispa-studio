@@ -111,7 +111,7 @@ internal static class ManagementReportPdfEndpoints
                 var fileName = ManagementReportPdf.FileName(document, loaded.Report);
                 await bus.PublishAsync(DocumentMails.Message(tenants.TenantId!.Value, locationId, to, subject, text, fileName, ManagementReportPdf.Build(document)));
                 await sent.RecordAsync(SentDocument.ManagementReportKind, locationId, to, subject, user, ct);
-                await log.RecordAsync(MailKind, ExportFormat.Pdf, RowCount(document), $"{document.Period}, an {to}", ct);
+                await log.RecordSentAsync(MailKind, ExportFormat.Pdf, RowCount(document), $"{document.Period}, an {to}", ct);
                 return TypedResults.Accepted($"/api/reports/locations/{locationId}/management");
             })
             .WithName("SendManagementReportPdf")

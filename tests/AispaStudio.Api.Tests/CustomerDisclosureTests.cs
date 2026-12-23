@@ -41,7 +41,7 @@ public sealed class CustomerDisclosureTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NoContent, submitted.StatusCode);
     }
 
-    private static async Task AddVoucherAsync(TestSpa spa, Guid customerId, Guid receiptId)
+    private static async Task AddVoucherAsync(TestSpa spa, Guid? customerId, Guid receiptId)
     {
         await using var scope = spa.Fixture.Factory.Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
@@ -203,6 +203,20 @@ public sealed class CustomerDisclosureTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Ein_fremder_Gutschein_mit_dem_der_Gast_bezahlt_hat_steht_ohne_Code_und_Rest_in_der_Auskunft()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var (_, voucher) = await VoucherPdfTests.SellVoucherAsync(spa, withBuyer: false);
+        _ = await ReceiptPdfTests.SellTeaAsync(spa, payment: new PaymentInput(PaymentMethod.Voucher, 25m, voucher.Code, null));
+
+        var text = PdfText.Text(await DisclosureAsync(spa.Client, spa.Customer.Id));
+
+        Assert.Contains($"… {voucher.Code[^4..]}", text, StringComparison.Ordinal);
+        Assert.Contains("Verwendet", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(voucher.Code, text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Die_Auskunft_enthaelt_Stammdaten_Termine_mit_Status_Zahlungen_Gutscheine_und_Verlauf()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
@@ -212,7 +226,8 @@ public sealed class CustomerDisclosureTests(ApiFixture fixture)
         var done = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Anna.Id);
         await spa.SetStatusAsync(done.Id, AppointmentStatus.Completed, Ct);
         var receipt = await ReceiptPdfTests.SellTeaAsync(spa);
-        await AddVoucherAsync(spa, spa.Customer.Id, receipt.Id);
+        // An der Kassa gekauft: Der Gutschein kennt nur den Beleg des Gasts, nicht den Gast selbst (T-411).
+        await AddVoucherAsync(spa, customerId: null, receipt.Id);
 
         var pdf = await DisclosureAsync(spa.Client, spa.Customer.Id);
 

@@ -26,6 +26,9 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
     private readonly StockViewModel _owner;
     private List<StockMovementDto>? _movements;
     private int _version;
+
+    /// <summary>Ein sichtbares Laden steht aus. Überholt es ein leises, meldet dieses den Fehler wie das sichtbare.</summary>
+    private bool _isLoud;
     private int? _total;
 
     internal StockMovementsViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator, nameof(TruncatedHint))
@@ -69,7 +72,10 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
 
     /// <summary>Lädt die Bewegungen des Zeitraums und des gewählten Lagerorts neu; bei Ende vor Beginn meldet das Feld den Fehler und es geht nichts an die API.</summary>
     [RelayCommand]
-    public async Task LoadAsync()
+    public Task LoadAsync() => LoadAsync(quiet: false);
+
+    /// <param name="quiet">Neuladen im Hintergrund: bei einem Fehler bleibt der alte Stand ohne Fehlerleiste stehen.</param>
+    internal async Task LoadAsync(bool quiet)
     {
         if (_owner.Location is not { } location || From is not { } from || Until is not { } until)
         {
@@ -82,6 +88,7 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
             return;
         }
 
+        _isLoud |= !quiet;
         var version = ++_version;
         var query = string.Create(CultureInfo.InvariantCulture, $"from={from:yyyy-MM-dd}&until={until:yyyy-MM-dd}");
         if (_owner.PlaceFilterId is { } placeId)
@@ -94,6 +101,14 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
         if (version != _version)
         {
             return; // Zeitraum, Standort oder Lagerort wurden inzwischen gewechselt; die neuere Antwort gilt.
+        }
+
+        var isLoud = _isLoud;
+        _isLoud = false;
+        if (!isLoud && result.Value is null)
+        {
+            _owner.MarkRestDue();
+            return;
         }
 
         LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Movements.LoadError) : null;

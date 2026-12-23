@@ -100,6 +100,7 @@ public sealed partial class ViewTests
         .On("GET /api/customers?search=m%C3%BCl", SpaSample.Customers.ToList())
         .On($"GET /api/customers/{SpaSample.Customers[0].Id}/anamnesis/check?treatmentId={SpaSample.Treatments[2].Id}", new AnamnesisCheck(true))
         .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+        .On("GET /api/customers/hits?search=&skip=0&take=25", new CustomerSearchPage([.. SpaSample.Customers], SpaSample.Customers.Length))
         .On($"GET /api/customers/{SpaSample.Customers[0].Id}", SpaSample.Customers[0])
         .On($"GET /api/customers/{SpaSample.Customers[0].Id}/appointments", SpaSample.CustomerHistory())
         .On($"GET /api/customers/{SpaSample.Customers[0].Id}/insights", SpaSample.Insights())
@@ -1161,6 +1162,30 @@ public sealed partial class ViewTests
         Assert.False(shell.Companion.IsOpen);
         Assert.NotNull(calendar.FreeTime);
         Assert.Single(calendar.OpenPanels);
+        return calendar;
+    });
+
+    [Fact]
+    public Task Behandlungsliste_per_Klick_aufgeklappt_nimmt_das_Tippen_im_Filter_an() => Render("hell", "kalender-freie-zeit-liste-aufgeklappt", async (window, main) =>
+    {
+        // Handtest T-341: Mit gewählter Behandlung ist die Liste zugeklappt; nach dem Aufklappen per Klick ging das Tippen ins Leere.
+        var calendar = await SignedInCalendar(main);
+        Assert.True(calendar.HandleKey(Key.N, KeyModifiers.Control));
+        await Pump();
+        var picker = window.GetVisualDescendants().OfType<TreatmentPicker>().Single(p => p.IsEffectivelyVisible);
+        var model = Assert.IsType<TreatmentPickerViewModel>(picker.DataContext);
+        model.Choose(model.Groups[0].Cards[0]);
+        await Pump();
+        Assert.False(model.IsOpen);
+
+        var header = picker.GetVisualDescendants().OfType<AccordionHeader>().Single(h => h.Name == "TreatmentHeader");
+        var at = header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        await Pump();
+
+        Assert.True(model.IsOpen);
+        Assert.Equal("TreatmentFilter", (TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement() as Control)?.Name);
         return calendar;
     });
 

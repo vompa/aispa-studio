@@ -47,14 +47,22 @@ internal static class RosterEndpoints
                 var rules = await roster.RulesAsync(ct);
                 var dates = Enumerable.Range(0, count).Select(from.AddDays).ToList();
 
-                var rows = employees
+                var planned = employees
                     .Select(e =>
                     {
                         var days = dates.Select(d => plans[(e.Id, d)]).ToList();
                         // Wie beim Speichern: nur sichtbare Standorte. Abwesenheiten sieht, wer die Person an einem sichtbaren Standort hat; die Hinweise zum Arbeitszeitrecht rechnen über alle Dienste der Person.
                         var worksHere = employeeId is null || e.WorkingHours.Any(w => access.CanSee(w.LocationId)) || days.Any(d => d.Shifts.Any(s => access.CanSee(s.LocationId!.Value)));
                         var visible = days.Select(d => d.VisibleTo(access.CanSee, worksHere)).ToList();
-                        var cells = visible.Select((d, i) => Cell(d, days[i], plans[(e.Id, d.Date.AddDays(-1))], rules)).ToList();
+                        return (Employee: e, Days: days, Visible: visible);
+                    })
+                    .ToList();
+                var closures = await ShiftClosures.LoadAsync(db, [.. planned.SelectMany(p => p.Visible)], ct);
+                var rows = planned
+                    .Select(p =>
+                    {
+                        var (e, days, visible) = p;
+                        var cells = visible.Select((d, i) => Cell(d, days[i], plans[(e.Id, d.Date.AddDays(-1))], rules, closures.Warnings(d))).ToList();
                         var perWeek = count >= 7 ? days.Sum(d => d.Hours) / count * 7 : 0;
                         return new RosterRow(e.Id, e.DisplayName, e.Color, cells, Math.Round(visible.Sum(d => d.Hours), 2), WorkingTime.WeekWarnings(perWeek, days, rules));
                     })
@@ -70,7 +78,7 @@ internal static class RosterEndpoints
             })
             .WithName("GetRoster")
             .AlsoAllow(AccessRight.ViewStaffRecords, insteadOf: AccessRight.ViewCalendar)
-            .WithSummary("Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten; mit employeeId nur für diese Person.");
+            .WithSummary("Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten und zu Schließzeiten; mit employeeId nur für diese Person.");
 
         // Unter dem Standort, damit eine Standortleitung auch Personen anderer Standorte als Aushilfe einteilen kann.
         group.MapPut("/locations/{locationId:guid}/roster/{employeeId:guid}/{date}", async Task<Results<Ok<RosterDayResult>, ValidationProblem, NotFound, Conflict<BookingRejected>>> (
@@ -140,7 +148,7 @@ internal static class RosterEndpoints
                 }
 
                 await db.SaveChangesAsync(ct);
-                return TypedResults.Ok(await ResultAsync(db, roster, employee, date, ct, drafts: input.Draft));
+                return TypedResults.Ok(await ResultAsync(db, roster, employee, date, access.CanSee, ct, drafts: input.Draft));
             })
             .WithName("PlanRosterDay")
             .WithSummary("Plant einen Tag einer Person (ersetzt für diesen Tag die Wochenarbeitszeit), sofort oder als Entwurf. Termine außerhalb des neuen Dienstes werden gemeldet, nicht verschoben.")
@@ -171,12 +179,12 @@ internal static class RosterEndpoints
                 {
                     SetDraft(db, existingDraft, employeeId, date, locationId, reset: true, [], null, access.UserId, time.GetUtcNow());
                     await db.SaveChangesAsync(ct);
-                    return TypedResults.Ok(await ResultAsync(db, roster, employee, date, ct, drafts: true));
+                    return TypedResults.Ok(await ResultAsync(db, roster, employee, date, access.CanSee, ct, drafts: true));
                 }
 
                 await db.RosterDays.Where(d => d.EmployeeId == employeeId && d.Date == date).ExecuteDeleteAsync(ct);
                 await db.RosterDrafts.Where(d => d.EmployeeId == employeeId && d.Date == date).ExecuteDeleteAsync(ct);
-                return TypedResults.Ok(await ResultAsync(db, roster, employee, date, ct));
+                return TypedResults.Ok(await ResultAsync(db, roster, employee, date, access.CanSee, ct));
             })
             .WithName("ResetRosterDay")
             .WithSummary("Setzt einen Tag auf die Wochenarbeitszeit zurück, sofort oder mit draft=true als Entwurf.")
@@ -253,7 +261,9 @@ internal static class RosterEndpoints
                 var outside = new List<AppointmentDto>();
                 foreach (var draft in drafts.Where(d => employees.ContainsKey(d.EmployeeId)))
                 {
-                    outside.AddRange((await ResultAsync(db, roster, employees[draft.EmployeeId], draft.Date, ct)).AppointmentsOutsideShift);
+                    var employee = employees[draft.EmployeeId];
+                    var plans = await roster.PlansAsync([employee], draft.Date, draft.Date, ct);
+                    outside.AddRange(await OutsideShiftAsync(db, employee.Id, plans[(employee.Id, draft.Date)], ct));
                 }
 
                 return TypedResults.Ok(new RosterPublishResult(drafts.Count, now, shortNotice, [.. outside.DistinctBy(a => a.Id).OrderBy(a => a.Start)]));
@@ -382,30 +392,42 @@ internal static class RosterEndpoints
 
     private static int Minute(TimeOnly time) => time.Hour * 60 + time.Minute;
 
-    private static RosterCell Cell(DayPlan plan, DayPlan? yesterday, WorkingTimeRules rules) => Cell(plan, plan, yesterday, rules);
-
-    /// <summary>Die Zelle zeigt <paramref name="visible"/>; die Hinweise gelten für den ganzen Tag der Person, ohne sichtbaren Eintrag hat die Zelle keine.</summary>
-    private static RosterCell Cell(DayPlan visible, DayPlan whole, DayPlan? yesterday, WorkingTimeRules rules) =>
-        new(visible.Date, visible.Source, visible.Entries, visible.Note, visible.Entries.Count == 0 ? [] : WorkingTime.DayWarnings(whole, yesterday, rules), visible.Draft);
+    /// <summary>
+    /// Die Zelle zeigt <paramref name="visible"/>; die Hinweise zum Arbeitszeitrecht gelten für den ganzen Tag der Person, ohne sichtbaren Eintrag hat die Zelle keine.
+    /// <paramref name="closed"/> nennt die Schließzeiten, in denen ein sichtbarer Dienst liegt (<see cref="ShiftClosures"/>).
+    /// </summary>
+    private static RosterCell Cell(DayPlan visible, DayPlan whole, DayPlan? yesterday, WorkingTimeRules rules, IReadOnlyList<string> closed) =>
+        new(visible.Date, visible.Source, visible.Entries, visible.Note,
+            visible.Entries.Count == 0 ? [] : [.. closed, .. WorkingTime.DayWarnings(whole, yesterday, rules)], visible.Draft);
 
     /// <summary>Neuer Stand des Tages und offene Termine dieser Person, die jetzt außerhalb ihres Dienstes liegen.</summary>
     private static async Task<RosterDayResult> ResultAsync(
-        AispaDbContext db, RosterService roster, Employee employee, DateOnly date, CancellationToken ct, bool drafts = false)
+        AispaDbContext db, RosterService roster, Employee employee, DateOnly date, Func<Guid, bool> canSee, CancellationToken ct, bool drafts = false)
     {
         var plans = await roster.PlansAsync([employee], date.AddDays(-1), date, ct, drafts);
         var plan = plans[(employee.Id, date)];
-        var rules = await roster.RulesAsync(ct);
+        var visible = plan.VisibleTo(canSee, absences: true);
+        var closures = await ShiftClosures.LoadAsync(db, [visible], ct);
+        return new RosterDayResult(
+            Cell(plan, plan, plans[(employee.Id, date.AddDays(-1))], await roster.RulesAsync(ct), closures.Warnings(visible)),
+            await OutsideShiftAsync(db, employee.Id, plan, ct));
+    }
+
+    /// <summary>Offene Termine der Person am Tag des Plans, die außerhalb ihres Dienstes liegen.</summary>
+    private static async Task<IReadOnlyList<AppointmentDto>> OutsideShiftAsync(AispaDbContext db, Guid employeeId, DayPlan plan, CancellationToken ct)
+    {
+        var date = plan.Date;
 
         // Grob eingrenzen (±1 Tag in UTC), genau prüfen in der Zeitzone des jeweiligen Standorts.
         var from = new DateTimeOffset(date.AddDays(-1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var until = from.AddDays(3);
         var appointments = await db.Appointments.AsNoTracking().Include(a => a.Customer).Include(a => a.Treatment)
             .Join(db.Locations, a => a.LocationId, l => l.Id, (a, l) => new { Appointment = a, l.TimeZone })
-            .Where(x => x.Appointment.EmployeeId == employee.Id && Open.Contains(x.Appointment.Status)
+            .Where(x => x.Appointment.EmployeeId == employeeId && Open.Contains(x.Appointment.Status)
                 && x.Appointment.Start < until && from < x.Appointment.End)
             .ToListAsync(ct);
 
-        var outside = appointments
+        return [.. appointments
             .Where(x =>
             {
                 var zone = LocalTime.Zone(x.TimeZone);
@@ -415,9 +437,6 @@ internal static class RosterEndpoints
                         && x.Appointment.BlockedUntil <= LocalTime.ToUtc(date, s.End!.Value, zone));
             })
             .OrderBy(x => x.Appointment.Start)
-            .Select(x => BookingService.ToDto(x.Appointment, x.Appointment.Treatment.Name))
-            .ToList();
-
-        return new RosterDayResult(Cell(plan, plans[(employee.Id, date.AddDays(-1))], rules), outside);
+            .Select(x => BookingService.ToDto(x.Appointment, x.Appointment.Treatment.Name))];
     }
 }

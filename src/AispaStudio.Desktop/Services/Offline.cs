@@ -23,6 +23,15 @@ public sealed record CachedResponse(string Json, DateTimeOffset SavedAt);
 public sealed record PendingChange(Guid Id, string Path, string Body, string Description, DateTimeOffset CreatedAt, AppointmentDto? Preview,
     AreaVisitDto? Visit = null, Guid? TenantId = null, ReceiptDto? Substitute = null)
 {
+    /// <summary>
+    /// Wer die Änderung vorgemerkt hat (T-398). Gesendet wird sie nur, wenn diese Person angemeldet ist oder jemand sie übernommen hat;
+    /// null bei Einträgen aus einer älteren Fassung, die gehen wie bisher mit jeder Anmeldung im Spa.
+    /// </summary>
+    public string? UserId { get; init; }
+
+    /// <summary>Anzeigename der Person, die vorgemerkt hat, für den Hinweis an andere.</summary>
+    public string? UserName { get; init; }
+
     [JsonInclude, JsonPropertyName("body")]
     internal string RawBody { get; private init; } = Body;
 
@@ -99,6 +108,12 @@ public sealed record PendingChange(Guid Id, string Path, string Body, string Des
     }
 }
 
+/// <summary>Die angemeldete Person, wie sie an neu Vorgemerktem steht (T-398).</summary>
+public sealed record OfflineUser(string Id, string DisplayName);
+
+/// <summary>Vorgemerktes einer anderen Person, das auf deren Anmeldung wartet.</summary>
+public sealed record WaitingChanges(string UserId, string UserName, int Count);
+
 /// <summary>Vorgemerkte Änderung, die der Server beim Abgleich abgelehnt hat (z. B. Raum inzwischen belegt).</summary>
 /// <param name="Substitute">
 /// Abgelehnter Ersatzbeleg (ADR 0096): Das Geld ist kassiert, deshalb lässt er sich nicht verwerfen, nur erneut senden
@@ -111,6 +126,11 @@ public sealed record FailedChange(Guid Id, string Description, string Reason, Da
     public bool CanDismiss => Substitute is null;
 
     public bool CanRetry => Substitute is not null && Path is not null && Body is not null;
+
+    /// <summary>Wer die Änderung vorgemerkt hat; „Erneut senden“ gibt sie dieser Person zurück (T-398).</summary>
+    public string? UserId { get; init; }
+
+    public string? UserName { get; init; }
 }
 
 public sealed record OfflineState(
@@ -329,6 +349,87 @@ public sealed partial class OfflineCache
     private Guid? _tenant;
 
     private bool Mine(Guid? tenant) => tenant is null || _tenant is null || tenant == _tenant;
+
+    /// <summary>
+    /// Angemeldete Person (T-398). Neu Vorgemerktes bekommt sie mitgegeben; gesendet wird nur, was ihr gehört oder keine Person trägt.
+    /// </summary>
+    public OfflineUser? User
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _user;
+            }
+        }
+        set
+        {
+            lock (_lock)
+            {
+                _user = value;
+            }
+
+            Changed?.Invoke();
+        }
+    }
+
+    private OfflineUser? _user;
+
+    /// <summary>Gehört dem Angemeldeten: ohne Person (ältere Fassung), ohne bekannte Anmeldung oder von ihm selbst vorgemerkt.</summary>
+    private bool Own(PendingChange change) => change.UserId is null || _user is null || change.UserId == _user.Id;
+
+    /// <summary>Vorgemerktes, das der Abgleich jetzt senden darf: eigenes Spa und eigene Person.</summary>
+    public IReadOnlyList<PendingChange> Sendable
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return TryRecoverState() ? [.. State.Pending.Where(p => Mine(p.TenantId) && Own(p))] : [];
+            }
+        }
+    }
+
+    /// <summary>Vorgemerktes anderer Personen im selben Spa, je Person mit Anzahl; es wartet auf deren Anmeldung.</summary>
+    public IReadOnlyList<WaitingChanges> WaitingForOthers
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return TryRecoverState()
+                    ? [.. State.Pending.Where(p => Mine(p.TenantId) && !Own(p))
+                        .GroupBy(p => p.UserId!)
+                        .Select(g => new WaitingChanges(g.Key, g.Last().UserName ?? g.Key, g.Count()))]
+                    : [];
+            }
+        }
+    }
+
+    /// <summary>Übernimmt das Vorgemerkte dieser Person für den Angemeldeten; es geht danach unter dessen Namen an den Server.</summary>
+    public void TakeOver(string userId)
+    {
+        lock (_lock)
+        {
+            RequireLoadedState();
+            if (_user is not { } user)
+            {
+                return;
+            }
+
+            for (var i = 0; i < State.Pending.Count; i++)
+            {
+                if (State.Pending[i] is { } change && Mine(change.TenantId) && change.UserId == userId)
+                {
+                    State.Pending[i] = change with { UserId = user.Id, UserName = user.DisplayName };
+                }
+            }
+
+            Persist();
+        }
+
+        Changed?.Invoke();
+    }
 
     public static bool IsCacheable(string path)
     {
@@ -611,7 +712,12 @@ public sealed partial class OfflineCache
         lock (_lock)
         {
             RequireLoadedState();
-            State.Pending.Add(change with { TenantId = change.TenantId ?? _tenant });
+            State.Pending.Add(change with
+            {
+                TenantId = change.TenantId ?? _tenant,
+                UserId = change.UserId ?? _user?.Id,
+                UserName = change.UserName ?? _user?.DisplayName,
+            });
             Persist();
         }
 
@@ -724,7 +830,11 @@ public sealed partial class OfflineCache
             }
 
             State.Failed.Remove(failed);
-            State.Pending.Add(new PendingChange(failed.Id, failed.Path!, failed.Body!, failed.Description, failed.At, null, null, failed.TenantId, failed.Substitute));
+            State.Pending.Add(new PendingChange(failed.Id, failed.Path!, failed.Body!, failed.Description, failed.At, null, null, failed.TenantId, failed.Substitute)
+            {
+                UserId = failed.UserId,
+                UserName = failed.UserName,
+            });
             Persist();
         }
 
@@ -750,6 +860,7 @@ public sealed partial class OfflineCache
             kept.Failed.AddRange(State.Failed);
             _state = kept;
             _tenant = null;
+            _user = null;
             _decommissionedRegisters.Clear();
             if (kept.Pending.Count == 0 && kept.Failed.Count == 0 && kept.SharedDevice is null && kept.DeviceBinding is null)
             {

@@ -32,6 +32,128 @@ public sealed partial class ViewTests
         Assert.Equal(680, window.Bounds.Height, 0.5);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Given_der_Fokus_im_Bestand_When_ein_anderes_Geraet_das_Material_bucht_Then_bleibt_er_dort(bool inDetail)
+    {
+        var api = LongStockApi();
+        await Render("hell", $"verwaltung-lager-fokus-{(inDetail ? "detail" : "liste")}", async (window, main) =>
+        {
+            var (shell, stock) = await OpenStock(window, main);
+            stock.Overview.Select(OilId, openDetail: inDetail);
+            await Pump(Settling);
+            var list = Named<ListBox>(window, "StockList");
+            Control target = inDetail ? Named<Button>(window, "DetailBookButton") : list.ContainerFromItem(stock.Overview.SelectedRow!)!;
+            target.Focus(NavigationMethod.Tab);
+            await Pump(Settling);
+
+            var overview = StockSample.Overview(99m);
+            api.On($"GET {StockSample.Route()}", overview with { Items = [overview.Items[1], overview.Items[0]] });
+            await stock.EnsureLoadedAsync();
+            await Pump(Settling);
+            await Pump(Settling);
+
+            Assert.Equal(99m, stock.Overview.SelectedRow?.Quantity);
+            Assert.Same(stock.Overview.SelectedRow, list.SelectedItem);
+            var focused = TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement();
+            Assert.Same(inDetail ? target : list.ContainerFromItem(stock.Overview.SelectedRow!), focused);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Given_weitergerollt_When_ein_anderes_Geraet_das_gewaehlte_Material_bucht_Then_bleibt_die_Seite_stehen(bool withFocus)
+    {
+        var api = LongStockApi();
+        await Render("hell", $"verwaltung-lager-rollen-{withFocus}", async (window, main) =>
+        {
+            var (shell, stock) = await OpenStock(window, main);
+            await SetLowWideWindow(window);
+            var scroll = Named<ScrollViewer>(window, "StockScroll");
+            var list = Named<ListBox>(window, "StockList");
+
+            // Ein Sprung rollt die Zeile ins Bild
+            var last = stock.OverviewData!.Items[^1].ItemId;
+            stock.Overview.Select(last, openDetail: false);
+            await Pump(Settling);
+            Assert.True(scroll.Offset.Y > 200, $"gerollt nur {scroll.Offset.Y}");
+
+            // Given oben gewählt und nach unten gerollt
+            stock.Overview.Select(OilId, openDetail: false);
+            await Pump(Settling);
+            if (withFocus)
+            {
+                list.ContainerFromItem(stock.Overview.SelectedRow!)!.Focus(NavigationMethod.Tab);
+            }
+
+            scroll.Offset = new Vector(0, scroll.Extent.Height);
+            await Pump(Settling);
+            var before = scroll.Offset.Y;
+            Assert.True(before > 200, $"gerollt nur {before}");
+
+            // When das gewählte Material woanders gebucht wird
+            api.On($"GET {StockSample.Route()}", StockSample.Overview(99m) with { Items = [StockSample.Overview(99m).Items[0], .. stock.OverviewData.Items.Skip(1)] });
+            await stock.EnsureLoadedAsync();
+            await Pump(Settling);
+            await Pump(Settling);
+
+            Assert.Equal(99m, stock.Overview.SelectedRow?.Quantity);
+            Assert.Equal(before, scroll.Offset.Y, 0.5);
+            Assert.Equal(withFocus, list.IsKeyboardFocusWithin);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Fact]
+    public async Task Given_eine_Zaehlung_mit_Eingaben_When_die_Leitung_selbst_einen_Eingang_bucht_Then_stehen_Zaehlung_und_Hinweis_da()
+    {
+        var api = StockApi();
+        await Render("hell", "verwaltung-lager-inventur-eingerechnet", async (window, main) =>
+        {
+            var (shell, stock) = await OpenStock(window, main);
+            stock.SetTab(StockTab.Count);
+            await stock.Count.StartCommand.ExecuteAsync(null);
+            stock.Count.Rows.Single(r => r.Item.Id == OilId).Entered = "8";
+            await Pump(Settling);
+
+            stock.OpenBooking(new MovementPreset(ItemId: OilId, PlaceId: MainId));
+            stock.Booking.Amount = "1";
+            Assert.True(await stock.Booking.BookMovementAsync());
+            stock.SetRightPanel(StockSidePanel.Booking, false);
+            await Pump(Settling);
+            await Pump(Settling);
+
+            Assert.True(stock.Count.IsCounting);
+            Assert.Equal("9", stock.Count.Rows.Single(r => r.Item.Id == OilId).Entered);
+            Assert.True(Named<Control>(window, "BookedMeanwhileBar").IsEffectivelyVisible);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Fact]
+    public async Task Given_ein_Fehler_an_der_Zaehlliste_When_das_Lager_nachlaedt_Then_bleibt_er_stehen()
+    {
+        await Render("hell", "verwaltung-lager-zaehlliste-fehler", async (window, main) =>
+        {
+            var (shell, stock) = await OpenStock(window, main);
+            stock.SetTab(StockTab.Count);
+            await Pump(Settling);
+            stock.Count.ToggleDocumentCommand.Execute(null);
+            await Pump(Settling);
+            await stock.Count.Document!.SaveCommand.ExecuteAsync(null);
+            Assert.True(stock.Count.Document.HasError);
+
+            await stock.EnsureLoadedAsync();
+            await Pump(Settling);
+
+            Assert.True(stock.Count.Document!.HasError);
+            return shell.AdminPage;
+        }, StockApi());
+    }
+
     [Fact]
     public Task Lagerdetails_bleiben_beim_Scrollen_sichtbar() => Render("hell", "verwaltung-lager-detail-mindestfenster", async (window, main) =>
     {
@@ -429,6 +551,21 @@ public sealed partial class ViewTests
             await Pump(Settling);
             Assert.False(booking.IsEffectivelyVisible);
             Assert.Same(Row(1), Focused(window));
+
+            // Über „Bewegung buchen“ geöffnet, mit Eingabe: Das Kreuz fragt zuerst, nach „Verwerfen“ steht der Fokus wieder auf dem Knopf, nicht in der Navigation (Handtest T-212)
+            var bookMovement = Named<Button>(window, "BookMovementButton");
+            ClickCenter(window, bookMovement);
+            await Pump(Settling);
+            await TypeInto(window, "MovementAmountField", "3");
+            ClickCenter(window, booking.GetVisualDescendants().OfType<SidePanelHeader>().Single().GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible));
+            await Pump(Settling);
+            Assert.True(main.DialogHost.HasDialog);
+            ClickCenter(window, DialogButton(window, "AlternativeButton"));
+            await Pump(Settling);
+            Assert.False(booking.IsEffectivelyVisible);
+            Assert.Single(SentMovements(api));
+            var focusedAfterDiscard = Focused(window) as Control;
+            Assert.True(ReferenceEquals(bookMovement, focusedAfterDiscard), $"Fokus nach „Verwerfen“: {focusedAfterDiscard?.GetType().Name} {focusedAfterDiscard?.Name}");
 
             // „Material ändern“ aus den Details: Name im Kopf; „Abbrechen“ führt zur Zeile zurück, die Knöpfe stehen in einer Zeile
             await OpenFromDetail("Handtuch ändern");

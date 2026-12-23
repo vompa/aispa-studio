@@ -13,7 +13,7 @@ Der Import legt viele Lagerartikel auf einmal an oder ändert sie. Das geht nur 
 ## Schritte {#schritte}
 
 1. In der Verwaltung **Lager** öffnen und den Standort wählen.
-2. Auf **Importieren** klicken. Im kleinen Fenster steht der Eintrag im Menü **⋯**.
+2. Das Menü **⋯** neben dem Fragezeichen öffnen und **Importieren** wählen.
 3. Auf **Vorlage speichern** klicken und die Datei ablegen. Sie enthält die Spalten und eine Beispielzeile.
 4. Die Vorlage in Excel ausfüllen. Die Beispielzeile durch eigene Zeilen ersetzen.
 5. Auf **Datei wählen …** klicken und die ausgefüllte Datei wählen. Möglich sind **xlsx** und **csv**.
@@ -21,12 +21,13 @@ Der Import legt viele Lagerartikel auf einmal an oder ändert sie. Das geht nur 
 7. Die Zähler lesen: neu, geändert, unverändert und fehlerhaft.
 8. Gibt es Fehler, in der Datei beheben und wieder auf **Prüfen** klicken.
 9. Auf **Importieren** klicken. Der Knopf ist erst ohne Fehler aktiv.
-10. Auf **Ergebnisdatei speichern** klicken. Die Datei nennt je Zeile den Status.
+10. Auf **Ergebnisdatei speichern** klicken. Die Datei nennt je Zeile den Status und den Code, auch den neu vergebenen.
 
 ## So liest der Import die Datei {#regeln}
 
 - Der **Code** ist der Schlüssel. Ein bekannter Code ändert den Artikel, ein neuer Code legt ihn an.
 - Fehlt der Code, legt der Import den Artikel neu an und vergibt einen Code.
+- Eine neue Zeile braucht eine **Bezeichnung** und eine **Einheit**.
 - Eine leere Zelle lässt den Wert unverändert. Nur gefüllte Zellen überschreiben.
 - Der Import deaktiviert keinen Artikel und löscht nichts.
 - Gibt es das Material mit gleicher Bezeichnung schon, meldet die Prüfung einen Fehler. Das Kontrollkästchen **Gleiche Bezeichnungen ohne Code trotzdem anlegen** erlaubt es.

@@ -9,12 +9,12 @@
              ui:SaveShortcut.IsScope="True">
   <!--
     Postfach & Nummern (R05 Slice 97), native Maske nach web/src/admin/IntakeTab.tsx: eigenes Postfach, Antworten aus dem Postfach, Nummern (nur lesend) und die Absenderregeln
-    als eigene Speicherebene. Aufbau nach docs/gestaltung/masken.md wie die Firmendaten: Gruppen mit Überschrift und Fragezeichen am Titel, Leiste „Speichern / Verwerfen“ fest im
-    Fuß (Strg+S) mit „Jetzt prüfen“ und „Postfach entfernen“. Das Passwort ist maskiert und wird nie angezeigt.
+    als eigene Speicherebene. Aufbau nach docs/gestaltung/masken.md wie die Firmendaten: Gruppen mit Überschrift und Fragezeichen am Titel, Leiste „Speichern / Verwerfen“ direkt
+    unter dem Formular (Strg+S) mit „Jetzt prüfen“ und „Postfach entfernen“. Das Passwort ist maskiert und wird nie angezeigt.
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
     <ScrollViewer x:Name="FieldsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,4">
 
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
@@ -132,7 +132,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -150,5 +150,5 @@
       </Grid>
       </StackPanel>
     </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </UserControl>

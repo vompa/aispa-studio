@@ -293,6 +293,7 @@ public sealed partial class ViewTests
             var account = window.GetVisualDescendants().OfType<Button>()
                 .First(b => b.Flyout is Flyout { Content: StackPanel panel } && panel.GetLogicalDescendants().OfType<TextBox>().Any());
             var flyout = (Flyout)account.Flyout!;
+            shell.IsPinOpen = true; // die PIN-Zeile klappt das Feld erst auf
             flyout.ShowAt(account);
             await Pump(Settling);
             var pin = ((Control)flyout.Content!).GetVisualDescendants().OfType<TextBox>().Single();

@@ -98,27 +98,31 @@ public sealed partial class ActivityViewModel
         }
     }
 
-    public string PanelText => PanelEntry?.Text ?? "";
+    public string PanelText => PanelEntry is { } entry ? ActivityRow.WithSubject(entry) : "";
 
     public string? PanelGuest => string.IsNullOrWhiteSpace(PanelEntry?.CustomerName) ? null : PanelEntry.CustomerName;
 
     public bool HasPanelGuest => PanelGuest is not null;
 
-    /// <summary>Behandlung und Terminzeit, „Rückenmassage, Mo 19.10., 14:00“, wenn der Eintrag sie liefert (Termine und Zahlungen mit Termin); bei einem Storno der stornierte Termin.</summary>
+    /// <summary>Behandlung und Terminzeit, „Rückenmassage, Mo 19.10., 14:00“, wenn der Eintrag sie liefert (Termine und Zahlungen mit Termin); bei einem Storno der stornierte Termin. Ein Beleg mit mehreren Terminen nennt jeden in einer eigenen Zeile (T-410).</summary>
     public string? PanelAppointment
     {
         get
         {
-            if (PanelEntry is not { } entry)
+            if (PanelEntry is not { } entry || entry.Kind == ActivityKind.TreatmentChanged)
             {
-                return null;
+                return null; // Bei einer geänderten Behandlung steht ihr Name schon im Satz.
             }
 
-            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null;
-            var text = string.Join(", ", new[] { entry.TreatmentName, start }.Where(p => !string.IsNullOrWhiteSpace(p)));
+            var text = entry.Treatments is { Count: > 1 } treatments
+                ? string.Join('\n', treatments.Select(t => AppointmentText(t.Name, t.Start, t.EmployeeName)))
+                : AppointmentText(entry.TreatmentName, entry.AppointmentStart, null);
             return text.Length > 0 ? text : null;
         }
     }
+
+    private string AppointmentText(string? treatment, DateTimeOffset? start, string? employee) => string.Join(", ",
+        new[] { treatment, start is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null, employee }.Where(p => !string.IsNullOrWhiteSpace(p)));
 
     public bool HasPanelAppointment => PanelAppointment is not null;
 
@@ -127,7 +131,7 @@ public sealed partial class ActivityViewModel
     public string? PanelActor => string.IsNullOrWhiteSpace(PanelEntry?.Actor) ? null : PanelEntry.Actor;
 
     /// <summary>Die Person steht nur dann in einer eigenen Zeile, wenn der Satz sie nicht schon nennt.</summary>
-    public bool HasPanelActor => PanelActor is { } actor && !ActivityRow.Mentions(PanelText, actor);
+    public bool HasPanelActor => PanelActor is { } actor && !ActivityRow.Mentions(PanelText, PanelEntry?.ActorInText ?? actor);
 
     public string PanelChannel => PanelEntry?.Channel switch
     {

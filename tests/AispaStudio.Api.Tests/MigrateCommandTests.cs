@@ -121,7 +121,9 @@ public sealed class MigrateCommandTests(ApiFixture fixture)
         var waiting = RunAsync(shortLimit, ["migrate"]);
         // Erst loslassen, wenn der Lauf wirklich an der Sperre wartet, und dann länger als das Befehls-Zeitlimit.
         var deadline = DateTime.UtcNow + Limit;
-        while (await ScalarAsync(connection, "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted") == 0)
+        // pg_locks zeigt den ganzen Server; ohne die eigene Datenbank zählte auch ein Test, der nebenher an seiner Sperre wartet.
+        const string Waiting = "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())";
+        while (await ScalarAsync(connection, Waiting) == 0)
         {
             Assert.True(DateTime.UtcNow < deadline, "Der Lauf wartete nie an der Sperre.");
             await Task.Delay(200, Ct);
@@ -185,6 +187,44 @@ public sealed class MigrateCommandTests(ApiFixture fixture)
         Assert.Contains("neueren Stand von AISPA Studio", result.Output, StringComparison.Ordinal);
         Assert.Contains("99991231000000_FromTheFuture", result.Output, StringComparison.Ordinal);
         Assert.Equal(before, await ScalarAsync(connection, $"""SELECT count(*) FROM {schema}."__EFMigrationsHistory" """));
+    }
+
+    [Theory]
+    [InlineData("public", "migrate")]
+    [InlineData("online", "migrate")]
+    // Start ohne Database:MigrateOnStartup: Der Server darf auf so einer Datenbank nicht arbeiten.
+    [InlineData("public", null)]
+    public async Task Datenbank_einer_aelteren_Vorabversion_endet_mit_Fehler_nennt_den_Grund_und_bleibt_unveraendert(string schema, string? command)
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        await using (var db = new NpgsqlConnection(connection))
+        {
+            await db.OpenAsync(Ct);
+            await using var old = new NpgsqlCommand($"""
+                CREATE SCHEMA IF NOT EXISTS {schema};
+                CREATE TABLE {schema}."__EFMigrationsHistory" ("MigrationId" varchar(150) PRIMARY KEY, "ProductVersion" varchar(32) NOT NULL);
+                INSERT INTO {schema}."__EFMigrationsHistory" VALUES ('20261017212051_Kalender', '10.0.0'), ('20261222192346_StockCountLineCountedAt', '10.0.0');
+                """, db);
+            await old.ExecuteNonQueryAsync(Ct);
+        }
+
+        const string Tables = "SELECT count(*) FROM pg_class WHERE relkind = 'r' AND relnamespace::regnamespace::text NOT IN ('pg_catalog', 'information_schema')";
+        var before = await ScalarAsync(connection, Tables);
+        var result = await RunAsync(connection, command is null ? [] : [command]);
+
+        Assert.True(command is null ? result.ExitCode != 0 : result.ExitCode == 1, result.Output);
+        Assert.Contains("lteren Vorabversion von AISPA Studio", result.Output, StringComparison.Ordinal);
+        Assert.Contains("20261222192346_StockCountLineCountedAt", result.Output, StringComparison.Ordinal);
+        Assert.Equal(before, await ScalarAsync(connection, Tables));
+    }
+
+    [Fact]
+    public void Aelter_als_die_erste_Migration_ist_nur_was_ganz_davor_liegt()
+    {
+        string[] known = ["20261222232510_InitialCreate", "20270101000000_Next"];
+        Assert.True(DatabaseMigrations.IsBeforeBaseline(["20261017212051_Kalender", "20261222192346_StockCountLineCountedAt"], known));
+        Assert.False(DatabaseMigrations.IsBeforeBaseline(["20261225000000_Unknown"], known));
+        Assert.False(DatabaseMigrations.IsBeforeBaseline(["20261017212051_Kalender", "99991231000000_FromTheFuture"], known));
     }
 
     [Fact]

@@ -71,7 +71,8 @@ public sealed partial class RosterCellViewModel : ObservableObject
 
     public bool CanOpen { get; }
 
-    public string AutomationName => string.Join(". ", Warnings.Select(w => _texts.Translate(TextKeys.Keys.Roster.Cell.Warning, new { warning = w })).Prepend(DayName));
+    public string AutomationName => Warnings.Select(w => _texts.Translate(TextKeys.Keys.Roster.Cell.Warning, new { warning = w }))
+        .Aggregate(DayName, (name, warning) => name + (name.EndsWith('.') ? " " : ". ") + warning);
 
     private string DayName => _texts.Translate((IsToday, IsDraft) switch
     {

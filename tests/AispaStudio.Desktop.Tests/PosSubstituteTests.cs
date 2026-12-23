@@ -19,8 +19,25 @@ public sealed class PosSubstituteTests
 
     private static string ReenterRoute => $"POST /api/pos/registers/{SpaSample.Register.Id}/substitute-receipts";
 
+    private sealed class RecordingPrinter : IReceiptPrinter
+    {
+        public List<string> Printed { get; } = [];
+
+        /// <summary>Fehler, den jeder Auftrag liefert; null heißt gedruckt.</summary>
+        public string? Failure { get; init; }
+
+        public Task<string?> PrintAsync(byte[] escPos, CancellationToken ct)
+        {
+            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+            // Ohne Verbindung kommt kein Logo: der Text beginnt gleich nach ESC @ und ESC t 16.
+            Printed.Add(System.Text.Encoding.GetEncoding(1252).GetString(escPos[5..]));
+            return Task.FromResult(Failure);
+        }
+    }
+
     /// <summary>Kassa mit lokalem Stand, geladen mit Verbindung; danach ist der Server weg.</summary>
-    private static async Task<(PosViewModel Pos, StubApi Stub, ApiClient Api, OfflineCache Cache)> OfflinePosAsync(bool practice = false)
+    private static async Task<(PosViewModel Pos, StubApi Stub, ApiClient Api, OfflineCache Cache)> OfflinePosAsync(bool practice = false,
+        DesktopSettings? settings = null, IReceiptPrinter? printer = null)
     {
         var stub = new StubApi()
             .On("GET /api/locations", new List<LocationDto> { SpaSample.Vienna })
@@ -30,7 +47,9 @@ public sealed class PosSubstituteTests
             .On($"GET /api/pos/registers/{SpaSample.Register.Id}/bills", new List<BillDto>());
         var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime()) { Tenant = TestData.Owner().Access!.TenantId };
         var api = stub.Client(cache);
-        var pos = new PosViewModel(api, new SampleTime());
+        var store = new MemorySettingsStore();
+        store.Save(settings ?? new DesktopSettings());
+        var pos = new PosViewModel(api, new SampleTime(), store, printer is null ? null : _ => printer);
         await pos.InitializeAsync(SpaSample.LocationId);
         stub.Down = true;
         await api.GetAsync<List<LocationDto>>("api/locations", Ct);
@@ -54,8 +73,95 @@ public sealed class PosSubstituteTests
         var narrow = PosViewModel.SubstituteText(receipt, TimeZoneInfo.Utc, "EUR", 24).Split('\n');
         var wide = PosViewModel.SubstituteText(receipt, TimeZoneInfo.Utc, "EUR", 42).Split('\n');
         Assert.Equal(practice, wide[0] == ReceiptViewModel.PracticeLabel);
+        var copy = PosViewModel.SubstituteText(receipt, TimeZoneInfo.Utc, "EUR", 42, secondCopy: true).Split('\n');
+        Assert.Equal(practice, copy[0] == ReceiptViewModel.PracticeLabel);
         Assert.Equal(practice, narrow.Take(2).SequenceEqual(["ÜBUNGSKASSA", "kein gültiger Beleg"]));
         Assert.All(narrow, line => Assert.InRange(line.Length, 0, 24));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Ersatzbeleg_druckt_die_Zweitschrift_immer_am_Bondrucker_den_Gastbeleg_nur_bei_automatischem_Druck(bool automatically)
+    {
+        var printer = new RecordingPrinter();
+        var (pos, _, _, _) = await OfflinePosAsync(settings: new DesktopSettings(PrinterAddress: "192.168.1.60", PrintAutomatically: automatically),
+            printer: printer);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(payment => payment.Method == PaymentMethod.Cash));
+
+        await pos.PayCommand.ExecuteAsync(null);
+
+        Assert.Equal(automatically ? 2 : 1, printer.Printed.Count);
+        Assert.StartsWith("ZWEITSCHRIFT – in der Kassa aufbewahren\n", printer.Printed[^1], StringComparison.Ordinal);
+        Assert.Contains(pos.Receipt!.Receipt.SubstituteNumber!, printer.Printed[^1], StringComparison.Ordinal);
+        Assert.All(printer.Printed.SkipLast(1), guest => Assert.DoesNotContain("ZWEITSCHRIFT", guest, StringComparison.Ordinal));
+        Assert.Equal(automatically ? "Ersatzbeleg und Zweitschrift gedruckt." : "Zweitschrift gedruckt.", pos.PrintText);
+    }
+
+    [Fact]
+    public async Task Ersatzbeleg_geht_über_TCP_als_zwei_Aufträge_an_den_Bondrucker_im_Netz()
+    {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        // Nachgebauter Bondrucker auf Port 9100-Art: nimmt je Verbindung einen Auftrag an (Handtest T-397 ohne Gerät).
+        var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var jobs = new List<byte[]>();
+        var receiving = Task.Run(async () =>
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                using var client = await listener.AcceptTcpClientAsync(Ct);
+                using var buffer = new MemoryStream();
+                await client.GetStream().CopyToAsync(buffer, Ct);
+                jobs.Add(buffer.ToArray());
+            }
+        }, Ct);
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var (pos, _, _, _) = await OfflinePosAsync(settings: new DesktopSettings(PrinterAddress: $"127.0.0.1:{port}", PrintAutomatically: true));
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(payment => payment.Method == PaymentMethod.Cash));
+
+        await pos.PayCommand.ExecuteAsync(null);
+        await receiving.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        listener.Stop();
+
+        var texts = jobs.Select(job => System.Text.Encoding.GetEncoding(1252).GetString(job)).ToList();
+        var number = pos.Receipt!.Receipt.SubstituteNumber!;
+        Assert.All(jobs, job => Assert.Equal([0x1B, 0x40], job[..2]));
+        Assert.DoesNotContain("ZWEITSCHRIFT", texts[0], StringComparison.Ordinal);
+        Assert.Contains("ZWEITSCHRIFT – in der Kassa aufbewahren", texts[1], StringComparison.Ordinal);
+        Assert.All(texts, text => Assert.Contains(number, text, StringComparison.Ordinal));
+        Assert.Equal("Ersatzbeleg und Zweitschrift gedruckt.", pos.PrintText);
+    }
+
+    [Fact]
+    public async Task Scheitert_der_Gastbeleg_druckt_die_Kassa_keine_Zweitschrift_und_sagt_von_Hand_zu_notieren()
+    {
+        var printer = new RecordingPrinter { Failure = "Drucker antwortet nicht" };
+        var (pos, _, _, _) = await OfflinePosAsync(settings: new DesktopSettings(PrinterAddress: "192.168.1.60"), printer: printer);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(payment => payment.Method == PaymentMethod.Cash));
+
+        await pos.PayCommand.ExecuteAsync(null);
+
+        Assert.Single(printer.Printed);
+        Assert.Equal("Nicht gedruckt: Drucker antwortet nicht. Nummer und Summe des Ersatzbelegs von Hand notieren und aufbewahren.", pos.PrintText);
+    }
+
+    [Fact]
+    public async Task Ersatzbeleg_ohne_Bondrucker_sagt_die_Zweitschrift_von_Hand_zu_notieren()
+    {
+        var (pos, _, _, cache) = await OfflinePosAsync();
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(payment => payment.Method == PaymentMethod.Cash));
+
+        await pos.PayCommand.ExecuteAsync(null);
+
+        // Ohne Drucker blendet die Kassa die Druckzeile aus und zeigt den Hinweis des Belegs (NoPrinterHint).
+        Assert.Single(cache.Pending);
+        Assert.False(pos.HasPrinter);
+        Assert.Equal("Kein Bondrucker: Nummer und Summe des Ersatzbelegs von Hand notieren und aufbewahren.", pos.Receipt!.NoPrinterHint);
     }
 
     [Fact]
@@ -151,6 +257,7 @@ public sealed class PosSubstituteTests
     public async Task Given_die_Kasse_lehnt_die_Nacherfassung_ab_Then_bleibt_der_Ersatzbeleg_stehen_und_laesst_sich_nur_erneut_senden()
     {
         var (pos, stub, api, cache) = await OfflinePosAsync();
+        cache.User = new OfflineUser("anna", "Anna");
         await pos.AddAppointmentAsync(SpaSample.Paying);
         pos.FillRestCommand.Execute(pos.Payments.First(p => p.Method == PaymentMethod.Cash));
         await pos.PayCommand.ExecuteAsync(null);
@@ -170,8 +277,12 @@ public sealed class PosSubstituteTests
 
         // When der Grund geklärt ist und erneut gesendet wird
         stub.On(ReenterRoute, SpaSample.Receipt());
+        cache.User = new OfflineUser("ben", "Ben");
         cache.Retry(failed.Id);
-        Assert.Single(cache.Pending);
+        // Erneut gesendet bleibt er Annas Ersatzbeleg und wartet auf ihre Anmeldung (T-398)
+        Assert.Equal("anna", Assert.Single(cache.Pending).UserId);
+        Assert.Equal(0, await api.SyncAsync(Ct));
+        cache.User = new OfflineUser("anna", "Anna");
         await api.SyncAsync(Ct);
 
         // Then ist der Ersatzbeleg nacherfasst

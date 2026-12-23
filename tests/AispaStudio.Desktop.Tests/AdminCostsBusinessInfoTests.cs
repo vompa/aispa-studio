@@ -236,4 +236,39 @@ public sealed class AdminCostsBusinessInfoTests
         Assert.Equal("Geändert", info.Designation);
         Assert.DoesNotContain(api.Calls, c => c.Route == "GET /api/business-contacts?includeArchived=true");
     }
+
+    [Fact]
+    public async Task Blendet_die_Suche_den_offenen_Eintrag_aus_ist_seine_Zeile_nach_dem_Zuruecksetzen_wieder_gewaehlt()
+    {
+        var first = ReportSample.Contact();
+        var second = ReportSample.Contact() with { Id = Guid.NewGuid(), Designation = "Installateur", Company = "Rohr", ContactPerson = null, Responsibility = null, Insurer = null };
+        var info = await BusinessInfo(AddBusinessInfo(new StubApi()).On("GET /api/business-contacts?includeArchived=false", new List<BusinessContactDto> { first, second }));
+        Assert.Equal(first.Id, info.SelectedRow?.Id);
+
+        info.Query = "installateur";
+        Assert.Equal((null, first.Designation), (info.SelectedRow?.Id, info.HeadingText));
+        info.ResetFiltersCommand.Execute(null);
+
+        Assert.Equal((first.Id, first.Designation), (info.SelectedRow?.Id, info.HeadingText));
+    }
+
+    [Fact]
+    public async Task Eine_verspaetete_Antwort_mit_Archivierten_zaehlt_nach_dem_Ausschalten_nicht_mit()
+    {
+        var gate = new TaskCompletionSource();
+        var contact = ReportSample.Contact();
+        var api = AddBusinessInfo(new StubApi())
+            .On("GET /api/business-contacts?includeArchived=false", new List<BusinessContactDto> { contact })
+            .On("GET /api/business-contacts?includeArchived=true", new List<BusinessContactDto> { contact, contact with { Id = Guid.NewGuid(), IsArchived = true } })
+            .Hold("GET /api/business-contacts?includeArchived=true", gate.Task);
+        var info = await BusinessInfo(api);
+
+        info.ShowArchived = true;
+        info.ShowArchived = false;
+        gate.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal("1 Eintrag", info.CountText);
+        Assert.Single(info.Rows);
+    }
 }

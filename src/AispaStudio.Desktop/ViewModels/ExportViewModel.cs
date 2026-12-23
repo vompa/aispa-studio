@@ -60,7 +60,7 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
         SavedPath = null;
         try
         {
-            var result = await api.GetFileAsync(option.Path()).ConfigureAwait(true);
+            var result = await api.GetFileToConfirmAsync(option.Path()).ConfigureAwait(true);
             if (result.Status == HttpStatusCode.Forbidden && Denied is not null)
             {
                 Denied();
@@ -84,6 +84,10 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
             {
                 SavedPath = (Files as IReportsSavedPath)?.LastSavedPath;
                 Saved?.Invoke(T(TextKeys.Keys.Common.State.SavedFile, new { name = Files.SavedName(name) }));
+                if (await api.ConfirmExportAsync(file).ConfigureAwait(true) is { } error)
+                {
+                    Failed?.Invoke(T(TextKeys.Keys.Export.File.NotLogged, new { error }));
+                }
             }
         }
         catch (IOException)

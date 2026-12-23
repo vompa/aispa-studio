@@ -49,5 +49,8 @@ public sealed class AppLog(AppLogFiles? files)
         return problem;
     }
 
+    /// <summary>Der Abgleich vor dem Abmelden ist gescheitert; abgemeldet wird trotzdem, das Vorgemerkte bleibt. Nur die Art des Fehlers, keine Meldung.</summary>
+    public void SignOutSyncFailed(Exception error) => Write("Abgleich vor der Abmeldung gescheitert ({Error:l})", error.GetType().Name);
+
     private void Write(string messageTemplate, params object[] values) => files?.Write(LogEventLevel.Information, null, messageTemplate, values);
 }

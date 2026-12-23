@@ -234,6 +234,10 @@
     "allKindsLabel2": "Alle Arten",
     "emptyText": "Nichts gefunden.",
     "emptyText2": "Heute ist noch nichts passiert.",
+    "count_one": "{{total}} Eintrag",
+    "count_other": "{{total}} Einträge",
+    "countFiltered_one": "{{shown}} von {{total}} Eintrag",
+    "countFiltered_other": "{{shown}} von {{total}} Einträgen",
     "emptyText3": "Im gewählten Zeitraum ist nichts passiert.",
     "kindTip": "Neue Termine, gebucht von der Rezeption oder online.",
     "kindTip2": "Termine, die auf eine andere Zeit, Person oder einen anderen Raum gelegt wurden.",
@@ -265,6 +269,8 @@
     "rosterChanged": "Dienstplan",
     "accessChanged": "Zugang",
     "request": "Anfrage",
+    "exported": "Export",
+    "imported": "Import",
     "companyChanged": "Firmendaten",
     "noShowFee": "Ausfallgebühr"
   },
@@ -305,6 +311,8 @@
     "payments": "Zahlungen",
     "customerData": "Kundendaten",
     "treatments": "Behandlungen",
+    "files": "Exporte und Importe",
+    "filesTip": "Wer welche Liste oder welchen Bericht als Datei geholt oder eine Datei eingelesen hat.",
     "roster": "Dienstplan"
   },
   "group": {

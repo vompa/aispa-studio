@@ -1166,6 +1166,7 @@
     "showProblemTitle32": "Nicht zurückgenommen",
     "waitlistMore": "und {{more}} weitere",
     "overviewChip": "{{appointments}} Termine · {{checkedIn}} da · {{open}} offen",
+    "dayLoading": "Wird geladen …",
     "overviewUnconfirmed": "{{unconfirmed}} unbestätigt",
     "overviewOverdue": "{{overdue}} überfällig",
     "waitlistWishes_one": "{{count}} offener Wunsch",

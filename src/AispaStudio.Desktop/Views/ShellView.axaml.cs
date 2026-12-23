@@ -105,11 +105,6 @@ public partial class ShellView : UserControl
         BrandSurface.Classes.Set("compact", compact);
     }
 
-    // Der Mauszeiger über dem Toast hält seine Frist an (meldungen.md M1).
-    private void OnToastEntered(object? sender, PointerEventArgs e) => (DataContext as ShellViewModel)?.Confirmation.Hold(true);
-
-    private void OnToastExited(object? sender, PointerEventArgs e) => (DataContext as ShellViewModel)?.Confirmation.Hold(false);
-
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -272,7 +267,8 @@ public partial class ShellView : UserControl
         }
 
         // Ist die Shell verborgen (keine Verbindung) oder liegt der Fokus außerhalb (Rückfragedialog über allem), gehören die Tasten nicht ihr.
-        if (!IsEffectivelyVisible
+        // Ebenso, solange „Abmelden“ noch abgleicht: die Arbeitsfläche ist dann gesperrt, auch für Tastenkürzel.
+        if (!IsEffectivelyVisible || shell.IsSyncingBeforeSignOut
             || (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused && focused != this && !this.IsVisualAncestorOf(focused)))
         {
             return;

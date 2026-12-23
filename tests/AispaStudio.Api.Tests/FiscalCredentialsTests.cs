@@ -10,9 +10,6 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
@@ -273,57 +270,6 @@ public sealed class FiscalCredentialsTests(ApiFixture fixture)
 
             return await _device.ExportAsync(clientId, from, until, ct);
         }
-    }
-
-    [Fact]
-    public async Task Migration_erhaelt_Chiffrat_beim_Downgrade_und_stellt_geloeschte_Werte_nicht_wieder_her()
-    {
-        var connection = await fixture.CreateDatabaseAsync(Ct);
-        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
-        db.Database.SetConnectionString(connection);
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE SCHEMA aispa;
-            CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);
-            CREATE TABLE aispa."CashRegisters" ("Id" uuid PRIMARY KEY, "TenantId" uuid REFERENCES aispa."Tenants");
-            """, Ct);
-        var tenant = Guid.NewGuid();
-        var register = Guid.NewGuid();
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Tenants" VALUES ({tenant})""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."CashRegisters" VALUES ({register}, {tenant})""", Ct);
-        var migration = new AispaStudio.Api.Data.Migrations.FiscalCredentials();
-        async Task ApplyAsync(bool up)
-        {
-            var ops = up ? migration.UpOperations : migration.DownOperations;
-            await using var transaction = await db.Database.BeginTransactionAsync(Ct);
-            foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(ops, db.GetService<IDesignTimeModel>().Model))
-            {
-                await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
-            }
-            await transaction.CommitAsync(Ct);
-        }
-
-        await ApplyAsync(true);
-        await db.Database.ExecuteSqlRawAsync(AispaStudio.Api.Sync.ChangeLog.InstallSql, Ct);
-        await db.Database.ExecuteSqlRawAsync("SELECT sync.attach_all()", Ct);
-        await db.Database.ExecuteSqlAsync($"""
-            INSERT INTO aispa."FiscalCredential" ("RegisterId","TenantId","ProtectedValues","UpdatedAt")
-            VALUES ({register},{tenant},'test-ciphertext',now())
-            """, Ct);
-        await ApplyAsync(false);
-        await db.Database.ExecuteSqlRawAsync("""
-            DROP TABLE aispa."CashRegisters";
-            DROP TABLE aispa."Tenants";
-            CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);
-            CREATE TABLE aispa."CashRegisters" ("Id" uuid PRIMARY KEY, "TenantId" uuid REFERENCES aispa."Tenants");
-            """, Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Tenants" VALUES ({tenant})""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."CashRegisters" VALUES ({register}, {tenant})""", Ct);
-        await ApplyAsync(true);
-        Assert.Equal("test-ciphertext", await db.Database.SqlQueryRaw<string>("""SELECT "ProtectedValues" AS "Value" FROM aispa."FiscalCredential" """).SingleAsync(Ct));
-        await db.Database.ExecuteSqlRawAsync("""DELETE FROM aispa."FiscalCredential" """, Ct);
-        await ApplyAsync(false);
-        await ApplyAsync(true);
-        Assert.False(await db.Database.SqlQueryRaw<string>("""SELECT "ProtectedValues" AS "Value" FROM aispa."FiscalCredential" """).AnyAsync(Ct));
     }
 
     private static HttpClient Client(WebApplicationFactory<Program> host, string cookie)

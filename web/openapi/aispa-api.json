@@ -3038,7 +3038,7 @@
         "tags": [
           "Kunden"
         ],
-        "summary": "Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“.",
+        "summary": "Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“. Mit Suchtext nennt die erste Seite auch die Zahl aller Kunden (all).",
         "operationId": "SearchCustomerHits",
         "parameters": [
           {
@@ -3072,6 +3072,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CustomerSearchPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customers/matching": {
+      "post": {
+        "tags": [
+          "Kunden"
+        ],
+        "summary": "Welche der genannten Gäste (höchstens 500) zum Suchtext der Kundensuche passen; die Antwort nennt ihre Ids. Der Kalender findet so die Termine des angezeigten Tages über Telefon oder E-Mail.",
+        "operationId": "MatchCustomersAmong",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerMatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
                 }
               }
             }
@@ -4318,6 +4363,50 @@
         }
       }
     },
+    "/api/v1/exports/confirm": {
+      "post": {
+        "tags": [
+          "Verlauf"
+        ],
+        "summary": "Schreibt einen Export ins Protokoll, nachdem die Datei gespeichert ist. Den Beleg liefert ein Export mit der Kopfzeile X-Export-Confirm: after-save im Kopf X-Export-Receipt; er gilt 24 Stunden und nur für die Person, die die Datei geholt hat. Eine Wiederholung schreibt keine zweite Zeile.",
+        "operationId": "ConfirmExport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pos/locations/{locationId}/export": {
       "get": {
         "tags": [
@@ -4591,7 +4680,7 @@
         "tags": [
           "Zeiterfassung"
         ],
-        "summary": "Listen des Personals als Excel oder CSV, nur für die Leitung: list=hours (Stundenliste je Person und Tag für month=JJJJ-MM), absences (Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId.",
+        "summary": "Listen des Personals als Excel oder CSV, nur für die Leitung: list=hours (Stundenliste je Person und Tag für month=JJJJ-MM), absences (Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId, dann ohne Besetzung.",
         "operationId": "ExportStaffList",
         "parameters": [
           {
@@ -4874,7 +4963,7 @@
         "tags": [
           "Verlauf"
         ],
-        "summary": "Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge.",
+        "summary": "Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“) sowie die Zahl der Treffer (matching) und der Einträge ohne die übrigen Filter (all). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge.",
         "operationId": "GetLocationHistory",
         "parameters": [
           {
@@ -5029,7 +5118,7 @@
         "tags": [
           "Verlauf"
         ],
-        "summary": "Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin.",
+        "summary": "Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“) sowie die Zahl der Treffer (matching) und der Einträge ohne die übrigen Filter (all). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin.",
         "operationId": "GetHistory",
         "parameters": [
           {
@@ -6779,7 +6868,7 @@
         "tags": [
           "Lager"
         ],
-        "summary": "Importiert die Lagerartikel der Datei. Schlüssel ist der Code: ein bekannter Code ändert (nur nicht-leere Zellen überschreiben), ein unbekannter legt neu an, ohne Code wird neu angelegt und ein Code vergeben (außer es gibt schon ein Material mit gleicher Bezeichnung und Einheit, dann Fehler, wenn allowDuplicateNames nicht gesetzt ist). Der Import legt nur Material an, nie Kassa-Artikel, und deaktiviert nichts. Mit Fehlern in der Datei wird nichts geschrieben (alles oder nichts). Mit dryRun=true nur zählen. Ein Anfangsbestand (Spalten Anfangsbestand, Lagerort, Charge, Ablaufdatum; locationId ist dann Pflicht) wird nur für neu angelegte Zeilen als Wareneingang mit dem Grund „Erstbefüllung per Import“ gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert.",
+        "summary": "Importiert die Lagerartikel der Datei. Schlüssel ist der Code: ein bekannter Code ändert (nur nicht-leere Zellen überschreiben), ein unbekannter legt neu an, ohne Code wird neu angelegt und ein Code vergeben (außer es gibt schon ein Material mit gleicher Bezeichnung und Einheit, dann Fehler, wenn allowDuplicateNames nicht gesetzt ist). Der Import legt nur Material an, nie Kassa-Artikel, und deaktiviert nichts. Mit Fehlern in der Datei wird nichts geschrieben (alles oder nichts). Mit dryRun=true nur zählen. Ein Anfangsbestand (Spalten Anfangsbestand, Lagerort, Charge, Ablaufdatum; locationId ist dann Pflicht) wird nur für neu angelegte Zeilen als Wareneingang mit dem Grund „Erstbefüllung per Import“ gebucht. Jeder echte Lauf steht im Import-Protokoll; dieselbe Datei (SHA-256) wird kein zweites Mal importiert. Nach einem echten Lauf enthält resultFile die Ergebnisdatei (Excel) mit dem ausgeführten Status und dem vergebenen Code je Zeile.",
         "operationId": "ImportStockItems",
         "requestBody": {
           "content": {
@@ -6868,7 +6957,7 @@
         "tags": [
           "Lager"
         ],
-        "summary": "Prüft die Datei wie die Vorschau und liefert eine Excel-Datei lager-import-ergebnis.xlsx mit einer Zeile je Datenzeile: Zeile (wie in Excel), Status (neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“; die vergebenen Codes liefert der Import), Bezeichnung und Meldung. Ändert nichts.",
+        "summary": "Prüft die Datei wie die Vorschau und liefert eine Excel-Datei lager-import-ergebnis.xlsx mit einer Zeile je Datenzeile: Zeile (wie in Excel), Status (neu, geändert, unverändert, Fehler), Code (ohne Code in der Datei „(wird vergeben)“), Bezeichnung und Meldung. Ändert nichts. Gilt für den Stand vor dem Import; die Ergebnisdatei eines echten Laufs liefert der Import selbst (resultFile).",
         "operationId": "StockItemImportResult",
         "requestBody": {
           "content": {
@@ -12706,6 +12795,68 @@
         }
       }
     },
+    "/api/v1/pos/registers/{registerId}/receipts/count": {
+      "get": {
+        "tags": [
+          "Kassa"
+        ],
+        "summary": "Zahl der Belege einer Kassa zu einem Suchtext, ohne die Grenze der Liste, und Zahl aller ihrer Belege.",
+        "operationId": "CountReceipts",
+        "parameters": [
+          {
+            "name": "registerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptCountDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/pos/registers/{registerId}/bills": {
       "get": {
         "tags": [
@@ -13531,6 +13682,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "takenOver",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -18115,7 +18274,7 @@
         "tags": [
           "Dienstplan"
         ],
-        "summary": "Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten; mit employeeId nur für diese Person.",
+        "summary": "Dienstplan eines Standorts (Standard: 7 Tage ab from) mit Entwürfen und Hinweisen zu Arbeits- und Ruhezeiten und zu Schließzeiten; mit employeeId nur für diese Person.",
         "operationId": "GetRoster",
         "parameters": [
           {
@@ -28431,7 +28590,7 @@
         "tags": [
           "Lager"
         ],
-        "summary": "Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist.",
+        "summary": "Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist. ageSeconds nennt, vor wie vielen Sekunden gezählt wurde, wenn das Handy die Menge ohne Verbindung gemerkt hat.",
         "operationId": "SetStockCountLine",
         "parameters": [
           {
@@ -28683,7 +28842,7 @@
         "tags": [
           "Lager"
         ],
-        "summary": "Zählung abschließen: bucht jede abweichende Zeile als Inventur am Lagerort (derselbe Weg wie die Inventur in der Windows-App). Nur eine abgeschickte Zählung, nur einmal.",
+        "summary": "Zählung abschließen: bucht je Zeile die Differenz zum Bestand beim Zählen als Inventur am Lagerort; spätere Buchungen bleiben erhalten. Zeilen, deren Material seither schon neu gezählt wurde, bucht der Abschluss nicht. Nur eine abgeschickte Zählung, nur einmal.",
         "operationId": "CloseStockCountSession",
         "parameters": [
           {
@@ -37083,6 +37242,21 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "treatments": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ActivityTreatment"
+            }
+          },
+          "actorInText": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -37103,7 +37277,9 @@
           "RosterChanged",
           "AccessChanged",
           "CompanyChanged",
-          "Request"
+          "Request",
+          "Exported",
+          "Imported"
         ]
       },
       "ActivityPage": {
@@ -37153,6 +37329,46 @@
             "items": {
               "$ref": "#/components/schemas/ActivityDaySum"
             }
+          },
+          "matching": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "all": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ActivityTreatment": {
+        "required": [
+          "name",
+          "employeeName",
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -39699,6 +39915,22 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "articles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SubstituteArticle"
+            }
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -44545,6 +44777,31 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "preferredEmployeeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CustomerMatchInput": {
+        "required": [
+          "search",
+          "customerIds"
+        ],
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "customerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -44859,6 +45116,13 @@
           },
           "total": {
             "type": "integer",
+            "format": "int32"
+          },
+          "all": {
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }
@@ -46787,6 +47051,17 @@
           },
           "isExpired": {
             "type": "boolean"
+          }
+        }
+      },
+      "ExportConfirmation": {
+        "required": [
+          "receipt"
+        ],
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
           }
         }
       },
@@ -54458,6 +54733,23 @@
           }
         }
       },
+      "ReceiptCountDto": {
+        "required": [
+          "matching",
+          "all"
+        ],
+        "type": "object",
+        "properties": {
+          "matching": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "all": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ReceiptDto": {
         "required": [
           "id",
@@ -58831,6 +59123,24 @@
               "number"
             ],
             "format": "double"
+          },
+          "bookedIn": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "bookedOut": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "recountedSince": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -58846,6 +59156,13 @@
               "number"
             ],
             "format": "double"
+          },
+          "ageSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -59336,6 +59653,13 @@
           "openingBooked": {
             "type": "integer",
             "format": "int32"
+          },
+          "resultFile": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "byte"
           }
         }
       },
@@ -60808,6 +61132,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "billId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

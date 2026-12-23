@@ -13,9 +13,10 @@ public sealed class StockItemImportTests
 {
     private const string PreviewRoute = "POST /api/stock/items/import/preview";
     private const string ImportRoute = "POST /api/stock/items/import";
-    private const string ResultRoute = "POST /api/stock/items/import/result";
 
     private static readonly string[] AlreadyImported = ["Diese Datei wurde schon importiert."];
+
+    private static readonly byte[] ResultFile = [7, 7];
 
     private static readonly byte[] Csv = "Code;Bezeichnung\nA-1;Massageöl\n"u8.ToArray();
 
@@ -33,8 +34,7 @@ public sealed class StockItemImportTests
 
     private static StubApi Api(StockImportPreview? preview = null) => new StubApi()
         .On(PreviewRoute, preview ?? Preview())
-        .On(ImportRoute, new StockImportResult(false, true, 2, 1, 0, 0, [], [], [new StockImportAssignedCode(2, "ML-0001"), new StockImportAssignedCode(3, "ML-0002")], 1))
-        .OnFile(ResultRoute, [7, 7], "lager-import-ergebnis.xlsx");
+        .On(ImportRoute, new StockImportResult(false, true, 2, 1, 0, 0, [], [], [new StockImportAssignedCode(2, "ML-0001"), new StockImportAssignedCode(3, "ML-0002")], 1, ResultFile));
 
     private static string? Field(string? body, string name)
     {
@@ -50,6 +50,19 @@ public sealed class StockItemImportTests
         var dialog = new StockItemImportViewModel(api.Client(), picker, () => saver, StockSample.Vienna.Id, "Wien", _ => { });
         await dialog.ChooseFileCommand.ExecuteAsync(null);
         return dialog;
+    }
+
+    [Fact]
+    public async Task Nach_Datei_waehlen_meldet_Pruefen_sich_als_bereit()
+    {
+        var picker = new FakeFilePicker { Picked = new PickedBytes("artikel.csv", Csv.Length, Csv) };
+        var dialog = new StockItemImportViewModel(Api().Client(), picker, () => null, StockSample.Vienna.Id, "Wien", _ => { });
+        var announced = new List<bool>();
+        dialog.CheckCommand.CanExecuteChanged += (_, _) => announced.Add(dialog.CheckCommand.CanExecute(null));
+
+        await dialog.ChooseFileCommand.ExecuteAsync(null);
+
+        Assert.True(announced.Count > 0 && announced[^1], "Der Knopf „Prüfen“ hört nur auf CanExecuteChanged; nach dem Wählen muss die letzte Meldung „bereit“ sein.");
     }
 
     [Fact]
@@ -97,9 +110,15 @@ public sealed class StockItemImportTests
 
         await dialog.SaveResultCommand.ExecuteAsync(null);
 
-        Assert.Equal("lager-import-ergebnis.xlsx", Assert.Single(saver.Saved).Name);
+        var saved = Assert.Single(saver.Saved);
+        Assert.Equal("lager-import-ergebnis.xlsx", saved.Name);
+        Assert.Equal(ResultFile, saved.Content);
         Assert.Equal("Gespeichert: lager-import-ergebnis.xlsx", dialog.SavedText);
-        Assert.NotNull(BodyOf(api, ResultRoute));
+
+        await dialog.ChooseFileCommand.ExecuteAsync(null);
+
+        Assert.Null(dialog.SavedText);
+        Assert.False(dialog.SaveResultCommand.CanExecute(null));
     }
 
     [Fact]

@@ -83,5 +83,11 @@ public sealed class SidePanelHost : Panel
     /// <summary>Eine geschlossene oder von der Hilfe verdeckte Leiste ist unsichtbar und nimmt keinen Platz.</summary>
     private SidePanel? OpenPanel() => Children.OfType<SidePanel>().FirstOrDefault(p => p.IsVisible);
 
-    private bool IsBeside(double width, double side) => side > 0 && width - side >= MinContentWidth;
+    /// <summary>
+    /// Die Toleranz von einem Punkt gleicht das Runden auf Bildpunkte aus (etwa bei 175 %): Die Leiste ist dann einen Bruchteil breiter als ihre eigene Breite, und ohne
+    /// Toleranz läge sie über dem Inhalt, obwohl die Breite sie daneben stellt (T-304).
+    /// </summary>
+    private bool IsBeside(double width, double side) => side > 0 && width - side >= MinContentWidth - RoundingTolerance;
+
+    private const double RoundingTolerance = 1;
 }

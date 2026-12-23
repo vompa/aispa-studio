@@ -5,23 +5,26 @@ namespace AispaStudio.Api.Importing;
 
 /// <summary>
 /// Die Ergebnisdatei des Lager-Imports: eine Zeile je Datenzeile der hochgeladenen Datei mit Zeile (wie in Excel), Status, Code, Bezeichnung und Meldung.
-/// Gebaut aus der Analyse der Vorschau; die beim Import tatsächlich vergebenen Codes liefert der Import selbst (<c>AssignedCodes</c>).
+/// Vor dem Lauf aus der Analyse (Code „(wird vergeben)“), nach dem Lauf aus den ausgeführten Zeilen mit den vergebenen Codes.
 /// </summary>
 internal static class StockItemImportResultTable
 {
     public const string CodeToAssign = "(wird vergeben)";
 
-    public static ExportTable Build(StockImportAnalysis analysis)
+    public static ExportTable Build(StockImportAnalysis analysis) => Build(analysis.Rows, []);
+
+    public static ExportTable Build(IReadOnlyList<StockImportRow> rows, IReadOnlyList<StockImportAssignedCode> assigned)
     {
+        var codes = assigned.ToDictionary(a => a.Row, a => a.Code);
         ExportColumn[] columns =
         [
             new("Zeile", ColumnKind.Number), new("Status", ColumnKind.Text), new("Code", ColumnKind.Text), new("Bezeichnung", ColumnKind.Text), new("Meldung", ColumnKind.Text),
         ];
-        var rows = analysis.Rows.Select(r => new object?[]
+        var lines = rows.Select(r => new object?[]
         {
-            r.Line.Number, StatusText(r.Status), r.Code ?? (r.Status == StockImportRowStatus.Invalid ? "" : CodeToAssign), r.Name, MessageOf(r),
+            r.Line.Number, StatusText(r.Status), codes.GetValueOrDefault(r.Line.Number) ?? r.Code ?? (r.Status == StockImportRowStatus.Invalid ? "" : CodeToAssign), r.Name, MessageOf(r),
         }).ToList();
-        return new ExportTable("Ergebnis", columns, rows);
+        return new ExportTable("Ergebnis", columns, lines);
     }
 
     private static string StatusText(StockImportRowStatus status) => status switch

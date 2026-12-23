@@ -25,7 +25,7 @@ public partial class PosViewModel
         {
             if (!value)
             {
-                _ = CloseArticleFormAsync();
+                CloseSidePanel(nameof(IsArticleFormOpen), ArticleForm?.IsDirty == true, ConfirmDiscardArticleInputAsync);
             }
         }
     }
@@ -52,16 +52,6 @@ public partial class PosViewModel
         form.FocusTarget = editing ? PosArticleFormViewModel.ArticleChoiceField : PosArticleFormViewModel.NameField;
         ArticleForm = form;
         await form.LoadAsync().ConfigureAwait(true);
-    }
-
-    /// <summary>Kreuz und Esc: bei Eingaben fragt vorher „Eingaben verwerfen?“; „Weiter bearbeiten“ öffnet die Leiste wieder.</summary>
-    private async Task CloseArticleFormAsync()
-    {
-        if (!await ConfirmDiscardArticleInputAsync().ConfigureAwait(true))
-        {
-            OnPropertyChanged(nameof(IsArticleFormOpen));
-            OnPropertyChanged(nameof(IsSidePanelOpen));
-        }
     }
 
     /// <summary>Schließt „Artikel anlegen“, bei Eingaben erst nach „Verwerfen“; falsch, wenn die Leiste offen bleibt.</summary>

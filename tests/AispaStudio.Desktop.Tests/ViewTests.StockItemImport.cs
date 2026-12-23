@@ -5,15 +5,14 @@ using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
 
-/// <summary>Lagerartikel importieren: Eintrag in der Kopfzeile und im Menü „⋯“, der Dialog mit Fokus auf „Datei wählen“, Vorschau mit Fehlerliste als Text und gesperrtem „Importieren“.</summary>
+/// <summary>Lagerartikel importieren: Eintrag im Menü „⋯“ der Kopfzeile, der Dialog mit Fokus auf „Datei wählen“, Vorschau mit Fehlerliste als Text und gesperrtem „Importieren“.</summary>
 public sealed partial class ViewTests
 {
     [Fact]
     public Task Lager_importieren_Dialog_zeigt_Vorschau_mit_Fehlern_und_sperrt_Importieren() => Render("hell", "lager-importieren-seite", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
-        Assert.True(Named<Button>(window, "StockImportButton").IsEffectivelyVisible || Named<Button>(window, "StockMoreButton").IsEffectivelyVisible, "Import weder als Knopf noch im Menü ⋯");
-        Assert.Same(stock.OpenImportCommand, Named<Button>(window, "StockImportButton").Command);
+        await AssertStockMoreOffers(window, "StockMoreImport", stock.OpenImportCommand);
         stock.FilePicker = new FakeFilePicker { Picked = new PickedBytes("artikel.csv", 30, "Code;Bezeichnung\nA-1;Massageöl\n"u8.ToArray()) };
 
         _ = stock.OpenImportCommand.ExecuteAsync(null);

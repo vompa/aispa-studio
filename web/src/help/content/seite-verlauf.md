@@ -35,7 +35,7 @@ Die Seite steht in der Navigation nach **Kunden**. Die Seite ist für alle da, d
 - Hinter jedem Chip steht die Zahl der Einträge im gewählten Zeitraum, mit den übrigen Filtern. Ein Chip ohne Treffer ist grau.
 - Die Zahl nennt genau die Zeilen, die ein Klick auf diesen Chip zeigt. **Stornos** zählt Absagen und Rücknahmen.
 - **Zahlungen** zählt Zahlungen, Anzahlungen und stornierte Belege. Ein stornierter Beleg zählt bei „Zahlungen“, nicht bei „Stornos“.
-- Die anderen Arten sind Terminstatus, Anfragen, Neue Kunden, Kundendaten, Behandlungen, Dienstplan und Benutzer-Zugänge. Der Knopf **Alle Arten** wählt diese Arten mit Häkchen. Die Häkchen stehen unter den Überschriften Termine, Geld, Kunden und Betrieb.
+- Die anderen Arten sind Terminstatus, Anfragen, Neue Kunden, Kundendaten, Behandlungen, Dienstplan und Benutzer-Zugänge. Dazu kommen **Exporte und Importe**. Der Knopf **Alle Arten** wählt diese Arten mit Häkchen. Die Häkchen stehen unter den Überschriften Termine, Geld, Kunden und Betrieb.
 - Sind im Knopf **Alle Arten** Arten gewählt, die kein Chip zeigt, steht „Alle Arten · 2 gewählt“ auf dem Knopf. Ohne gewählte Art stehen alle Arten da.
 - **Person**: Der erste Eintrag ist **Ich** mit dem eigenen Namen, zum Beispiel „Ich (Lena)“. Darunter stehen die Personen, die im gewählten Zeitraum etwas getan haben.
 - **Kanal**: „Alle Kanäle“, Rezeption, Online, Terminannahme und Automatisch (Aufgaben des Programms ohne Person).
@@ -62,6 +62,7 @@ Die Seite steht in der Navigation nach **Kunden**. Die Seite ist für alle da, d
 Jeder Eintrag hat zwei Textzeilen:
 
 - **Erste Zeile**: Uhrzeit, Symbol der Art, dann die Art in Fettschrift. Beispiele für die Art sind „Storno“, „Zahlung“ und „Terminstatus“. Danach folgen Gast, Behandlung und der Termin („Mo 30.11., 15:00“).
+- Bei „Behandlung“ nennt die Zeile zuerst die geänderte Behandlung. Bei „Dienstplan“ und „Zugang“ nennt sie zuerst die betroffene Person.
 - In der ersten Zeile steht bei einer Verschiebung der Termin als „alt → neu“. Bei Zahlungen steht dort die Behandlung des Belegs.
 - Ganz rechts in der ersten Zeile steht der **Betrag**, nur bei gebuchtem Geld. Bei einer Zahlung oder Anzahlung ist das der Betrag, bei einem stornierten Beleg ein Minusbetrag.
 - **Zweite Zeile**: die Person, die den Eintrag gemacht hat. Dahinter stehen Kanal, Grund einer Absage und die Änderungen als „alt → neu“ („Raum Zeder → Lotus“). Bei Zahlungen stehen Zahlart und Beleg, bei „Alle Standorte“ der Standort.
@@ -121,7 +122,7 @@ Für das Steuerbüro ist die **Belegliste der Kassa** die Liste der Belege, nich
 - **Anfragen** sieht, wer die Seite **Anfragen** sieht. Dazu gehört das Recht „Termine buchen“. Der Verlauf zeigt den Eingang über Mail, SMS, WhatsApp, Anruf oder Treatwell (Buchungsportal im Internet).
 - Bei **Anfragen** zeigt der Verlauf auch diese Schritte: gebucht, Zeiten vorgeschlagen, als erledigt markiert, Termin storniert, Antwort freigegeben.
 - Bei **Anfragen** enthält der Verlauf Text, Notiz und Antwort der Nachricht nicht. Diese Angaben stehen nur in der Anfrage selbst.
-- **Dienstplan**, **Benutzer-Zugänge** und Firmendaten sehen nur Inhaber und Manager.
+- **Dienstplan**, **Benutzer-Zugänge**, Firmendaten sowie **Exporte und Importe** sehen nur Inhaber und Manager.
 - Inhalte von Gesundheitsdaten und der Personalakte stehen nie im Verlauf.
 - **Alle Standorte** gibt es nur mit dem Zugang zu allen Standorten. **Ausgabe** gibt es nur für Inhaber und Manager.
 

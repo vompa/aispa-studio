@@ -46,6 +46,25 @@
     <!-- Rückfragedialog über allem (Design-Brief 5.27): höchstens einer je Fenster -->
     <Panel IsVisible="{Binding CanShowDialogs}">
       <local:ConfirmDialogView DataContext="{Binding DialogHost}" />
+      <!-- Die Meldungen der Shell liegen bei offenem Dialog über dessen Scrim (Design-Brief 5.10, T-405); ein Klick darauf nimmt dem Dialog den Fokus nicht -->
+      <ContentControl x:Name="DialogToasts" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16" Focusable="False">
+        <ContentControl.Styles>
+          <Style Selector="local|ToastBar Button">
+            <Setter Property="Focusable" Value="False" />
+          </Style>
+        </ContentControl.Styles>
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:ShellViewModel">
+            <local:ToastBar />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+        <ContentControl.Content>
+          <MultiBinding Converter="{x:Static local:ToastBar.ShellBehindDialog}">
+            <Binding Path="DialogHost.HasDialog" />
+            <Binding Path="Content" />
+          </MultiBinding>
+        </ContentControl.Content>
+      </ContentControl>
     </Panel>
   </Panel>
 </Window>

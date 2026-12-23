@@ -82,7 +82,7 @@ internal static class StaffExports
             .RequirePermission(AccessRight.ManageLocation)
             .WithName("ExportStaffList")
             .WithSummary("Listen des Personals als Excel oder CSV, nur für die Leitung: list=hours (Stundenliste je Person und Tag für month=JJJJ-MM), absences "
-                + "(Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId.");
+                + "(Abwesenheiten von from bis until), roster (Dienstplan der Woche ab from, Tage als Zeilen, Personen als Spalten, mit Besetzung je Tag und Stunden je Person); wahlweise nur employeeId, dann ohne Besetzung.");
 
         routes.MapGet("/api/locations/{locationId:guid}/staff/export/preview", async Task<Results<Ok<ExportPreview>, ValidationProblem, NotFound, ProblemHttpResult>> (
                 Guid locationId, string? list, DateOnly? from, DateOnly? until, Guid? employeeId, AispaDbContext db, AccessService accessService, RosterService roster, CancellationToken ct) =>
@@ -217,7 +217,13 @@ internal static class StaffExports
         var places = await db.Locations.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name, ct);
         var columns = new List<ExportColumn> { new("Tag", ColumnKind.Text) };
         columns.AddRange(employees.Select(e => new ExportColumn(e.DisplayName, ColumnKind.Text)));
-        columns.Add(new ExportColumn("Besetzung", ColumnKind.Number));
+        // Die Besetzung zählt den Standort; für eine einzelne Person (Personenkarte) entfällt sie wie in deren Zeitachse (Brief 5.32, Handtest T-346).
+        var withStaffing = employeeId is null;
+        if (withStaffing)
+        {
+            columns.Add(new ExportColumn("Besetzung", ColumnKind.Number));
+        }
+
         var visible = employees.ToDictionary(e => e.Id, e =>
         {
             // Ohne employeeId stehen nur Personen da, die am Standort eingeteilt sind (wie GetRoster).
@@ -228,13 +234,21 @@ internal static class StaffExports
             {
                 var row = new List<object?> { $"{WeekdayNames[(int)date.DayOfWeek]} {Day(date)}" };
                 row.AddRange(employees.Select(e => CellText(visible[e.Id][day], locationId, places)));
-                row.Add(employees.Count(e => visible[e.Id][day].Entries.Any(entry => entry.Kind == RosterKind.Work && entry.LocationId == locationId)));
+                if (withStaffing)
+                {
+                    row.Add(employees.Count(e => visible[e.Id][day].Entries.Any(entry => entry.Kind == RosterKind.Work && entry.LocationId == locationId)));
+                }
+
                 return row.ToArray();
             })
             .ToList();
         var hours = new List<object?> { "Stunden" };
         hours.AddRange(employees.Select(e => (object?)Math.Round((decimal)visible[e.Id].Sum(d => d.Hours), 2)));
-        hours.Add(null);
+        if (withStaffing)
+        {
+            hours.Add(null);
+        }
+
         rows.Add(hours.ToArray());
         return new ExportTable("Dienstplan", columns, rows);
     }

@@ -1,8 +1,10 @@
 # Kassen im Standortverbund gemeinsam aktualisieren
 
+**Seit dem 23.12.2026:** Datenbanken aus früheren Vorabversionen lassen sich nicht mehr aktualisieren ([ADR 0127](../entscheidungen/0127-eine-migration-je-datenbankbereich.md)). Ein Verbund mit älterem Stand beginnt auf allen Stellen mit neuen, leeren Datenbanken. Der Ablauf unten gilt für Updates ab diesem Stand.
+
 Der neue Anbieterrahmen und die Übungskassen benötigen denselben Software- und Datenbankstand auf allen gekoppelten Stellen. Das gilt auch für einen Haupt-PC, der gerade ausgeschaltet oder ohne Verbindung ist. Weitere Windows-Apps im Netz müssen den neuen Stand verwenden, damit sie Übungsbelege sichtbar kennzeichnen.
 
-Ein neuer deutscher Kassen-Code darf bis zu 50 Zeichen haben. Alte Datenbanken nehmen in den beiden Test-TSE-Tabellen höchstens 30 Zeichen an. Eine längere Kennung bricht dort den Abgleich mit PostgreSQL-Fehler `22001` ab; dadurch können auch nachfolgende Änderungen warten. Die additive Form der API-Verträge beseitigt diese Datenbankgrenze nicht. Der Abgleich prüft den Versionsstand der Gegenstelle nicht automatisch.
+Ein neuer deutscher Kassen-Code darf bis zu 50 Zeichen haben. Alte Datenbanken nehmen in den beiden Test-TSE-Tabellen höchstens 30 Zeichen an. Eine längere Kennung bricht dort den Abgleich mit PostgreSQL-Fehler `22001` ab; dadurch können auch nachfolgende Änderungen warten. Die additive Form der API-Verträge beseitigt diese Datenbankgrenze nicht. Der Abgleich weist nur eine Zentrale aus der Zeit vor dem 23.12.2026 ab; sonst prüft er den Versionsstand der Gegenstelle nicht.
 
 ## Vor dem Upgrade
 
@@ -15,7 +17,7 @@ Ein neuer deutscher Kassen-Code darf bis zu 50 Zeichen haben. Alte Datenbanken n
 ## Jede Stelle aktualisieren
 
 1. Den vorgesehenen gemeinsamen Softwarestand installieren und dessen Datenbankmigrationen im kontrollierten Wartungsbetrieb ausführen. Schreibbetrieb und Abgleich bleiben dabei ausgesetzt.
-2. Softwarestand und angewandte Migrationen protokollieren. Für den Anbieterrahmen muss `20261127223411_FiscalProviders` angewandt sein; weitere Migrationen des installierten Standes ebenfalls bestätigen.
+2. Softwarestand und angewandte Migrationen protokollieren. Die Liste muss mit `InitialCreate` beginnen und auf allen Stellen gleich sein.
 3. In jeder beteiligten Datenbank diese lesende Abfrage ausführen:
 
    ```sql

@@ -67,6 +67,19 @@
     "retry": "Erneut senden",
     "retryName": "Erneut senden: {{change}}"
   },
+  "waiting": {
+    "title": "Vorgemerkt von anderen Personen",
+    "message": "Das geht erst an den Server, wenn sich die Person wieder anmeldet.",
+    "row_one": "{{name}}: {{count}} Vormerkung",
+    "row_other": "{{name}}: {{count}} Vormerkungen",
+    "takeOver": "Unter meinem Namen senden",
+    "takeOverName": "Vormerkungen von {{name}} unter meinem Namen senden",
+    "confirm": {
+      "title": "Vormerkungen von {{name}} senden?",
+      "message": "Sie gehen unter Ihrem Namen an den Server. Ein Ersatzbeleg darunter gilt dann als von Ihnen kassiert.",
+      "action": "Senden"
+    }
+  },
   "banners": {
     "openBackup": "Sicherung öffnen",
     "hidden_one": "{{count}} weitere Meldung",
@@ -76,7 +89,13 @@
   "account": {
     "name": "Konto {{user}}",
     "signOut": "Abmelden",
-    "switchPerson": "Person wechseln"
+    "switchPerson": "Person wechseln",
+    "syncing": "Gleicht ab …",
+    "pin": "PIN für das Empfangsgerät",
+    "pinSet": "Festgelegt",
+    "pinNone": "Nicht festgelegt",
+    "pending_one": "{{count}} Änderung ist vorgemerkt. Sie geht erst an den Server, wenn Sie sich wieder anmelden.",
+    "pending_other": "{{count}} Änderungen sind vorgemerkt. Sie gehen erst an den Server, wenn Sie sich wieder anmelden."
   },
   "pin": {
     "label": "PIN",

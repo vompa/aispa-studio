@@ -1,3 +1,4 @@
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
@@ -111,6 +112,24 @@ public sealed class PosDayListTests
 
         Assert.Null(pos.Error);
         Assert.Equal("noch 5", TileStock(pos));
+    }
+
+    /// <summary>„Alle … sind abgerechnet“ ist eine Aussage über den Tag; vor dem Laden und nach einem Ladefehler kennt die Kassa ihn nicht.</summary>
+    [Fact]
+    public async Task Given_Tagesliste_nicht_geladen_When_Liste_leer_Then_steht_nicht_alles_ist_abgerechnet()
+    {
+        var stub = DayApi(new PosDayListDto([], [], [])).On(DayRoute, null, HttpStatusCode.InternalServerError);
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        Assert.False(pos.ShowAllBilled);
+
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.LoadDayAsync();
+        Assert.Empty(pos.Unbilled);
+        Assert.False(pos.ShowAllBilled);
+
+        stub.On(DayRoute, new PosDayListDto([], [], []));
+        await pos.LoadDayAsync();
+        Assert.True(pos.ShowAllBilled);
     }
 
     [Fact]

@@ -38,7 +38,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:StockSupplierRow">
               <StackPanel Spacing="2" Margin="0,2">
-                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                 <TextBlock Text="{Binding Sub}" Classes="muted small" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </DataTemplate>

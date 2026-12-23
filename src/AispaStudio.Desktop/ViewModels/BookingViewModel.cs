@@ -99,6 +99,8 @@ public partial class BookingViewModel : LocalizedViewModel
     {
         _staffRuleWarned = false;
         OutsideHours = ClosedHint();
+        // Auch „Zeitraum ist belegt“ gilt nur für die Zeit, zu der die Meldung kam.
+        Conflict = null;
     }
 
     partial void OnStartTextChanged(string value)

@@ -10,6 +10,7 @@ namespace AispaStudio.Desktop.Tests;
 /// </summary>
 public sealed class ExportButtonTests
 {
+    private const string ConfirmRoute = "POST /api/exports/confirm";
     private const string ExcelRoute = "GET /api/customers/export?format=xlsx&search=huber";
     private static readonly byte[] Excel = [0x50, 0x4B, 0x03, 0x04, 0x42];
 
@@ -84,6 +85,36 @@ public sealed class ExportButtonTests
 
         Assert.Empty(saved);
         Assert.Empty(failed);
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public async Task Der_Export_wird_erst_nach_dem_Speichern_gemeldet_und_nach_Abbrechen_nie(bool cancels, int confirmations)
+    {
+        var api = new StubApi().OnFile(ExcelRoute, Excel, "Kunden.xlsx", exportReceipt: "beleg").On(ConfirmRoute, null, HttpStatusCode.NoContent);
+        List<string> failed = [];
+        var export = Model(api, new FakeFileSaver { Cancels = cancels }, [], failed);
+
+        await export.ExportCommand.ExecuteAsync(export.Options[0]);
+
+        Assert.Equal(confirmations, api.Calls.Count(c => c.Route == ConfirmRoute && c.Body!.Contains("beleg", StringComparison.Ordinal)));
+        Assert.Empty(failed);
+    }
+
+    [Fact]
+    public async Task Kommt_die_Meldung_auch_beim_dritten_Versuch_nicht_an_steht_ein_Hinweis_neben_Gespeichert()
+    {
+        var api = new StubApi().OnFile(ExcelRoute, Excel, "Kunden.xlsx", exportReceipt: "beleg")
+            .On(ConfirmRoute, new { title = "Der Server antwortet nicht." }, HttpStatusCode.ServiceUnavailable);
+        List<string> saved = [], failed = [];
+        var export = Model(api, new FakeFileSaver(), saved, failed);
+
+        await export.ExportCommand.ExecuteAsync(export.Options[0]);
+
+        Assert.Equal(3, api.Calls.Count(c => c.Route == ConfirmRoute));
+        Assert.Single(saved);
+        Assert.StartsWith("Der Export steht nicht im Protokoll: ", Assert.Single(failed), StringComparison.Ordinal);
     }
 
     [Fact]

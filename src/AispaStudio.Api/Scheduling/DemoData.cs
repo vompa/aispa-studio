@@ -65,6 +65,9 @@ internal static class DemoData
         var lotus = new Room { LocationId = vienna.Id, Name = "Raum Lotus", CleaningMinutes = 10 };
         var thaiRoom = new Room { LocationId = vienna.Id, Name = "Thai-Raum mit Bodenmatte", CleaningMinutes = 10 };
         var ritualSuite = new Room { LocationId = vienna.Id, Name = "Ritual-Suite mit Dusche", CleaningMinutes = 15, Places = 2 };
+        // Zwei Massageräume mit je zwei Liegen: für Paare, sonst auch für einen Gast allein.
+        var jasmine = new Room { LocationId = vienna.Id, Name = "Raum Jasmin (2 Liegen)", CleaningMinutes = 10, Places = 2 };
+        var almond = new Room { LocationId = vienna.Id, Name = "Raum Mandel (2 Liegen)", CleaningMinutes = 10, Places = 2 };
         var hamam = new Room { LocationId = vienna.Id, Name = "Hamam", CleaningMinutes = 20 };
         var cabin = new Room { LocationId = vienna.Id, Name = "Kosmetikkabine", CleaningMinutes = 5 };
         var nailDesk = new Room { LocationId = vienna.Id, Name = "Hand- und Fußpflegeplatz", CleaningMinutes = 10 };
@@ -76,7 +79,7 @@ internal static class DemoData
         var schlossberg = new Room { LocationId = graz.Id, Name = "Raum Schloßberg", CleaningMinutes = 10 };
         var mur = new Room { LocationId = graz.Id, Name = "Raum Mur", CleaningMinutes = 10 };
         var grazCabin = new Room { LocationId = graz.Id, Name = "Kosmetikraum Graz", CleaningMinutes = 5 };
-        db.Rooms.AddRange(lavender, cedar, lotus, thaiRoom, ritualSuite, hamam, cabin, nailDesk, sauna, relaxRoom, alpenrose, edelweiss, stoneRoom,
+        db.Rooms.AddRange(lavender, cedar, lotus, jasmine, almond, thaiRoom, ritualSuite, hamam, cabin, nailDesk, sauna, relaxRoom, alpenrose, edelweiss, stoneRoom,
             schlossberg, mur, grazCabin);
 
         var stoneHeater = new Equipment { LocationId = vienna.Id, Name = "Hot-Stone-Wärmer 1" };
@@ -105,8 +108,8 @@ internal static class DemoData
             NewEmployee("Daniel Url", "#2b6f8a", [massage, hotStone], graz.Id, tuesdayToSaturday, new(11, 0), new(19, 0)),
             NewEmployee("Ivana Marić", "#9a3f6e", [cosmetics], graz.Id, tuesdayToSaturday, new(10, 0), new(18, 0)));
 
-        Room[] massageRooms = [lavender, cedar, lotus, alpenrose, stoneRoom, schlossberg, mur];
-        Room[] viennaMassageRooms = [lavender, cedar, lotus];
+        Room[] massageRooms = [lavender, cedar, lotus, jasmine, almond, alpenrose, stoneRoom, schlossberg, mur];
+        Room[] viennaMassageRooms = [lavender, cedar, lotus, jasmine, almond];
         Room[] facialRooms = [cabin, edelweiss, grazCabin];
         Room[] bodyRooms = [ritualSuite, stoneRoom];
 
@@ -174,7 +177,7 @@ internal static class DemoData
         Offer("Lava-Hot-Stone-Massage (90 Min.)", 90, 15, 15, 135m, [massage, hotStone], massageRooms, heaters,
             [Oil(35), new("Desinfektion Steine", 20, "ml", 0.03m), cover, linen],
             [("Steine im Wärmer auf etwa 55 °C bringen", 30), ("Temperatur mit dem Thermometer prüfen", 5)]);
-        Offer("Fußreflexzonenmassage", 50, 10, 5, 79m, [reflex], [lavender, cedar, lotus, alpenrose, schlossberg], [],
+        Offer("Fußreflexzonenmassage", 50, 10, 5, 79m, [reflex], [lavender, cedar, lotus, jasmine, almond, alpenrose, schlossberg], [],
             [new("Fußbadesalz", 30, "g", 0.03m), new("Fußbalsam", 8, "g", 0.10m), linen], [("Warmes Fußbad vorbereiten", 10)]);
         Offer("Massage für Schwangere", 60, 10, 10, 99m, [massage, pregnancy], [lotus, alpenrose], [], [Oil(20), cover, linen],
             [("Lagerungskissen für die Seitenlage bereitlegen", 10), ("Schwangerschaftswoche im Termin vermerkt?", null)]);
@@ -245,6 +248,8 @@ internal static class DemoData
             new RoomCost { RoomId = lavender.Id, MonthlyCost = 950m, CleaningMaterialCost = 0.80m },
             new RoomCost { RoomId = cedar.Id, MonthlyCost = 950m, CleaningMaterialCost = 0.80m },
             new RoomCost { RoomId = lotus.Id, MonthlyCost = 950m, CleaningMaterialCost = 0.80m },
+            new RoomCost { RoomId = jasmine.Id, MonthlyCost = 1300m, CleaningMaterialCost = 1.20m },
+            new RoomCost { RoomId = almond.Id, MonthlyCost = 1300m, CleaningMaterialCost = 1.20m },
             new RoomCost { RoomId = thaiRoom.Id, MonthlyCost = 1100m, CleaningMaterialCost = 0.90m },
             new RoomCost { RoomId = ritualSuite.Id, MonthlyCost = 1400m, CleaningMaterialCost = 1.50m },
             new RoomCost { RoomId = hamam.Id, MonthlyCost = 1800m, CleaningMaterialCost = 2.40m },

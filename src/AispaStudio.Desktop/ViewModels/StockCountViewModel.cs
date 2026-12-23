@@ -21,7 +21,7 @@ public sealed partial class CountRow : ObservableObject
         _changed = changed;
     }
 
-    public StockItemDto Item { get; }
+    public StockItemDto Item { get; private set; }
 
     public string Name => Item.Name;
 
@@ -49,8 +49,11 @@ public sealed partial class CountRow : ObservableObject
 
     public decimal? Value => StockFormat.Parse(Entered);
 
-    /// <summary>Gezählt minus Soll; ohne gültige Eingabe <c>null</c>.</summary>
-    public decimal? Difference => IsEntered && !IsInvalid ? Value - Target : null;
+    /// <summary>Zeile einer Zählung vom Handy, deren Material seither schon neu gezählt wurde: Die neuere Inventur gilt, der Abschluss bucht hier nichts.</summary>
+    public bool IsRecounted { get; init; }
+
+    /// <summary>Gezählt minus Soll; ohne gültige Eingabe und bei einer neueren Inventur <c>null</c>.</summary>
+    public decimal? Difference => IsEntered && !IsInvalid && !IsRecounted ? Value - Target : null;
 
     /// <summary><c>null</c>, wenn die API den Einstandspreis nicht nennt.</summary>
     public decimal? Worth => Difference is { } difference ? difference * Item.UnitCost : 0;
@@ -65,6 +68,33 @@ public sealed partial class CountRow : ObservableObject
 
     /// <summary>Gebucht wird, was gezählt wurde und vom Soll abweicht.</summary>
     public bool IsChange => Difference is { } difference && difference != 0;
+
+    /// <summary>Was seit dem Start der Zählung an eigenen Buchungen dazukam.</summary>
+    internal decimal Included { get; private set; }
+
+    /// <summary>Eine eigene Buchung: Soll und Gezählt ändern sich gleich; ein leeres oder unlesbares Feld bleibt, wie es ist.</summary>
+    internal void Include(decimal quantity)
+    {
+        var counted = Value;
+        Included += quantity;
+        Target += quantity;
+        OnPropertyChanged(nameof(Target));
+        OnPropertyChanged(nameof(TargetText));
+        if (counted is { } value)
+        {
+            Entered = StockFormat.Plain(value + quantity);
+        }
+    }
+
+    /// <summary>Das neu geladene Material: Ein Wareneingang ändert den Einstandspreis und damit den Wert der Differenz.</summary>
+    internal void Renew(StockItemDto item)
+    {
+        Item = item;
+        foreach (var name in new[] { nameof(Name), nameof(Unit), nameof(Worth), nameof(WorthText), nameof(WorthIsNegative) })
+        {
+            OnPropertyChanged(name);
+        }
+    }
 
     /// <summary>Die Zeile ist gebucht: das Gezählte ist jetzt das Soll, das Zählfeld wieder leer.</summary>
     internal void MarkBooked(decimal counted)
@@ -106,6 +136,10 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
     private readonly StockViewModel _owner;
     private StockCountSessionDto? _adopted;
     private int _handyVersion;
+    private bool _rebuilding;
+
+    /// <summary>Steigt, wenn die Zählung endet oder verworfen wird; was noch auf eine andere Buchung wartet, bucht dann nicht mehr.</summary>
+    private int _countVersion;
 
     internal StockCountViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(DocumentButtonText), nameof(DocumentHint), nameof(HandyHeading), nameof(SumText), nameof(Heading)) => _owner = owner;
 
@@ -207,10 +241,15 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
     public bool ShowEmpty => IsCounting && Rows.Count == 0;
 
-    /// <summary>Neues Material, ein anderer Standort oder neu geladener Bestand: Lagerorte und Zählliste folgen dem Stand.</summary>
+    /// <summary>Hier zählt jemand. Eine begonnene, noch leere Zählung zählt nur, solange ihr Reiter offen ist.</summary>
+    internal bool HasWorkInProgress(bool isOpen) => Document?.IsBusy == true || (IsCounting && (isOpen || IsAdopted || Rows.Any(r => r.IsEntered)));
+
+    /// <summary>Neues Material, ein anderer Standort oder neu geladener Bestand: Die Lagerorte folgen dem Stand. Eine eigene Zählung läuft weiter, solange es ihren Lagerort gibt.</summary>
     internal void Rebuild()
     {
         var keep = SelectedPlace?.Id;
+        // Das Leeren meldet kurz „kein Lagerort“; die Zählung, der Knopfblock und seine Meldung hängen daran nicht.
+        _rebuilding = !IsAdopted;
         PlaceOptions.Clear();
         foreach (var place in _owner.Places)
         {
@@ -218,7 +257,35 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         }
 
         SelectedPlace = PlaceOptions.FirstOrDefault(p => p.Id == keep) ?? PlaceOptions.FirstOrDefault(p => p.Id == _owner.MainPlace?.Id) ?? PlaceOptions.FirstOrDefault();
+        if (_rebuilding)
+        {
+            _rebuilding = false;
+            if (IsCounting && SelectedPlace?.Id == keep)
+            {
+                RenewRows();
+            }
+            else
+            {
+                OnSelectedPlaceChanged(SelectedPlace);
+            }
+        }
+
         OnPropertyChanged(nameof(CanStart));
+    }
+
+    private void RenewRows()
+    {
+        var items = _owner.Items.ToDictionary(i => i.Id);
+        foreach (var row in Rows)
+        {
+            if (items.TryGetValue(row.Item.Id, out var item))
+            {
+                row.Renew(item);
+            }
+        }
+
+        RefreshDocument();
+        Changed();
     }
 
     /// <summary>Bricht die laufende Zählung ab (anderer Standort, anderer Lagerort, gebucht).</summary>
@@ -226,6 +293,9 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
     {
         IsCounting = false;
         _adopted = null;
+        _countVersion++;
+        _booked.Clear();
+        IsBookingUnclear = false;
         Rows.Clear();
         HandySessions.Clear();
         _handyVersion++;
@@ -233,6 +303,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         Error = null;
         OnPropertyChanged(nameof(IsAdopted));
         NotifyHandyChanged();
+        NotifyBookedChanged();
         Changed();
         RefreshDocument();
     }
@@ -312,18 +383,46 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
         Error = null;
         SelectedPlace = place;
-        Rows.Clear();
-        foreach (var line in session.Lines)
-        {
-            var item = _owner.Items.FirstOrDefault(i => i.Id == line.ItemId) ?? new StockItemDto(line.ItemId, line.Name, line.Unit, 0m, 0m, null, true);
-            Rows.Add(new CountRow(item, line.Expected ?? 0m, !HideTarget, Changed, isReadOnly: true) { Entered = StockFormat.Plain(line.Counted) });
-        }
-
-        _adopted = session;
+        ShowAdopted(session);
         IsCounting = true;
         OnPropertyChanged(nameof(IsAdopted));
         Changed();
         RefreshDocument();
+    }
+
+    /// <summary>Holt die übernommene Zählung vor der Rückfrage neu; false, wenn sie nicht mehr auf den Abschluss wartet oder keine Antwort kommt.</summary>
+    private async Task<bool> RefreshAdoptedAsync(LocationDto location, StockCountSessionDto waiting)
+    {
+        IsBooking = true;
+        var result = await _owner.Api.GetAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{waiting.Id}").ConfigureAwait(true);
+        IsBooking = false;
+        if (!ReferenceEquals(_adopted, waiting))
+        {
+            return false;
+        }
+
+        if (result.Value is not { Status: StockCountSessionStatus.Submitted } session)
+        {
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Count.Error);
+            return false;
+        }
+
+        ShowAdopted(session);
+        Changed();
+        return true;
+    }
+
+    private void ShowAdopted(StockCountSessionDto session)
+    {
+        Rows.Clear();
+        foreach (var line in session.Lines)
+        {
+            var item = _owner.Items.FirstOrDefault(i => i.Id == line.ItemId) ?? new StockItemDto(line.ItemId, line.Name, line.Unit, 0m, 0m, null, true);
+            Rows.Add(new CountRow(item, line.Expected ?? 0m, !HideTarget, Changed, isReadOnly: true) { IsRecounted = line.RecountedSince, Entered = StockFormat.Plain(line.Counted) });
+        }
+
+        _adopted = session;
+        NotifyBookedChanged();
     }
 
     private async Task DiscardSessionAsync(StockCountSessionDto session)
@@ -359,7 +458,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
     }
 
     /// <summary>Schließt die übernommene Zählung: die API bucht jede Abweichung als Inventur, wie die Windows-Inventur selbst.</summary>
-    private async Task<bool> CloseSessionAsync(LocationDto location, StockCountSessionDto session, int changes)
+    private async Task<bool> CloseSessionAsync(LocationDto location, StockCountSessionDto session)
     {
         var result = await _owner.Api.PostAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{session.Id}/close", null).ConfigureAwait(true);
         IsBooking = false;
@@ -369,25 +468,37 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             return false;
         }
 
-        Reset();
-        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Booked, new { count = changes })).ConfigureAwait(true);
+        // Die Antwort nennt, was wirklich gebucht ist, auch wenn im letzten Moment jemand neu gezählt hat.
+        await ResetAndReloadAsync(result.Value.Lines.Count(l => !l.RecountedSince && l.Counted != l.Expected)).ConfigureAwait(true);
         return true;
     }
 
+    /// <summary>In einem Schritt: Das Ende der Zählung holte sonst den Stand nach, den das Neuladen gleich noch einmal holt.</summary>
+    private Task ResetAndReloadAsync(int booked) => _owner.WhileBusyAsync(() =>
+    {
+        Reset();
+        return ReloadAfterBookingAsync(booked);
+    });
+
+    private Task ReloadAfterBookingAsync(int booked) => _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Booked, new { count = booked }));
+
     /// <summary>„Zählung starten“: lädt den Soll-Bestand des Lagerorts und zeigt die Zählliste mit allen aktiven Materialien.</summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private async Task StartAsync()
+    private async Task StartAsync() => await _owner.InOrderAsync(LoadTargetsAsync).ConfigureAwait(true);
+
+    /// <summary>Nach einer eigenen Buchung, die noch unterwegs ist: Ihr Soll enthielte die Menge vielleicht schon, und sie zählte doppelt.</summary>
+    private async Task<bool> LoadTargetsAsync()
     {
         if (_owner.Location is not { } location || SelectedPlace is not { } place)
         {
-            return;
+            return false;
         }
 
         var result = await _owner.Api.GetAsync<StoragePlaceLevelsDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}/levels").ConfigureAwait(true);
         if (result.Value is not { } levels)
         {
             Error = result.Error ?? T(TextKeys.Keys.Stock.Count.Error4);
-            return;
+            return false;
         }
 
         Error = null;
@@ -400,6 +511,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
         IsCounting = true;
         Changed();
+        return true;
     }
 
     [RelayCommand(CanExecute = nameof(CanBook))]
@@ -420,11 +532,19 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             return false;
         }
 
+        // Seit dem Übernehmen kann jemand gebucht oder neu gezählt haben: Die Rückfrage soll nennen, was der Abschluss bucht.
+        if (_adopted is { } waiting && !await RefreshAdoptedAsync(location, waiting).ConfigureAwait(true))
+        {
+            return false;
+        }
+
         // Der Stand vom Klick: die Zeilen und ihre Werte werden vor der Rückfrage festgehalten.
-        var changes = Rows.Where(r => r.IsChange).Select(r => (Row: r, Quantity: r.Value!.Value)).ToList();
+        var changes = Rows.Where(r => r.IsChange).Select(r => (Row: r, Quantity: r.Value!.Value, r.Included)).ToList();
         var worth = changes.Sum(c => c.Row.Worth ?? 0);
         var answer = await AskAsyncFor(new ConfirmRequest(T(TextKeys.Keys.Stock.Count.Text3),
-            changes.Count == 0
+            changes.Count == 0 && Rows.Any(r => r.IsRecounted)
+                ? T(TextKeys.Keys.Stock.Count.NothingLeft, new { name = place.Name })
+                : changes.Count == 0
                 ? T(TextKeys.Keys.Stock.Count.Text4, new { name = place.Name })
                 : worth != 0
                     ? T(TextKeys.Keys.Stock.Count.BookMessageWorth, new { count = changes.Count, place = place.Name, worth = Money.Format(worth) })
@@ -437,24 +557,47 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         IsBooking = true;
         if (_adopted is { } session)
         {
-            return await CloseSessionAsync(location, session, changes.Count).ConfigureAwait(true);
+            return await CloseSessionAsync(location, session).ConfigureAwait(true);
+        }
+
+        // Nach einer eigenen Buchung, die noch unterwegs ist: Ihre Menge kommt zum Stand vom Klick dazu.
+        // Das Neuladen gehört nicht mehr dazu, sonst wartete die nächste Buchung auch darauf.
+        var version = _countVersion;
+        var booked = false;
+        await _owner.WhileBusyAsync(async () =>
+        {
+            (booked, var done) = await _owner.InOrderAsync(() => BookRowsAsync(location, place, changes, version)).ConfigureAwait(true);
+            if (booked)
+            {
+                await ReloadAfterBookingAsync(done).ConfigureAwait(true);
+            }
+            else if (done > 0)
+            {
+                await _owner.ReloadAsync().ConfigureAwait(true);
+            }
+        }).ConfigureAwait(true);
+        return booked;
+    }
+
+    private async Task<(bool Booked, int Done)> BookRowsAsync(LocationDto location, StockPlaceOption place, List<(CountRow Row, decimal Quantity, decimal Included)> changes, int version)
+    {
+        if (version != _countVersion)
+        {
+            IsBooking = false; // Beim Warten verworfen, etwa durch einen Standortwechsel.
+            return (false, 0);
         }
 
         var done = 0;
-        foreach (var (row, quantity) in changes)
+        foreach (var (row, atClick, included) in changes)
         {
+            var quantity = atClick + row.Included - included;
             var body = new StockMovementInput(row.Item.Id, StockMovementKind.Count, quantity, StoragePlaceId: place.Id);
             var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
             if (result.Value is null)
             {
                 IsBooking = false;
                 Error = $"{row.Name}: {result.Error ?? T(TextKeys.Keys.Stock.Count.NotBooked)}";
-                if (done > 0)
-                {
-                    await _owner.ReloadAsync().ConfigureAwait(true);
-                }
-
-                return false;
+                return (false, done);
             }
 
             row.MarkBooked(quantity);
@@ -463,8 +606,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
         IsBooking = false;
         Reset();
-        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Booked, new { count = done })).ConfigureAwait(true);
-        return true;
+        return (true, done);
     }
 
     /// <summary>Alle Eingaben verwerfen (die Zählliste bleibt, mit leeren Feldern).</summary>
@@ -476,6 +618,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             return;
         }
 
+        _countVersion++;
         foreach (var row in Rows)
         {
             row.Entered = "";
@@ -500,6 +643,11 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
     partial void OnSelectedPlaceChanged(StockPlaceOption? value)
     {
+        if (_rebuilding)
+        {
+            return;
+        }
+
         RefreshDocument();
         StartCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanStart));

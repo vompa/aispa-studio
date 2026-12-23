@@ -15,7 +15,7 @@ Das Suchfeld findet Gäste im gemeinsamen Kundenstamm aller Standorte nach Name,
 ![Kunden mit Suchfeld und Trefferliste links, Kundenkarte rechts](images/app/kunden.png)
 
 1. In der Navigation **Kunden** öffnen.
-2. Ins Feld „Name, Telefon oder E-Mail“ tippen, zum Beispiel `huber` oder `0664`. Die Liste aktualisiert sich kurz nach dem letzten Zeichen. Über der Liste steht die Zahl der Treffer.
+2. Ins Feld „Name, Telefon oder E-Mail“ tippen, zum Beispiel `huber` oder `0664`. Die Liste aktualisiert sich kurz nach dem letzten Zeichen. Über der Liste steht die Anzahl, zum Beispiel „3 von 4.210 Kunden“.
 3. Den Treffer anklicken. Rechts öffnet sich die [Kundenkarte](hilfe:kunden-kundenkarte).
 
 ## Aus dem Kalender {#aus-dem-kalender}

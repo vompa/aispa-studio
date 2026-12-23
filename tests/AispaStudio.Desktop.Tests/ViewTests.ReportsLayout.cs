@@ -219,7 +219,13 @@ public sealed partial class ViewTests
         var cells = load.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("loadcell")).Take(4).ToList();
         Assert.Equal(["40,0 % · schwach", "72,5 %", "55,0 %", "–"], cells.Select(c => ((TextBlock)c.Child!).Text));
         Assert.Equal([true, false, false, false], cells.Select(c => c.Classes.Contains("weak")));
-        Assert.Equal("Montag Vormittag: 40,0 %, schwach", Avalonia.Automation.AutomationProperties.GetName(cells[0]));
+        Assert.All(cells, c =>
+        {
+            var peer = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(c);
+            Assert.Equal((Avalonia.Automation.Peers.AutomationControlType.Text, true), (peer.GetAutomationControlType(), peer.IsContentElement()));
+            Assert.False(Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(c.Child!).IsContentElement());
+        });
+        Assert.Equal("Montag Vormittag: 40,0 %, schwach", Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(cells[0]).GetName());
 
         load.BringIntoView();
         await Pump(Settling);

@@ -5,7 +5,11 @@ namespace AispaStudio.Api.Sync;
 /// <summary>Wer oder was eine Änderung ausgelöst hat, als Satzteil des Verlaufs („von Lena“, „per SMS“, „online vom Gast“ …); gemeinsam für alle Masken (ADR 0082).</summary>
 internal static class HistoryActor
 {
+    /// <summary>Satzteil nach „von“.</summary>
     public const string DeletedPerson = "einer gelöschten Person";
+
+    /// <summary>Für sich allein, etwa am Anfang einer Zeile (T-410).</summary>
+    public const string DeletedPersonName = "Gelöschte Person";
 
     public static string Text(ChangeChannel channel, string? userId, IReadOnlyDictionary<string, string> people) => channel switch
     {

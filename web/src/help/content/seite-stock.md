@@ -81,6 +81,8 @@ In der Kopfzeile öffnet **Exportieren** einen Dialog. Im Dialog stehen diese Au
 
 Der Dialog steht zuerst auf dem Inhalt, der zum offenen Reiter passt. Die App merkt sich das Format.
 
+Die Zählliste gilt für den Lagerort, der oben im Feld **Lagerort** gewählt ist. Bei „Alle Lagerorte“ gilt sie für das Hauptlager.
+
 Was es am Standort noch nicht gibt, ist gesperrt. Die Sperre nennt den Grund, zum Beispiel „Noch keine Zählung an diesem Standort“. Die Inventur nimmt die zuletzt eingereichte Zählung. Die Lagerartikel gelten für das ganze Spa. Nach dem Speichern steht unten „Gespeichert: …“ mit **Ordner öffnen**.
 
 Den Knopf **Exportieren** sehen nur Inhaber und Manager. Jeder Export steht im Verlauf.

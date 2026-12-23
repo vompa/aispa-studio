@@ -43,6 +43,15 @@ public partial class TreatmentPicker : UserControl
         }
     }
 
+    // Klappt der Nutzer die Liste selbst auf, gehört das Tippen danach dem Filter (Handtest T-341); öffnet das Programm sie, bleibt der Fokus, wo er ist.
+    private void OnHeaderClick(object? sender, RoutedEventArgs e)
+    {
+        if (TreatmentHeader.IsChecked == true)
+        {
+            Dispatcher.UIThread.Post(() => TreatmentFilter.Focus(NavigationMethod.Tab));
+        }
+    }
+
     private void OnFilterKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && DataContext is TreatmentPickerViewModel picker && picker.ChooseFirstMatch())

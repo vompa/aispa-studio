@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Api.Data;
+using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace AispaStudio.Api.Pos;
@@ -16,6 +17,9 @@ internal interface IReceiptSearchQuery
     /// </summary>
     Task<List<Guid>> MatchingAsync(Guid registerId, string term, CancellationToken ct);
 
+    /// <summary>Zahl der Treffer zu <paramref name="term"/> ohne die Obergrenze und Zahl aller Belege der Kassa; <c>null</c>, wenn es die Kassa nicht gibt.</summary>
+    Task<ReceiptCountDto?> CountAsync(Guid registerId, string term, CancellationToken ct);
+
     /// <summary>Obergrenze der Treffer einer Suche.</summary>
     const int MaximumHits = 50;
 
@@ -30,7 +34,16 @@ internal sealed class ReceiptSearchQuery(AispaDbContext db) : IReceiptSearchQuer
             .Where(r => r.RegisterId == registerId && r.IssuedAt >= from && r.IssuedAt < until)
             .OrderByDescending(r => r.Number).Select(r => r.Id).ToListAsync(ct);
 
-    public Task<List<Guid>> MatchingAsync(Guid registerId, string term, CancellationToken ct)
+    public Task<List<Guid>> MatchingAsync(Guid registerId, string term, CancellationToken ct) =>
+        Matching(registerId, term).OrderByDescending(r => r.IssuedAt).ThenByDescending(r => r.Number)
+            .Select(r => r.Id).Take(IReceiptSearchQuery.MaximumHits).ToListAsync(ct);
+
+    public async Task<ReceiptCountDto?> CountAsync(Guid registerId, string term, CancellationToken ct) =>
+        !await db.CashRegisters.AsNoTracking().AnyAsync(r => r.Id == registerId, ct)
+            ? null
+            : new(await Matching(registerId, term).CountAsync(ct), await db.Receipts.AsNoTracking().CountAsync(r => r.RegisterId == registerId, ct));
+
+    private IQueryable<Receipt> Matching(Guid registerId, string term)
     {
         term = term.Trim();
         var digits = term.TrimStart('#').Replace("Nr.", "", StringComparison.OrdinalIgnoreCase).Trim();
@@ -44,8 +57,6 @@ internal sealed class ReceiptSearchQuery(AispaDbContext db) : IReceiptSearchQuer
                 || (r.SubstituteNumber != null && EF.Functions.ILike(r.SubstituteNumber, pattern))
                 || (byName && r.CustomerId != null && db.Customers.Any(c => c.Id == r.CustomerId
                     && (EF.Functions.ILike(c.FirstName + " " + c.LastName, pattern) || EF.Functions.ILike(c.LastName + " " + c.FirstName, pattern))))
-                || (byName && db.ReceiptRecipients.Any(p => p.ReceiptId == r.Id && EF.Functions.ILike(p.Name, pattern))))
-            .OrderByDescending(r => r.IssuedAt).ThenByDescending(r => r.Number)
-            .Select(r => r.Id).Take(IReceiptSearchQuery.MaximumHits).ToListAsync(ct);
+                || (byName && db.ReceiptRecipients.Any(p => p.ReceiptId == r.Id && EF.Functions.ILike(p.Name, pattern))));
     }
 }

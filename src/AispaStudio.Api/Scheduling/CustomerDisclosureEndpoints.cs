@@ -108,8 +108,10 @@ internal static class CustomerDisclosureEndpoints
                 locations[registers[r.RegisterId].LocationId].Currency)).ToList();
 
         var currency = locations.Values.OrderBy(l => l.Name).Select(l => l.Currency).FirstOrDefault() ?? "EUR";
-        var vouchers = (await db.Vouchers.AsNoTracking().Where(v => v.CustomerId == id).OrderBy(v => v.CreatedAt).ToListAsync(ct))
-            .Select(v => new CustomerDisclosure.VoucherLine(v.Code, v.Kind.ToString(), v.InitialValue, v.Balance, v.Status, v.UnitsLeft, v.ValidUntil, currency)).ToList();
+        var ownReceipts = receipts.Select(r => (Guid?)r.Id).ToHashSet();
+        var vouchers = (await CustomerVouchers.Of(db, id).OrderBy(v => v.CreatedAt).ToListAsync(ct))
+            .Select(v => new CustomerDisclosure.VoucherLine(v.Code, v.Kind.ToString(), v.InitialValue, v.Balance, v.Status, v.UnitsLeft, v.ValidUntil, currency,
+                IsForeign: v.CustomerId != id && !ownReceipts.Contains(v.SoldOnReceiptId))).ToList();
 
         var otherEmails = await db.CustomerEmails.AsNoTracking().Where(e => e.CustomerId == id).OrderBy(e => e.Address).Select(e => e.Address).ToListAsync(ct);
         var flags = (await db.CustomerFlags.AsNoTracking().Where(f => f.CustomerId == id && f.RemovedAt == null).Select(f => f.Kind).ToListAsync(ct)).Select(CustomerDisclosure.FlagLabel).ToList();

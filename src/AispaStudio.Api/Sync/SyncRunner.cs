@@ -1,4 +1,5 @@
 using System.Data;
+using AispaStudio.Api.Data;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -35,6 +36,11 @@ public sealed class SyncRunner(string localConnectionString, string centralConne
     {
         await using var local = await OpenAsync(localConnectionString, ct);
         await using var central = await OpenAsync(centralConnectionString, ct);
+        if (await DatabaseMigrations.LastBeforeBaselineAsync(central, ct) is { } old)
+        {
+            throw new DatabaseBeforeBaselineException([old]);
+        }
+
         await ChangeLogInstall(local, ct);
         await ChangeLogInstall(central, ct);
 

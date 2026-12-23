@@ -57,7 +57,7 @@ public sealed partial class LogViewModel : LocalizedViewModel, ISavesFiles, IDis
     private IReadOnlyList<LogChoice<string?>>? _sources;
 
     public LogViewModel(ILogFileReader reader, TimeProvider time, ITranslator? translator = null, IFileSaver? files = null, ToastState? toast = null)
-        : base(translator, nameof(Levels), nameof(Sources), nameof(EmptyText), nameof(FieldFilterText), nameof(UnreadableText), nameof(LimitText))
+        : base(translator, nameof(Levels), nameof(Sources), nameof(EmptyText), nameof(FieldFilterText), nameof(UnreadableText), nameof(LimitText), nameof(CountText))
     {
         _reader = reader;
         _time = time;
@@ -165,7 +165,7 @@ public sealed partial class LogViewModel : LocalizedViewModel, ISavesFiles, IDis
     public bool HasFilter => Period != LogPeriod.Today || Level != Levels[0] || Source != Sources[0] || !string.IsNullOrWhiteSpace(Query) || HasFieldFilter;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEmpty), nameof(ShowList), nameof(LimitText), nameof(HasLimit), nameof(EmptyText))]
+    [NotifyPropertyChangedFor(nameof(ShowEmpty), nameof(ShowList), nameof(LimitText), nameof(HasLimit), nameof(CountText), nameof(EmptyText))]
     public partial IReadOnlyList<LogRow> Rows { get; private set; } = [];
 
     [ObservableProperty]
@@ -194,6 +194,9 @@ public sealed partial class LogViewModel : LocalizedViewModel, ISavesFiles, IDis
     public bool ShowList => Rows.Count > 0 && !HasError;
 
     public string EmptyText => T(HasFilter ? TextKeys.Keys.Logs.State.EmptyFiltered : TextKeys.Keys.Logs.State.Empty);
+
+    /// <summary>Zählzeile über der Liste: die gezeigten Einträge. Kein „von y“: Dafür müsste die App alle Dateien lesen, auch die sonst übersprungenen.</summary>
+    public string CountText => ListCountText(TextKeys.Keys.Logs.State.Count, TextKeys.Keys.Logs.State.Count, Rows.Count, Rows.Count, isFiltered: false);
 
     public bool HasLimit => Rows.Count >= LogQuery.MaxEntries;
 

@@ -5,6 +5,17 @@
              xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ActivityView"
              x:DataType="vm:ActivityViewModel">
+  <UserControl.Resources>
+    <!-- Kennzeichen am Zeilenende; auch die Maßzeilen über der Liste nehmen sie -->
+    <DataTemplate x:Key="ActivityPills" x:DataType="vm:ActivityRow">
+      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <Border Classes="pill warn" IsVisible="{Binding IsLate}" ToolTip.Tip="{loc:T activity.view.border.toolTip}"><TextBlock Text="{loc:T activity.view.textBlock9.text}" /></Border>
+        <Border Classes="pill accent" IsVisible="{Binding IsOnline}"><TextBlock Text="{loc:T activity.view.textBlock10.text}" /></Border>
+        <Border Classes="pill" IsVisible="{Binding IsAssistant}"><TextBlock Text="{loc:T activity.view.textBlock11.text}" /></Border>
+        <Border Classes="pill" IsVisible="{Binding IsBackground}"><TextBlock Text="{loc:T activity.view.textBlock12.text}" /></Border>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
   <Grid ColumnDefinitions="*,Auto">
     <Grid>
       <Grid.ColumnDefinitions>
@@ -185,17 +196,24 @@
 
       <!-- Liste nach Tagen -->
       <Border Grid.Row="3" Classes="card" Padding="12">
-        <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
           <ui:InfoBar Severity="Error" Margin="0,0,0,8" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Grid.Row="1" Text="{loc:T activity.view.textBlock8.text}" Classes="muted" IsVisible="{Binding ShowLoading}" />
-          <StackPanel Grid.Row="2" Spacing="8" HorizontalAlignment="Left" IsVisible="{Binding ShowEmpty}">
+          <!-- Zählzeile (Design-Brief 5.6); „Zurücksetzen“ steht schon in der Filterzeile -->
+          <ui:ListCountBar x:Name="ActivityCountBar" Grid.Row="1" Text="{Binding CountText}" IsVisible="{Binding HasCount}" />
+          <TextBlock Grid.Row="2" Text="{loc:T activity.view.textBlock8.text}" Classes="muted" IsVisible="{Binding ShowLoading}" />
+          <StackPanel Grid.Row="3" Spacing="8" HorizontalAlignment="Left" IsVisible="{Binding ShowEmpty}">
             <TextBlock x:Name="EmptyText" Text="{Binding EmptyText}" Classes="muted" />
             <Button x:Name="EmptyResetButton" Content="{loc:T activity.view.emptyResetButton.content}" Command="{Binding ResetCommand}" HorizontalAlignment="Left" IsVisible="{Binding HasFilter}" />
             <Button x:Name="EmptyWeekButton" Content="{loc:T activity.view.emptyWeekButton.content}" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Week}"
                     HorizontalAlignment="Left" IsVisible="{Binding ShowWeekOffer}" />
           </StackPanel>
+          <!-- Unsichtbare Maßzeilen, eine je Kombination: Ihre Breite gilt für die Kennzeichen aller Zeilen. Eine geteilte Spalte (SharedSizeGroup) einigt sich in einer
+               virtualisierten Liste nicht, bei manchen Fensterhöhen endete das Layout nie. -->
+          <Canvas Grid.Row="3" Height="0" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+            <ItemsControl x:Name="PillSizes" ItemsSource="{Binding PillSizes}" ItemTemplate="{StaticResource ActivityPills}" />
+          </Canvas>
           <!-- Die leere Liste liegt in derselben Zelle über dem Leerzustand und finge die Klicks auf seine Knöpfe ab (T-154), darum nur mit Einträgen sichtbar -->
-          <ListBox x:Name="List" Grid.Row="2" Classes="plain" IsVisible="{Binding !ShowEmpty}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedItem}" Grid.IsSharedSizeScope="True" AutomationProperties.Name="{loc:T activity.view.list.automationName}">
+          <ListBox x:Name="List" Grid.Row="3" Classes="plain" IsVisible="{Binding !ShowEmpty}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedItem}" AutomationProperties.Name="{loc:T activity.view.list.automationName}">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist ihr Satz; ein Tageskopf ist weder wählbar noch ein Ziel der Pfeiltasten -->
               <Style Selector="ListBoxItem" x:DataType="vm:ActivityListItem">
@@ -222,7 +240,7 @@
                       <ColumnDefinition Width="24" />
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="96" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="ActivityPills" />
+                      <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Time}" Classes="num" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
                     <ui:Icon Grid.Column="1" Classes="kind" Data="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
@@ -247,12 +265,7 @@
                       </WrapPanel>
                     </StackPanel>
                     <TextBlock Grid.Column="3" Text="{Binding AmountText}" Classes="num amount" Classes.neg="{Binding IsNegativeAmount}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                      <Border Classes="pill warn" IsVisible="{Binding IsLate}" ToolTip.Tip="{loc:T activity.view.border.toolTip}"><TextBlock Text="{loc:T activity.view.textBlock9.text}" /></Border>
-                      <Border Classes="pill accent" IsVisible="{Binding IsOnline}"><TextBlock Text="{loc:T activity.view.textBlock10.text}" /></Border>
-                      <Border Classes="pill" IsVisible="{Binding IsAssistant}"><TextBlock Text="{loc:T activity.view.textBlock11.text}" /></Border>
-                      <Border Classes="pill" IsVisible="{Binding IsBackground}"><TextBlock Text="{loc:T activity.view.textBlock12.text}" /></Border>
-                    </StackPanel>
+                    <ContentControl Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource ActivityPills}" MinWidth="{Binding #PillSizes.Bounds.Width}" VerticalAlignment="Center" />
                   </Grid>
                 </Border>
                 <Border Classes="divider" VerticalAlignment="Bottom" IsHitTestVisible="False" />
@@ -260,7 +273,7 @@
               </DataTemplate>
             </ListBox.DataTemplates>
           </ListBox>
-          <Button x:Name="MoreButton" Grid.Row="3" Content="{loc:T activity.view.moreButton.content}" Command="{Binding LoadMoreCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"
+          <Button x:Name="MoreButton" Grid.Row="4" Content="{loc:T activity.view.moreButton.content}" Command="{Binding LoadMoreCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"
                   IsVisible="{Binding ShowMore}" />
         </Grid>
       </Border>

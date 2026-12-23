@@ -243,15 +243,20 @@
     "historySectionViewModelTitle3": "Zugang und Rolle",
     "historySectionViewModelTip5": "Wer Dienstplan und Abwesenheiten wann geändert hat",
     "historySectionViewModelTitle4": "Dienstplan und Abwesenheiten",
-    "flagLineText": "Zuständigkeit: {{text}}",
     "employeePartSaved": "Stammdaten und Qualifikationen sind gespeichert.",
     "accessNotSaved": "Der Zugang wurde nicht gespeichert.",
     "invitationOpen": "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben.",
     "accessOpen": "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben.",
-    "flagDutyWarning": "Warnung: {{text}} – {{warning}}",
-    "flagNote": "Hinweis: {{text}}",
-    "flagRule": "Sonderregelung: {{text}}",
-    "flagPower": "Vollmacht: {{text}}"
+    "flagWarning": "Warnung",
+    "flagWarningValue": "{{text}} – {{warning}}",
+    "flagNote_one": "Hinweis",
+    "flagNote_other": "Hinweise",
+    "flagRule_one": "Sonderregelung",
+    "flagRule_other": "Sonderregelungen",
+    "flagPower_one": "Vollmacht",
+    "flagPower_other": "Vollmachten",
+    "flagDuty_one": "Zuständigkeit",
+    "flagDuty_other": "Zuständigkeiten"
   },
   "details": {
     "formField": {

@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -22,6 +23,20 @@ public sealed partial class ViewTests
         .. window.GetVisualDescendants().OfType<StockView>().Single().GetVisualDescendants().OfType<Border>()
             .Where(b => b.Classes.Contains("segmented") && b.IsEffectivelyVisible && b.FindAncestorOfType<MovementBookingPanel>() is null),
     ];
+
+    /// <summary>Das Menü „⋯“ im Kopf bietet den Eintrag mit diesem Befehl an (Export, Import, im kleinen Fenster „Einrichtung“); die Einträge binden erst, wenn das Menü offen ist.</summary>
+    private static async Task AssertStockMoreOffers(Window window, string name, System.Windows.Input.ICommand command)
+    {
+        var more = Named<Button>(window, "StockMoreButton");
+        Assert.True(more.IsEffectivelyVisible, "Das Menü ⋯ fehlt im Kopf");
+        more.Flyout!.ShowAt(more);
+        await Pump(Settling);
+        var entry = ((MenuFlyout)more.Flyout).Items.OfType<MenuItem>().Single(i => i.Name == name);
+        Assert.True(entry.IsVisible, $"{name} fehlt im Menü ⋯");
+        Assert.Same(command, entry.Command);
+        more.Flyout.Hide();
+        await Pump(Settling);
+    }
 
     private static List<RadioButton> StockViewOptions(Window window) =>
         [.. Named<StackPanel>(window, "StockViews").GetVisualDescendants().OfType<RadioButton>().Where(r => r.IsEffectivelyVisible)];
@@ -88,13 +103,13 @@ public sealed partial class ViewTests
     [Fact]
     public Task Lager_Werkzeuge_stehen_neben_der_Schiene_wenn_die_Breite_reicht() => Render("hell", "probe-lager-kopf-breit", async (window, main) =>
     {
-        // Given das Lager in einem breiten und hohen Fenster (im niedrigen stehen „Exportieren“ und „Einrichtung“ im Menü, T-304)
+        // Given das Lager in einem breiten und hohen Fenster (im niedrigen steht auch „Einrichtung“ im Menü, T-304)
         var (shell, _) = await OpenStockOverview(window, main);
-        // 1600: Schiene (390) und alle Werkzeuge (1009, mit Export und Import) brauchen 1411 im Kopf, bei 1440 sind es 1292
+        // Schiene, Standort, Suche und die Aktionen brauchen rund 1180 und passen in die Spalte der Seite (ListMaxWidth)
         await SetHeaderWidth(window, shell, 1600, companion: false);
         await SetWindowSize(window, 1600, 1040);
 
-        // Then stehen Suche, Standort, „Einrichtung“, Hilfe und „Bewegung buchen“ in der Zeile der Schiene, rechtsbündig
+        // Then stehen Standort, Suche, „Bewegung buchen“, „Einrichtung“ und Hilfe in der Zeile der Schiene, die Aktionen rechtsbündig
         var header = Named<ReflowRow>(window, "StockHeader");
         var rail = Named<Border>(window, "Tabs");
         var tools = Named<WrapPanel>(window, "StockTools");
@@ -108,6 +123,71 @@ public sealed partial class ViewTests
 
         return shell.AdminPage;
     }, StockApi());
+
+    [Fact]
+    public Task Lager_Kopf_endet_an_der_Listenkante_und_bleibt_beim_Reiterwechsel_stehen() => Render("hell", "probe-lager-kopf-listenkante", async (window, main) =>
+    {
+        // Given das Lager im Vollbild 1920 × 1080: die Seite ist breiter als die Liste (ListMaxWidth 1200)
+        var (shell, stock) = await OpenStockOverview(window, main);
+        await SetHeaderWidth(window, shell, 1920, companion: false);
+        await SetWindowSize(window, 1920, 1080);
+        var header = Named<ReflowRow>(window, "StockHeader");
+        string[] steady = ["Tabs", "LocationField", "ScanField", "SetupButton", "StockMoreButton"];
+        Dictionary<string, double>? first = null;
+
+        foreach (var place in new[] { StockTab.Overview, StockTab.Stock, StockTab.Movements, StockTab.Orders, StockTab.Count })
+        {
+            // When jeder Reiter gezeigt wird
+            stock.SetTab(place);
+            await Pump(Settling);
+
+            // Then ist der Kopf so breit wie die Liste, die Aktionen enden an ihrer rechten Kante und stehen in der Zeile der Schiene
+            var tools = Named<WrapPanel>(window, "StockTools");
+            Assert.InRange(header.Bounds.Width, 1199, 1201);
+            Assert.Equal(RightOf(window, header), RightOf(window, tools), 0.5);
+            Assert.Equal(BottomOf(window, Named<Border>(window, "Tabs")), BottomOf(window, tools), 0.5);
+            if (stock.IsStockTab)
+            {
+                Assert.Equal(RightOf(window, header), RightOf(window, Named<Grid>(window, "StockViewRow")), 0.5);
+            }
+
+            // And Schiene, Standort, Suche, „Einrichtung“ und „⋯“ stehen auf jedem Reiter an derselben Stelle, auch wo „Bewegung buchen“ fehlt
+            var places = steady.ToDictionary(name => name, name => LeftOf(window, Named<Control>(window, name)));
+            Assert.All(steady, name => Assert.True(Named<Control>(window, name).IsEffectivelyVisible, $"{place}: {name} fehlt"));
+            first ??= places;
+            Assert.All(steady, name => Assert.True(Math.Abs(first[name] - places[name]) <= 0.5, $"{place}: {name} springt von {first[name]:F0} nach {places[name]:F0}"));
+        }
+
+        Assert.False(Named<Button>(window, "BookMovementButton").IsEffectivelyVisible);
+        return shell.AdminPage;
+    }, StockApi());
+
+    [Theory]
+    [InlineData(1920, 1080, TextSize.Normal, false)]
+    [InlineData(1920, 1080, TextSize.Large, false)]
+    [InlineData(1280, 1000, TextSize.Normal, false)]
+    [InlineData(1100, 900, TextSize.Normal, true)]
+    public Task Lager_Kopf_bleibt_auf_jedem_Reiter_gleich_hoch_und_schneidet_neben_der_Hilfe_nichts_ab(int width, int height, TextSize size, bool companion) => WithExtraLargeText(() => Render("hell", $"probe-lager-kopf-{width}-{size}-{companion}", async (window, main) =>
+    {
+        var (shell, stock) = await OpenStockOverview(window, main);
+        ChooseTextSize(main, size);
+        await SetHeaderWidth(window, shell, width, companion);
+        await SetWindowSize(window, width, height);
+        var header = Named<ReflowRow>(window, "StockHeader");
+        var heights = new List<double>();
+        foreach (var place in new[] { StockTab.Overview, StockTab.Stock, StockTab.Orders, StockTab.Count })
+        {
+            stock.SetTab(place);
+            await Pump(Settling);
+            await Pump(Settling);
+            heights.Add(header.Bounds.Height);
+            var controls = Named<WrapPanel>(window, "StockLead").Children.Concat(Named<WrapPanel>(window, "StockTools").Children).Where(c => c.IsEffectivelyVisible).ToList();
+            Assert.All(controls, c => Assert.True(InsideHorizontally(window, c, header), $"{place}: {c.Name} {LeftOf(window, c):F0} bis {RightOf(window, c):F0}, Kopf bis {RightOf(window, header):F0}"));
+        }
+
+        Assert.True(heights.Max() - heights.Min() <= 0.5, $"Kopf je Reiter: {string.Join(" / ", heights.Select(h => $"{h:F0}"))}");
+        return shell.AdminPage;
+    }, StockApi()));
 
     [Fact]
     public Task Lager_alte_Sprungziele_zeigen_ihren_Inhalt_am_neuen_Ort() => Render("hell", "probe-lager-sprungziele", async (window, main) =>

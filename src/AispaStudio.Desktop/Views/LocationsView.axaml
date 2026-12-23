@@ -10,8 +10,8 @@
   <!--
     Standorte & Räume (R05 Slice 95), native Maske nach web/src/admin/LocationsTab.tsx: links die Standorte, rechts das Formular des gewählten Standorts
     (Gruppen mit Überschrift und Fragezeichen am Titel, Brief 5.11), darunter die Abschnitte Online-Buchung, Räume, Tagesstart-Kontrolle und Geräte, jeder mit
-    eigenem Speichern wie im Web. „Speichern / Verwerfen“ steht am Ende des Formulars (Strg+S speichert den Standort), nicht im Fuß, weil die Abschnitte danach
-    eigene Knöpfe haben.
+    eigenem Speichern wie im Web. „Speichern / Verwerfen“ steht direkt unter dem Formular, nicht im rollenden Inhalt (Brief 5.1, Strg+S speichert den Standort);
+    die Abschnitte danach haben eigene Knöpfe.
   -->
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:OnlineRulesViewModel">
@@ -26,7 +26,7 @@
      <StackPanel Spacing="8">
       <!-- „Standort anlegen“ steht fest über der Liste, nie darin (ADR 0099); ohne das Recht ManageOrganization fehlt der Knopf -->
       <Button x:Name="NewLocationButton" Classes="primary" Content="{loc:T locations.view.newLocationButton.content}" Command="{Binding NewLocationCommand}" IsVisible="{Binding CanCreate}" HorizontalAlignment="Stretch" />
-      <ListBox x:Name="LocationList" Classes="plain" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" AutomationProperties.Name="{loc:T locations.view.locationList.automationName}">
+      <ListBox x:Name="LocationList" Classes="plain" ItemsSource="{Binding Choices}" SelectedItem="{Binding ListChoice}" AutomationProperties.Name="{loc:T locations.view.locationList.automationName}">
         <ListBox.Styles>
           <!-- Der Name der Zeile ist ihr Titel; sonst liest der Screenreader den Typnamen -->
           <Style Selector="ListBoxItem" x:DataType="vm:LocationChoice">
@@ -36,7 +36,7 @@
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LocationChoice">
             <StackPanel>
-              <TextBlock Text="{Binding Title}" Classes="listname" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Title}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
               <TextBlock Text="{Binding Note}" Classes="muted small" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasNote}" />
             </StackPanel>
           </DataTemplate>
@@ -45,9 +45,9 @@
      </StackPanel>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+    <ui:FooterPanel Grid.Column="1">
     <ScrollViewer x:Name="FieldsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <Grid Margin="0,0,16,16" HorizontalAlignment="Stretch">
+      <Grid Margin="0,0,16,4" HorizontalAlignment="Stretch">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
         </Grid.ColumnDefinitions>
@@ -220,7 +220,7 @@
       </Grid>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -230,6 +230,6 @@
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" SaveAlways="{Binding IsNew}" />
       </StackPanel>
     </Grid>
-    </Grid>
+    </ui:FooterPanel>
   </Grid>
 </UserControl>

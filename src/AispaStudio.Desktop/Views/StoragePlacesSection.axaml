@@ -37,7 +37,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:StoragePlaceRow">
               <StackPanel Spacing="2" Margin="0,2">
-                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                 <TextBlock Text="{Binding Sub}" Classes="muted small" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </DataTemplate>
@@ -96,15 +96,30 @@
               </Grid>
               <TextBlock Classes="muted small" TextWrapping="Wrap"
                          Text="{loc:T storage.places.textBlock3.text}" />
-              <Grid ColumnDefinitions="*,120,120,28" ColumnSpacing="8" IsVisible="{Binding HasMinimums}">
+              <!-- Wie die Bedarfsprüfung: Ist die Karte schmaler als die Tabelle (Mindestfenster mit „KI und Hilfe“), rollt sie seitwärts, statt das Material auf null zu drücken (Handtest T-212) -->
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasMinimums}">
+              <StackPanel Spacing="12">
+              <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" MinWidth="160" />
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="28" />
+                </Grid.ColumnDefinitions>
                 <TextBlock Text="{loc:T storage.places.textBlock4.text}" Classes="tablehead" />
                 <TextBlock Grid.Column="1" Text="{loc:T storage.places.textBlock5.text}" Classes="tablehead" />
                 <TextBlock Grid.Column="2" Text="{loc:T storage.places.textBlock6.text}" Classes="tablehead" />
               </Grid>
-              <ItemsControl x:Name="MinimumList" ItemsSource="{Binding Minimums}" IsVisible="{Binding HasMinimums}" AutomationProperties.Name="{loc:T storage.places.minimumList.automationName}">
+              <ItemsControl x:Name="MinimumList" ItemsSource="{Binding Minimums}" AutomationProperties.Name="{loc:T storage.places.minimumList.automationName}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:MinimumRow">
-                    <Grid ColumnDefinitions="*,120,120,Auto" ColumnSpacing="8" Margin="0,2">
+                    <Grid ColumnSpacing="8" Margin="0,2">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="160" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
                       <ui:FormField Size="Fill" HideMessage="True">
                         <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Item}" AutomationProperties.Name="{loc:T storage.places.comboBox.automationName}" />
                       </ui:FormField>
@@ -122,6 +137,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              </StackPanel>
+              </ScrollViewer>
               <StackPanel Orientation="Horizontal" Spacing="12">
                 <Button x:Name="AddMinimumButton" Classes="small" Content="{loc:T storage.places.addMinimumButton.content}" Command="{Binding AddMinimumCommand}" />
               </StackPanel>

@@ -66,14 +66,14 @@ public sealed partial class ViewTests
         if (!rich)
         {
             items.Add(Activity(5, yesterday, ActivityKind.Booked, "Angelegt von Rita", treatment: "Rückenmassage"));
-            return new ActivityPage(items, null);
+            return new ActivityPage(items, null, Matching: items.Count, All: items.Count);
         }
 
         // Mit Trefferzahlen und Tagessumme (T-154): der Server zählt, was die Liste zeigt, darum nur Einträge des gewählten Tages und alle Zeilen am Standort „Wien Innere Stadt“.
         var counts = items.GroupBy(i => i.Kind).ToDictionary(g => g.Key, g => g.Count());
         var sums = new[] { new ActivityDaySum(new DateOnly(2026, 10, 19), 145m, -85m) };
         ActivityActor[] actors = [new("u1", "Katrin Aigner"), new("u2", "Rita Steiner"), new("u3", "Lena Huber")];
-        return new ActivityPage([.. items.Select(i => i with { LocationName = "Wien Innere Stadt" })], null, actors, counts, sums);
+        return new ActivityPage([.. items.Select(i => i with { LocationName = "Wien Innere Stadt" })], null, actors, counts, sums, items.Count, items.Count);
     }
 
     /// <summary>Öffnet die Liste „Alle Arten“ und gibt die Namen ihrer Häkchen zurück.</summary>
@@ -137,7 +137,7 @@ public sealed partial class ViewTests
         await OpenActivity(shell);
 
         shell.Activity.KindChips.Single(c => c.Label == "Stornos").IsOn = true;
-        Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Terminstatus", "Anfragen", "Zahlungen", "Neue Kunden", "Kundendaten", "Behandlungen", "Dienstplan", "Benutzer-Zugänge"],
+        Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Terminstatus", "Anfragen", "Zahlungen", "Neue Kunden", "Kundendaten", "Behandlungen", "Dienstplan", "Benutzer-Zugänge", "Exporte und Importe"],
             await OpenAllKinds(window));
         return calendar;
     }, Api().On(ActivityToday, ActivitySample(leadership: true)).On($"{ActivityToday}&kinds=Cancelled&kinds=Restored", ActivitySample(leadership: true)));
@@ -154,6 +154,7 @@ public sealed partial class ViewTests
         Assert.Contains("Terminstatus", kinds);
         Assert.DoesNotContain("Dienstplan", kinds);
         Assert.DoesNotContain("Benutzer-Zugänge", kinds);
+        Assert.DoesNotContain("Exporte und Importe", kinds);
         Assert.False(shell.Activity.HasPersonChoice);
         return calendar;
     }, ReceptionApi().On(ActivityToday, ActivitySample(leadership: false)));
@@ -257,6 +258,25 @@ public sealed partial class ViewTests
         .On("GET /api/history?from=2026-10-19&until=2026-10-19", ActivitySample(leadership: true))
         .On("GET /api/history?from=2026-10-19&until=2026-10-19&timeFrom=08:00", ActivitySample(leadership: true))
         .On("GET /api/history?from=2026-10-19&until=2026-10-19&timeFrom=08:00&timeUntil=12:00", ActivitySample(leadership: true, rich: true)));
+
+    /// <summary>Die Spalte der Kennzeichen war über eine geteilte Breite an die gerade sichtbaren Zeilen gebunden; bei diesen Höhen endete das Layout nie („Infinite layout loop“).</summary>
+    [Theory]
+    [InlineData(680)]
+    [InlineData(700)]
+    [InlineData(740)]
+    [InlineData(800)]
+    public Task Verlauf_bei_1100_Breite_kommt_bei_jeder_Hoehe_zur_Ruhe_und_die_Kennzeichen_stehen_in_einer_Spalte(int height) => Render("hell", $"verlauf-hoehe-{height}", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await SetWindowSize(window, 1100, height);
+        await OpenActivity(shell);
+
+        var rows = Named<ListBox>(window.GetVisualDescendants().OfType<ActivityView>().Single(), "List").GetVisualDescendants().OfType<Grid>().Where(g => g.ColumnDefinitions.Count == 5).ToList();
+        Assert.True(rows.Count > 4);
+        Assert.Single(rows.Select(r => Math.Round(r.ColumnDefinitions[4].ActualWidth)).Distinct());
+        return calendar;
+    }, Api().On(ActivityToday, ActivitySample(leadership: true, rich: true)));
 
     private static async Task ClickAndSettle(Window window, Button button)
     {

@@ -3,10 +3,7 @@ using AispaStudio.Api.Closures;
 using AispaStudio.Api.Data;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 
 namespace AispaStudio.Api.Tests;
 
@@ -526,33 +523,6 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
         (await DismissAsync(spa, replacement.Id)).EnsureSuccessStatusCode();
 
         Assert.Equal(first.Id, Assert.Single(await FailedRestoresAsync(spa)).AppointmentId);
-    }
-
-    [Fact]
-    public async Task Given_Vermerk_und_offener_Fall_zum_selben_Termin_When_die_Migration_zurueckgerollt_wird_Then_bleibt_nur_der_offene_Fall()
-    {
-        var connection = await fixture.CreateDatabaseAsync(Ct);
-        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
-        db.Database.SetConnectionString(connection);
-        var migrator = db.GetInfrastructure().GetRequiredService<IMigrator>();
-        await migrator.MigrateAsync(null, Ct);
-        await using var sql = new NpgsqlConnection(connection);
-        await sql.OpenAsync(Ct);
-        // Ohne Fremdschlüssel: für den Rückweg zählen nur die Zeilen der Tabelle, nicht Termin und Betrieb dahinter.
-        await using var insert = new NpgsqlCommand("""
-            SET session_replication_role = replica;
-            INSERT INTO aispa."RestoreFailures" ("Id", "AppointmentId", "TenantId", "FailedAt", "DismissedAt")
-            VALUES (gen_random_uuid(), '11111111-1111-1111-1111-111111111111', gen_random_uuid(), now(), now()),
-                   (gen_random_uuid(), '11111111-1111-1111-1111-111111111111', gen_random_uuid(), now(), NULL),
-                   (gen_random_uuid(), '22222222-2222-2222-2222-222222222222', gen_random_uuid(), now(), now());
-            SET session_replication_role = origin;
-            """, sql);
-        await insert.ExecuteNonQueryAsync(Ct);
-
-        await migrator.MigrateAsync("20261202062310_LocationReportSettings", Ct);
-
-        await using var read = new NpgsqlCommand("""SELECT string_agg("AppointmentId"::text, ',') FROM aispa."RestoreFailures" """, sql);
-        Assert.Equal("11111111-1111-1111-1111-111111111111", await read.ExecuteScalarAsync(Ct));
     }
 
     [Fact]

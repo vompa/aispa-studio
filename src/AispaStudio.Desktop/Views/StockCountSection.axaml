@@ -54,7 +54,7 @@
       <!-- Während der Zählung -->
       <StackPanel Spacing="12" IsVisible="{Binding IsCounting}">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
-          <TextBlock Text="{Binding Heading}" Classes="h2" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Heading}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
           <ui:HelpButton Grid.Column="1" Topic="lager-inventur" />
           <CheckBox Grid.Column="2" x:Name="HideTargetBox" IsChecked="{Binding HideTarget}" Content="{loc:T stock.count.hideTargetBox.content}" VerticalAlignment="Center" />
           <Button Grid.Column="3" x:Name="LeaveAdoptedButton" Content="{loc:T stock.count.leaveAdoptedButton.content}" Command="{Binding LeaveAdoptedCommand}" IsVisible="{Binding IsAdopted}" />
@@ -64,6 +64,8 @@
         <Button x:Name="CountingDocumentButton" Content="{Binding DocumentButtonText}" Command="{Binding ToggleDocumentCommand}" HorizontalAlignment="Left"
                 ToolTip.Tip="{loc:T stock.count.countingDocumentButton.toolTip}" />
         <ui:InfoBar Severity="Error" Title="{loc:T stock.count.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+        <ui:InfoBar x:Name="BookedMeanwhileBar" Severity="Info" Message="{Binding BookedText}" IsVisible="{Binding HasBooked}" />
+        <ui:InfoBar Severity="Warning" Message="{loc:T stock.count.bookingUnclear}" IsVisible="{Binding IsBookingUnclear}" />
         <TextBlock Text="{loc:T stock.count.textBlock3.text}" Classes="warn" IsVisible="{Binding HasInvalid}" />
         <TextBlock Text="{loc:T stock.count.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
 

@@ -1,4 +1,8 @@
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -87,6 +91,34 @@ public sealed class CustomerSearchRankTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Umlaut_und_Umschrift_finden_denselben_Gast_und_eine_Nummer_mit_fuehrender_Null_die_gespeicherte()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var mueller = await AddAsync(spa, "Viktoria", "Müller", phone: "+43 676 7654321");
+        var partial = await AddAsync(spa, "Anna", "Obermüller");
+        var strauss = await AddAsync(spa, "Jörg", "Strauss");
+
+        Assert.Equal([mueller.Id, partial.Id], (await HitsAsync(spa, "muel")).Items.Select(h => h.Id));
+        Assert.Equal([mueller.Id, partial.Id], (await HitsAsync(spa, "mül")).Items.Select(h => h.Id));
+        Assert.Equal([strauss.Id], (await HitsAsync(spa, "joerg strauß")).Items.Select(h => h.Id));
+        Assert.Equal([mueller.Id], (await HitsAsync(spa, "0676")).Items.Select(h => h.Id));
+        Assert.Equal([mueller.Id], (await HitsAsync(spa, "0676 7654321")).Items.Select(h => h.Id));
+    }
+
+    [Fact]
+    public async Task Aus_einer_Liste_von_Gaesten_kommen_nur_die_zurueck_die_zum_Suchtext_passen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var today = await AddAsync(spa, "Petra", "Heute", phone: "+43 676 1111111");
+        var otherNumber = await AddAsync(spa, "Karl", "Heute", phone: "+43 699 2222222");
+        await AddAsync(spa, "Nora", "Nichtheute", phone: "+43 676 3333333");
+
+        var matching = await spa.PostAsync<List<Guid>>("/api/customers/matching", new CustomerMatchInput("0676", [today.Id, otherNumber.Id]), Ct);
+
+        Assert.Equal([today.Id], matching);
+    }
+
+    [Fact]
     public async Task Gaeste_eines_anderen_Mandanten_zaehlen_und_erscheinen_nicht()
     {
         var a = await TestSpa.CreateAsync(fixture, Ct);
@@ -97,5 +129,29 @@ public sealed class CustomerSearchRankTests(ApiFixture fixture)
         var page = await HitsAsync(b, name);
 
         Assert.Equal((0, 0), (page.Total, page.Items.Count));
+    }
+
+    [Fact]
+    public async Task Die_erste_Seite_mit_Suchtext_nennt_alle_Kunden_des_Unternehmens_ohne_anonymisierte()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        _ = await TestSpa.CreateAsync(fixture, Ct);
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        _ = await AddAsync(spa, "Anna", $"{tag}Huber");
+        _ = await AddAsync(spa, "Berta", $"{tag}Huber");
+        var gone = await AddAsync(spa, "Cilli", $"{tag}Huber");
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            await scope.ServiceProvider.GetRequiredService<AispaDbContext>().Customers.Where(c => c.Id == gone.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.DeletedAt, DateTimeOffset.UtcNow), Ct);
+        }
+
+        var first = await HitsAsync(spa, tag, take: 1);
+
+        // Zwei Huber und die Kundin, die jedes Test-Spa mitbringt.
+        Assert.Equal((2, 3), (first.Total, first.All));
+        Assert.Null((await HitsAsync(spa, tag, skip: 1, take: 1)).All);
+        Assert.Null((await HitsAsync(spa, "")).All);
     }
 }

@@ -226,6 +226,78 @@ public sealed partial class ViewTests
         });
     }
 
+    [Fact]
+    public Task Gezogene_Leiste_liegt_bei_zu_wenig_Platz_rechts_ueber_dem_Inhalt_und_behaelt_ihre_Breite()
+    {
+        var layout = new SidePanelLayout(new MemorySettingsStore());
+        TextBox content = null!;
+        return InWindow("hell", () =>
+        {
+            content = new TextBox();
+            var panel = new SidePanel { Title = "Leiste", Body = new TextBox(), IsOpen = true };
+            Grid.SetColumn(panel, 1);
+            var page = new Grid { ColumnDefinitions = new("*,Auto"), Children = { content, panel } };
+            SidePanelGrip.SetLayout(page, layout);
+            return page;
+        }, 1036, 500, async window =>
+        {
+            var panel = window.GetVisualDescendants().OfType<SidePanel>().Single();
+
+            // Normalbreite: daneben, auch wenn dem Inhalt wenig bleibt.
+            await Pump(Settling);
+            Assert.Equal((676, new Rect(676, 0, 360, 500)), (content.Bounds.Width, panel.Bounds));
+
+            // Neben 515 blieben 521, weniger als 640: Die Leiste liegt über dem Inhalt, der bleibt so breit wie die Seite und bedienbar.
+            layout.Width = 515;
+            await Pump(Settling);
+            Assert.Equal((1036, new Rect(521, 0, 515, 500)), (content.Bounds.Width, panel.Bounds));
+            Assert.True(content.IsEffectivelyVisible);
+            Assert.True(panel.IsVisualAncestorOf(window.InputHitTest(new Point(700, 250)) as Visual));
+
+            // Genug Platz: wieder daneben. Mit größerer Schrift braucht der Inhalt mehr.
+            window.Width = 1376;
+            await Pump(Settling);
+            Assert.Equal((861, new Rect(861, 0, 515, 500)), (content.Bounds.Width, panel.Bounds));
+            layout.Factor = 1.4;
+            await Pump(Settling);
+            Assert.Equal(1376, content.Bounds.Width);
+
+            // Geschlossen und wieder auf Normalbreite bleibt nichts vom Darüberliegen zurück.
+            layout.Factor = 1;
+            window.Width = 1036;
+            layout.Width = SidePanelLayout.MinimumWidth;
+            await Pump(Settling);
+            Assert.Equal((676, new Rect(676, 0, 360, 500)), (content.Bounds.Width, panel.Bounds));
+        });
+    }
+
+    [Fact]
+    public Task Banner_und_Hilfeseite_enden_links_von_der_darueberliegenden_Leiste() => Session.Dispatch(async () =>
+    {
+        await WithApp(async (window, shell) =>
+        {
+            shell.SelectedPage = shell.Pages.First(p => p.Page == shell.Customers);
+            shell.Companion.IsOpen = true;
+            SidePanelGrip.GetLayout(Named<Border>(window, "CompanionPanel"))!.Width = 520;
+            window.MinWidth = 0;
+            window.Width = 1100;
+            await Pump(Settling);
+            await Pump(Settling);
+
+            var panelLeft = LeftOf(window, Named<Border>(window, "CompanionPanel"));
+            Assert.Equal(580, panelLeft, 1.0);
+            Assert.True(RightOf(window, Named<InfoBar>(window, "DemoBar")) <= panelLeft, "Das Banner reicht unter die Leiste.");
+            Assert.True(RightOf(window, Named<ContentControl>(window, "PageHost")) > panelLeft, "Die Seite wird gestaucht statt überdeckt.");
+            Assert.Equal(520, ((Control)Named<ContentControl>(window, "HelpPageHost").GetVisualParent()!).Margin.Right);
+
+            shell.Companion.IsOpen = false;
+            await Pump(Settling);
+            await Pump(Settling);
+            Assert.Equal(0, Named<Grid>(window, "Banners").Margin.Right);
+        });
+        return true;
+    }, TestContext.Current.CancellationToken);
+
     /// <summary>Texte, die links in ihrer Karte beginnen sollten, aber eingerückt stehen (etwa durch eine feste Höchstbreite ohne Ausrichtung links).</summary>
     private static List<string> IndentedTexts(Control root) =>
     [
@@ -310,6 +382,7 @@ public sealed partial class ViewTests
     [InlineData(1366, 728, true, TextSize.Normal)]
     [InlineData(1100, 680, false, TextSize.Normal)]
     [InlineData(1600, 900, true, TextSize.Large)]
+    [InlineData(1920, 1080, true, TextSize.ExtraLarge)]
     public async Task Kalenderkopf_zeigt_bei_wenig_Platz_neben_der_Leiste_Datum_und_alle_Knoepfe_in_einer_Zeile(int width, int height, bool wide, TextSize size)
     {
         try
@@ -351,6 +424,12 @@ public sealed partial class ViewTests
                 search.Focus();
                 await Pump(Settling);
                 Assert.True(search.Bounds.Width > narrow + 40, $"Suche mit Fokus {search.Bounds.Width:0.#}, ohne {narrow:0.#}");
+                // Handtest T-345: in „Sehr groß“ schnitt die feste Breite von 110 den Platzhalter „Suchen“ ab
+                var hint = search.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "PART_Placeholder");
+                var box = hint.FindAncestorOfType<TextBox>()!;
+                var hintEnd = hint.TranslatePoint(new Point(hint.TextLayout.Width, 0), box)!.Value.X;
+                var innerEnd = box.Bounds.Width - box.Padding.Right - box.BorderThickness.Right;
+                Assert.True(hintEnd <= innerEnd + 0.5, $"Platzhalter endet bei {hintEnd:0.#}, das Feld innen bei {innerEnd:0.#}");
                 AssertRowInPage(window, view, row, Math.Min(page.Right, panel.Left), page.Left);
                 return calendar;
             });

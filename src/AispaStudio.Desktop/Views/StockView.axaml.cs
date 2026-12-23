@@ -3,6 +3,7 @@ using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -25,6 +26,9 @@ public partial class StockView : UserControl
 
     private const double LowBlockGap = 8;
 
+    /// <summary>Abstand zwischen den beiden Zeilen des Kopfes, wenn die Aktionen umbrechen (Brief 6, Kopf des Lagers).</summary>
+    private const double HeaderLineGap = 12;
+
     public static readonly StyledProperty<bool> IsLowProperty = AvaloniaProperty.Register<StockView, bool>(nameof(IsLow));
 
     private StockViewModel? _model;
@@ -33,7 +37,14 @@ public partial class StockView : UserControl
     {
         InitializeComponent();
         SizeChanged += (_, e) => IsLow = HeightClass.IsLow(e.NewSize.Height);
-        StockHeader.SizeChanged += (_, e) => StockTools.MaxWidth = e.NewSize.Width;
+        StockHeader.SizeChanged += (_, e) => StockLead.MaxWidth = StockTools.MaxWidth = e.NewSize.Width;
+        BookMovementButton.SizeChanged += (_, e) =>
+        {
+            if (e.NewSize.Width > 0)
+            {
+                BookMovementGap.Width = e.NewSize.Width;
+            }
+        };
         WindowBinding.Follow(this, window =>
         {
             if (DataContext is StockViewModel model)
@@ -68,7 +79,21 @@ public partial class StockView : UserControl
         {
             HeightClass.FlattenTiles(StockStats, IsLow);
             StockTop.Spacing = StockPage.RowSpacing = StockTabContent.Spacing = IsLow ? LowBlockGap : BlockGap;
+            // Zweite Zeile des Kopfes: im kleinen Fenster rückt sie näher, damit zwei Zeilen der Liste zu sehen bleiben
+            StockHeader.LineSpacing = IsLow ? LowBlockGap : HeaderLineGap;
             OverviewSection.Classes.Set("low", IsLow);
+            PlaceLabelsBeside(IsLow, (StockViewGroup, StockViewLabel), (PlaceFilterGroup, PlaceFilterLabel));
+        }
+    }
+
+    /// <summary>Im kleinen Fenster steht die Beschriftung links neben ihrem Feld statt darüber; das spart eine Zeile, damit zwei Zeilen der Liste zu sehen sind (T-304).</summary>
+    private static void PlaceLabelsBeside(bool beside, params (StackPanel Group, TextBlock Label)[] fields)
+    {
+        foreach (var (group, label) in fields)
+        {
+            group.Orientation = beside ? Orientation.Horizontal : Orientation.Vertical;
+            group.Spacing = beside ? 12 : 4;
+            label.VerticalAlignment = beside ? VerticalAlignment.Center : VerticalAlignment.Top;
         }
     }
 
@@ -96,9 +121,14 @@ public partial class StockView : UserControl
             _model.Overview.DetailRequested += FocusDetail;
             _model.Overview.DetailClosed += OverviewSection.FocusSelectedRow;
             _model.Overview.RowReturnRequested += ReturnToRow;
+            _model.Overview.RowSelected += OverviewSection.ShowSelectedRow;
+            _model.Overview.RowsChanging += OverviewSection.RememberFocus;
+            _model.Overview.RowsChanged += OverviewSection.RestoreFocus;
             FitSetup();
             ShowUsage();
             ShowExpiring();
+            OverviewSection.ShowSelectedRow();
+            _model.IsShown = true;
         }
     }
 
@@ -112,6 +142,10 @@ public partial class StockView : UserControl
             _model.Overview.DetailRequested -= FocusDetail;
             _model.Overview.DetailClosed -= OverviewSection.FocusSelectedRow;
             _model.Overview.RowReturnRequested -= ReturnToRow;
+            _model.Overview.RowSelected -= OverviewSection.ShowSelectedRow;
+            _model.Overview.RowsChanging -= OverviewSection.RememberFocus;
+            _model.Overview.RowsChanged -= OverviewSection.RestoreFocus;
+            _model.IsShown = false;
             _model = null;
         }
     }

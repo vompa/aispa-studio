@@ -112,6 +112,28 @@ public sealed class GuestCalendarTests
     }
 
     [Fact]
+    public async Task Foto_pruefen_meldet_nach_dem_Laden_der_Fragen_dass_Uebernehmen_moeglich_ist()
+    {
+        var customerId = Guid.NewGuid();
+        var scanId = Guid.NewGuid();
+        var path = $"api/customers/{customerId}/anamnesis";
+        var scan = new AnamnesisScanDto(scanId, customerId, null, AnamnesisScanStatus.ReadyForReview, TestData.At(9), "Manuell", [], null, false, null, null, null);
+        var form = new AnamnesisFormDefinition("1", "de", "", "", [new AnamnesisQuestion("allergy", AnamnesisQuestionKind.YesNo, "Allergien", null, true)]);
+        var api = new StubApi()
+            .On($"GET /{path}/scans/{scanId}", scan)
+            .On("GET /api/online/anamnesis/form?language=de", form);
+        using var dialog = new ScanReviewDialogViewModel(api.Client(), path, scanId, new FixedTime(), _ => { });
+        var reported = new List<string?>();
+        dialog.PropertyChanged += (_, e) => reported.Add(e.PropertyName);
+        Assert.False(dialog.CanAccept);
+
+        await dialog.LoadAsync();
+
+        Assert.True(dialog.CanAccept);
+        Assert.Contains(nameof(ScanReviewDialogViewModel.CanAccept), reported);
+    }
+
+    [Fact]
     public async Task Foto_bestaetigen_zeigt_den_Grund_des_Servers()
     {
         var error = await ConfirmErrorAsync(new { detail = "Der Bogen gehört zu einem anderen Gast." }, HttpStatusCode.Conflict);

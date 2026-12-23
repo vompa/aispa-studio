@@ -234,6 +234,7 @@ public sealed partial class ViewTests
     /// <summary>Brigitte Müller ohne Titel und Notiz: alle seltenen Angaben sind leer, „Weitere Angaben“ bleibt zu und die Maske passt ins Bild.</summary>
     private static StubApi WithPlainCustomer() => Api()
         .On("GET /api/customers?search=", new List<CustomerDto> { SpaSample.Customers[0] with { TitlesBefore = null, Note = null }, SpaSample.Customers[1] })
+        .On("GET /api/customers/hits?search=&skip=0&take=25", new CustomerSearchPage([SpaSample.Customers[0] with { TitlesBefore = null, Note = null }, SpaSample.Customers[1]], 2))
         .On($"GET /api/customers/{SpaSample.Customers[0].Id}", SpaSample.Customers[0] with { TitlesBefore = null, Note = null });
 
     private static IEnumerable<Button> HelpButtons(Visual root) => root.GetVisualDescendants().OfType<HelpButton>().Where(b => b.IsEffectivelyVisible);

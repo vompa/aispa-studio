@@ -404,7 +404,7 @@ public sealed class EntityHistory(AispaDbContext db)
             _ => $"E-Mail-Adresse geändert {by}{ChangeList("CustomerEmails", changes)}",
         };
 
-        /// <summary>„Export Kundenliste (Excel, 312 Zeilen, Suche „Huber“) von Lena“; Exporte werden nur angelegt, nie geändert.</summary>
+        /// <summary>„Export Kundenliste (Excel, 312 Zeilen, mit Suche) von Lena“; Exporte werden nur angelegt, nie geändert.</summary>
         private static string Export(string by, Dictionary<string, JsonElement> context)
         {
             var kind = context.TryGetValue("Kind", out var k) ? Text(k) ?? "Liste" : "Liste";

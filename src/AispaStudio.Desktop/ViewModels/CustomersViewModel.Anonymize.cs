@@ -43,11 +43,19 @@ public partial class CustomersViewModel
             Results.RemoveAt(index);
         }
 
+        var (search, row) = (_searchVersion, index >= 0 ? 1 : 0);
+        CountByHand(-row, -1);
+
         Selected = null;
         var result = await api.PostAsync<object>($"api/customers/{customer.Id}/anonymize", null).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = result.Error;
+            if (search == _searchVersion)
+            {
+                CountByHand(row, 1);
+            }
+
             if (index >= 0 && Results.All(c => c.Id != customer.Id))
             {
                 Results.Insert(Math.Min(index, Results.Count), customer);

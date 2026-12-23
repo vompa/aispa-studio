@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -49,6 +50,40 @@ public sealed partial class ViewTests
         Assert.Empty(bad);
         return shell.AdminPage;
     }, DashboardApi());
+
+    [Fact]
+    public Task Berichte_Kacheln_haben_in_jeder_Schriftstufe_Platz_fuer_das_laengste_Wort_ihrer_Beschriftung() => WithExtraLargeText(() => Render("hell", "berichte-kacheln-wortbreite", async (window, main) =>
+    {
+        // Handtest T-184 (21.12.2026): maximiert bei „Normal“ brach „Umsatz je Behandlungsstunde“ in der 160 breiten Kachel mitten im Wort um („…stund / e“)
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        var bad = new List<string>();
+        foreach (var size in new[] { TextSize.Normal, TextSize.Large, TextSize.ExtraLarge })
+        {
+            ChooseTextSize(main, size);
+            await Pump(Settling);
+            var minWidth = TypeScale.For(size)["TileMinWidth"];
+            var tiles = window.GetVisualDescendants().OfType<StatTile>().Where(t => t.IsEffectivelyVisible).ToList();
+            Assert.Contains(tiles, t => t.Label == "Umsatz je Behandlungsstunde");
+            foreach (var tile in tiles)
+            {
+                var label = tile.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "StatTileLabel");
+                var chrome = tile.Bounds.Width - label.Bounds.Width;
+                var typeface = new Avalonia.Media.Typeface(label.FontFamily, label.FontStyle, label.FontWeight);
+                foreach (var word in tile.Label!.Split(' '))
+                {
+                    var width = new Avalonia.Media.TextFormatting.TextLayout(word, typeface, label.FontSize, null).WidthIncludingTrailingWhitespace;
+                    if (width + chrome > minWidth)
+                    {
+                        bad.Add($"{size}: „{word}“ braucht {width + chrome:F0}, Mindestbreite {minWidth:F0}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(bad.Count == 0, string.Join("; ", bad));
+        return shell.AdminPage;
+    }, DashboardApi()));
 
     [Fact]
     public Task Berichte_Leitkennzahlen_fuellen_bei_breitem_Fenster_die_ganze_Zeile() => Render("hell", "berichte-kacheln-breit", async (window, main) =>

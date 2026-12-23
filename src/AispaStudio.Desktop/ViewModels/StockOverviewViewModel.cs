@@ -16,6 +16,11 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     public bool HasPlaces => PlacesText.Length > 0;
 
+    /// <summary>Zeigen beide Zeilen dasselbe? Listen vergleicht ein Record nur nach Referenz, und die Befehle hängen allein am Material.</summary>
+    internal bool Shows(StockRow other) =>
+        this with { PlaceLines = other.PlaceLines, Details = other.Details, BookCommand = other.BookCommand, RefillCommand = other.RefillCommand, ChangeCommand = other.ChangeCommand } == other
+        && PlaceLines.SequenceEqual(other.PlaceLines) && Details.SequenceEqual(other.Details);
+
     /// <summary>Der Code (Barcode) des Materials, steht vor der Bezeichnung; leer ohne Code.</summary>
     public string Code { get; init; } = "";
 
@@ -154,7 +159,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     private List<StockRow> _all = [];
     private bool _filtering;
 
-    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator)
+    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(CountText), nameof(EmptyText))
     {
         _owner = owner;
         ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNoteSite);
@@ -163,9 +168,22 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     public ObservableCollection<StockRow> Rows { get; } = [];
 
     /// <summary>Die gewählte Zeile; ein Sprung aus Kalender oder Assistent wählt hier das Material.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(DetailTitle))]
-    public partial StockRow? SelectedRow { get; set; }
+    public StockRow? SelectedRow
+    {
+        get;
+        set
+        {
+            // Beim Abgleichen meldet die Liste kurz „nichts gewählt“; die Detailleiste behält so ihren Inhalt und den Fokus.
+            if ((_filtering && value is null) || !SetProperty(ref field, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(DetailTitle));
+            CloseDetailWithoutSelection();
+        }
+    }
 
     public bool HasSelection => SelectedRow is not null;
 
@@ -180,6 +198,14 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
     /// <summary>Eine Leiste, die aus der Detailleiste geöffnet war, ist zu: der Fokus gehört auf die Zeile, wenn er nicht schon woanders steht.</summary>
     public event Action? RowReturnRequested;
+
+    /// <summary>Ein Sprung aus Kalender, Assistent oder Scanner hat eine Zeile gewählt: sie gehört ins Bild.</summary>
+    public event Action? RowSelected;
+
+    /// <summary>Um das Abgleichen der Zeilen: Die Ansicht merkt sich, ob der Fokus in der Liste steht, und setzt ihn danach wieder.</summary>
+    public event Action? RowsChanging;
+
+    public event Action? RowsChanged;
 
     internal void RequestRowReturn() => RowReturnRequested?.Invoke();
 
@@ -230,6 +256,31 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     public bool ShowRefill => CanBook && PlaceView && _owner.PlaceFilterId != _owner.MainPlace?.Id;
 
     public bool ShowEmpty => Rows.Count == 0;
+
+    /// <summary>Suche oder „Nur unter Minimum“ schränken die Liste ein. Standort und Lagerort bestimmen die Daten und sind der Rahmen, kein Filter.</summary>
+    public bool HasFilter => Search.Trim().Length > 0 || OnlyBelow;
+
+    /// <summary>Die Zählzeile steht erst da, wenn es am Standort bzw. Lagerort Material gibt.</summary>
+    public bool HasItems => _all.Count > 0;
+
+    /// <summary>Zählzeile über der Liste: ohne Suche und Filter die Zahl der Materialien am Standort bzw. Lagerort, sonst „x von y“.</summary>
+    public string CountText => ListCountText(TextKeys.Keys.Stock.Overview.Count, TextKeys.Keys.Stock.Overview.CountFiltered, Rows.Count, _all.Count, HasFilter);
+
+    /// <summary>Leerzustand: Blenden Suche oder Filter alles aus, sagt der Text das; sonst gibt es noch kein Material.</summary>
+    public string EmptyText => HasFilter && HasItems ? T(TextKeys.Keys.Stock.Overview.EmptyFiltered) : T(TextKeys.Keys.Stock.Overview.TextBlock6.Text);
+
+    /// <summary>Die Ansicht setzt nach „Zurücksetzen“ den Fokus in das Suchfeld im Kopf des Lagers.</summary>
+    public event Action? FiltersReset;
+
+    /// <summary>Leert das Suchfeld im Kopf und „Nur unter Minimum“; Lagerort, Auswahl und Detailleiste bleiben.</summary>
+    [RelayCommand]
+    private void ResetFilters()
+    {
+        _owner.ScanText = "";
+        Search = "";
+        OnlyBelow = false;
+        FiltersReset?.Invoke();
+    }
 
     /// <summary>Die Spalte „Code“ steht nur da, wenn ein Material der Liste einen Code hat; Suche und Filter ändern daran nichts, damit die Spalte beim Tippen nicht springt.</summary>
     public bool HasCodes => _all.Any(r => r.Code.Length > 0);
@@ -297,6 +348,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
         Search = "";
         OnlyBelow = false;
         SelectedRow = Rows.FirstOrDefault(r => r.ItemId == itemId);
+        RowSelected?.Invoke();
         if (openDetail && SelectedRow is not null)
         {
             _owner.IsDetailOpen = true;
@@ -327,19 +379,57 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     {
         var selected = SelectedRow?.ItemId;
         var text = Search.Trim();
-        // Beim Neufüllen ist die Auswahl kurz leer (die Liste setzt sie selbst zurück); die Detailleiste entscheidet sich erst danach.
+        RowsChanging?.Invoke();
         _filtering = true;
-        Rows.Clear();
-        foreach (var row in _all.Where(r => r.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase) && (!OnlyBelow || r.Below)))
-        {
-            Rows.Add(row);
-        }
-
-        SelectedRow = Rows.FirstOrDefault(r => r.ItemId == selected);
+        Reconcile([.. _all.Where(r => r.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase) && (!OnlyBelow || r.Below))]);
         _filtering = false;
-        CloseDetailWithoutSelection();
+        SelectedRow = Rows.FirstOrDefault(r => r.ItemId == selected);
+        OnPropertyChanged(nameof(SelectedRow)); // Auch ohne Änderung: die Liste hat ihre Auswahl beim Abgleichen vielleicht verloren.
+        RowsChanged?.Invoke();
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(HasCodes));
+        OnPropertyChanged(nameof(HasFilter));
+        OnPropertyChanged(nameof(HasItems));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(EmptyText));
+    }
+
+    /// <summary>Unveränderte Zeilen bleiben dieselben und behalten den Fokus.</summary>
+    private void Reconcile(List<StockRow> rows)
+    {
+        var ids = rows.Select(r => r.ItemId).ToHashSet();
+        for (var i = Rows.Count - 1; i >= 0; i--)
+        {
+            if (!ids.Contains(Rows[i].ItemId))
+            {
+                Rows.RemoveAt(i);
+            }
+        }
+
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var known = i;
+            while (known < Rows.Count && Rows[known].ItemId != rows[i].ItemId)
+            {
+                known++;
+            }
+
+            if (known == Rows.Count)
+            {
+                Rows.Insert(i, rows[i]);
+                continue;
+            }
+
+            if (known != i)
+            {
+                Rows.Move(known, i);
+            }
+
+            if (!Rows[i].Shows(rows[i]))
+            {
+                Rows[i] = rows[i];
+            }
+        }
     }
 
     /// <summary>Kreuz oder Esc: schließt die Detailleiste, die Zeile bleibt gewählt.</summary>
@@ -355,14 +445,6 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
         if (SelectedRow is null)
         {
             _owner.IsDetailOpen = false;
-        }
-    }
-
-    partial void OnSelectedRowChanged(StockRow? value)
-    {
-        if (!_filtering)
-        {
-            CloseDetailWithoutSelection();
         }
     }
 
@@ -416,7 +498,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
         var body = new StockMovementInput(batch.ItemId, StockMovementKind.Correction, -batch.Quantity, StoragePlaceId: batch.StoragePlaceId,
             Reason: $"Abgelaufen{(batch.Batch is null ? "" : $", Charge {batch.Batch}")} ({StockFormat.Date(batch.ExpiresOn)})");
-        var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
+        var result = await _owner.PostMovementsAsync(location.Id, body).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Overview.ShowError));

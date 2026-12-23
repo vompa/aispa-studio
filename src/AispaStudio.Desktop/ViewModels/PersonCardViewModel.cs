@@ -64,7 +64,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
     private bool _isSaving;
 
     public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation, ITranslator? translator = null)
-        : base(translator, nameof(FlagItems), nameof(FlagLines), nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
+        : base(translator, nameof(FlagItems), nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
     {
         _context = context;
         _employee = employee;
@@ -459,23 +459,26 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
     public HistorySectionViewModel? DutiesHistory { get; }
 
     /// <summary>
-    /// Kennzeichen oben auf der Karte: nur heute gültige Einträge; Warnungen der Zuständigkeiten (Zertifikat fehlt oder ist abgelaufen) stehen zuerst, mit „Warnung:“ im Text und Warnsymbol.
+    /// Kennzeichen oben auf der Karte: nur heute gültige Einträge. Warnungen der Zuständigkeiten (Zertifikat fehlt oder ist abgelaufen) stehen zuerst, je eine Zeile mit „Warnung“ und Warnsymbol;
+    /// danach je Art eine Zeile mit der Beschriftung (Einzahl oder Mehrzahl) und allen Einträgen, getrennt mit „ · “.
     /// </summary>
     public IReadOnlyList<FlagLine> FlagItems => _employee is { } person && _context.Flags.TryGetValue(person.Id, out var flags)
         ?
         [
-            .. (flags.Duties ?? []).Where(d => d.Warning is not null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagDutyWarning, new { text = d.Text, warning = d.Warning }), true)),
-            .. flags.Notes.Select(n => new FlagLine(T(TextKeys.Keys.Person.Card.FlagNote, new { text = n }), false)),
-            .. flags.Rules.Select(r => new FlagLine(T(TextKeys.Keys.Person.Card.FlagRule, new { text = r }), false)),
-            .. flags.Powers.Select(p => new FlagLine(T(TextKeys.Keys.Person.Card.FlagPower, new { text = p }), false)),
-            .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagLineText, new { text = d.Text }), false)),
+            .. (flags.Duties ?? []).Where(d => d.Warning is not null)
+                .Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagWarning), T(TextKeys.Keys.Person.Card.FlagWarningValue, new { text = d.Text, warning = d.Warning }), true)),
+            .. FlagGroup(TextKeys.Keys.Person.Card.FlagNote, flags.Notes),
+            .. FlagGroup(TextKeys.Keys.Person.Card.FlagRule, flags.Rules),
+            .. FlagGroup(TextKeys.Keys.Person.Card.FlagPower, flags.Powers),
+            .. FlagGroup(TextKeys.Keys.Person.Card.FlagDuty, [.. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => d.Text)]),
         ]
         : [];
 
-    /// <summary>Kennzeichen oben auf der Karte: nur heute gültige Einträge.</summary>
-    public IReadOnlyList<string> FlagLines => [.. FlagItems.Select(f => f.Text)];
+    public bool HasFlags => FlagItems.Count > 0;
 
-    public bool HasFlags => FlagLines.Count > 0;
+    /// <summary>Eine Zeile je Art: keine Zeile ohne Einträge, die Beschriftung richtet sich nach der Anzahl.</summary>
+    private IEnumerable<FlagLine> FlagGroup(string labelKey, IReadOnlyList<string> values) =>
+        values.Count == 0 ? [] : [new FlagLine(T(labelKey, new { count = values.Count }), string.Join(" · ", values), false)];
 
     /// <summary>Verlauf von Zugang, Rolle und Standorten (nur Inhaber und Manager, nur mit Zugang).</summary>
     public HistorySectionViewModel? AccessHistory { get; }
@@ -647,7 +650,6 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
     /// <summary>Die Liste ist neu geladen und die Karte bleibt: Kopfzeile aus der neuen Zeile; eine eben gesendete Einladung zeigt der Reiter als offene Einladung.</summary>
     public void Refreshed(TeamEntry entry)
     {
-        OnPropertyChanged(nameof(FlagLines));
         OnPropertyChanged(nameof(FlagItems));
         OnPropertyChanged(nameof(HasFlags));
         Entry = entry;

@@ -49,8 +49,18 @@ public partial class CustomersViewModel
     }
 
     public string BookingText =>
-        DayLayout.BookingPreferenceText(Selected?.Booking, id => _employeeNames?.GetValueOrDefault(id), Translator)
+        DayLayout.BookingPreferenceText(Selected?.Booking, PreferredPersonName, Translator)
         ?? "";
+
+    /// <summary>
+    /// Name der bevorzugten Person. Steht sie nicht in der Liste der aktiven Personen, kommt der Name aus den Kennzahlen der Karte,
+    /// mit dem Zusatz, dass sie nicht mehr im Team ist; ohne geladene Liste bleibt der Zusatz weg.
+    /// </summary>
+    private string? PreferredPersonName(Guid id) =>
+        _employeeNames?.GetValueOrDefault(id) is { } active ? active
+        : Insights?.PreferredEmployeeName is not { } name ? null
+        : _employeeNames is null ? name
+        : T(TextKeys.Keys.Customers.View.BookingPersonLeft, new { name });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditingAny))]
@@ -234,14 +244,22 @@ public partial class CustomersViewModel
             return false;
         }
 
-        // Eine schon stehende Meldung bleibt; nur ein gescheiterter Abruf ersetzt sie.
+        // Eine schon stehende Meldung bleibt; nur ein gescheiterter Abruf ersetzt sie. Gelingt der Abruf wieder, geht nur seine eigene Meldung weg (Handtest T-213).
         if (error is not null)
         {
-            Error = error;
+            Error = _employeeLoadError = error;
+        }
+        else if (_employeeLoadError is not null)
+        {
+            Error = Error == _employeeLoadError ? null : Error;
+            _employeeLoadError = null;
         }
 
         return _employeeNames is not null;
     }
+
+    /// <summary>Die Meldung des zuletzt gescheiterten Abrufs der Personen, solange sie noch nicht durch einen gelungenen erledigt ist.</summary>
+    private string? _employeeLoadError;
 
     /// <summary>Ersatzeintrag für eine gespeicherte Person, die nicht in der Auswahl steht; gilt nur für das zuletzt gefüllte Formular.</summary>
     private EmployeeChoice? _keptChoice;
@@ -263,7 +281,7 @@ public partial class CustomersViewModel
             return choice;
         }
 
-        _keptChoice = new EmployeeChoice(employeeId, T(TextKeys.Keys.Customers.View.EmployeeChoiceKept));
+        _keptChoice = new EmployeeChoice(employeeId, Insights?.PreferredEmployeeName ?? T(TextKeys.Keys.Customers.View.EmployeeChoiceKept));
         EmployeeChoices.Add(_keptChoice);
         return _keptChoice;
     }
@@ -344,6 +362,12 @@ public partial class CustomersViewModel
 
         Error = null;
         IsEditingBooking = false;
+        // Der Name aus den Kennzahlen gehört zur bisherigen Person; nach einem Wechsel wäre er der falsche.
+        if (Insights is { PreferredEmployeeName: not null } insights && updated.Booking?.EmployeeId != customer.Booking?.EmployeeId)
+        {
+            Insights = insights with { PreferredEmployeeName = null };
+        }
+
         Replace(customer, updated);
     }
 }

@@ -31,7 +31,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(SelectedLanguage), nameof(SelectedSymbolText), nameof(SelectedGreeting), nameof(BirthdayInfo), nameof(AnonymizedNotice), nameof(BookingText), nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText), nameof(CreatedFromText), nameof(BillingText), nameof(VisitsCutHint))
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(SelectedLanguage), nameof(SelectedSymbolText), nameof(SelectedGreeting), nameof(BirthdayInfo), nameof(AnonymizedNotice), nameof(BookingText), nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText), nameof(CreatedFromText), nameof(BillingText), nameof(VisitsCutHint), nameof(HitCountText))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -118,7 +118,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
     /// <summary>Alle Treffer der Suche beim Server, nicht nur die geladenen.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HitCountText), nameof(HasHits), nameof(ShowMore))]
+    [NotifyPropertyChangedFor(nameof(ShowMore))]
     public partial int Total { get; private set; }
 
     [ObservableProperty]
@@ -127,13 +127,39 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
     /// <summary>Die Liste zeigt statt einer Suche die zuletzt geöffneten Karten des Benutzers (leere Suche, Design-Brief 5.16).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HitCountText), nameof(HasHits))]
     public partial bool ShowsRecent { get; private set; }
 
-    /// <summary>„n Treffer“ über der Liste, bei der leeren Suche „Zuletzt geöffnet“ (Design-Brief 5.16).</summary>
-    public string HitCountText => ShowsRecent ? T(TextKeys.Keys.Customers.View.RecentHeading) : T(TextKeys.Keys.Customers.View.HitCount, new { count = Total });
+    /// <summary>Alle Kunden des Unternehmens; <c>null</c>, wenn der Server sie nicht nennt (ohne Verbindung), dann steht nur die Trefferzahl da.</summary>
+    private int? _allCustomers;
 
-    public bool HasHits => Total > 0 || ShowsRecent;
+    /// <summary>Die Liste gehört zu einem Suchtext.</summary>
+    private bool _isSearch;
+
+    /// <summary>
+    /// Seit der Suche von Hand hinzugekommene (oder anonymisierte) Zeilen und Kunden, damit die Zählzeile zur Liste passt; <see cref="Total"/> bleibt die Zahl des Servers,
+    /// nach der „Weitere laden“ blättert.
+    /// </summary>
+    private (int Rows, int Customers) _sinceSearch;
+
+    /// <summary>Zählzeile über der Liste: „3 von 4.210 Kunden“, bei der leeren Suche „Zuletzt geöffnet“ (Design-Brief 5.6 und 5.16).</summary>
+    public string HitCountText => ShowsRecent ? T(TextKeys.Keys.Customers.View.RecentHeading)
+        : _allCustomers is { } all ? ListCountText(TextKeys.Keys.Customers.View.Count, TextKeys.Keys.Customers.View.CountFiltered, Total + _sinceSearch.Rows, all + _sinceSearch.Customers, _isSearch)
+        : T(TextKeys.Keys.Customers.View.HitCount, new { count = Total + _sinceSearch.Rows });
+
+    public bool HasHits => Total + _sinceSearch.Rows > 0 || ShowsRecent || _allCustomers is not null;
+
+    /// <summary>Einmal nach allen Werten: Die Zählzeile ist eine Live-Region, ein Zwischenstand würde vorgelesen.</summary>
+    private void RaiseCount()
+    {
+        OnPropertyChanged(nameof(HitCountText));
+        OnPropertyChanged(nameof(HasHits));
+    }
+
+    private void CountByHand(int rows, int customers)
+    {
+        _sinceSearch = (_sinceSearch.Rows + rows, _sinceSearch.Customers + customers);
+        RaiseCount();
+    }
 
     /// <summary>„Weitere laden“ unter der Liste, solange der Server mehr Treffer hat, als geladen sind.</summary>
     public bool ShowMore => !IsLoadingMore && _loaded < Total;
@@ -649,8 +675,12 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         }
 
         _loaded = page.Items.Count;
+        _isSearch = query.Trim().Length > 0;
+        _allCustomers = page.All;
+        _sinceSearch = default;
         ShowsRecent = page.Recent;
         Total = page.Total;
+        RaiseCount();
         OnPropertyChanged(nameof(ShowMore));
         RefreshCreateOffer();
     }
@@ -687,6 +717,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
             _loaded += page.Items.Count;
             Total = page.Total;
+            RaiseCount();
         }
         finally
         {
@@ -698,23 +729,24 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     /// Eine Seite der Suche mit Gesamtzahl. Die leere Suche zeigt die zuletzt geöffneten Karten, wenn es welche gibt. Ohne Antwort der Seitensuche (ohne Verbindung,
     /// älterer Server) gilt die einfache Suche, deren Trefferzahl dann die Gesamtzahl ist.
     /// </summary>
-    private async Task<(IReadOnlyList<CustomerDto> Items, int Total, bool Recent, string? Error)> LoadPageAsync(string query, int skip)
+    private async Task<(IReadOnlyList<CustomerDto> Items, int Total, int? All, bool Recent, string? Error)> LoadPageAsync(string query, int skip)
     {
         var text = Uri.EscapeDataString(query.Trim());
         if (text.Length == 0 && skip == 0
             && (await api.GetAsync<List<CustomerDto>>("api/customers/recent").ConfigureAwait(true)).Value is { Count: > 0 } recent)
         {
-            return (recent, recent.Count, true, null);
+            return (recent, recent.Count, null, true, null);
         }
 
         var page = await api.GetAsync<CustomerSearchPage>($"api/customers/hits?search={text}&skip={skip}&take={PageSize}").ConfigureAwait(true);
         if (page.Value is { } found)
         {
-            return (found.Items, found.Total, false, null);
+            // Ohne Suchtext sind die Treffer schon alle Kunden.
+            return (found.Items, found.Total, text.Length == 0 ? found.Total : found.All, false, null);
         }
 
         var list = await api.GetAsync<List<CustomerDto>>($"api/customers?search={text}").ConfigureAwait(true);
-        return list.Value is { } all ? (skip == 0 ? all : [], all.Count, false, null) : ([], 0, false, list.Error);
+        return list.Value is { } all ? (skip == 0 ? all : [], all.Count, null, false, null) : ([], 0, null, false, list.Error);
     }
 
     /// <summary>Öffnet eine bestimmte Kundenkarte, z. B. aus dem Kalender.</summary>
@@ -736,13 +768,21 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     }
 
     /// <summary>Ein anonymisierter Gast kommt nie in die Liste; seine Karte lässt sich trotzdem öffnen.</summary>
-    private void InsertIntoResults(CustomerDto customer)
+    private void InsertIntoResults(CustomerDto customer, bool isNew = false)
     {
         if (customer.DeletedAt is null && Results.All(c => c.Id != customer.Id))
         {
             Results.Insert(0, customer);
+            // Sind noch nicht alle Treffer geladen, kann ein vorhandener Gast schon darin gezählt sein.
+            CountByHand(isNew || _loaded >= Total ? 1 : 0, isNew ? 1 : 0);
         }
     }
+
+    /// <summary>Gast, dessen Termine die Karte gerade zeigt; null, solange keine geladen sind.</summary>
+    private Guid? _visitsOf;
+
+    /// <summary>„Noch keine Termine.“ nur, wenn die Termine geladen sind; ein laufender oder gescheiterter Abruf ist nicht „keine“ (T-395).</summary>
+    public bool ShowNoVisits => _visitsOf is not null && Visits.Count == 0;
 
     /// <summary>Lädt die Termine der offenen Karte neu, z. B. wenn die Seite „Kunden“ wieder gezeigt wird.</summary>
     public Task ReloadVisitsAsync() => LoadVisitsAsync(Selected);
@@ -750,12 +790,12 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     public async Task LoadVisitsAsync(CustomerDto? customer)
     {
         var version = ++_detailVersion;
-        Visits.Clear();
-        NextVisit = null;
-        LaterEntries.Clear();
-        RecentEntries.Clear();
-        NoUpcomingPlanned = false;
-        CheckoutAppointment = null;
+        // Ein Neuladen desselben Gasts lässt die geladenen Termine stehen, bis die neuen da sind; ein anderer Gast sieht nichts vom vorigen.
+        if (customer?.Id != _visitsOf)
+        {
+            ClearVisits();
+        }
+
         if (customer is null)
         {
             return;
@@ -785,6 +825,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         var now = time.GetUtcNow();
         var zone = time.LocalTimeZone;
         var appointments = result.Value;
+        Visits.Clear();
+        _visitsOf = customer.Id;
         foreach (var a in appointments)
         {
             var local = DayLayout.Local(a.Start, zone);
@@ -801,7 +843,20 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         // Die Kennzahlen sind vor der Liste da; Zahl und Hinweis hängen an beiden.
         OnPropertyChanged(nameof(AppointmentTotal));
         OnPropertyChanged(nameof(VisitsCutHint));
+        OnPropertyChanged(nameof(ShowNoVisits));
         ShowTimeline(appointments, now, zone);
+    }
+
+    private void ClearVisits()
+    {
+        _visitsOf = null;
+        Visits.Clear();
+        NextVisit = null;
+        LaterEntries.Clear();
+        RecentEntries.Clear();
+        NoUpcomingPlanned = false;
+        CheckoutAppointment = null;
+        OnPropertyChanged(nameof(ShowNoVisits));
     }
 
     [RelayCommand]
@@ -863,7 +918,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         ShowNew = false;
         ClearNew();
         Matches.Clear();
-        InsertIntoResults(result.Value);
+        InsertIntoResults(result.Value, isNew: true);
         Selected = result.Value;
         if (thenBook)
         {

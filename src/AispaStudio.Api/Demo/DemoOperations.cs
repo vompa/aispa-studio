@@ -103,6 +103,7 @@ internal static class DemoOperations
             ("Hamam", ["Hamam aufheizen und Temperatur prüfen", "Dampfauslass und Boden kontrollieren", "Handtücher und Bademäntel auffüllen"]),
             ("Finnische Sauna", ["Sauna aufheizen", "Temperatur prüfen", "Aufgussmittel und Sanduhr bereitstellen"]),
             ("Ritual-Suite mit Dusche", ["Dusche und Wanne prüfen", "Duftöl und Kerzen bereitstellen", "Raumtemperatur prüfen"]),
+            ("Raum Jasmin (2 Liegen)", ["Beide Liegen beziehen", "Raumtemperatur prüfen"]),
             ("Raum Lavendel", ["Liege beziehen", "Raumtemperatur prüfen"]),
             ("Zirbenstube mit Dusche", ["Dusche prüfen", "Liege beziehen"]),
         ];

@@ -48,8 +48,17 @@ Rechtlicher Rahmen, Stand der Recherche vom 16.11.2026:
 - Gebaut (Schritt 3, Hinweis nach 48 Stunden): Ohne Verbindung nennt der Hinweis der App den ältesten nicht nacherfassten Ersatzbeleg, sobald er älter als 48 Stunden ist (`ShellViewModel.LongOutageHint`). Wird ein Ersatzbeleg mehr als 48 Stunden nach seiner Ausgabe nacherfasst, merkt sich die Kasse Beginn und Ende (`CashRegister.LongOutageSince`, `LongOutageReenteredAt`, Migration `RegisterLongOutage`) und warnt eine Woche lang; in Österreich mit dem Weg über FinanzOnline. Mit Verbindung steht derselbe Satz unter „Beim Abgleich nicht übernommen“, solange ein abgelehnter Ersatzbeleg so lange wartet (`ShellViewModel.FailedMessage`).
 - Gebaut (Schritt 4, Liste): Unter „Belege“ steht die Liste „Ersatzbelege, noch nicht nacherfasst“ mit Stand und Grund; ein gewählter Ersatzbeleg steht rechts und lässt sich noch einmal drucken, ein abgelehnter erneut senden (`PosViewModel.Substitutes`).
 - Gebaut (Schritt 5, Eintritte): `SubstituteReceiptInput.AreaVisitIds`; die App nimmt Text und Preis des Eintritts aus der zuletzt geladenen Tagesliste, die Kasse rechnet bei der Nacherfassung mit Personenzahl und Artikel des Bereichs.
-- Offen, später: Auswertung der Ausfälle; Personenwechsel ohne Server (der Ersatzbeleg trägt bei der Nacherfassung die Person, die dann angemeldet ist).
+- Offen, später: Auswertung der Ausfälle. Personenwechsel: siehe Nachtrag vom 20.12.2026 (T-398).
 - **Steuerberatung:** Genügt der Ersatzbeleg aus der App als händischer Beleg mit Zweitschrift nach § 17 RKSV? Pflichtangaben des Ersatzbelegs in Deutschland; Umgang mit der Schweiz.
+
+## Nachtrag vom 20.12.2026: Zweitschrift auf Papier
+
+Entscheidung des Auftraggebers vom 20.12.2026 (T-397). Punkt 2 der Entscheidung ändert sich.
+
+- **Anlass:** Die Zweitschrift lag nur verschlüsselt in `offline.bin`. Bei neuem Windows-Profil, neuem PC, kaputter Platte oder gelöschter Datei war der Ersatzbeleg weg: der Gast hatte das Papier, im Kassenjournal fehlte der Beleg, und niemand merkte es. Ein Abgleich am Server hilft nicht, weil der Server bei der Ausgabe nichts erfährt.
+- **Entscheidung:** Ist ein Bondrucker eingerichtet, druckt die Kassa nach jedem Ersatzbeleg eine Zweitschrift mit der ersten Zeile „ZWEITSCHRIFT – in der Kassa aufbewahren“. Sie druckt unabhängig von „automatisch drucken“, weil sie die Aufzeichnung des Betriebs ist und nicht der Beleg des Gasts. Ohne Bondrucker sagt die Kassa, Nummer und Summe von Hand zu notieren. Die verschlüsselte Kopie auf dem Gerät bleibt für die Nacherfassung.
+- **Verworfen:** eine zweite verschlüsselte Datei außerhalb des Benutzerprofils (übersteht keinen neuen PC, andere Windows-Konten könnten sie lesen); nur dokumentieren (das Risiko bliebe).
+- **Steuerberatung:** Die Frage oben lautet nun, ob die gedruckte Zweitschrift aus der App die Zweitschrift nach § 17 RKSV ist.
 
 ## Quellen
 
@@ -57,3 +66,17 @@ Rechtlicher Rahmen, Stand der Recherche vom 16.11.2026:
 - [BMF-Handbuch Registrierkassen in FinanzOnline](https://finanzonline.bmf.gv.at/eLearning/BMF_Handbuch_Registrierkassen.pdf)
 - [ZDH-Praxishilfe Kassenführung 2026](https://www.hwk-reutlingen.de/wp-content/uploads/zdh_praxishilfe_kassenfuehrung_2026.pdf)
 - [ADR 0005](0005-offline-windows-app-am-empfang.md), [ADR 0010](0010-kassa-compliance-by-design.md), [ADR 0041](0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md)
+
+## Nachtrag vom 20.12.2026: Vorgemerktes sendet die Person, die es angelegt hat
+
+Entscheidung des Auftraggebers vom 20.12.2026 (T-398). Vorgemerktes merkt sich die angemeldete Person (`PendingChange.UserId`). Der Abgleich sendet nur Eigenes; Vorgemerktes einer anderen Person wartet auf deren Anmeldung. Ein Banner „Vorgemerkt von anderen Personen“ nennt Name und Anzahl; „Unter meinem Namen senden“ übernimmt es nach einer Rückfrage, damit kein Ersatzbeleg liegen bleibt. Einträge aus älteren Fassungen ohne Person gehen wie bisher mit jeder Anmeldung im Spa. Verworfen: wie bisher senden und den Aussteller am Server speichern (braucht Migration und API-Änderung); beim Anmelden fragen.
+
+## Nachtrag vom 22.12.2026: Die Kassa übernimmt eine offene Rechnung nach der Wiederverbindung
+
+Freigabe des Auftraggebers vom 22.12.2026 (T-417). Kommt die Verbindung zurück, bevor bezahlt ist, wird aus der Rechnung am Gerät eine Rechnung der Kassa. Bisher blieb sie am Gerät, und „Bezahlen“ gab trotz Verbindung einen Ersatzbeleg aus.
+
+- **Ein Schritt:** `POST /api/pos/bills` nimmt Termine, Eintritte, Artikel und die Id der Rechnung am Gerät. Alles entsteht in einer Transaktion oder gar nichts. Dieselbe Id noch einmal gesendet ersetzt die offene Rechnung, statt eine zweite anzulegen.
+- **Verlorene Antwort:** Der Ersatzbeleg nennt die Id der Rechnung (`SubstituteReceiptInput.BillId`). Die Nacherfassung verwirft eine offene Rechnung mit dieser Id, bevor sie bucht. Ist sie schon bezahlt oder an der Kassa mit Gutschein, Anzahlung oder Rabatt von Hand weiterbearbeitet, bucht die Kassa nichts (409). Eine Rechnung, auf die inzwischen nur ein Artikel oder Termin kam, erkennt sie nicht als weiterbearbeitet.
+- **Reihenfolge:** Das vorgemerkte Einchecken geht vor der Rechnung hinaus. Nach einer Ablehnung versucht es die App nicht von selbst noch einmal, nach einem Serverfehler beim nächsten Durchgang.
+- **Bezahlen:** Mit Verbindung übernimmt die Kassa zuerst; bezahlt wird mit dem nächsten Klick, wenn der Betrag der Kassa dasteht. Ein Ersatzbeleg entsteht nur ohne Verbindung oder bei einem Serverfehler (ab 500).
+- **Verworfen:** Rechnung anlegen und Artikel einzeln nachsenden. Ein Abbruch dazwischen ließe eine halbe Rechnung zurück, die den Ersatzbeleg blockiert.

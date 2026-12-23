@@ -31,6 +31,32 @@ public sealed partial class RegisterBankAccountViewModel(IWorkstationApi api, Gu
     [ObservableProperty]
     public partial string Bic { get; set; } = "";
 
+    /// <summary>Kontoinhaber und IBAN für den Ruhezustand der Karte, ohne Angaben der Hinweis darauf; <c>null</c>, solange nichts geladen ist.</summary>
+    [ObservableProperty]
+    public partial string? Summary { get; private set; }
+
+    /// <summary>Lädt die Angaben für die Zeile im Ruhezustand. Scheitert das Laden, bleibt die Zeile leer; „Bearbeiten“ meldet den Fehler.</summary>
+    public async Task LoadAsync()
+    {
+        var result = await api.GetAsync<RegisterBankAccountDto>(Path).ConfigureAwait(true);
+        if (result.Value is { } account)
+        {
+            Summary = Describe(account);
+        }
+    }
+
+    private string Describe(RegisterBankAccountDto account)
+    {
+        var iban = (account.Iban ?? "").Replace(" ", "", StringComparison.Ordinal);
+        if (iban.Length == 0)
+        {
+            return T(TextKeys.Keys.Registers.Bank.None);
+        }
+
+        var grouped = string.Join(' ', iban.Chunk(4).Select(group => new string(group)));
+        return string.IsNullOrWhiteSpace(account.PayeeName) ? grouped : $"{account.PayeeName.Trim()} · {grouped}";
+    }
+
     private bool CanRun() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -44,6 +70,7 @@ public sealed partial class RegisterBankAccountViewModel(IWorkstationApi api, Gu
         }
 
         (PayeeName, Iban, Bic) = (account.PayeeName ?? "", account.Iban ?? "", account.Bic ?? "");
+        Summary = Describe(account);
         IsEditing = true;
     });
 
@@ -51,12 +78,13 @@ public sealed partial class RegisterBankAccountViewModel(IWorkstationApi api, Gu
     private Task SaveAsync() => RunAsync(async () =>
     {
         var result = await api.PutAsync<RegisterBankAccountDto>(Path, new RegisterBankAccountDto(PayeeName, Iban, Bic)).ConfigureAwait(true);
-        if (result.Value is null)
+        if (result.Value is not { } saved)
         {
             Error = result.Error ?? T(TextKeys.Keys.Registers.Bank.SaveError);
             return;
         }
 
+        Summary = Describe(saved);
         IsEditing = false;
         toast.Show(T(TextKeys.Keys.Registers.Bank.Saved));
     });

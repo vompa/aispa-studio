@@ -15,8 +15,8 @@ internal static class StockCountDocument
     /// <summary>Eine leere Zelle, zwei Zeilen hoch: Platz zum Hinschreiben der gezählten Menge.</summary>
     private const string WritingSpace = "\n";
 
-    /// <summary><paramref name="Counted"/> ist bei der Zählliste leer.</summary>
-    public sealed record Line(string Name, string Unit, decimal Target, decimal? Counted, decimal UnitCost, string? Code = null);
+    /// <summary><paramref name="Counted"/> ist bei der Zählliste leer. <paramref name="Recounted"/>: seit dem Zählen schon neu gezählt und deshalb nicht gebucht.</summary>
+    public sealed record Line(string Name, string Unit, decimal Target, decimal? Counted, decimal UnitCost, string? Code = null, bool Recounted = false);
 
     public sealed record Data(string PlaceName, DateTimeOffset At, string? CountedBy, bool Blank, IReadOnlyList<Line> Lines, string Currency);
 
@@ -45,7 +45,7 @@ internal static class StockCountDocument
             var changes = data.Lines.Where(l => Difference(l) != 0).ToList();
             pdf.Table(
                 [new("Code", 1.8), new("Material", 3.6), new("Einheit", 1.2), new("Soll", 1.2, DocumentAlign.Right), new("Gezählt", 1.4, DocumentAlign.Right), new("Differenz", 1.4, DocumentAlign.Right), new("Wert", 1.8, DocumentAlign.Right)],
-                data.Lines.Select(l => DocumentRow.Of(l.Code ?? "", l.Name, l.Unit, Quantity(l.Target), Quantity(l.Counted ?? 0), Signed(Difference(l)), Worth(l, data.Currency))),
+                data.Lines.Select(l => DocumentRow.Of(l.Code ?? "", l.Name, l.Unit, Quantity(l.Target), Quantity(l.Counted ?? 0), l.Recounted ? "neu gezählt" : Signed(Difference(l)), Worth(l, data.Currency))),
                 DocumentRow.Of("", $"Summe der Differenzen ({(changes.Count == 1 ? "1 Position" : $"{changes.Count} Positionen")})", "", "", "", "", DocumentBuilder.Amount(changes.Sum(Value), data.Currency)));
         }
 
@@ -59,7 +59,7 @@ internal static class StockCountDocument
 
     private static string Name(Data data) => data.Blank ? "Zählliste" : "Inventurliste";
 
-    private static decimal Difference(Line line) => (line.Counted ?? 0) - line.Target;
+    private static decimal Difference(Line line) => line.Recounted ? 0 : (line.Counted ?? 0) - line.Target;
 
     private static decimal Value(Line line) => Difference(line) * line.UnitCost;
 

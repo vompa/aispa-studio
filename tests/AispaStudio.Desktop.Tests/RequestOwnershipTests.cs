@@ -31,7 +31,7 @@ public sealed class RequestOwnershipTests
     {
         var origin = Guid.NewGuid();
         var store = new MemoryOfflineStore();
-        var cache = new OfflineCache(store) { Tenant = known ? origin : null };
+        var cache = new OfflineCache(store) { Tenant = known ? origin : null, User = new OfflineUser("anna", "Anna") };
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var server = new StubApi().Hold("POST /" + path, release.Task);
         var api = server.Client(cache);
@@ -46,6 +46,7 @@ public sealed class RequestOwnershipTests
         if (!logout)
         {
             cache.Tenant = Guid.NewGuid();
+            cache.User = new OfflineUser("ben", "Ben");
         }
 
         release.SetException(new HttpRequestException("Test: offline"));
@@ -63,6 +64,7 @@ public sealed class RequestOwnershipTests
         {
             var saved = Assert.Single(store.Load().Pending);
             Assert.Equal(origin, saved.TenantId);
+            Assert.Equal("anna", saved.UserId);
             Assert.Equal(path, saved.Path);
             Assert.Single(cache.Pending);
         }

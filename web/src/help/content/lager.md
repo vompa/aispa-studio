@@ -5,6 +5,7 @@ oberflaeche: verwaltung
 rollen: rezeption, leitung, inhaber, manager
 seite: verwaltung
 ---
+
 # Lager
 
 Das Lager führt den Bestand an Verbrauchsmaterial und Verkaufsprodukten je Standort und je Lagerort. Lagerorte sind zum Beispiel Hauptlager, Schrank eines Raums und Verkaufsregal, siehe [Lagerorte](hilfe:lager-lagerorte).
@@ -15,7 +16,7 @@ AISPA Studio bucht den Verbrauch durch Behandlungen und Verkäufe an der Kassa s
 
 Oben im Lager stehen Kennzahl-Kacheln. Die Kacheln bleiben in jedem Reiter sichtbar. Der erste Reiter **Zu tun** öffnet das Lager und zeigt „Was ist zu tun“. Jeder Punkt hat einen Link zu der Stelle, an der der Punkt zu erledigen ist. Im kleinen Fenster stehen die Kacheln als schmale Leiste da. Der Hinweis einer Kachel erscheint dann beim Zeigen mit der Maus.
 
-Im kleinen Fenster liegen **Exportieren** und **Einrichtung** im Menü **⋯** neben dem Fragezeichen.
+**Exportieren** und **Importieren** liegen im Menü **⋯** neben dem Fragezeichen. Im kleinen Fenster liegt dort auch **Einrichtung**.
 
 Die Leitung kann den Artikelstamm als Datei **exportieren** und aus Excel **importieren**. Das hilft bei der Erstbefüllung. Mehr dazu: [Lagerartikel aus Excel importieren](hilfe:lager-import-export).
 
@@ -30,6 +31,8 @@ Die Kacheln oben:
 - **Mehrverbrauch:** der Betrag im gewählten Zeitraum. Ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit zwei Rechten. Das eine Recht ist, Kennzahlen des Betriebs zu sehen. Das andere Recht ist „Berichte mit Beträgen“.
 
 Ein Klick auf eine Kachel mit Zahl führt dorthin, wo die Zahl zu bearbeiten ist.
+
+Das offene Lager zeigt auch Buchungen vom Handy oder von anderen Arbeitsplätzen. Das dauert etwa eine Sekunde. Das gilt für den Standort, der im Kalender gewählt ist. Für andere Standorte lädt das Lager den Stand beim Öffnen. Während einer Zählung oder mit einem angefangenen Formular ändert sich nichts von selbst. Der neue Stand kommt danach.
 
 Im Reiter **Zu tun** steht „Was ist zu tun“:
 
@@ -68,7 +71,7 @@ Unter der Überschrift steht klein der Lagerwert. Ihn sehen nur Personen mit dem
 - Unten in der Seitenleiste stehen fest die Knöpfe **Nachfüllen**, **Buchen** und **Ändern**. **Nachfüllen** gibt es nur bei einem gewählten Lagerort außer dem Hauptlager.
 - Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt der Bestand nur dessen Bestand, Mindestmenge und Wert. „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
 - Der Chip **nachbestellen** steht bei zwei Bedingungen: Der Bestand liegt unter der Mindestmenge, oder er reicht nur noch für wenige Behandlungen. Der Chip **abgelaufen** steht, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.
-- Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen. Beim Tippen im Reiter **Zu tun** wechselt das Lager zum Bestand.
+- Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen. Über der Liste steht die Anzahl, mit Suche oder Filter „5 von 54 Materialien“. **Zurücksetzen** daneben leert Suche und **Nur unter Minimum**. Beim Tippen im Reiter **Zu tun** wechselt das Lager zum Bestand.
 
 ## Material anlegen {#material-anlegen}
 

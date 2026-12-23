@@ -104,14 +104,14 @@ internal static class PlaceholderGuestCases
             return;
         }
 
-        // In den Paarraum passen nur Körperbehandlungen, und die zwei Personen dafür sind in einer Woche oft schon voll belegt. Dann machen
+        // Die Räume mit zwei Plätzen und die Personen dafür sind in einer Woche oft schon voll belegt. Dann machen
         // beide den ganzen Tag Dienst, an einem Tag, an dem eine von ihnen sonst frei hat und deshalb noch nichts gebucht ist:
         // samstags (Elif Demir), sonst montags (Siriporn Kaewdee).
         var spare = context.AheadDays(1, 2, 3, 4, 5, 6, 7).Where(d => d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Monday)
             .OrderBy(d => (d.DayNumber - context.Today.DayNumber - 1) / 7).ThenBy(d => d.DayOfWeek != DayOfWeek.Saturday);
         foreach (var date in spare)
         {
-            if (await BookWithFullDayShiftsAsync(context, date, BodyTherapists, "Ganzer Tag: Paar in der Ritual-Suite",
+            if (await BookWithFullDayShiftsAsync(context, date, BodyTherapists, "Ganzer Tag: Paar im Paarraum",
                 () => TryBookAsync([date]), ct) is not null)
             {
                 return;

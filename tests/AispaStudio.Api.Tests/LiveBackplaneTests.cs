@@ -266,13 +266,26 @@ public sealed class LiveBackplaneTests(ApiFixture fixture, LiveBackplaneTests.Re
         Assert.DoesNotContain(log.Lines, l => l.Message.Contains("geheimes-Kennwort-4711", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// Ein freier Port unterhalb der Bereiche, aus denen Windows und Linux ausgehende Verbindungen bedienen. Der Container startet erst später;
+    /// einen Port von dort könnte bis dahin eine Verbindung der anderen Tests belegen.
+    /// </summary>
     private static int FreePort()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        while (true)
+        {
+            var port = Random.Shared.Next(20_000, 30_000);
+            using var listener = new TcpListener(IPAddress.Any, port);
+            try
+            {
+                listener.Start();
+                return port;
+            }
+            catch (SocketException)
+            {
+                // Belegt oder vom System gesperrt: nächster Versuch.
+            }
+        }
     }
 
     /// <summary>Eigener Redis nur für diesen Test (Anhalten, Pausieren, späterer Start), mit festem Port, damit die Instanz ihn nach dem Neustart wiederfindet.</summary>

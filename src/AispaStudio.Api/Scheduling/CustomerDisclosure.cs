@@ -24,7 +24,9 @@ internal static class CustomerDisclosure
 
     public sealed record Payment(DateTimeOffset IssuedAt, string Number, string Kind, decimal Total, string Way, string Currency);
 
-    public sealed record VoucherLine(string Code, string Kind, decimal InitialValue, decimal Balance, VoucherStatus Status, int? UnitsLeft, DateOnly? ValidUntil, string Currency);
+    /// <summary><c>IsForeign</c>: Der Gast hat damit bezahlt, der Gutschein gehört aber jemand anderem; Code, Stand und Rest sagten etwas über diese Person.</summary>
+    public sealed record VoucherLine(
+        string Code, string Kind, decimal InitialValue, decimal Balance, VoucherStatus Status, int? UnitsLeft, DateOnly? ValidUntil, string Currency, bool IsForeign = false);
 
     /// <summary>Gesundheitsangaben: ob ein Bogen vorliegt, und der entschlüsselte Bogen nur für Personen mit dem Recht (sonst null).</summary>
     public sealed record Health(bool Present, AnamnesisRecordDto? Record);
@@ -361,7 +363,7 @@ internal static class CustomerDisclosure
 
     private static void Vouchers(DocumentBuilder pdf, IReadOnlyList<VoucherLine> vouchers)
     {
-        pdf.Heading("Gutscheine auf den Namen");
+        pdf.Heading("Gutscheine");
         if (vouchers.Count == 0)
         {
             pdf.Paragraph("Keine Gutscheine.");
@@ -370,7 +372,7 @@ internal static class CustomerDisclosure
 
         pdf.Table(
             [new("Code", 3), new("Art", 2), new("Status", 1.5), new("Gültig bis", 1.5), new("Rest", 2, DocumentAlign.Right)],
-            vouchers.Select(v => DocumentRow.Of(
+            vouchers.Select(v => v.IsForeign ? DocumentRow.Of($"… {v.Code[^4..]}", v.UnitsLeft is null ? "Gutschein" : "Paket", "Verwendet", "–", "–") : DocumentRow.Of(
                 v.Code, v.UnitsLeft is null ? "Gutschein" : "Paket", VoucherStatusLabel(v.Status), v.ValidUntil is { } until ? DocumentBuilder.Date(until) : "–",
                 v.UnitsLeft is { } left ? $"{left} Behandlungen" : $"{DocumentBuilder.Money(v.Balance, v.Currency)} {v.Currency}")));
     }

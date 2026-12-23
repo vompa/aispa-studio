@@ -184,6 +184,26 @@ public sealed partial class ViewTests
     });
 
     [Fact]
+    public Task Termine_am_liebsten_ohne_Vorschlag_aus_den_Besuchen_zeigt_keinen_Knopf_Uebernehmen() => Render("hell", "kunden-termine-ohne-vorschlag", async (window, main) =>
+    {
+        // Given ein Gast, dessen Besuche kein Muster ergeben (z. B. weil die genannte Person nicht mehr aktiv ist, Handtest T-208)
+        var calendar = await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
+        await Pump();
+
+        // When „Termine am liebsten“ geöffnet wird
+        await shell.Customers.EditBookingCommand.ExecuteAsync(null);
+        await Pump();
+
+        // Then steht dort kein „Übernehmen“ ohne Text daneben.
+        var view = window.GetVisualDescendants().OfType<CustomersView>().First();
+        Assert.True(shell.Customers.IsEditingBooking);
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), b => b.Content as string == "Übernehmen" && b.IsEffectivelyVisible);
+        return calendar;
+    }, Api().On($"GET /api/customers/{SpaSample.Customers[0].Id}/booking-preferences/suggestion", new CustomerPreferenceSuggestion(4, null, null, 0, null, 0, null, null, null)));
+
+    [Fact]
     public Task Kundenseite_ohne_Karte_zeigt_Neue_Kundin_als_Primaerknopf() => Render("hell", "kunden-ohne-karte", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

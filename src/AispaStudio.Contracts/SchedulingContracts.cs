@@ -273,7 +273,8 @@ public sealed record CustomerInput(string FirstName, string LastName, string? Em
 
 /// <summary>Eine Seite der Kundensuche in der Reihenfolge der Relevanz.</summary>
 /// <param name="Total">Alle Treffer der Suche, nicht nur die dieser Seite.</param>
-public sealed record CustomerSearchPage(IReadOnlyList<CustomerDto> Items, int Total);
+/// <param name="All">Alle Kunden des Unternehmens; nur mit Suchtext und nur auf der ersten Seite.</param>
+public sealed record CustomerSearchPage(IReadOnlyList<CustomerDto> Items, int Total, int? All = null);
 
 /// <param name="LastVisit">Nur in Suchtreffern gesetzt: Beginn des letzten stattgefundenen Termins (abgeschlossen oder eingecheckt); sonst leer.</param>
 /// <param name="DeletedAt">Gesetzt, wenn der Gast anonymisiert wurde: Name, Kontakt und Notizen sind gelöscht, Termine und Belege bleiben als „Gelöschter Gast“.</param>
@@ -364,7 +365,8 @@ public sealed record CustomerInsights(
     GuestBirthday? Birthday = null,
     IReadOnlyList<GuestVoucher>? Vouchers = null,
     IReadOnlyList<GuestPurchase>? Purchases = null,
-    int? AppointmentCount = null);
+    int? AppointmentCount = null,
+    string? PreferredEmployeeName = null);
 
 /// <summary>
 /// Kundenüberblick im Termin-Panel (Runde 5, Ä34): wenige Kennzahlen, die Kundennotiz, die letzten Behandlungen und der Kontakt, in einem Aufruf.

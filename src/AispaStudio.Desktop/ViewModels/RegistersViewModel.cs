@@ -92,6 +92,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         BankAccount = value?.Register is { IsActive: true, OtherSite: false } register
             ? new RegisterBankAccountViewModel(api, register.Id, toast, Translator)
             : null;
+        _ = BankAccount?.LoadAsync();
         if (value is null || value.Register.OtherSite)
         {
             return;

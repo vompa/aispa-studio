@@ -93,8 +93,12 @@ describe('Inventur am Handy', () => {
     expect(await screen.findByText(/1 Menge wartet auf Verbindung\./, {}, SAVE_WAIT)).toBeTruthy()
     expect(screen.queryByText(/Nicht gespeichert/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Abschicken' }).getAttribute('aria-disabled')).toBe('true')
-    expect(JSON.parse(localStorage.getItem('aispa-mein-tag-count:cs-1')!)).toEqual({ 'm-1': '120' })
+    expect(JSON.parse(localStorage.getItem('aispa-mein-tag-count:cs-1')!)).toEqual({
+      'm-1': { text: '120', at: new Date('2027-03-01T08:30:00Z').getTime() },
+    })
 
+    // Zehn Minuten später ist das Netz wieder da: Der Server erfährt, wie lange das Zählen her ist.
+    vi.setSystemTime(new Date('2027-03-01T08:40:00Z'))
     offline = false
     window.dispatchEvent(new Event('online'))
 
@@ -102,6 +106,7 @@ describe('Inventur am Handy', () => {
     expect(await screen.findByText('Gespeichert', {}, SAVE_WAIT)).toBeTruthy()
     expect(screen.queryByText(/wartet auf Verbindung/)).toBeNull()
     expect(localStorage.getItem('aispa-mein-tag-count:cs-1')).toBeNull()
+    expect(calls('PUT', `${LINES}/m-1`).map((r) => r.body)).toEqual([{ counted: 120 }, { counted: 120, ageSeconds: 600 }])
     expect(screen.getByRole('button', { name: 'Abschicken' }).getAttribute('aria-disabled')).toBeNull()
   })
 
@@ -147,6 +152,35 @@ describe('Inventur am Handy', () => {
     await waitFor(() => expect(localStorage.getItem('aispa-mein-tag-count:cs-1')).toBeNull())
     // Die gemerkten Mengen einer älteren Zählung sind weg: Sie ist abgeschlossen oder verworfen.
     expect(localStorage.getItem('aispa-mein-tag-count:cs-alt')).toBeNull()
+  })
+
+  it('Given_eine_gemerkte_Menge_mit_Zeit_When_die_Seite_spaeter_neu_geladen_wird_Then_geht_ihr_Alter_mit', async () => {
+    localStorage.setItem('aispa-mein-tag-owner', therapist.id)
+    const at = new Date('2027-03-01T08:00:00Z').getTime()
+    localStorage.setItem('aispa-mein-tag-count:cs-1', JSON.stringify({ 'm-1': { text: '95,5', at } }))
+    stubApi(therapist, {
+      [START]: () => ({ status: 200, body: countSession('Open', [countLine(oil, 120)]) }),
+      [LINE(oil.id)]: () => ({ status: 200, body: countSession('Open', [countLine(oil, 95.5)]) }),
+    })
+
+    await openCount()
+
+    await waitFor(() => expect(calls('PUT', `${LINES}/m-1`).map((r) => r.body)).toEqual([{ counted: 95.5, ageSeconds: 1800 }]), SAVE_WAIT)
+  })
+
+  it('Given_ein_zweites_Handy_hat_neuer_gezaehlt_When_die_gemerkte_Menge_ankommt_Then_steht_die_geltende_im_Feld', async () => {
+    localStorage.setItem('aispa-mein-tag-owner', therapist.id)
+    const at = new Date('2027-03-01T08:00:00Z').getTime()
+    localStorage.setItem('aispa-mein-tag-count:cs-1', JSON.stringify({ 'm-1': { text: '95,5', at } }))
+    stubApi(therapist, {
+      [START]: () => ({ status: 200, body: countSession('Open', [countLine(oil, 120)]) }),
+      [LINE(oil.id)]: () => ({ status: 200, body: countSession('Open', [countLine(oil, 120)]) }),
+    })
+
+    await openCount()
+
+    await waitFor(() => expect((screen.getByLabelText(/Massageöl neutral/) as HTMLInputElement).value).toBe('120'), SAVE_WAIT)
+    expect(localStorage.getItem('aispa-mein-tag-count:cs-1')).toBeNull()
   })
 
   it('Given_gemerkte_Mengen_einer_anderen_Person_When_Lena_sich_anmeldet_Then_sind_sie_geloescht', async () => {

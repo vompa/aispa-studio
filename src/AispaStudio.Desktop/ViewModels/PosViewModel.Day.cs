@@ -80,6 +80,22 @@ public partial class PosViewModel
 
     private const int ReceiptSearchLimit = 50;
 
+    private (int Matching, int? All)? _receiptCount;
+
+    /// <summary>
+    /// Zählzeile über den Belegen (Design-Brief 5.6): „18 Belege“ am Tag, mit Suche „7 von 2.914 Belegen“ dieser Kassa. Nennt der Server die Zahl nicht, steht nur die der
+    /// gezeigten Belege da; <c>null</c>, solange nichts geladen ist oder die Zahl zur Suche noch kommt.
+    /// </summary>
+    public string? ReceiptsCountText => _receiptCount is { } count
+        ? ListCountText(TextKeys.Keys.Pos.Receipts.Count, TextKeys.Keys.Pos.Receipts.CountFiltered, count.Matching, count.All ?? count.Matching, count.All is not null)
+        : null;
+
+    private void ShowReceiptCount((int Matching, int? All)? count)
+    {
+        _receiptCount = count;
+        OnPropertyChanged(nameof(ReceiptsCountText));
+    }
+
     public string ReceiptsTitle => AppliedReceiptSearch.Length > 0 ? T(TextKeys.Keys.Pos.Receipts.TitleSearch) : ReceiptDaysBack switch
     {
         0 => T(TextKeys.Keys.Pos.View.ReceiptsTitle),
@@ -395,7 +411,8 @@ public partial class PosViewModel
     {
         var version = ++_receiptSearchVersion;
         await Task.Delay(ReceiptSearchDelay, _time).ConfigureAwait(true);
-        if (version != _receiptSearchVersion || ReceiptSearch.Trim() == AppliedReceiptSearch)
+        // Läuft noch eine Suche, gilt der angewendete Text gleich nicht mehr: dann neu laden, auch wenn er gerade passt.
+        if (version != _receiptSearchVersion || (!IsLoadingReceipts && ReceiptSearch.Trim() == AppliedReceiptSearch))
         {
             return;
         }
@@ -445,6 +462,7 @@ public partial class PosViewModel
         SelectedReceiptItem = null;
         SelectedSubstitute = null;
         Receipts.Clear();
+        ShowReceiptCount(null);
         Report = null;
         IsClosed = false;
         ClosingDocument = null;
@@ -477,6 +495,7 @@ public partial class PosViewModel
         var query = term.Length > 0 ? $"q={Uri.EscapeDataString(term)}" : $"date={ReceiptDay:yyyy-MM-dd}";
         IsLoadingReceipts = true;
         ReceiptsError = null;
+        var counting = term.Length > 0 ? _api.GetAsync<ReceiptCountDto>($"api/pos/registers/{register.Id}/receipts/count?{query}") : null;
         var result = await _api.GetAsync<List<ReceiptDto>>($"api/pos/registers/{register.Id}/receipts?{query}").ConfigureAwait(true);
         if (version != _receiptsVersion)
         {
@@ -494,6 +513,7 @@ public partial class PosViewModel
             ReceiptsError = result.Error ?? T(TextKeys.Keys.Pos.Receipts.LoadFailed);
             SelectedReceiptItem = null;
             Receipts.Clear();
+            ShowReceiptCount(null);
             return;
         }
 
@@ -506,13 +526,38 @@ public partial class PosViewModel
             var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? T(TextKeys.Keys.Pos.Daily.VoidsReceipt, new { number = voidedNumber })
                 : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? T(TextKeys.Keys.Pos.Daily.VoidedBy, new { number = voidingNumber })
                 : null;
-            Receipts.Add(new ReceiptListItem(T(TextKeys.Keys.Pos.Receipts.Number, new { number = r.Number }), $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
-                r.Kind is ReceiptKind.Sale or ReceiptKind.Void ? string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()) : ReceiptViewModel.KindText(r.Kind, Translator), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation)
+            var issued = DayLayout.Local(r.IssuedAt, Zone);
+            var payments = r.Kind is ReceiptKind.Sale or ReceiptKind.Void ? string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()) : ReceiptViewModel.KindText(r.Kind, Translator);
+            // Die Suche geht über alle Tage: Dort nennt die zweite Zeile den Tag, in der Liste eines Tages steht er schon im Titel.
+            Receipts.Add(new ReceiptListItem(T(TextKeys.Keys.Pos.Receipts.Number, new { number = r.Number }), $"{issued:HH:mm}", Format(r.Total),
+                term.Length == 0 ? payments : payments.Length == 0 ? $"{issued:dd.MM.yyyy}" : $"{issued:dd.MM.yyyy} · {payments}", r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation)
             { Texts = Translator });
         }
 
         OnPropertyChanged(nameof(ReceiptsLimitHint));
         SelectedReceiptItem = Receipts.FirstOrDefault(i => i.Receipt.Id == select) ?? Receipts.FirstOrDefault();
+        if (counting is null)
+        {
+            ShowReceiptCount((Receipts.Count, null));
+            return;
+        }
+
+        _ = ShowSearchCountAsync(counting, version, register.Id);
+    }
+
+    /// <summary>Zahl zur Suche. Niemand wartet darauf, auch nicht der Druck nach einem Storno; bis sie da ist, bleibt die Zeile leer und gleich hoch.</summary>
+    private async Task ShowSearchCountAsync(Task<ApiResult<ReceiptCountDto>> counting, int version, Guid registerId)
+    {
+        if (!counting.IsCompleted)
+        {
+            ShowReceiptCount(null);
+        }
+
+        var count = (await counting.ConfigureAwait(true)).Value;
+        if (version == _receiptsVersion && registerId == Register?.Id)
+        {
+            ShowReceiptCount(count is null ? (Receipts.Count, null) : (count.Matching, count.All));
+        }
     }
 
     private bool CanVoid() => SelectedReceipt is { CanVoid: true, VoidBlockedByRole: false };
@@ -567,6 +612,12 @@ public partial class PosViewModel
         }
 
         VoidReasonInput = "";
+        // „Kassieren“ zeigt den eben bezahlten Beleg noch als „Bezahlt“; nach dessen Storno stimmt das nicht mehr.
+        if (Receipt?.Receipt.Id == item.Receipt.Id)
+        {
+            Receipt = null;
+        }
+
         await LoadReceiptsAsync(result.Value.Id).ConfigureAwait(true);
         // Das Storno öffnet die Rechnung wieder (P4): „Heute abzurechnen“ und die geparkten Rechnungen gleich mitladen.
         await LoadDayAsync().ConfigureAwait(true);

@@ -17,12 +17,13 @@ Jede Person legt ihre PIN selbst fest.
 ![Profilmenü mit eingetragener PIN und Knopf Speichern](images/app/anmeldung-pin-festlegen.png)
 
 1. In der Navigation auf das eigene Profilbild (die Initialen) klicken.
-2. Im Feld „PIN“ die PIN eintippen. Bei schon vorhandener PIN heißt das Feld „Neue PIN“. Darunter steht „4 bis 8 Ziffern.“ Bei Inhaber und Manager steht dort „6 bis 8 Ziffern.“
-3. Auf **Speichern** klicken. Es erscheint „PIN festgelegt. Am Empfangsgerät reichen ab jetzt Name und PIN.“ oder „PIN geändert.“
+2. Auf die Zeile **PIN für das Empfangsgerät** klicken. Darunter steht „Festgelegt“ oder „Nicht festgelegt“. Die Zeile klappt das Feld auf.
+3. Im Feld „PIN“ die PIN eintippen. Bei schon vorhandener PIN heißt das Feld „Neue PIN“. Darunter steht „4 bis 8 Ziffern.“ Bei Inhaber und Manager steht dort „6 bis 8 Ziffern.“
+4. Auf **Speichern** klicken. Es erscheint „PIN festgelegt. Am Empfangsgerät reichen ab jetzt Name und PIN.“ oder „PIN geändert.“
 
 ## PIN entfernen {#entfernen}
 
-Im selben Fenster auf **PIN entfernen** klicken. Danach meldet sich die Person am Empfangsgerät wieder voll an. Eine Rabatt-Freigabe mit dieser Person ist dann nicht mehr möglich.
+In der aufgeklappten Zeile auf **PIN entfernen** klicken. Danach meldet sich die Person am Empfangsgerät wieder voll an. Eine Rabatt-Freigabe mit dieser Person ist dann nicht mehr möglich.
 
 ## Regeln {#regeln}
 

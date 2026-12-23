@@ -132,7 +132,9 @@ public sealed class RegulationsTests
 
         Assert.Equal("Hinweis · Sonderregelung · Vollmacht", team.Entries.Single(e => e.EmployeeId == Lena.Id).FlagText);
         Assert.Null(team.Entries.Single(e => e.EmployeeId == RosterSample.Marco.Id).FlagText);
-        Assert.Equal(["Hinweis: Spricht Italienisch", "Sonderregelung: Keine Termine nach 16:00", "Vollmacht: Schlüssel"], team.Card!.FlagLines);
+        Assert.Equal(
+            [new("Hinweis", "Spricht Italienisch", false), new("Sonderregelung", "Keine Termine nach 16:00", false), new FlagLine("Vollmacht", "Schlüssel", false)],
+            team.Card!.FlagItems);
     }
 
     [Fact]

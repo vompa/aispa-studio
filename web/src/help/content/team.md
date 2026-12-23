@@ -61,7 +61,9 @@ Auf der Karte ist höchstens eine Seitenleiste zu sehen. Das gilt für **Verlauf
 
 ## Suche {#suche}
 
-Das Suchfeld „Name oder E-Mail“ über der Liste filtert die Personen beim Tippen. Bei mehr als einem Standort stehen darunter **Alle** und die Standorte als Auswahl. Ein Standort zeigt die Personen, die dort arbeiten oder deren Zugang dort gilt.
+Das Suchfeld „Name oder E-Mail“ über der Liste filtert die Personen beim Tippen. Die Reihenfolge der Wörter, Groß- und Kleinschreibung und Akzente spielen keine Rolle. „huber lena“ findet Lena Huber, „polzl“ findet Sarah Pölzl. Bei mehr als einem Standort stehen darunter **Alle Standorte** und die Standorte als Auswahl. Ein Standort zeigt die Personen, die dort arbeiten oder deren Zugang dort gilt.
+
+Über der Liste steht die Anzahl, zum Beispiel „24 Personen“. Mit Suche oder Filter steht dort „9 von 24 Personen“. Daneben steht dann **Zurücksetzen**, bei großer Schrift nur ein Kreuz. Es leert die Suche, den Standort und beide Kästchen. Die geöffnete Person bleibt geöffnet. Passt niemand zu Suche und Filter, steht der Knopf auch in der leeren Liste.
 
 Jede Zeile nennt unter dem Namen die Rolle, zum Beispiel „Rezeption“. Ein Kennzeichen am Zeilenende steht nur bei einer Abweichung. Die Kennzeichen sind **Gesperrt**, **Abgelaufen**, **bis 19.12.2026** bei einer Befristung, **Eingeladen** oder **Ausgeschieden**. In den letzten sieben Tagen einer Befristung steht **Endet bald, bis …**.
 

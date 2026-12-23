@@ -313,10 +313,16 @@ public enum StockCountSessionStatus
 }
 
 /// <summary>Zwischenstand einer Zeile: gezählte Menge (ab 0, höchstens drei Nachkommastellen); <c>null</c> löscht die Zeile.</summary>
-public sealed record StockCountLineInput(decimal? Counted);
+/// <param name="AgeSeconds">Vor wie vielen Sekunden gezählt wurde, wenn das Handy die Menge ohne Verbindung gemerkt hat; ohne Angabe gerade eben.</param>
+public sealed record StockCountLineInput(decimal? Counted, int? AgeSeconds = null);
 
-/// <summary>Eine gezählte Zeile. <c>Expected</c>: Bestand des Lagerorts zum Abruf, nur in der Ansicht der Leitung (das Handy zählt blind).</summary>
-public sealed record StockCountLineDto(Guid ItemId, string Name, string Unit, decimal Counted, decimal? Expected);
+/// <summary>
+/// Eine gezählte Zeile. <c>Expected</c>: Bestand des Lagerorts zum Zeitpunkt des Zählens, nach dem Abschluss der dabei festgehaltene Wert; nur in der Ansicht der Leitung (das
+/// Handy zählt blind). <c>BookedIn</c> und <c>BookedOut</c>: Zugänge und Abgänge seit dem Zählen, nur vor dem Abschluss; sie bleiben erhalten. <c>RecountedSince</c>: Seither gab
+/// es schon eine Inventur, der Abschluss bucht die Zeile nicht (oder hat sie nicht gebucht).
+/// </summary>
+public sealed record StockCountLineDto(Guid ItemId, string Name, string Unit, decimal Counted, decimal? Expected, decimal? BookedIn = null, decimal? BookedOut = null,
+    bool RecountedSince = false);
 
 /// <summary>Zählung eines Lagerorts vom Handy. <c>StartedBy</c>: Name der zählenden Person.</summary>
 public sealed record StockCountSessionDto(

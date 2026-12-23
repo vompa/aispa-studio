@@ -72,10 +72,10 @@
               </Grid>
               <TextBlock x:Name="LimitToday" Text="{Binding LimitTodayText}" TextWrapping="Wrap" />
               <ui:InfoBar x:Name="LimitWarningBar" Severity="Warning" Message="{Binding LimitWarning}" IsVisible="{Binding HasLimitWarning}" />
-              <ui:FormField Label="{loc:T ai.limit.tokens.label}" Help="{loc:T ai.limit.tokens.help}" Size="Fill">
+              <ui:FormField Label="{loc:T ai.limit.tokens.label}" Help="{loc:T ai.limit.tokens.help}" Size="Number">
                 <TextBox x:Name="TokenLimitField" Text="{Binding TokenLimitInput}" AutomationProperties.Name="{loc:T ai.limit.tokens.label}" />
               </ui:FormField>
-              <ui:FormField Label="{loc:T ai.limit.online.label}" Help="{loc:T ai.limit.online.help}" Size="Fill">
+              <ui:FormField Label="{loc:T ai.limit.online.label}" Help="{loc:T ai.limit.online.help}" Size="Number">
                 <TextBox x:Name="OnlineLimitField" Text="{Binding OnlineLimitInput}" AutomationProperties.Name="{loc:T ai.limit.online.label}" />
               </ui:FormField>
               <Button x:Name="SaveLimitsButton" Content="{loc:T ai.limit.save}" Command="{Binding SaveLimitsCommand}" HorizontalAlignment="Left"

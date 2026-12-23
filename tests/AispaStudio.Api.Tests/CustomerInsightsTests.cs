@@ -153,4 +153,18 @@ public sealed class CustomerInsightsTests(ApiFixture fixture)
         Assert.Null(CustomerInsightsService.IntervalDays([start, start.AddDays(30)]));
         Assert.Equal(35, CustomerInsightsService.IntervalDays([start, start.AddDays(30), start.AddDays(65), start.AddDays(105)]));
     }
+
+    [Fact]
+    public async Task Name_der_bevorzugten_Person_bleibt_bekannt_wenn_sie_aus_dem_Team_genommen_ist()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var path = $"/api/customers/{spa.Customer.Id}/insights";
+        Assert.Null((await spa.GetAsync<CustomerInsights>(path, Ct)).PreferredEmployeeName);
+
+        await spa.PutAsync<CustomerDto>($"/api/customers/{spa.Customer.Id}/booking-preferences", new CustomerBookingPreferences(spa.Ben.Id, true), Ct);
+        Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.DeleteAsync($"/api/employees/{spa.Ben.Id}", Ct)).StatusCode);
+
+        Assert.DoesNotContain(await spa.GetAsync<List<EmployeeDto>>("/api/employees", Ct), e => e.Id == spa.Ben.Id);
+        Assert.Equal("Ben", (await spa.GetAsync<CustomerInsights>(path, Ct)).PreferredEmployeeName);
+    }
 }

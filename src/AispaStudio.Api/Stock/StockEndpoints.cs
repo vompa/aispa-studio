@@ -269,7 +269,7 @@ internal static class StockEndpoints
                         return TypedResults.NotFound();
                     }
 
-                    if (await sessions.SetLineAsync(session, itemId, input.Counted, ct) is { } errors)
+                    if (await sessions.SetLineAsync(session, itemId, input, ct) is { } errors)
                     {
                         return errors.Problem();
                     }
@@ -277,7 +277,8 @@ internal static class StockEndpoints
                     return TypedResults.Ok(await sessions.ToDtoAsync(session, withExpected: false, ct));
                 })
             .WithName("SetStockCountLine")
-            .WithSummary("Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist.")
+            .WithSummary("Zwischenstand einer Zeile (gezählte Menge ab 0, höchstens drei Nachkommastellen); ohne Menge wird die Zeile gelöscht. Nur solange die Zählung offen ist. "
+                + "ageSeconds nennt, vor wie vielen Sekunden gezählt wurde, wenn das Handy die Menge ohne Verbindung gemerkt hat.")
             .RequirePermission(AccessRight.ViewCalendar)
             .AllowChannel(AccessChannel.StaffApp);
 
@@ -336,7 +337,8 @@ internal static class StockEndpoints
                 return TypedResults.Ok(await sessions.ToDtoAsync((await sessions.FindAsync(locationId, sessionId, ct))!, withExpected: true, ct));
             })
             .WithName("CloseStockCountSession")
-            .WithSummary("Zählung abschließen: bucht jede abweichende Zeile als Inventur am Lagerort (derselbe Weg wie die Inventur in der Windows-App). Nur eine abgeschickte Zählung, nur einmal.")
+            .WithSummary("Zählung abschließen: bucht je Zeile die Differenz zum Bestand beim Zählen als Inventur am Lagerort; spätere Buchungen bleiben erhalten. "
+                + "Zeilen, deren Material seither schon neu gezählt wurde, bucht der Abschluss nicht. Nur eine abgeschickte Zählung, nur einmal.")
             .RequirePermission(AccessRight.ManageLocation);
 
         group.MapPost("/locations/{locationId:guid}/count-sessions/{sessionId:guid}/discard", async Task<Results<Ok<StockCountSessionDto>, NotFound, ValidationProblem>> (

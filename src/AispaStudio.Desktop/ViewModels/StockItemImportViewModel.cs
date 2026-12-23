@@ -26,6 +26,7 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
     private readonly ITranslator _translator;
     private byte[] _bytes = [];
     private string _fileName = "";
+    private byte[]? _resultFile;
 
     public StockItemImportViewModel(IAispaApi api, IFilePicker? picker, Func<IFileSaver?> saver, Guid locationId, string locationName, Action<ConfirmResult> answer, ITranslator? translator = null)
         : base(RequestFor(translator ?? Translations.German), answer)
@@ -125,7 +126,7 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
         IsBusy = true;
         try
         {
-            var result = await _api.GetFileAsync("api/stock/items/export?format=xlsx&template=true").ConfigureAwait(true);
+            var result = await _api.GetFileToConfirmAsync("api/stock/items/export?format=xlsx&template=true").ConfigureAwait(true);
             if (result.Value is not { } file)
             {
                 Error = result.Error ?? T(TextKeys.Keys.Stock.ItemImport.TemplateFailed);
@@ -133,6 +134,10 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
             }
 
             TemplateSavedText = await SaveAsync(file, T(TextKeys.Keys.Stock.ItemImport.TemplateName)).ConfigureAwait(true);
+            if (TemplateSavedText is not null && await _api.ConfirmExportAsync(file).ConfigureAwait(true) is { } error)
+            {
+                Error = T(TextKeys.Keys.Export.File.NotLogged, new { error });
+            }
         }
         finally
         {
@@ -173,16 +178,22 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
         FileName = picked.Name;
         ClearPreview();
         ResultText = null;
+        SavedText = null;
+        _resultFile = null;
         Error = null;
         if (FileProblem(picked) is { } problem)
         {
             FileError = T(problem);
             _bytes = [];
+            CheckCommand.NotifyCanExecuteChanged();
             return;
         }
 
         _bytes = picked.Content;
         _fileName = picked.Name;
+
+        // _bytes ist ein Feld: ohne diese Meldung bliebe „Prüfen“ grau, weil FileName den Knopf schon vor dem Inhalt neu angemeldet hat (Handtest T-312).
+        CheckCommand.NotifyCanExecuteChanged();
     }
 
     private static string? FileProblem(PickedBytes file) => file switch
@@ -305,6 +316,7 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
                 return;
             }
 
+            _resultFile = import.ResultFile;
             ResultText = OutcomeText(import);
         }
         finally
@@ -323,9 +335,9 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
 
     // ---------- Ergebnisdatei ----------
 
-    private bool CanSaveResult() => !IsBusy && IsDone;
+    private bool CanSaveResult() => !IsBusy && IsDone && _resultFile is not null;
 
-    /// <summary>„Ergebnisdatei speichern“: eine Zeile je Datenzeile mit Status und Meldung.</summary>
+    /// <summary>„Ergebnisdatei speichern“: die Datei, die der Lauf mitgeliefert hat, eine Zeile je Datenzeile mit Status, vergebenem Code und Meldung.</summary>
     [RelayCommand(CanExecute = nameof(CanSaveResult))]
     private async Task SaveResultAsync()
     {
@@ -334,15 +346,8 @@ public sealed partial class StockItemImportViewModel : ConfirmDialogViewModel
         IsBusy = true;
         try
         {
-            using var form = Form(dryRun: null);
-            var result = await _api.PostFileAsync("api/stock/items/import/result", form).ConfigureAwait(true);
-            if (result.Value is not { } file)
-            {
-                Error = result.Error ?? T(TextKeys.Keys.Stock.ItemImport.ResultFailed);
-                return;
-            }
-
-            SavedText = await SaveAsync(file, T(TextKeys.Keys.Stock.ItemImport.ResultName)).ConfigureAwait(true);
+            var name = T(TextKeys.Keys.Stock.ItemImport.ResultName);
+            SavedText = await SaveAsync(new ApiFile(_resultFile!, name), name).ConfigureAwait(true);
         }
         finally
         {

@@ -801,6 +801,25 @@ public sealed class LocalServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Given_Sicherung_mit_der_die_App_nicht_startet_When_wiederhergestellt_Then_beiseitegelegt_und_naechster_Start_gelingt()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 0 };
+        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+        (runner.ApiExitsImmediately, runner.ApiStarted) = (true, false);
+
+        await Assert.ThrowsAsync<LocalServerException>(() => server.RestoreAsync(dump, code, ct: Ct));
+
+        Assert.Single(Directory.GetDirectories(NewPc.DataDirectory, "pg-abgebrochen-*"));
+        Assert.False(Directory.Exists(NewPc.Cluster));
+        Assert.True(File.Exists(dump));
+        runner.ApiExitsImmediately = false;
+        await server.StartAsync(ct: Ct);
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
     public void Schalter_standalone_wird_gemerkt_und_server_schaltet_zurueck()
     {
         var settings = new MemorySettingsStore();

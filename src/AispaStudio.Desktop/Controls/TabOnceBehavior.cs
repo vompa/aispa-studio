@@ -39,6 +39,11 @@ public static class TabOnceBehavior
         // Ein Klick auf einen Eintrag wählt ihn, und die Wahl blendet die Liste aus, bevor der Eintrag als Ziel gemerkt wird: dann gleich danach vergessen.
         KeyboardNavigation.TabOnceActiveElementProperty.Changed.AddClassHandler<InputElement>((area, e) =>
         {
+            if (e.NewValue is Visual target)
+            {
+                ForgetWhenDetached(area, target);
+            }
+
             if (e.NewValue is Visual { IsEffectivelyVisible: false })
             {
                 Dispatcher.UIThread.Post(() =>
@@ -50,6 +55,24 @@ public static class TabOnceBehavior
                 });
             }
         });
+    }
+
+    /// <summary>
+    /// Baut eine Liste ihre Einträge neu (Artikelspalte der Kassa nach Esc, Handtest T-347), fällt der gemerkte Eintrag aus dem Baum; Tab will dann in ihn und überspringt
+    /// die ganze Liste. Ein Bereich vergisst sein Ziel deshalb auch, wenn es aus dem Baum fällt.
+    /// </summary>
+    private static void ForgetWhenDetached(InputElement area, Visual target)
+    {
+        void OnDetached(object? sender, VisualTreeAttachmentEventArgs e)
+        {
+            target.DetachedFromVisualTree -= OnDetached;
+            if (ReferenceEquals(KeyboardNavigation.GetTabOnceActiveElement(area), target))
+            {
+                KeyboardNavigation.SetTabOnceActiveElement(area, null);
+            }
+        }
+
+        target.DetachedFromVisualTree += OnDetached;
     }
 
     private static void Forget(InputElement hidden)

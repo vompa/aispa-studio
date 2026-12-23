@@ -128,7 +128,7 @@ public sealed partial class ViewTests
         Assert.True(Shows(window, "Pflegematerial je Reinigung (€)"));
 
         // Der Name öffnet die Herleitung, hat aber keine Knopffläche (Klasse „more“ wie ein Ghost-Knopf).
-        var toggle = window.GetVisualDescendants().OfType<ToggleButton>().First(t => t.IsEffectivelyVisible && t.Content as string == "Klassische Massage");
+        var toggle = window.GetVisualDescendants().OfType<ToggleButton>().First(t => t.IsEffectivelyVisible && (t.Content as TextBlock)?.Text == "Klassische Massage");
         Assert.Contains("more", toggle.Classes);
 
         // Die Meldung nennt den Weg: wo Sätze, Räume und Material ergänzt werden.

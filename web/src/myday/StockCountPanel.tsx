@@ -9,8 +9,8 @@ import { findItemByCode } from './stockLookup'
 /** Pause nach der letzten Eingabe, dann geht die Zeile als Zwischenstand an die API. */
 const SAVE_DELAY_MS = 600
 
-/** `busy`: getippt oder wird gerade gespeichert; `failed`: der Server hat abgelehnt; `waiting`: ohne Verbindung am Gerät gemerkt, geht später hinaus. */
-type LineState = { text: string; busy: boolean; failed: boolean; invalid: boolean; waiting?: boolean }
+/** `busy`: getippt oder wird gerade gespeichert; `failed`: der Server hat abgelehnt; `waiting`: ohne Verbindung am Gerät gemerkt, geht später hinaus; `at`: wann getippt. */
+type LineState = { text: string; busy: boolean; failed: boolean; invalid: boolean; waiting?: boolean; at?: number }
 type Setup =
   { kind: 'loading' } | { kind: 'ready'; places: StoragePlaceDto[]; items: Map<string, StockItemDto> } | { kind: 'problem'; text: string }
 
@@ -23,6 +23,9 @@ function parseCount(text: string): number | null | 'invalid' {
 }
 
 const asText = (counted: number) => String(counted).replace('.', ',')
+
+/** Alter der Eingabe in ganzen Sekunden. Ein Alter statt einer Uhrzeit, denn die Uhr des Handys kann falsch gehen. */
+const ageOf = (at: number | undefined) => (at === undefined ? 0 : Math.max(0, Math.floor((Date.now() - at) / 1000)))
 
 /**
  * Inventur am Handy: Lagerort wählen, Zählung starten oder fortsetzen, blind zählen (das Soll steht nur in der Windows-App),
@@ -98,7 +101,10 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
       setLines({
         ...Object.fromEntries(data.lines.map((l) => [l.itemId, { text: asText(l.counted), busy: false, failed: false, invalid: false }])),
         ...Object.fromEntries(
-          Object.entries(waiting).map(([itemId, text]) => [itemId, { text, busy: false, failed: false, invalid: false, waiting: true }]),
+          Object.entries(waiting).map(([itemId, { text, at }]) => [
+            itemId,
+            { text, at, busy: false, failed: false, invalid: false, waiting: true },
+          ]),
         ),
       })
       setExtraItems([])
@@ -116,15 +122,20 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
       if (!current || !state) return
       const counted = parseCount(state.text)
       if (counted === 'invalid') return
+      const ageSeconds = ageOf(state.at)
       let ok = false
       let offline = false
+      let stored = state.text
       try {
         const { data, response } = await api.PUT('/api/v1/stock/locations/{locationId}/count-sessions/{sessionId}/lines/{itemId}', {
           params: { path: { locationId, sessionId: current.id, itemId } },
-          body: { counted },
+          body: ageSeconds > 0 ? { counted, ageSeconds } : { counted },
         })
         if (response.status === 401) return onSignedOut()
         ok = data !== undefined
+        // Hat ein zweites Handy inzwischen neuer gezählt, behält der Server dessen Menge; dann steht sie auch hier.
+        const kept = data?.lines.find((l) => l.itemId === itemId)?.counted
+        if (kept !== undefined && kept !== counted) stored = asText(kept)
       } catch {
         // Kein Netz: Die Menge bleibt am Gerät gemerkt und geht hinaus, sobald die Verbindung wieder da ist.
         offline = true
@@ -133,7 +144,7 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
       // Wurde währenddessen weitergetippt, bleibt die Zeile busy, bis der Timer sie erneut speichert.
       setLines((all) =>
         all[itemId].text === state.text
-          ? { ...all, [itemId]: { ...all[itemId], busy: false, failed: !ok && !offline, waiting: offline } }
+          ? { ...all, [itemId]: { ...all[itemId], text: stored, busy: false, failed: !ok && !offline, waiting: offline } }
           : all,
       )
       if (ok) setEverSaved(true)
@@ -164,10 +175,11 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
 
   function change(itemId: string, text: string) {
     const invalid = parseCount(text) === 'invalid'
-    setLines((all) => ({ ...all, [itemId]: { text, busy: !invalid, failed: false, invalid } }))
+    const at = Date.now()
+    setLines((all) => ({ ...all, [itemId]: { text, at, busy: !invalid, failed: false, invalid } }))
     window.clearTimeout(timers.current.get(itemId))
     if (invalid) return
-    if (session) keepCount(session.id, itemId, text)
+    if (session) keepCount(session.id, itemId, text, at)
     timers.current.set(
       itemId,
       window.setTimeout(() => {

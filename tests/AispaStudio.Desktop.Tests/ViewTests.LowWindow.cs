@@ -57,6 +57,7 @@ public sealed partial class ViewTests
         ChooseTextSize(main, TextSize.ExtraLarge);
         await SetMinimumWindow(window, shell);
         await Pump(Settling);
+        Assert.True(DemoBarOf(window).IsEffectivelyVisible, "wie im Handtest mit dem Beispiel-Spa");
         SaveShot(window, "t304-lager-sehr-gross-1100", "hell");
 
         // Leiste: Beschriftung und Wert in einer Zeile, lesbar; der Hinweis steht im Tooltip
@@ -72,9 +73,8 @@ public sealed partial class ViewTests
         });
         Assert.Contains(tiles, t => t.Command is not null && t.Focusable);
 
-        // Menü „⋯“ statt der beiden Knöpfe, mit denselben Befehlen
+        // „Einrichtung“ steht im Menü „⋯“ statt als Knopf, mit denselben Befehlen
         Assert.False(Named<Button>(window, "SetupButton").IsEffectivelyVisible);
-        Assert.False(Named<Button>(window, "StockExportButton").IsEffectivelyVisible);
         var more = Named<Button>(window, "StockMoreButton");
         Assert.True(more.IsEffectivelyVisible);
         Assert.Equal("Weitere Aktionen", Avalonia.Automation.AutomationProperties.GetName(more));
@@ -83,23 +83,28 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.Equal(["Exportieren", "Importieren", "Einrichtung"], entries.Select(e => (string)e.Header!));
         Assert.Equal([stock.OpenExportCommand, stock.OpenImportCommand, stock.OpenSetupCommand], entries.Select(e => e.Command));
+        Assert.All(entries, e => Assert.True(e.IsVisible, $"{e.Header} fehlt im Menü"));
         more.Flyout!.Hide();
         await Pump(Settling);
 
         // mehrere Zeilen der Liste sind ohne Rollen zu sehen
         var scroll = Named<ScrollViewer>(window, "StockScroll");
-        var rows = Named<ListBox>(window, "StockList").GetVisualDescendants().OfType<ListBoxItem>()
-            .Count(r => TopOf(window, r) >= TopOf(window, scroll) - 0.5 && BottomOf(window, r) <= BottomOf(window, scroll) + 0.5);
-        Assert.True(rows >= 2, $"nur {rows} Zeilen sichtbar");
+        var items = Named<ListBox>(window, "StockList").GetVisualDescendants().OfType<ListBoxItem>().ToList();
+        var rows = items.Count(r => TopOf(window, r) >= TopOf(window, scroll) - 0.5 && BottomOf(window, r) <= BottomOf(window, scroll) + 0.5);
+        Assert.True(rows >= 2, $"nur {rows} Zeilen sichtbar, die zweite endet bei {BottomOf(window, items[1]):F0}, der Rollbereich bei {BottomOf(window, scroll):F0}");
 
-        // im hohen Fenster stehen wieder Kacheln mit Hinweis und die Knöpfe
+        // im hohen Fenster stehen wieder Kacheln mit Hinweis und der Knopf „Einrichtung“; das Menü behält Export und Import
         await SetWindowSize(window, 1600, 1100);
-        Assert.False(more.IsEffectivelyVisible);
+        Assert.True(more.IsEffectivelyVisible);
         Assert.True(Named<Button>(window, "SetupButton").IsEffectivelyVisible);
-        Assert.True(Named<Button>(window, "StockExportButton").IsEffectivelyVisible);
+        more.Flyout!.ShowAt(more);
+        await Pump(Settling);
+        Assert.Equal(["Exportieren", "Importieren"], entries.Where(e => e.IsVisible).Select(e => (string)e.Header!));
+        more.Flyout!.Hide();
+        await Pump(Settling);
         Assert.Contains(StockTiles(window), t => t.Bounds.Height > 56);
         return shell.AdminPage;
-    }, LongStockApi()));
+    }, LongStockApi().On("GET /api/system/modules", DemoModules)));
 
     [Theory]
     [InlineData(1100, 680, false)]
@@ -127,7 +132,7 @@ public sealed partial class ViewTests
 
         var header = Named<ReflowRow>(window, "StockHeader");
         Assert.True(header.IsEffectivelyVisible);
-        var controls = Named<WrapPanel>(window, "StockTools").Children.Where(c => c.IsEffectivelyVisible).ToList();
+        var controls = Named<WrapPanel>(window, "StockLead").Children.Concat(Named<WrapPanel>(window, "StockTools").Children).Where(c => c.IsEffectivelyVisible).ToList();
         Assert.Contains(controls, c => c.Name == "BookMovementButton");
         Assert.All(controls, c => Assert.True(InsideHorizontally(window, c, header),
             $"{c.Name} {LeftOf(window, c):F0} bis {RightOf(window, c):F0}, Kopf {LeftOf(window, header):F0} bis {RightOf(window, header):F0}"));
@@ -164,6 +169,29 @@ public sealed partial class ViewTests
         return shell.AdminPage;
     }, StockApi());
 
+    [Theory]
+    [InlineData(1500, 360)]
+    [InlineData(1500, 515)]
+    [InlineData(1600, 515)]
+    public Task Das_Detail_verdeckt_bei_Sehr_gross_nie_die_Seite(int width, int panelWidth) => WithExtraLargeText(() => Render("hell", $"t304-detail-{width}-{panelWidth}", async (window, main) =>
+    {
+        var (shell, stock) = await OpenStock(window, main);
+        ChooseTextSize(main, TextSize.ExtraLarge);
+        shell.Calendar.PanelLayout.Width = panelWidth;
+        await SetWindowSize(window, width, 900);
+        stock.Overview.Select(OilId);
+        await Pump(Settling);
+        await Pump(Settling);
+        SaveShot(window, $"t304-detail-{width}-{panelWidth}", "hell");
+
+        // Handtest T-304: Die Leiste steht neben der Liste oder ersetzt die Seite, sie liegt nie halb darüber.
+        var panel = window.GetVisualDescendants().OfType<SidePanel>().Single(p => p.IsEffectivelyVisible);
+        var list = Named<ListBox>(window, "StockList");
+        Assert.True(!list.IsEffectivelyVisible || RightOf(window, list) <= LeftOf(window, panel) + 0.5,
+            $"Liste bis {RightOf(window, list):F0}, Leiste ab {LeftOf(window, panel):F0}");
+        return shell.AdminPage;
+    }, StockApi()));
+
     [Fact]
     public Task Kosten_Herleitung_ist_eine_Tabelle_mit_Kostenart_Betrag_und_Rechenweg() => Render("hell", "t304-kosten-aufgeklappt", async (window, main) =>
     {
@@ -183,6 +211,79 @@ public sealed partial class ViewTests
         SaveShot(window, "t304-kosten-aufgeklappt", "hell");
         return shell.AdminPage;
     }, ReportsApi());
+
+    [Fact]
+    public Task Kosten_zeigen_bei_Normal_die_ganze_Tabelle_auch_mit_langem_Namen() => WithExtraLargeText(() => Render("hell", "t302-kosten", async (window, main) =>
+    {
+        // Handtest T-302: maximiert waren „Vollkosten“ und die Beträge rechts abgeschnitten, weil ein langer Name die Spalte „Behandlung“ 390 breit machte;
+        // die Liste ist auf ListMaxWidth (1200) begrenzt. Bei „Sehr groß“ brauchen schon die Zahlenspalten mehr, dort rollt die Tabelle waagrecht.
+        await SetWindowSize(window, 2200, 1200);
+        var shell = await OpenArea(window, main, "Kosten");
+        var scroll = Named<ItemsControl>(window, "CostRows").GetVisualAncestors().OfType<ScrollViewer>().First();
+        SaveShot(window, "t302-kosten", "hell");
+        Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 0.5, $"Tabelle {scroll.Extent.Width:F0} breit, zu sehen {scroll.Viewport.Width:F0}");
+
+        ChooseTextSize(main, TextSize.ExtraLarge);
+        await Pump(Settling);
+        SaveShot(window, "t302-kosten-sehr-gross", "hell");
+
+        // „Fußreflexzonenmassage“ brach bei „Sehr groß“ mitten im Wort um; die Namensbreite wächst mit der Schrift (CostNameWidth)
+        var names = Named<ItemsControl>(window, "CostRows").GetVisualDescendants().OfType<AccordionHeader>()
+            .Select(t => t.Content).OfType<TextBlock>().ToList();
+        Assert.Contains(names, n => n.Text == "Fußreflexzonenmassage");
+        foreach (var name in names)
+        {
+            var starts = name.TextLayout.TextLines.Skip(1).Select(line => line.FirstTextSourceIndex);
+            Assert.All(starts, start => Assert.True(char.IsWhiteSpace(name.Text![start - 1]) || name.Text[start - 1] == '-', $"„{name.Text}“ bricht mitten im Wort um"));
+        }
+
+        return shell.AdminPage;
+    }, ReportsApi().On($"GET /api/costs/locations/{ReportSample.LocationId}/analysis?month=2026-10", ReportSample.CostAnalysis("2026-10") with
+    {
+        Treatments =
+        [
+            .. ReportSample.CostAnalysis("2026-10").Treatments.Select(t => t with { TreatmentName = "Anti-Aging-Gesichtsbehandlung mit Gesichtsmassage" }),
+            .. ReportSample.CostAnalysis("2026-10").Treatments.Select(t => t with { TreatmentId = Guid.NewGuid(), TreatmentName = "Fußreflexzonenmassage" }),
+        ],
+    })));
+
+    [Fact]
+    public Task Kacheln_der_Behandlung_zeigen_bei_Sehr_gross_jeden_Wert_ganz() => WithExtraLargeText(() => Render("hell", "t301-behandlung-kacheln-sehr-gross", async (window, main) =>
+    {
+        // Handtest T-301: maximiert bei „Sehr groß“ stand „6 Personer“, die Kacheln hatten fest 160 Mindestbreite statt TileMinWidth
+        await SetWindowSize(window, 2200, 1200);
+        var treatments = await OpenTreatments(window, main);
+        ChooseTextSize(main, TextSize.ExtraLarge);
+        await Pump(Settling);
+
+        var values = Named<ItemsControl>(window, "OverviewTiles").GetVisualDescendants().OfType<TextBlock>()
+            .Where(t => t.Name == "StatTileValue" && t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).ToList();
+        Assert.NotEmpty(values);
+        SaveShot(window, "t301-behandlung-kacheln-sehr-gross", "hell");
+        Assert.All(values, v => Assert.True(v.TextLayout.WidthIncludingTrailingWhitespace <= v.Bounds.Width + 0.5,
+            $"„{v.Text}“ braucht {v.TextLayout.WidthIncludingTrailingWhitespace:F0}, hat {v.Bounds.Width:F0}"));
+        return treatments;
+    }, TreatmentApi().On("GET /api/employees", SpaSample.Resources.Employees.Select(e => e with { QualificationIds = [HotStoneQualification.Id] }).ToList())));
+
+    [Fact]
+    public Task Liste_der_Behandlungen_bricht_bei_Sehr_gross_kein_Wort_mitten_durch() => WithExtraLargeText(() => Render("hell", "t301-behandlungen-liste-sehr-gross", async (window, main) =>
+    {
+        // Handtest T-301: „Fußreflexzonenmassage“ brach in der 300 breiten Liste bei „Sehr groß“ mitten im Wort um; die Breite wächst mit der Schrift (TreatmentListWidth)
+        var treatments = await OpenTreatments(window, main);
+        ChooseTextSize(main, TextSize.ExtraLarge);
+        await Pump(Settling);
+
+        var names = Named<ListBox>(window, "TreatmentList").GetVisualDescendants().OfType<TextBlock>()
+            .Where(t => t.Classes.Contains("listname") && t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).ToList();
+        Assert.Contains(names, n => n.Text == "Fußreflexzonenmassage");
+        foreach (var name in names)
+        {
+            var starts = name.TextLayout.TextLines.Skip(1).Select(line => line.FirstTextSourceIndex);
+            Assert.All(starts, start => Assert.True(char.IsWhiteSpace(name.Text![start - 1]) || name.Text[start - 1] == '-', $"„{name.Text}“ bricht mitten im Wort um"));
+        }
+
+        return treatments;
+    }, TreatmentApi()));
 
     [Fact]
     public Task Kleines_Fenster_zeigt_die_Kacheln_der_Behandlung_als_Leiste() => Render("hell", "t304-behandlung-hoch", async (window, main) =>

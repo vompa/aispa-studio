@@ -96,6 +96,33 @@ public sealed partial class ViewTests
         }, RightsApi());
 
     [Fact]
+    public Task Verwaltung_Team_Wer_darf_was_bricht_bei_Sehr_gross_kein_Wort_mitten_durch() =>
+        WithExtraLargeText(() => Render("hell", "verwaltung-team-wer-darf-was-sehr-gross", async (window, main) =>
+        {
+            var team = await OpenRights(window, main);
+            ChooseTextSize(main, TextSize.ExtraLarge);
+            await Pump(Settling);
+
+            // Handtest T-302: „Sicherheitsvertrauensperson“ brach bei „Sehr groß“ in der 220 breiten Namensspalte mitten im Wort um
+            var names = Named<ItemsControl>(window, "RightsGroups").GetVisualDescendants().OfType<TextBlock>()
+                .Where(t => t.FontWeight == Avalonia.Media.FontWeight.SemiBold && !string.IsNullOrEmpty(t.Text)).ToList();
+            Assert.Contains(names, t => t.Text == "Sicherheitsvertrauensperson");
+            foreach (var name in names)
+            {
+                var starts = name.TextLayout.TextLines.Skip(1).Select(line => line.FirstTextSourceIndex);
+                Assert.All(starts, start => Assert.True(char.IsWhiteSpace(name.Text![start - 1]) || name.Text[start - 1] == '-', $"„{name.Text}“ bricht mitten im Wort um"));
+            }
+
+            return team;
+        }, RightsApi().On("GET /api/staff-duties/overview", new List<DutyOverviewRowDto>
+        {
+            new(Guid.NewGuid(), DutyTypeKey.SafetyRep, "Sicherheitsvertrauensperson", null, [])
+            {
+                Group = "Sicherheit und Vertretung", GroupOrder = 3, Effect = "Nur Aushang", IsUnstaffed = true,
+            },
+        })));
+
+    [Fact]
     public Task Verwaltung_Team_Wer_darf_was_Filter_Unbesetzt_zeigt_nur_die_Zeilen_ohne_Person() =>
         Render("hell", "verwaltung-team-wer-darf-was-unbesetzt", async (window, main) =>
         {

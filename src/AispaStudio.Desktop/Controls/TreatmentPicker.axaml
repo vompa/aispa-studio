@@ -10,7 +10,7 @@
     <!-- Die Kopfzeile sieht aus wie die übrigen Auswahlfelder daneben -->
     <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" IsVisible="{Binding Collapsible}">
       <ui:AccordionHeader x:Name="TreatmentHeader" Classes="more" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                          IsChecked="{Binding IsOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding HeaderName}">
+                          IsChecked="{Binding IsOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding HeaderName}" Click="OnHeaderClick">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="{Binding HeaderText}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
           <TextBlock Grid.Column="1" Text="{Binding HeaderFacts}" Classes="small muted num" VerticalAlignment="Center" />

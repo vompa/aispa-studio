@@ -13,6 +13,12 @@ namespace AispaStudio.Client;
 /// </summary>
 public partial class HttpApiClient : IAispaApi
 {
+    protected const string ConfirmExportPath = "api/exports/confirm";
+
+    private const int ConfirmExportAttempts = 3;
+
+    private static readonly TimeSpan ConfirmExportPause = TimeSpan.FromMilliseconds(500);
+
     private const string CookieName = "aispa.auth";
 
     /// <summary>Kennzeichen des Empfangsgeräts (ADR 0042); bleibt beim Abmelden und beim Personenwechsel erhalten.</summary>
@@ -457,12 +463,46 @@ public partial class HttpApiClient : IAispaApi
     }
 
     /// <summary>Eine Datei zum Speichern (Export) oder ein PDF der Dokumente (ADR 0092); der Dateiname kommt aus <c>Content-Disposition</c> (<c>filename*</c> vor <c>filename</c>).</summary>
-    public async Task<ApiResult<ApiFile>> GetFileAsync(string path, CancellationToken ct = default)
+    public Task<ApiResult<ApiFile>> GetFileAsync(string path, CancellationToken ct = default) => GetFileAsync(path, confirmsExport: false, ct);
+
+    public virtual Task<ApiResult<ApiFile>> GetFileToConfirmAsync(string path, CancellationToken ct = default) => GetFileAsync(path, confirmsExport: true, ct);
+
+    public virtual async Task<string?> ConfirmExportAsync(ApiFile file) => await SendExportConfirmationAsync(file).ConfigureAwait(false) is { Ok: false } failed ? failed.Error : null;
+
+    /// <summary><c>null</c>, wenn die Datei nicht im Export-Protokoll geführt wird.</summary>
+    protected async Task<ApiResult<object>?> SendExportConfirmationAsync(ApiFile file)
+    {
+        if (file.ExportReceipt is not { } receipt)
+        {
+            return null;
+        }
+
+        for (var attempt = 1; ; attempt++)
+        {
+            var result = await PostAsync<object>(ConfirmExportPath, new ExportConfirmation(receipt)).ConfigureAwait(false);
+            if (result.Ok || !IsOutage(result.Status) || attempt == ConfirmExportAttempts)
+            {
+                return result;
+            }
+
+            await Task.Delay(ConfirmExportPause).ConfigureAwait(false);
+        }
+    }
+
+    protected static bool IsOutage(HttpStatusCode status) => status == 0 || status >= HttpStatusCode.InternalServerError;
+
+    private async Task<ApiResult<ApiFile>> GetFileAsync(string path, bool confirmsExport, CancellationToken ct)
     {
         try
         {
             using var transport = CurrentTransport();
-            using var response = await transport.Http.GetAsync(Versioned(path), ct).ConfigureAwait(false);
+            using var request = new HttpRequestMessage(HttpMethod.Get, Versioned(path));
+            if (confirmsExport)
+            {
+                request.Headers.Add(ExportConfirmation.RequestHeader, ExportConfirmation.AfterSave);
+            }
+
+            using var response = await transport.Http.SendAsync(request, ct).ConfigureAwait(false);
             return await ReadFileAsync(response, ct).ConfigureAwait(false);
         }
         catch (HttpRequestException ex)
@@ -472,7 +512,7 @@ public partial class HttpApiClient : IAispaApi
         }
     }
 
-    /// <summary>Wie <see cref="GetFileAsync"/>, aber mit einem Rumpf (z. B. eine hochgeladene Datei als <c>multipart/form-data</c>), dessen Antwort eine Datei ist.</summary>
+    /// <summary>Wie <see cref="GetFileAsync(string, CancellationToken)"/>, aber mit einem Rumpf (z. B. eine hochgeladene Datei als <c>multipart/form-data</c>), dessen Antwort eine Datei ist.</summary>
     public async Task<ApiResult<ApiFile>> PostFileAsync(string path, HttpContent body, CancellationToken ct = default)
     {
         try
@@ -497,7 +537,8 @@ public partial class HttpApiClient : IAispaApi
 
         var disposition = response.Content.Headers.ContentDisposition;
         var name = (disposition?.FileNameStar ?? disposition?.FileName)?.Trim('"');
-        return new(new ApiFile(await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false), string.IsNullOrWhiteSpace(name) ? null : name), null, response.StatusCode);
+        var receipt = response.Headers.TryGetValues(ExportConfirmation.ReceiptHeader, out var receipts) ? receipts.First() : null;
+        return new(new ApiFile(await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false), string.IsNullOrWhiteSpace(name) ? null : name, receipt), null, response.StatusCode);
     }
 
     public Task<ApiResult<T>> PutAsync<T>(string path, object? body, CancellationToken ct = default) => SendAsync<T>(HttpMethod.Put, path, body, ct);

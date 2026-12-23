@@ -197,6 +197,8 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         ActivityKind.RosterChanged => TextKeys.Keys.Activity.Kind.RosterChanged,
         ActivityKind.AccessChanged => TextKeys.Keys.Activity.Kind.AccessChanged,
         ActivityKind.Request => TextKeys.Keys.Activity.Kind.Request,
+        ActivityKind.Exported => TextKeys.Keys.Activity.Kind.Exported,
+        ActivityKind.Imported => TextKeys.Keys.Activity.Kind.Imported,
         _ => TextKeys.Keys.Activity.Kind.CompanyChanged,
     });
 
@@ -227,6 +229,18 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         var pair = $"{Shown(value.Old)} → {Shown(value.New)}";
         var repeatsLabel = new[] { value.Old, value.New }.Any(text => text?.StartsWith(value.Label, StringComparison.OrdinalIgnoreCase) == true);
         return repeatsLabel ? pair : $"{value.Label} {pair}";
+    }
+
+    /// <summary>Der Satz mit dem, was geändert wurde, davor: „Massage · Geändert von …“ (Behandlung), „Lena Huber · Urlaub am …“ (Dienstplan, Zugang); sonst der Satz allein.</summary>
+    internal static string WithSubject(ActivityEntry entry)
+    {
+        var subject = entry.Kind switch
+        {
+            ActivityKind.TreatmentChanged => entry.TreatmentName,
+            ActivityKind.RosterChanged or ActivityKind.AccessChanged => entry.EmployeeName,
+            _ => null,
+        };
+        return Filled(subject) is { } name ? $"{name}{Separator}{entry.Text}" : entry.Text;
     }
 
     private static string? Filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
@@ -271,7 +285,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
             var (before, more, originalNumber, after, fromText) = CoreOf(entry, moved ?? start, translator);
             var original = originalNumber is null ? "" : translator.Translate(TextKeys.Keys.Activity.Row.OriginalReceipt, new { number = originalNumber });
             var core = string.Join(Separator, before.Concat(original.Length > 0 ? [original] : []).Concat(after));
-            var actor = Filled(entry.Actor) is { } name && !(fromText && Mentions(core, name)) ? name : "";
+            var actor = Filled(entry.Actor) is { } name && !(fromText && Mentions(core, entry.ActorInText ?? name)) ? name : "";
             var (head, changes, rest) = TailOf(entry, moved is not null, currency, translator);
             return new(before, more, original, originalNumber, after, actor, head, changes, rest, translator);
         }
@@ -307,7 +321,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
                 return (before, more, originalNumber, after, false);
             }
 
-            return ([!string.IsNullOrWhiteSpace(customer) && !Mentions(entry.Text, customer) ? $"{customer}{Separator}{entry.Text}" : entry.Text], 0, null, [], true);
+            return ([!string.IsNullOrWhiteSpace(customer) && !Mentions(entry.Text, customer) ? $"{customer}{Separator}{entry.Text}" : WithSubject(entry)], 0, null, [], true);
         }
 
         private static List<string> Known(params string?[] parts) => [.. parts.OfType<string>().Where(p => !string.IsNullOrWhiteSpace(p))];
@@ -442,6 +456,8 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         ActivityKind.RosterChanged => Icons.Calendar,
         ActivityKind.AccessChanged => Icons.Lock,
         ActivityKind.Request => Icons.Mail,
+        ActivityKind.Exported => Icons.Download,
+        ActivityKind.Imported => Icons.Upload,
         _ => Icons.Info,
     };
 }
@@ -469,7 +485,7 @@ public sealed partial class ActivityKindChip(string label, string tip, IReadOnly
     [NotifyPropertyChangedFor(nameof(CountText), nameof(HasCount), nameof(IsEmpty), nameof(AccessibleLabel))]
     public partial int? Count { get; set; }
 
-    public string CountText => Count is { } count ? count.ToString("N0", CultureInfo.GetCultureInfo("de-AT")) : "";
+    public string CountText => Count is { } count ? count.ToString("#,##0", GermanNumbers.Format) : "";
 
     public bool HasCount => Count is not null;
 
@@ -543,7 +559,7 @@ public sealed partial class ActivityViewModel : LocalizedViewModel
 
     public ActivityViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
         : base(translator, nameof(ReceiptButtonText), nameof(AppointmentTip), nameof(TreatmentHint), nameof(TeamHint),
-            nameof(RestoreHint), nameof(AllKindsLabel), nameof(EmptyText), nameof(AppointmentFilterName), nameof(AppointmentFilterText))
+            nameof(RestoreHint), nameof(AllKindsLabel), nameof(EmptyText), nameof(AppointmentFilterName), nameof(AppointmentFilterText), nameof(CountText))
     {
         _api = api;
         _user = user;
@@ -567,6 +583,9 @@ public sealed partial class ActivityViewModel : LocalizedViewModel
 
     /// <summary>Die Liste mit Tagesköpfen und Einträgen, neueste zuerst.</summary>
     public ObservableCollection<ActivityListItem> Rows { get; } = [];
+
+    /// <summary>Je Kombination von Kennzeichen (kurzfristig, Kanal) eine geladene Zeile; die Ansicht misst daran die Breite der Spalte, gleich welche Zeilen im Bild sind.</summary>
+    public IReadOnlyList<ActivityRow> PillSizes => [.. Rows.OfType<ActivityRow>().DistinctBy(r => (r.IsLate, r.Entry.Channel))];
 
     /// <summary>Alle Arten, die der Zugang sehen darf, in der Reihenfolge der Liste „Alle Arten“.</summary>
     public IReadOnlyList<ActivityKindChip> KindChips { get; }
@@ -663,7 +682,19 @@ public sealed partial class ActivityViewModel : LocalizedViewModel
     public bool ShowMore => HasMore && !IsLoading;
 
     /// <summary>Ein Filter außer Zeitraum und Standort ist gesetzt: Art, Person, Kanal, Termin, Uhrzeit oder Suchtext.</summary>
-    public bool HasFilter => KindChips.Any(c => c.IsOn) || Person.UserId is not null || Channel.Channel is not null || AppointmentFilter is not null || AppointmentDay is not null || HasTimeFilter || Query.Trim().Length > 0;
+    public bool HasFilter => NarrowsList || AppointmentDay is not null;
+
+    /// <summary>Filter, die Einträge weglassen. Der Termintag gehört nicht dazu: Er ersetzt den Zeitraum und ist der Rahmen, in dem gezählt wird.</summary>
+    private bool NarrowsList => KindChips.Any(c => c.IsOn) || Person.UserId is not null || Channel.Channel is not null || AppointmentFilter is not null || HasTimeFilter || Query.Trim().Length > 0;
+
+    private (int Matching, int All, bool Filtered)? _count;
+
+    /// <summary>Zählzeile über der Liste (Design-Brief 5.6): alle Einträge im Zeitraum, mit Suche oder Filter „12 von 340 Einträgen“; <c>null</c>, solange der Server nichts nennt.</summary>
+    public string? CountText => _count is { } count
+        ? ListCountText(TextKeys.Keys.Activity.View.Count, TextKeys.Keys.Activity.View.CountFiltered, count.Matching, count.All, count.Filtered)
+        : null;
+
+    public bool HasCount => _count is not null;
 
     public bool ShowEmpty => !IsLoading && Error is null && _loaded && Rows.Count == 0;
 
@@ -813,6 +844,7 @@ public sealed partial class ActivityViewModel : LocalizedViewModel
         {
             operation.Add(Kind(T(TextKeys.Keys.Activity.Chip.Roster), T(TextKeys.Keys.Activity.View.KindTip10), false, ActivityKind.RosterChanged));
             operation.Add(Kind(T(TextKeys.Keys.Activity.View.KindLabel2), T(TextKeys.Keys.Activity.View.KindTip11), false, ActivityKind.AccessChanged, ActivityKind.CompanyChanged));
+            operation.Add(Kind(T(TextKeys.Keys.Activity.Chip.Files), T(TextKeys.Keys.Activity.Chip.FilesTip), false, ActivityKind.Exported, ActivityKind.Imported));
         }
 
         ActivityKindGroup[] groups =

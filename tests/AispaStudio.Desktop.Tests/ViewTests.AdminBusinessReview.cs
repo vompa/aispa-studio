@@ -304,6 +304,20 @@ public sealed partial class ViewTests
     }, HandbookApi());
 
     [Fact]
+    public Task Handbuch_neuer_Eintrag_Titel_und_Text_fuellen_die_Breite_des_Formulars() => Render("hell", "probe-handbuch-breite", async (window, main) =>
+    {
+        var shell = await OpenHandbook(window, main);
+        ClickCenter(window, Named<Button>(window, "NewEntryButton"));
+        await Pump(Settling);
+
+        // Leer gelassen sind Titel und Text trotzdem so breit wie das Formular (720), nicht wie „Bereich“ (280)
+        var title = Named<TextBox>(window, "EntryTitleField").Bounds.Width;
+        Assert.InRange(title, 719, 722);
+        Assert.Equal(title, Named<TextBox>(window, "TextField").Bounds.Width, 0);
+        return shell.AdminPage;
+    }, HandbookApi());
+
+    [Fact]
     public Task Behandlungsliste_zeigt_jeden_Namen_vollstaendig_mit_Dauer_und_Preis_darunter_und_Verlauf_ist_sekundaer() => Render("hell", "probe-behandlungen-liste", async (window, main) =>
     {
         // Given die Liste der Behandlungen mit Dauer und Preis je Zeile

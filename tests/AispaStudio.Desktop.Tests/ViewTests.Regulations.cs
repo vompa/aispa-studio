@@ -36,7 +36,8 @@ public sealed partial class ViewTests
         {
             var team = await OpenTeam(window, main);
             await ClickRow(window, "Lena Huber");
-            Assert.True(Shows(window, "Sonderregelung: Keine Termine nach 16:00"));
+            Assert.True(Shows(window, "Sonderregelung"));
+            Assert.True(Shows(window, "Keine Termine nach 16:00"));
             await ClickCardTab(window, "Regelungen und Vollmachten");
             await Pump(Settling);
             Assert.True(Shows(window, "Tresor (abgelaufen)"));

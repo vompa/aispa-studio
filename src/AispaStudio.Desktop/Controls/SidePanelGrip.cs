@@ -18,6 +18,7 @@ namespace AispaStudio.Desktop.Controls;
 /// (<c>Border.sidepanel</c>), in der sie liegt, aus dem gemeinsamen <see cref="SidePanelLayout"/>, nie breiter als der Bereich um die Leiste. Ohne Zustand im Baum bleibt es bei 360.
 /// Breit steht die Leiste neben dem Inhalt, wenn ihr Platz eine Auto-Spalte oder ein <see cref="SidePanelHost"/> ist und dem Inhalt genug bleibt; sonst nimmt sie die ganze Fläche
 /// und blendet aus, was sie verdeckt (außer <see cref="StaysAboveProperty"/>), damit Tab, F6 und der Screenreader nicht dahinter geraten.
+/// Weiter gezogen als der Platz hergibt, liegt sie in ihrer Breite rechts über dem Inhalt, statt ihn zu stauchen (T-402).
 /// </summary>
 public sealed class SidePanelGrip : Border
 {
@@ -28,6 +29,12 @@ public sealed class SidePanelGrip : Border
 
     /// <summary>Banner und Toasts neben der Leiste: sie bleiben auch sichtbar und bedienbar, wenn die breite Leiste die ganze Fläche nimmt.</summary>
     public static readonly AttachedProperty<bool> StaysAboveProperty = AvaloniaProperty.RegisterAttached<SidePanelGrip, Control, bool>("StaysAbove");
+
+    /// <summary>
+    /// Was nicht unter der darüberliegenden Leiste verschwinden darf, endet links von ihr: Banner und Meldungen mit Knöpfen am rechten Ende und der Browser der Hilfe,
+    /// der über allem zeichnet. Gesetzt wird der rechte Außenabstand.
+    /// </summary>
+    public static readonly AttachedProperty<bool> StaysClearProperty = AvaloniaProperty.RegisterAttached<SidePanelGrip, Control, bool>("StaysClear");
 
     public static readonly AttachedProperty<SidePanelLayout?> LayoutProperty =
         AvaloniaProperty.RegisterAttached<SidePanelGrip, Control, SidePanelLayout?>("Layout", inherits: true);
@@ -48,6 +55,8 @@ public sealed class SidePanelGrip : Border
     private double? _dragStartX;
     private double _dragStartWidth;
     private bool _covers;
+    private readonly List<IDisposable> _overlap = [];
+    private double _overlapWidth;
 
     public SidePanelGrip()
     {
@@ -72,6 +81,10 @@ public sealed class SidePanelGrip : Border
     public static SidePanelLayout? GetLayout(Control control) => control.GetValue(LayoutProperty);
 
     public static void SetLayout(Control control, SidePanelLayout? value) => control.SetValue(LayoutProperty, value);
+
+    public static bool GetStaysClear(Control control) => control.GetValue(StaysClearProperty);
+
+    public static void SetStaysClear(Control control, bool value) => control.SetValue(StaysClearProperty, value);
 
     public static bool GetStaysAbove(Control control) => control.GetValue(StaysAboveProperty);
 
@@ -162,6 +175,7 @@ public sealed class SidePanelGrip : Border
     {
         Watch(null);
         Cover(false);
+        Overlap(0);
         if (_slot is not null && _slot != _panel)
         {
             _slot.PropertyChanged -= OnSurroundingsChanged;
@@ -330,7 +344,48 @@ public sealed class SidePanelGrip : Border
             _panel.Width = width;
         }
 
-        Cover(covers && _panel.IsVisible && _slot?.IsVisible == true);
+        var isShown = _panel.IsVisible && _slot?.IsVisible == true;
+        Cover(covers && isShown);
+        Overlap(isShown && !wide && IsDraggedOverContent(layout, width) ? width : 0);
+    }
+
+    /// <summary>
+    /// Von Hand breiter gezogen als die Mindestbreite dieser Leiste, und dem Inhalt bliebe daneben weniger, als ihm im kleinsten Fenster neben der normalen Leiste bleibt.
+    /// Einen Leistenplatz (<see cref="SidePanelHost"/>) betrifft das nicht, er legt seine Leiste selbst über den Inhalt.
+    /// </summary>
+    private bool IsDraggedOverContent(SidePanelLayout? layout, double width) =>
+        layout is not null && layout.Width > Math.Max(Floor, SidePanelLayout.MinimumWidth) && IsInAutoColumn() && double.IsFinite(Available)
+        && Available - width < layout.MinBesideWidth(Math.Min(MinBesideWidth, SidePanelLayout.BesideDraggedWidth));
+
+    /// <summary>Zieht die Leiste um ihre Breite nach links aus der Spalte; die Spalte wird 0 breit und der Inhalt so breit wie die Seite. Rang wie bei <see cref="Cover"/>.</summary>
+    private void Overlap(double width)
+    {
+        if (width == _overlapWidth)
+        {
+            return;
+        }
+
+        _overlap.ForEach(margin => margin.Dispose());
+        _overlap.Clear();
+        _overlapWidth = width;
+        if (width <= 0 || _slot is null || _container is null)
+        {
+            return;
+        }
+
+        void SetMargin(Control control, Thickness margin)
+        {
+            if (control.SetValue(MarginProperty, margin, BindingPriority.Animation) is { } set)
+            {
+                _overlap.Add(set);
+            }
+        }
+
+        SetMargin(_slot, new Thickness(-width, 0, 0, 0));
+        foreach (var clear in _container.GetVisualDescendants().OfType<Control>().Where(GetStaysClear).ToList())
+        {
+            SetMargin(clear, clear.Margin + new Thickness(0, 0, width, 0));
+        }
     }
 
     /// <summary>
@@ -341,10 +396,10 @@ public sealed class SidePanelGrip : Border
     private bool StandsBeside(SidePanelLayout layout, double width)
     {
         var host = _container as SidePanelHost;
-        var placeGrows = host is not null || _container is Grid { ColumnDefinitions.Count: > 1 } grid && _slot is not null
-            && grid.ColumnDefinitions[Grid.GetColumn(_slot)].Width.IsAuto;
-        return placeGrows && double.IsFinite(Available) && Available - width >= Math.Max(layout.MinBesideWidth(MinBesideWidth), host?.MinContentWidth ?? 0);
+        return (host is not null || IsInAutoColumn()) && double.IsFinite(Available) && Available - width >= Math.Max(layout.MinBesideWidth(MinBesideWidth), host?.MinContentWidth ?? 0);
     }
+
+    private bool IsInAutoColumn() => _container is Grid { ColumnDefinitions.Count: > 1 } grid && _slot is not null && grid.ColumnDefinitions[Grid.GetColumn(_slot)].Width.IsAuto;
 
     private ColumnDefinition? OwnColumn() => _container is Grid { ColumnDefinitions.Count: > 1 } grid && _slot is not null
         && grid.ColumnDefinitions[Grid.GetColumn(_slot)] is { Width.IsAuto: false } column

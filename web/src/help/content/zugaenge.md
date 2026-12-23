@@ -272,7 +272,7 @@ Am gemeinsamen Gerät der Rezeption wechselt das Team mit Name und PIN statt mit
 
 ### PIN {#pin}
 
-Die PIN legt jede Person selbst fest. In der Windows-App steht dafür das Feld „PIN“ hinter dem Profilbild mit den eigenen Initialen. Das Profilbild steht ganz unten in der Leiste. Die Schritte stehen unter [PIN festlegen](hilfe:anmeldung-pin-festlegen). Niemand sonst kennt oder vergibt die PIN.
+Die PIN legt jede Person selbst fest. In der Windows-App öffnet das Profilbild mit den eigenen Initialen ein Menü. Dort steht die Zeile „PIN für das Empfangsgerät“. Das Profilbild steht ganz unten in der Leiste. Die Schritte stehen unter [PIN festlegen](hilfe:anmeldung-pin-festlegen). Niemand sonst kennt oder vergibt die PIN.
 
 Das ist die eigene PIN der App. Es ist nicht die Geräte-PIN von Windows, die beim Passkey nach dem Entsperren fragt.
 

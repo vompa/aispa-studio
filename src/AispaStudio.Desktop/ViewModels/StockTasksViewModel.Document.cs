@@ -26,6 +26,8 @@ public sealed partial class StockTasksViewModel
 
     public bool IsDocumentOpen => Document is not null;
 
+    partial void OnDocumentChanged(DocumentActionsViewModel? oldValue, DocumentActionsViewModel? newValue) => _owner.CatchUpAfter(oldValue, newValue);
+
     [RelayCommand]
     private void ToggleDocument()
     {
@@ -39,9 +41,16 @@ public sealed partial class StockTasksViewModel
     /// <summary>Baut den Knopfblock für den Standort und den gewählten Zeitraum neu, solange er offen ist; auch nach dem Laden, denn dann kann der Standort ein anderer sein.</summary>
     private void UpdateDocument()
     {
-        Document = _documentOpen && _owner.Location is { } location
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage, _owner.PartTranslator), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
+        var source = _documentOpen && _owner.Location is { } location
+            ? DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage, _owner.PartTranslator)
             : null;
+        if (source == Document?.Source)
+        {
+            return; // Ein laufender Druck und seine Meldung bleiben am selben Knopfblock.
+        }
+
+        Document = source is null ? null
+            : new DocumentActionsViewModel(source, _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text };
     }
 
     internal static DocumentSource DocumentSourceFor(Guid locationId, int days, bool isAllowed, ITranslator? translator = null)

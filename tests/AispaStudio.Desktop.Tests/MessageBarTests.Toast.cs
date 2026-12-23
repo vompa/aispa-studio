@@ -10,7 +10,7 @@ public sealed partial class MessageBarTests
             .Where(file => File.ReadAllText(file).Contains("Classes=\"toast", StringComparison.Ordinal))
             .Select(Path.GetFileName);
 
-        Assert.Equal(["ShellView.axaml"], offenders);
+        Assert.Equal(["ToastBar.axaml"], offenders);
     }
 
     [Fact]

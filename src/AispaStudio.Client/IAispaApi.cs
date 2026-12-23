@@ -60,6 +60,17 @@ public interface IAispaApi
     /// <summary>Eine Datei zum Speichern (Export): Inhalt und der Dateiname, den der Server im <c>Content-Disposition</c> vorgibt.</summary>
     Task<ApiResult<ApiFile>> GetFileAsync(string path, CancellationToken ct = default);
 
+    /// <summary>
+    /// Wie <see cref="GetFileAsync"/>, aber ein Export steht erst nach <see cref="ConfirmExportAsync"/> im Protokoll. Wer diese Methode ruft, bestätigt nach dem Speichern.
+    /// </summary>
+    Task<ApiResult<ApiFile>> GetFileToConfirmAsync(string path, CancellationToken ct = default);
+
+    /// <summary>
+    /// Bestätigt den Export, sobald die Datei gespeichert oder der Druckdialog offen ist (T-403), bei einem Ausfall bis zu dreimal. Liefert den Fehler, wenn der Export nicht im Protokoll
+    /// steht; <c>null</c> bei Erfolg und bei einer Datei, die nicht im Export-Protokoll geführt wird.
+    /// </summary>
+    Task<string?> ConfirmExportAsync(ApiFile file);
+
     /// <summary>Wie <see cref="GetFileAsync"/>, aber als POST mit Rumpf (z. B. <c>multipart/form-data</c> mit der Importdatei); die Antwort ist eine Datei.</summary>
     Task<ApiResult<ApiFile>> PostFileAsync(string path, HttpContent body, CancellationToken ct = default);
 

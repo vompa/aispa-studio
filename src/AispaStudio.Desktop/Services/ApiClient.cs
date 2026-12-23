@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Localization;
@@ -114,7 +115,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
         }
     }
 
-    private (Task<ApiResult<T>> Response, Guid? Tenant, long Version) StartPost<T>(string path, object body, CancellationToken ct, PendingChange? change = null)
+    private (Task<ApiResult<T>> Response, Guid? Tenant, OfflineUser? User, long Version) StartPost<T>(string path, object body, CancellationToken ct, PendingChange? change = null)
     {
         lock (SessionLock)
         {
@@ -127,12 +128,13 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                     Offline!.TrackPost(change, origin);
                 }
 
-                return (PostAsync<T>(path, body, ct), tenant, version);
+                // Die Person beim Start festhalten wie das Spa: scheitert das Senden erst nach einem Personenwechsel, bleibt die Vormerkung ihre (T-398).
+                return (PostAsync<T>(path, body, ct), tenant, tenant is null ? null : Offline?.User, version);
             }
         }
     }
 
-    private ApiResult<T> QueueForTenant<T>(OfflineCache cache, Guid tenant, long version, PendingChange change, Func<PendingChange, T> preview, Action? storePreview = null)
+    private ApiResult<T> QueueForTenant<T>(OfflineCache cache, Guid tenant, OfflineUser? user, long version, PendingChange change, Func<PendingChange, T> preview, Action? storePreview = null)
     {
         lock (SessionLock)
         {
@@ -145,7 +147,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                 }
 
                 change = cache.FinishPost(change);
-                cache.Enqueue(change with { TenantId = tenant });
+                cache.Enqueue(change with { TenantId = tenant, UserId = change.UserId ?? user?.Id, UserName = change.UserName ?? user?.DisplayName });
                 if (!current)
                 {
                     return new(default, _translator.Translate(TextKeys.Keys.App.Session.SignInOrBusinessChanged), HttpStatusCode.Conflict) { Queued = true };
@@ -173,10 +175,10 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
             DateTimeOffset.UtcNow, preview);
         try
         {
-            var (send, tenant, version) = StartPost<AppointmentDto>(path, body, ct, change);
+            var (send, tenant, user, version) = StartPost<AppointmentDto>(path, body, ct, change);
             var result = await send.ConfigureAwait(false);
             return result.Status == 0 && tenant is { } origin
-                ? QueueForTenant(Offline, origin, version, change, saved => saved.Preview!)
+                ? QueueForTenant(Offline, origin, user, version, change, saved => saved.Preview!)
                 : result;
         }
         finally
@@ -193,7 +195,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
     public async Task<ApiResult<CustomerDto>> CreateCustomerAsync(CustomerInput input, CancellationToken ct = default)
     {
         input = input with { ClientId = input.ClientId ?? Guid.CreateVersion7() };
-        var (send, tenant, version) = StartPost<CustomerDto>("api/customers", input, ct);
+        var (send, tenant, user, version) = StartPost<CustomerDto>("api/customers", input, ct);
         var result = await send.ConfigureAwait(false);
         if (result.Status != 0 || Offline is null || tenant is null)
         {
@@ -203,7 +205,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
         var preview = new CustomerDto(input.ClientId!.Value, input.FirstName, input.LastName, input.Email, input.Phone, input.BirthDate, input.Note);
         var change = new PendingChange(Guid.NewGuid(), "api/customers", JsonSerializer.Serialize(input, Json),
             _translator.Translate(TextKeys.Keys.App.Offline.CustomerCreated, new { firstName = input.FirstName, lastName = input.LastName }), DateTimeOffset.UtcNow, null);
-        return QueueForTenant(Offline, tenant.Value, version, change, _ => preview, () =>
+        return QueueForTenant(Offline, tenant.Value, user, version, change, _ => preview, () =>
         {
             Offline.Put($"api/customers/{preview.Id}", JsonSerializer.Serialize(preview, Json));
             Offline.Put($"api/customers/{preview.Id}/appointments", "[]");
@@ -218,7 +220,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
         CancellationToken ct = default)
     {
         request = request with { ClientId = request.ClientId ?? Guid.CreateVersion7() };
-        var (send, tenant, version) = StartPost<AreaVisitDto>("api/area-visits", request, ct);
+        var (send, tenant, user, version) = StartPost<AreaVisitDto>("api/area-visits", request, ct);
         var result = await send.ConfigureAwait(false);
         if (result.Status != 0 || Offline is null || tenant is null)
         {
@@ -227,7 +229,7 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
 
         var preview = new AreaVisitDto(request.ClientId!.Value, request.LocationId, request.RoomId, request.CustomerId, customerName,
             request.Persons, request.From, request.Until, false, request.Note);
-        return QueueForTenant(Offline, tenant.Value, version, new PendingChange(Guid.NewGuid(), "api/area-visits", JsonSerializer.Serialize(request, Json), description,
+        return QueueForTenant(Offline, tenant.Value, user, version, new PendingChange(Guid.NewGuid(), "api/area-visits", JsonSerializer.Serialize(request, Json), description,
             DateTimeOffset.UtcNow, null, preview), _ => preview);
     }
 
@@ -238,15 +240,54 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
     public async Task<ApiResult<GroupBookingResult>> BookGroupAsync(GroupBookingRequest request, string description, CancellationToken ct = default)
     {
         request = request with { ClientId = request.ClientId ?? Guid.CreateVersion7() };
-        var (send, tenant, version) = StartPost<GroupBookingResult>("api/appointment-groups", request, ct);
+        var (send, tenant, user, version) = StartPost<GroupBookingResult>("api/appointment-groups", request, ct);
         var result = await send.ConfigureAwait(false);
         if (result.Status != 0 || Offline is null || tenant is null)
         {
             return result;
         }
 
-        return QueueForTenant(Offline, tenant.Value, version, new PendingChange(Guid.NewGuid(), "api/appointment-groups", JsonSerializer.Serialize(request, Json), description,
+        return QueueForTenant(Offline, tenant.Value, user, version, new PendingChange(Guid.NewGuid(), "api/appointment-groups", JsonSerializer.Serialize(request, Json), description,
             DateTimeOffset.UtcNow, null), _ => new GroupBookingResult(request.ClientId!.Value, []));
+    }
+
+    /// <summary>Wer die Datei geholt hat: Bis sie gespeichert ist, kann am Empfangsgerät schon jemand anderer angemeldet sein, und der Beleg gilt nur für diese Person.</summary>
+    private readonly ConditionalWeakTable<ApiFile, ExportOrigin> _exportOrigins = [];
+
+    private sealed record ExportOrigin(Guid Tenant, OfflineUser User);
+
+    public override async Task<ApiResult<ApiFile>> GetFileToConfirmAsync(string path, CancellationToken ct = default)
+    {
+        var origin = Offline is { Tenant: { } tenant, User: { } user } ? new ExportOrigin(tenant, user) : null;
+        var result = await base.GetFileToConfirmAsync(path, ct).ConfigureAwait(false);
+        if (origin is not null && result.Value is { ExportReceipt: not null } file)
+        {
+            _exportOrigins.Add(file, origin);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Kommt die Bestätigung nicht an (Ausfall, abgemeldet oder andere Person angemeldet), wird sie für die Person vorgemerkt, die die Datei geholt hat, und beim nächsten Abgleich gesendet.
+    /// </summary>
+    public override async Task<string?> ConfirmExportAsync(ApiFile file)
+    {
+        if (await SendExportConfirmationAsync(file).ConfigureAwait(false) is not { Ok: false } failed)
+        {
+            return null;
+        }
+
+        if (Offline is null || !_exportOrigins.TryGetValue(file, out var origin)
+            || !(IsOutage(failed.Status) || failed.Status == HttpStatusCode.Unauthorized || Offline.User?.Id != origin.User.Id))
+        {
+            return failed.Error;
+        }
+
+        Offline.Enqueue(new PendingChange(Guid.NewGuid(), ConfirmExportPath, JsonSerializer.Serialize(new ExportConfirmation(file.ExportReceipt!), Json),
+            _translator.Translate(TextKeys.Keys.App.Offline.ExportConfirmed, new { file = file.FileName ?? "" }), DateTimeOffset.UtcNow, null)
+        { TenantId = origin.Tenant, UserId = origin.User.Id, UserName = origin.User.DisplayName });
+        return null;
     }
 
     /// <summary>
@@ -276,7 +317,8 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                     }
 
                     tenant = current;
-                    pending = Offline.Pending;
+                    // Nur Eigenes: Vorgemerktes einer anderen Person wartet auf deren Anmeldung oder eine Übernahme (T-398).
+                    pending = Offline.Sendable;
                 }
             }
 
@@ -311,7 +353,8 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
                 }
 
                 var failed = error is null ? null : new FailedChange(change.Id, change.Description, error, DateTimeOffset.UtcNow, tenant, change.Substitute,
-                    Path: change.Substitute is null ? null : change.Path, Body: change.Substitute is null ? null : change.Body);
+                    Path: change.Substitute is null ? null : change.Path, Body: change.Substitute is null ? null : change.Body)
+                { UserId = change.UserId, UserName = change.UserName };
                 lock (SessionLock)
                 {
                     lock (Offline.SyncRoot)

@@ -33,6 +33,7 @@ public partial class TeamView : UserControl
             if (_team is not null)
             {
                 _team.SectionRequested -= ShowSection;
+                _team.FiltersReset -= FocusSearch;
             }
 
             _team = DataContext as TeamViewModel;
@@ -42,6 +43,7 @@ public partial class TeamView : UserControl
             }
 
             _team.SectionRequested += ShowSection;
+            _team.FiltersReset += FocusSearch;
             // Ein Sprung, der vor dem Anzeigen kam (Bereich lädt noch).
             if (_team.FocusedSection is { } section)
             {
@@ -49,6 +51,9 @@ public partial class TeamView : UserControl
             }
         };
     }
+
+    /// <summary>Nach „Filter zurücksetzen“ steht der Fokus in der Suche: Der Knopf verschwindet, und die nächste Eingabe ist meist eine neue Suche.</summary>
+    private void FocusSearch() => Dispatcher.UIThread.Post(() => TeamSearch.Focus(), DispatcherPriority.Background);
 
     /// <summary>
     /// Öffnet die Tagesleiste oder zeigt sie einen anderen Tag (neuer Titel), rollt die Zeiten daneben die gewählte Zelle ins Bild; nach dem Schließen und bei anderer

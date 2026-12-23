@@ -9,10 +9,16 @@
   <!--
     Kalender-Abos (R05 Slice 95, ADR 0075), native Maske nach web/src/subscriptions/SubscriptionsPage.tsx: links die Abos mit Art, Stand des Abrufs und Geltung, rechts das Formular
     in Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11): Abo, Gilt für, Zustand (mit „Abrufen“, „Datei importieren“ und „Im Kalender zeigen“) und bei Feiertags-Abos die
-    Widersprüche zu den Feiertagsregeln. „Speichern / Verwerfen“ steht am Ende des Formulars (Strg+S), „Löschen“ daneben.
+    Widersprüche zu den Feiertagsregeln. „Speichern / Verwerfen“ steht direkt unter dem Formular, nicht im rollenden Inhalt (Brief 5.1, Strg+S), „Löschen“ daneben.
   -->
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
-    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+    <!-- Spalten wie im Inhalt (Liste 260, Formular bis 800, Rand 16): Kopf und Meldung enden an der Kante des Formulars (design.md Abschnitt 6 Punkt 3) -->
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="260" />
+      <ColumnDefinition Width="*" MaxWidth="800" />
+      <ColumnDefinition Width="16" />
+    </Grid.ColumnDefinitions>
+    <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
       <TextBlock Text="{loc:T subscriptions.view.textBlock.text}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="kalender-abos" VerticalAlignment="Center" />
       <Button Grid.Column="2" x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T subscriptions.view.newButton.automationName}">
@@ -23,9 +29,9 @@
       </Button>
     </Grid>
 
-    <ui:InfoBar Grid.Row="1" Severity="{Binding MessageSeverity}" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
+    <ui:InfoBar Grid.Row="1" Grid.ColumnSpan="2" Severity="{Binding MessageSeverity}" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
 
-    <Grid Grid.Row="2" ColumnDefinitions="260,*">
+    <Grid Grid.Row="2" Grid.ColumnSpan="3" ColumnDefinitions="260,*">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
         <Border Classes="card" Padding="8" VerticalAlignment="Top">
           <StackPanel Spacing="8">
@@ -43,7 +49,7 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:SubscriptionRow">
                   <StackPanel Spacing="2" Margin="0,2">
-                    <TextBlock Text="{Binding Title}" Classes="listname" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Title}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
                     <!-- Kennzeichen als Pille mit Erklärung im Tooltip (design.md 5.8): Fehler und Widerspruch verlangen eine Handlung (Warnung), „Aus“ ist neutral -->
                     <Border Classes="pill warn" IsVisible="{Binding NeedsAttention}" ToolTip.Tip="{Binding BadgesTip}" AutomationProperties.AccessibilityView="Raw">
                       <StackPanel Orientation="Horizontal" Spacing="4">
@@ -64,9 +70,9 @@
         </Border>
       </ScrollViewer>
 
-      <Grid Grid.Column="1" RowDefinitions="*,Auto">
+      <ui:FooterPanel Grid.Column="1">
       <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="0,0,16,16" HorizontalAlignment="Stretch">
+        <Grid Margin="0,0,16,4" HorizontalAlignment="Stretch">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" MaxWidth="800" />
           </Grid.ColumnDefinitions>
@@ -177,7 +183,7 @@
       </Grid>
       </ScrollViewer>
 
-      <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding HasForm}">
+      <Grid Margin="0,12,16,0" IsVisible="{Binding HasForm}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="800" />
         </Grid.ColumnDefinitions>
@@ -191,7 +197,7 @@
         </StackPanel>
         </StackPanel>
       </Grid>
-      </Grid>
+      </ui:FooterPanel>
     </Grid>
   </Grid>
 </UserControl>

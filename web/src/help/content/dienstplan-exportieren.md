@@ -94,7 +94,7 @@ Der Dienstplan oder die Abwesenheiten als Excel oder CSV.
 
 Die Vorschau zeigt den Inhalt der Tabelle. Sie steht nicht im Protokoll. Erst **Speichern** protokolliert den Export ([Listen exportieren](hilfe:daten-exportieren#protokoll)).
 
-Im Dienstplan sind die Tage Zeilen und die Personen Spalten. Rechts steht die Besetzung je Tag, unten stehen die Stunden je Person. Gibt es Entwürfe, steht dort „Die Tabelle enthält auch die 2 Entwürfe.“. Die Abwesenheiten enthalten keine Entwürfe.
+Im Dienstplan sind die Tage Zeilen und die Personen Spalten. Rechts steht die Besetzung je Tag, unten stehen die Stunden je Person. Die Tabelle von der Karte einer Person hat keine Besetzung. Gibt es Entwürfe, steht dort „Die Tabelle enthält auch die 2 Entwürfe.“. Die Abwesenheiten enthalten keine Entwürfe.
 
 ## Was danach {#was-danach}
 

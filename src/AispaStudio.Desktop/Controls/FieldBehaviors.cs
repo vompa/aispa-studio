@@ -77,6 +77,9 @@ public static class FieldBehaviors
 
         switch (e.Key)
         {
+            // Esc geht in Stufen (masken.md R13): eine offene Vorschlagsliste schließt zuerst und behält das Getippte.
+            case Key.Escape when e.KeyModifiers == KeyModifiers.None && box.TemplatedParent is AutoCompleteBox { IsDropDownOpen: true }:
+                break;
             case Key.Escape when e.KeyModifiers == KeyModifiers.None && HasPendingChange(box):
                 box.Text = box.GetValue(ConfirmedProperty);
                 box.SelectAll();

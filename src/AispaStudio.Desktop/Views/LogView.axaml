@@ -86,14 +86,16 @@
 
         <!-- Liste: Kopf, Meldungen (Fehler, nicht lesbare Dateien, Grenze), Einträge virtualisiert -->
         <Border Grid.Row="2" Classes="card" Padding="12">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" Grid.IsSharedSizeScope="True">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" Grid.IsSharedSizeScope="True">
             <ui:InfoBar x:Name="ErrorBar" Severity="Error" Margin="0,0,0,8" Message="{Binding Error}" IsVisible="{Binding HasError}" />
             <ui:InfoBar x:Name="UnreadableBar" Grid.Row="1" Severity="Warning" Margin="0,0,0,8" Message="{Binding UnreadableText}" IsVisible="{Binding HasUnreadable}" />
             <ui:InfoBar x:Name="ExportErrorBar" Grid.Row="2" Severity="Error" Margin="0,0,0,8" Message="{Binding ExportError}" IsVisible="{Binding HasExportError}" />
             <ui:InfoBar x:Name="LimitBar" Grid.Row="3" Severity="Info" Margin="0,0,0,8" Message="{Binding LimitText}" IsVisible="{Binding HasLimit}" />
             <ui:InfoBar x:Name="ExportedBar" Grid.Row="3" Severity="Success" Margin="0,0,0,8" Message="{Binding Exported}" IsVisible="{Binding HasExported}" />
             <TextBlock Grid.Row="4" Text="{loc:T logs.view.loading.text}" Classes="muted" IsVisible="{Binding IsLoading}" Margin="0,0,0,8" />
-            <Grid Grid.Row="5" ColumnSpacing="12" Margin="11,0,10,6" IsVisible="{Binding ShowList}">
+            <!-- Zählzeile (Design-Brief 5.6); „Filter zurücksetzen“ steht schon in der Filterzeile -->
+            <ui:ListCountBar x:Name="LogCountBar" Grid.Row="5" Text="{Binding CountText}" IsVisible="{Binding ShowList}" />
+            <Grid Grid.Row="6" ColumnSpacing="12" Margin="11,0,10,6" IsVisible="{Binding ShowList}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MinWidth="120" SharedSizeGroup="LogTime" />
                 <ColumnDefinition Width="Auto" MinWidth="96" SharedSizeGroup="LogLevel" />
@@ -105,9 +107,9 @@
               <TextBlock Grid.Column="2" Text="{loc:T logs.view.sourceHead.text}" Classes="tablehead" />
               <TextBlock Grid.Column="3" Text="{loc:T logs.view.messageHead.text}" Classes="tablehead" />
             </Grid>
-            <TextBlock x:Name="EmptyText" Grid.Row="6" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
+            <TextBlock x:Name="EmptyText" Grid.Row="7" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
             <!-- Die leere Liste liegt über dem Leerzustand, darum nur mit Einträgen sichtbar (wie im Verlauf) -->
-            <ListBox x:Name="List" Grid.Row="6" Classes="plain" IsVisible="{Binding ShowList}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+            <ListBox x:Name="List" Grid.Row="7" Classes="plain" IsVisible="{Binding ShowList}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
                      AutomationProperties.Name="{loc:T logs.view.list.automationName}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:LogRow">

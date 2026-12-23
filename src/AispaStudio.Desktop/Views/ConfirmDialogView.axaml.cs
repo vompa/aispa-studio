@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -19,11 +20,13 @@ public partial class ConfirmDialogView : UserControl
     private ConfirmDialogViewModel? _dialog;
     private IInputElement? _trigger;
     private Control? _lastFocused;
+    private bool _usesKeyboard;
 
     public ConfirmDialogView()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
+        AddHandler(PointerPressedEvent, (_, _) => _usesKeyboard = false, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, (_, e) => _lastFocused = e.Source as Control);
         SizeChanged += (_, _) => FitCard();
@@ -94,7 +97,15 @@ public partial class ConfirmDialogView : UserControl
             {
                 if (trigger is Visual { IsEffectivelyVisible: true } visual && TopLevel.GetTopLevel(visual) is not null)
                 {
-                    trigger.Focus();
+                    // Wer mit der Tastatur schließt, sieht den Fokusrahmen am Auslöser (T-406); nach einem Klick bleibt er weg.
+                    if (_usesKeyboard && trigger is InputElement element)
+                    {
+                        ToolTipBehavior.FocusWithoutTip(element);
+                    }
+                    else
+                    {
+                        trigger.Focus();
+                    }
                 }
             }, DispatcherPriority.Loaded);
         }
@@ -154,7 +165,14 @@ public partial class ConfirmDialogView : UserControl
 
         if (dialog.HasInput)
         {
-            this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(b => b.Name == "DialogInput")?.Focus(NavigationMethod.Tab);
+            var input = this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(b => b.Name == "DialogInput");
+            input?.Focus(NavigationMethod.Tab);
+            if (!dialog.IsDestructive)
+            {
+                // Ein vorgeschlagener Wert (Betrag) ist markiert: Tippen ersetzt ihn. Der Grund einer gefährlichen Rückfrage bleibt unmarkiert.
+                input?.SelectAll();
+            }
+
             return;
         }
 
@@ -167,6 +185,7 @@ public partial class ConfirmDialogView : UserControl
     /// </summary>
     private void OnKey(object? sender, KeyEventArgs e)
     {
+        _usesKeyboard = true;
         if (_host?.Current is not { } dialog)
         {
             return;
@@ -183,10 +202,15 @@ public partial class ConfirmDialogView : UserControl
         }
         else if (e.Key == Key.Enter && e.Source is TextBox { AcceptsReturn: false })
         {
-            // Im Dialog „Per Mail senden“ sendet Enter aus einem einzeiligen Feld (Adresse, Betreff); sonst löst Enter im Feld nichts aus.
+            // Im Dialog „Per Mail senden“ sendet Enter aus einem einzeiligen Feld (Adresse, Betreff). Im Feld einer Rückfrage bestätigt Enter,
+            // außer die Rückfrage ist gefährlich (masken.md R13); sonst löst Enter im Feld nichts aus.
             if (dialog is SendDocumentDialogViewModel send && send.SendCommand.CanExecute(null))
             {
                 send.SendCommand.Execute(null);
+            }
+            else if (e.Source is TextBox { Name: "DialogInput" } && !dialog.IsDestructive && dialog.ConfirmCommand.CanExecute(null))
+            {
+                dialog.ConfirmCommand.Execute(null);
             }
 
             e.Handled = true;

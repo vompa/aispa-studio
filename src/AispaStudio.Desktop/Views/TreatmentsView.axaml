@@ -19,9 +19,10 @@
       <ui:InfoBar Severity="Warning" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" Margin="0,0,0,8" />
     </StackPanel>
 
-    <Grid Grid.Row="1" ColumnDefinitions="300,*" IsVisible="{Binding IsLoaded}">
-      <Border Classes="card" Padding="8" Margin="0,0,16,0">
-        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+    <!-- Die Liste wächst mit der Schrift (TreatmentListWidth), damit lange Namen nicht mitten im Wort brechen (T-301) -->
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" IsVisible="{Binding IsLoaded}">
+      <Border Classes="card" Padding="8" Margin="0,0,16,0" Width="{DynamicResource TreatmentListWidth}">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
           <Button x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" HorizontalAlignment="Stretch"
                   AutomationProperties.Name="{loc:T treatments.view.newButton.automationName}">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -31,7 +32,9 @@
           </Button>
           <ui:SearchField Grid.Row="1" x:Name="TreatmentSearch" Text="{Binding Search}" PlaceholderText="{loc:T treatments.view.treatmentSearch.placeholderText}" ShowAdd="False"
                           AutomationProperties.Name="{loc:T treatments.view.treatmentSearch.automationName}" />
-          <ListBox Grid.Row="2" x:Name="TreatmentList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
+          <!-- Zählzeile (T-425): nur die Anzahl; das Suchfeld hat sein eigenes Kreuz, „Nicht mehr angebotene zeigen“ blendet ein und schränkt nicht ein -->
+          <ui:ListCountBar Grid.Row="2" x:Name="TreatmentCountBar" Text="{Binding CountText}" Margin="8,0,0,0" />
+          <ListBox Grid.Row="3" x:Name="TreatmentList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
                    AutomationProperties.Name="{loc:T treatments.view.treatmentList.automationName}">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist ihr Titel, Dauer und Preis bzw. der Zustand der Kategorie die Beschreibung. Eine Kategorie ist eine Überschrift: ein Klick klappt sie auf oder zu,
@@ -59,8 +62,8 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Grid.Row="2" Text="{loc:T treatments.view.textBlock4.text}" Classes="muted" Margin="8,4" IsVisible="{Binding HasNoMatches}" />
-          <CheckBox Grid.Row="3" x:Name="ShowInactiveBox" Content="{loc:T treatments.view.showInactiveBox.content}" IsChecked="{Binding ShowInactive}" />
+          <TextBlock Grid.Row="3" Text="{loc:T treatments.view.textBlock4.text}" Classes="muted" Margin="8,4" IsVisible="{Binding HasNoMatches}" />
+          <CheckBox Grid.Row="4" x:Name="ShowInactiveBox" Content="{loc:T treatments.view.showInactiveBox.content}" IsChecked="{Binding ShowInactive}" />
         </Grid>
       </Border>
 

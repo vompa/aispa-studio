@@ -58,9 +58,9 @@
       </StackPanel>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+    <ui:FooterPanel Grid.Column="1">
     <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,*" ColumnSpacing="16" RowSpacing="20" MaxWidth="1100" HorizontalAlignment="Left" Margin="0,0,16,16"
+      <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,*" ColumnSpacing="16" RowSpacing="20" MaxWidth="1100" HorizontalAlignment="Left" Margin="0,0,16,4"
             IsVisible="{Binding IsLoaded}">
         <StackPanel Grid.ColumnSpan="2" Spacing="8">
           <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
@@ -284,8 +284,8 @@
       </Grid>
     </ScrollViewer>
 
-    <!-- „Speichern / Verwerfen“ fest im Fuß (masken.md R5), nicht im rollenden Formular -->
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <!-- „Speichern / Verwerfen“ direkt unter dem Formular (masken.md R5), nicht im rollenden Formular -->
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="640" />
       </Grid.ColumnDefinitions>
@@ -296,6 +296,6 @@
                   IsVisible="{Binding IsEditable}" />
       </StackPanel>
     </Grid>
-    </Grid>
+    </ui:FooterPanel>
   </Grid>
 </views:FocusRequestView>

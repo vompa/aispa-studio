@@ -13,11 +13,11 @@
     (Brief 5.11), Feld zu Feld 12, Gruppe zu Gruppe 20 (masken.md). Gespeichert wird alles mit der Leiste im Fuß der Seite.
   -->
   <UserControl.Styles>
-    <!-- Die Kacheln als Raster; im kleinen Fenster ersetzt die flache Leiste es (T-304) -->
+    <!-- Die Kacheln als Raster; die Mindestbreite wächst mit der Schrift (TileMinWidth, T-301: „6 Personen“ ganz); im kleinen Fenster ersetzt die flache Leiste es (T-304) -->
     <Style Selector="ItemsControl#OverviewTiles:not(.flat)">
       <Setter Property="ItemsPanel">
         <ItemsPanelTemplate>
-          <ui:TileGrid MinColumnWidth="160" Spacing="12" />
+          <ui:TileGrid MinColumnWidth="{DynamicResource TileMinWidth}" Spacing="12" />
         </ItemsPanelTemplate>
       </Setter>
     </Style>

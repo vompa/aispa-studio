@@ -31,7 +31,7 @@ Jede Zeile zeigt Zeit, Stufe, Quelle und Meldung. Der neueste Eintrag steht zuer
 - **Quelle**: App oder Server.
 - **Meldung**: was passiert ist.
 
-Die Liste zeigt höchstens 2000 Einträge. Mit Filtern wird die Liste kürzer.
+Über der Liste steht die Zahl der gezeigten Einträge. Die Liste zeigt höchstens 2000 Einträge. Mit Filtern wird die Liste kürzer.
 
 ## Filter {#filter}
 

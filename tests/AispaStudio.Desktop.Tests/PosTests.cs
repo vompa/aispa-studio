@@ -1436,6 +1436,74 @@ public sealed class PosTests
     }
 
     [Fact]
+    public async Task Verwerfen_der_Rechnung_nimmt_die_Ablehnung_der_Zahlung_mit()
+    {
+        var stub = Api()
+            .On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", new { title = "Auf dem Termin liegt eine Anzahlung." }, System.Net.HttpStatusCode.Conflict)
+            .On($"DELETE /api/pos/bills/{SpaSample.BillId}", null, System.Net.HttpStatusCode.NoContent);
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(p => p.Method == PaymentMethod.Cash));
+        await pos.PayCommand.ExecuteAsync(null);
+        var rejected = pos.Error;
+
+        await pos.DiscardBillCommand.ExecuteAsync(null);
+
+        // Sonst stünde die Ablehnung weiter über einer Kassa ohne Rechnung.
+        Assert.NotNull(rejected);
+        Assert.False(pos.HasBill);
+        Assert.Null(pos.Error);
+    }
+
+    [Fact]
+    public async Task Storno_des_eben_bezahlten_Belegs_nimmt_Bezahlt_aus_Kassieren()
+    {
+        var stub = Api();
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.FillRestCommand.Execute(pos.Payments.First(p => p.Method == PaymentMethod.Cash));
+        await pos.PayCommand.ExecuteAsync(null);
+        var paid = pos.Receipt!.Receipt;
+        var storno = VoidReceipt(paid);
+        var receipts = $"GET /api/pos/registers/{SpaSample.Register.Id}/receipts?date=2026-10-19";
+        stub.On(receipts, new List<ReceiptDto> { paid }).On($"POST /api/pos/receipts/{paid.Id}/void", storno);
+        await pos.LoadReceiptsAsync();
+        pos.VoidReasonInput = "Falsche Behandlung";
+        stub.On(receipts, new List<ReceiptDto> { storno, paid with { VoidedByReceiptId = storno.Id } });
+
+        await pos.VoidReceiptCommand.ExecuteAsync(null);
+
+        // Sonst stünde in „Kassieren“ weiter „Bezahlt · Beleg Nr. …“, obwohl der Beleg storniert ist.
+        Assert.Null(pos.Receipt);
+    }
+
+    [Fact]
+    public async Task Suche_blendet_geparkte_Rechnungen_aus_deren_Gast_nicht_passt()
+    {
+        var walkIn = SpaSample.Parked with { Id = Guid.NewGuid(), CustomerName = null };
+        var stub = Api().On($"GET /api/pos/registers/{SpaSample.Register.Id}/bills", new[] { SpaSample.Parked, walkIn });
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        Assert.Equal(2, pos.ShownOpenBills.Count);
+
+        pos.ScanText = "svob";
+        Assert.Equal(SpaSample.Parked.Id, Assert.Single(pos.ShownOpenBills).Id);
+        Assert.False(pos.ShowNoHits);
+
+        pos.ScanText = "laufk";
+        Assert.Equal(walkIn.Id, Assert.Single(pos.ShownOpenBills).Id);
+
+        pos.ScanText = "qqq";
+        Assert.Empty(pos.ShownOpenBills);
+        Assert.True(pos.ShowNoHits);
+
+        pos.ScanText = "";
+        Assert.Equal(2, pos.ShownOpenBills.Count);
+    }
+
+    [Fact]
     public async Task Storno_ohne_Kassenaufsicht_zeigt_den_Grund()
     {
         var original = SpaSample.Receipt();

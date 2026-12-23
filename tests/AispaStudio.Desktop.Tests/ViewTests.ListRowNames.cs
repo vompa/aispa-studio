@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Automation.Peers;
@@ -116,12 +117,12 @@ public sealed partial class ViewTests
         var view = window.GetVisualDescendants().OfType<CustomersView>().Single();
 
         // Then steht über der Liste die Gesamtzahl, jede Zeile nennt Nummer oder Ort und den letzten Besuch, und „Weitere laden“ ist da.
-        Assert.Equal("40 Treffer", view.FindControl<TextBlock>("HitCountText")!.Text);
+        Assert.Equal("40 von 4.210 Kunden", view.FindControl<ListCountBar>("HitCountBar")!.Text);
         Assert.Equal("+49 89 1234567 · zuletzt 12.11.2026", Converters.DetailLine(shell.Customers.Results[0]));
         Assert.True(view.FindControl<Button>("MoreHitsButton")!.IsEffectivelyVisible);
         return calendar;
     }, Api().On("GET /api/customers/hits?search=berg&skip=0&take=25",
-        new CustomerSearchPage([.. ThreeBergCustomers().Select((c, i) => i == 0 ? c with { LastVisit = new DateTimeOffset(2026, 11, 12, 12, 0, 0, TimeSpan.Zero) } : c)], 40)));
+        new CustomerSearchPage([.. ThreeBergCustomers().Select((c, i) => i == 0 ? c with { LastVisit = new DateTimeOffset(2026, 11, 12, 12, 0, 0, TimeSpan.Zero) } : c)], 40, 4210)));
 
     private static List<CustomerDto> ThreeBergCustomers() =>
     [

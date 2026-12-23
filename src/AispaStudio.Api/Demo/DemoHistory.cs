@@ -438,7 +438,7 @@ internal static partial class DemoHistory
     }
 
     /// <summary>
-    /// Gemeinsame Buchungen eines Tages: zwei bis vier Paare (zwei Gäste gleichzeitig; das erste in den Paarraum, wo es einen gibt) und
+    /// Gemeinsame Buchungen eines Tages: zwei bis vier Paare (zwei Gäste gleichzeitig, wo es geht in einem Raum mit zwei Plätzen) und
     /// gelegentlich ein Spa-Tag (ein Gast, mehrere Behandlungen nacheinander). Ein Paar oder Spa-Tag wird als Ganzes gebucht oder gar nicht.
     /// </summary>
     private static async Task BookGroupsAsync(IDemoOps ops, Run run, DemoLocation location, DateOnly date, int ahead, List<AppointmentDto> booked, CancellationToken ct)
@@ -492,7 +492,6 @@ internal static partial class DemoHistory
             if (await TryBookPairAsync(ops, run, location, date, treatment, partner, pairRoomPending, unavailable, noSlots, booked, ct))
             {
                 pairs++;
-                pairRoomPending = false;
                 lastFailed = false;
             }
         }
@@ -551,7 +550,7 @@ internal static partial class DemoHistory
 
     /// <summary>
     /// Bucht fehlende Paare nicht nach dem Zufall, sondern geht die Kombinationen in der Reihenfolge des Angebots durch: erst dieselbe Behandlung für
-    /// beide (zuerst im Paarraum, solange er fehlt), dann verschiedene. Der Zufall wählt nur noch Zeit und Gäste.
+    /// beide (zuerst im Paarraum), dann verschiedene. Der Zufall wählt nur noch Zeit und Gäste.
     /// </summary>
     private static async Task BookPairsInOrderAsync(IDemoOps ops, Run run, DemoLocation location, DateOnly date, int missing, bool pairRoomPending,
         HashSet<Guid> unavailable, HashSet<(Guid, Guid)> noSlots, List<AppointmentDto> booked, CancellationToken ct)
@@ -581,7 +580,6 @@ internal static partial class DemoHistory
             if (await TryBookPairAsync(ops, run, location, date, treatment, partner, sharedRoomOnly, unavailable, noSlots, booked, ct))
             {
                 missing--;
-                pairRoomPending = false;
             }
         }
     }

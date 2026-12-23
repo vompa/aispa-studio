@@ -231,7 +231,8 @@ public sealed partial class PosArticleFormViewModel : LocalizedViewModel, IFocus
         }
     }
 
-    private bool CanSave() => !IsSaving && ShowFields;
+    // Ein bestehender Artikel lässt sich erst nach einer Änderung speichern; ein neuer sofort, fehlende Angaben meldet das Feld.
+    private bool CanSave() => !IsSaving && ShowFields && (!IsEditing || IsDirty);
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -299,6 +300,11 @@ public sealed partial class PosArticleFormViewModel : LocalizedViewModel, IFocus
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(IsDirty))
+        {
+            SaveCommand.NotifyCanExecuteChanged();
+        }
+
         if (e.PropertyName is not { } name || !Inputs.Contains(name))
         {
             return;

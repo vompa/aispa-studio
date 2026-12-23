@@ -59,6 +59,11 @@
     "discardDisabled": "Verfügbar, sobald etwas geändert ist.",
     "saveDisabled": "Verfügbar, sobald etwas geändert ist."
   },
+  "listCountBar": {
+    "reset": "Filter zurücksetzen",
+    "resetShort": "Zurücksetzen",
+    "resetTip": "Filter zurücksetzen: leert Suche und Filter."
+  },
   "searchField": {
     "clear": "Suche leeren"
   },

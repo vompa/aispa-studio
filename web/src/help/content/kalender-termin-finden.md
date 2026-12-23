@@ -18,6 +18,7 @@ Die Suche, der Datumswähler und der Tagesüberblick führen zu einem Termin. De
 4. **Esc** schließt zuerst die Trefferliste. Das zweite **Esc** leert das Feld, das dritte verlässt es. Das Kreuz rechts im Feld leert das Feld mit der Maus.
 
 - Die Suche prüft Name, Telefon und E-Mail des Gastes. Sie prüft außerdem Behandlung und Person am angezeigten Tag. Stornierte Termine findet sie nicht.
+- Beim Namen gelten beide Schreibweisen: „muel“ findet Müller, „strauss“ findet Strauß. Eine Vorwahl mit Null wie „0664“ findet auch die Nummer „+43 664 …“.
 - Ohne Verbindung findet die Suche nur Termine des angezeigten Tages.
 
 ## Tag wechseln {#tag}

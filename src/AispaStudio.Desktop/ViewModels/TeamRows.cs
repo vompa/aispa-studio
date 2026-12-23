@@ -73,8 +73,8 @@ public enum EntryBadgeKind
     Critical,
 }
 
-/// <summary>Ein Kennzeichen oben auf der Personenkarte; eine Warnung steht mit Warnsymbol vorn (R05 Slice 117).</summary>
-public sealed record FlagLine(string Text, bool IsWarning);
+/// <summary>Eine Zeile der Kennzeichen oben auf der Personenkarte: Beschriftung der Art und ihre Einträge; eine Warnung steht mit Warnsymbol vorn (R05 Slice 117).</summary>
+public sealed record FlagLine(string Label, string Value, bool IsWarning);
 
 /// <summary>Eintrag einer segmentierten Schiene (Brief 5.4): Bereich der Personenkarte oder Ansicht des Teams.</summary>
 public sealed partial class CardTab(string id, string label, Action<string> select) : ObservableObject

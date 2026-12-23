@@ -69,8 +69,12 @@
     { "ressource": "DateFieldWidth", "normal": 160, "gross": 164, "sehrGross": 180 },
     { "ressource": "TableHeadWrapWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
     { "ressource": "WideTablesStackBelow", "normal": 1000, "gross": 1120, "sehrGross": 1240 },
-    { "ressource": "TileMinWidth", "normal": 160, "gross": 190, "sehrGross": 220 },
-    { "ressource": "StockListMinWidth", "normal": 882, "gross": 906, "sehrGross": 930 }
+    { "ressource": "TileMinWidth", "normal": 176, "gross": 190, "sehrGross": 220 },
+    { "ressource": "StockListMinWidth", "normal": 882, "gross": 906, "sehrGross": 930 },
+    { "ressource": "CompactSearchWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
+    { "ressource": "RightsNameWidth", "normal": 220, "gross": 250, "sehrGross": 290 },
+    { "ressource": "CostNameWidth", "normal": 200, "gross": 240, "sehrGross": 280 },
+    { "ressource": "TreatmentListWidth", "normal": 300, "gross": 310, "sehrGross": 330 }
   ],
   "abstaende": { "raster": [4, 8, 12, 16, 20, 24, 32], "ausgleich": [2, 6, 10] },
   "ausgenommen": [

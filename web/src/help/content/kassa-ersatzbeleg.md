@@ -32,9 +32,21 @@ Die Kassa zeigt den Ersatzbeleg mit eigener Nummer, zum Beispiel „Ersatzbeleg 
 - Nach der Rückfrage „Einchecken und kassieren?“ checkt AISPA Studio einen noch nicht eingecheckten Termin ein. AISPA Studio merkt das Einchecken vor. Beim Hinweis „Ersatzbeleg“ steht dann „Einchecken vorgemerkt“.
 - Nach dem Ersatzbeleg steht der bezahlte Termin oder Eintritt sofort unter „Erledigt“.
 - Trinkgeld wie sonst bei **Trinkgeld** eintragen.
+- Mit Bondrucker kommt nach jedem Ersatzbeleg eine **Zweitschrift** mit der ersten Zeile „ZWEITSCHRIFT – in der Kassa aufbewahren“. Das gilt auch ohne „automatisch drucken“. Die Zweitschrift in der Kassa aufbewahren. Wie lange, sagt die Steuerberatung. Sie bleibt, auch wenn der PC ausfällt oder getauscht wird.
+- Steht nach dem Druck „Nicht gedruckt: …“, Nummer und Summe von Hand notieren.
+- Ohne Bondrucker steht „Kein Bondrucker: Nummer und Summe des Ersatzbelegs von Hand notieren und aufbewahren.“ Dann Nummer und Summe auf Papier notieren.
 - Ein Eintritt (Sauna, Ruheraum) kommt mit Personenzahl auf den Ersatzbeleg. Der Preis kommt aus der zuletzt geladenen Liste „Heute abzurechnen“.
 - Kennt die Kassa den Preis nicht, steht „Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt.“ Das passiert zum Beispiel bei einem erst ohne Verbindung gebuchten Eintritt. Dann den Betrag notieren und mit Verbindung kassieren.
 - Der Ersatzbeleg nennt Beträge inklusive Umsatzsteuer. Steuersatz, Belegnummer und Signatur stehen erst auf dem signierten Beleg.
+
+## Die Verbindung kommt vor dem Bezahlen zurück {#wieder-verbunden}
+
+Ist die Rechnung noch offen, übernimmt die Kassa sie von selbst. Das dauert höchstens eine halbe Minute. Unter „Bezahlen“ steht dann „Verbindung wieder da“. Beim Bezahlen entsteht gleich der signierte Beleg.
+
+- Eingetragene Beträge bei Bar und Karte und das Trinkgeld bleiben stehen.
+- Rabatt und Anzahlung des Gasts gelten jetzt. Ändert sich dadurch der offene Betrag, nennt der Hinweis beide Beträge. Dann den Betrag vor dem Bezahlen prüfen.
+- Wer sofort auf **Bezahlen und Beleg erstellen** klickt, löst zuerst die Übernahme aus. Danach noch einmal klicken.
+- Lehnt die Kassa die Rechnung ab, steht der Grund oben. Die betroffene Position entfernen oder die Rechnung verwerfen.
 
 ## Was ohne Verbindung nicht geht {#geht-nicht}
 
@@ -62,7 +74,10 @@ Unter **Belege** steht über den Belegen des Tages die Liste „Ersatzbelege, no
 Die App prüft die Verbindung von selbst. Ist die Verbindung wieder da, sendet die App jeden Ersatzbeleg einzeln an die Kassa. Dort entsteht ein gewöhnlicher signierter Beleg mit dem Vermerk „Nacherfassung zu Ersatzbeleg … vom …“. Er steht unter **Belege**.
 
 - Der Ersatzbeleg bleibt verschlüsselt auf diesem Gerät, bis er nacherfasst ist. Er bleibt auch nach Abmelden und Neustart erhalten.
+- Geht der PC vorher verloren oder wird neu aufgesetzt, kennt die Kassa ihn nicht. Dann den Umsatz anhand der Zweitschrift an der Kassa von Hand nacherfassen.
 - Die Kassa bucht denselben Ersatzbeleg nie zweimal.
+- Ein Ersatzbeleg geht erst hinaus, wenn die Person angemeldet ist, die ihn ausgegeben hat. In der Liste steht sonst „wartet auf Anmeldung von …“.
+- Mit **Unter meinem Namen senden** im Hinweis oben geht er sofort hinaus. Er gilt dann als vom eigenen Namen kassiert.
 - Der Gast kann den signierten Beleg später bekommen: unter **Belege** öffnen und drucken oder per Mail senden.
 
 ## Wenn die Kassa einen Ersatzbeleg nicht übernimmt {#abgelehnt}

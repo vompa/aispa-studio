@@ -74,9 +74,11 @@ public sealed partial class BusinessLocationChoice(Guid id, string name) : Obser
 /// schreiben, kopieren), wer ihn ändern darf (<c>CanEdit</c> der API) sieht das Formular. Die Maske prüft vorab dieselben Regeln wie der Server, damit der Fehler am Feld steht.
 /// Einträge der Stufe „Leitung“ schickt der Server nur an die Leitung.
 /// </summary>
-public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(EmptyText), nameof(PlaceholderText), nameof(HeadingText), nameof(VisibilityHint)), INativeArea, IFocusTarget
+public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(EmptyText), nameof(PlaceholderText), nameof(HeadingText), nameof(VisibilityHint), nameof(CountText)), INativeArea, IFocusTarget
 {
     public const string NewEntryField = "NewBusinessContactButton";
+
+    public const string SearchField = "BusinessSearchField";
 
     public const string DesignationField = "BusinessDesignationField";
 
@@ -192,6 +194,21 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     private bool IsCategoryEmpty => CategoryFilter?.Value is { } category && Query.Trim().Length == 0 && !_all.Any(c => c.Category == category);
 
     public bool ShowEmpty => IsLoaded && Rows.Count == 0;
+
+    /// <summary>Suche oder Kategorie schränken die Liste ein. „Archivierte zeigen“ blendet ein und zählt nicht als Filter.</summary>
+    public bool HasFilter => Query.Trim().Length > 0 || CategoryFilter?.Value is not null;
+
+    /// <summary>Zählzeile über der Liste: ohne Suche und Kategorie die Gesamtzahl, sonst „x von y“; Archivierte zählen nur, wenn sie eingeblendet sind (dann liefert sie die API mit).</summary>
+    public string CountText => ListCountText(TextKeys.Keys.Business.Info.Count, TextKeys.Keys.Business.Info.CountFiltered, Rows.Count, _all.Count, HasFilter);
+
+    /// <summary>Leert Suche und Kategorie; der gewählte Eintrag und ungespeicherte Änderungen bleiben, der Fokus geht in die Suche.</summary>
+    [RelayCommand]
+    private void ResetFilters()
+    {
+        Query = "";
+        CategoryFilter = CategoryFilters[0];
+        FocusTarget = SearchField;
+    }
 
     // ---------- Was rechts steht ----------
 
@@ -385,9 +402,17 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     private string ListPath => $"api/business-contacts?includeArchived={(CanManage && ShowArchived ? "true" : "false")}";
 
+    private int _listVersion;
+
     private async Task<bool> ReloadAsync(Guid? select)
     {
+        var version = ++_listVersion;
         var result = await api.GetAsync<List<BusinessContactDto>>(ListPath).ConfigureAwait(true);
+        if (version != _listVersion)
+        {
+            return true;
+        }
+
         if (result.Value is not { } list)
         {
             Error = result.Error ?? T(TextKeys.Keys.Business.Info.Error);
@@ -456,7 +481,8 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     private void Rebuild()
     {
         _switching = true;
-        var keep = SelectedRow?.Id;
+        // Blendet die Suche den offenen Eintrag aus, bleibt er offen; kommt seine Zeile zurück, ist sie wieder gewählt.
+        var keep = SelectedRow?.Id ?? (IsCreating ? null : _current?.Id);
         Rows.Clear();
         foreach (var category in CategoryChoices)
         {
@@ -475,6 +501,8 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(PlaceholderText));
+        OnPropertyChanged(nameof(HasFilter));
+        OnPropertyChanged(nameof(CountText));
     }
 
     partial void OnQueryChanged(string value)

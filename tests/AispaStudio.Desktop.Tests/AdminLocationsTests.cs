@@ -316,6 +316,20 @@ public sealed class AdminLocationsTests
     }
 
     [Fact]
+    public async Task Ein_vor_dem_Laden_gebundener_Speichern_Knopf_erfaehrt_dass_er_nach_dem_Laden_bedienbar_ist()
+    {
+        var locations = new LocationsViewModel(Api().Client(), TestData.Owner());
+        Assert.False(locations.SaveCommand.CanExecute(null));
+        var raised = false;
+        locations.SaveCommand.CanExecuteChanged += (_, _) => raised = true;
+
+        await locations.EnsureLoadedAsync();
+
+        Assert.True(raised);
+        Assert.True(locations.SaveCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task Given_Standort_anlegen_When_Name_eingetragen_und_gespeichert_Then_POST_und_der_neue_Standort_ist_gewaehlt()
     {
         var api = Api();

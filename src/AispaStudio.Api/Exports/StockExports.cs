@@ -171,7 +171,7 @@ internal static class StockExports
             new("Gezählt", ColumnKind.Number), new("Differenz", ColumnKind.Number),
         };
         var rows = session.Lines.OrderBy(l => l.Name, StringComparer.CurrentCulture)
-            .Select(l => new object?[] { codes.GetValueOrDefault(l.ItemId), l.Name, session.StoragePlaceName, l.Unit, l.Expected, l.Counted, l.Expected is { } expected ? l.Counted - expected : null })
+            .Select(l => new object?[] { codes.GetValueOrDefault(l.ItemId), l.Name, session.StoragePlaceName, l.Unit, l.Expected, l.Counted, l.Expected is { } expected && !l.RecountedSince ? l.Counted - expected : null })
             .ToList();
         return new ExportTable("Inventur", columns, rows);
     }

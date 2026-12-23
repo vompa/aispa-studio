@@ -241,6 +241,49 @@ public sealed partial class ViewTests
         return calendar;
     });
 
+    // Handtest T-345 vom 20.12.2026: In „Groß“ und „Sehr groß“ passte das Datum nicht mehr in die feste Spalte und lief unter die Behandlung.
+    [Fact]
+    public async Task Zuletzt_zeigt_das_Datum_in_Sehr_gross_ganz_vor_der_Behandlung()
+    {
+        try
+        {
+            await Render("hell", "termin-kunde-zuletzt-sehr-gross", async (window, main) =>
+            {
+                var calendar = await SignedInCalendar(main);
+                ChooseTextSize(main, TextSize.ExtraLarge);
+                await Pump(Settling);
+                var panel = await OpenCustomerPanel(window, calendar);
+                calendar.Selected!.CustomerSection!.IsOpen = true;
+                await Pump(Settling);
+                var rows = panel.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is RecentVisitRow && b.IsEffectivelyVisible).ToList();
+                Assert.True(rows.Count >= 2, $"Nur {rows.Count} Besuche unter „Zuletzt“");
+                var starts = new List<double>();
+                foreach (var row in rows)
+                {
+                    var visit = (RecentVisitRow)row.DataContext!;
+                    var texts = row.GetVisualDescendants().OfType<TextBlock>().ToList();
+                    var date = texts.Single(t => t.Text == visit.DateText);
+                    var treatment = texts.Single(t => t.Text == visit.Treatment);
+                    var dateEnd = date.TranslatePoint(new Point(date.TextLayout.Width, 0), row)!.Value.X;
+                    var treatmentStart = treatment.TranslatePoint(new Point(0, 0), row)!.Value.X;
+                    Assert.True(dateEnd <= treatmentStart, $"{visit.DateText}: Datum endet bei {dateEnd:0.#}, Behandlung beginnt bei {treatmentStart:0.#}");
+                    starts.Add(treatmentStart);
+                }
+
+                Assert.True(starts.Max() - starts.Min() < 0.5, "Die Behandlungen stehen nicht bündig: " + string.Join(", ", starts.Select(s => $"{s:0.#}")));
+                return calendar;
+            });
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
+
     [Fact]
     public Task Paar_Block_steht_direkt_unter_dem_Kundenblock() => Render("hell", "termin-paar-oben", async (window, main) =>
     {

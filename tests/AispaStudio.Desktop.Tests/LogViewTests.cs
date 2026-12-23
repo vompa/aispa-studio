@@ -41,11 +41,13 @@ public sealed class LogViewTests : IDisposable
 
         await logs.RefreshAsync();
         Assert.Equal(["Absturz", "Anfrage", "Druckfehler", "Start"], logs.Rows.Select(r => r.Message));
+        Assert.Equal("4 Einträge", logs.CountText);
         Assert.Equal(["14:50:00", "Fehler", "Server"], [logs.Rows[0].Time[7..], logs.Rows[0].LevelText, logs.Rows[0].SourceText]);
 
         logs.Level = logs.Levels.Single(l => l.Value == LogEventLevel.Warning);
         await logs.RefreshAsync();
         Assert.Equal(["Absturz", "Druckfehler"], logs.Rows.Select(r => r.Message));
+        Assert.Equal("2 Einträge", logs.CountText);
 
         logs.Level = logs.Levels[0];
         logs.Selected = logs.Rows.Single(r => r.Message == "Druckfehler");

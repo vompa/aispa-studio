@@ -60,6 +60,9 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     /// <summary>Nicht mehr angebotene Behandlungen; erst gefüllt, wenn „Nicht mehr angebotene zeigen“ an ist (<c>GET api/treatments?includeInactive=true</c>).</summary>
     private List<TreatmentDto> _inactive = [];
 
+    /// <summary>Zahl der Behandlungen, die zur Suche passen, auch in zugeklappten Kategorien.</summary>
+    private int _shownCount;
+
     private readonly HashSet<string> _collapsed = [];
     private readonly TreatmentEntry _newEntry;
     private bool _reverting;
@@ -69,7 +72,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
 
     /// <param name="showsMaterial">Recht auf Berichte mit Beträgen: nur dann gibt es den Abschnitt „Material“ (Kosten je Behandlung).</param>
     public TreatmentsViewModel(IWorkstationApi api, TimeZoneInfo zone, bool showsMaterial = true, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title))
+        : base(translator, nameof(Title), nameof(CountText))
     {
         _newEntry = new TreatmentEntry(T(TextKeys.Keys.Treatments.List.NewTreatment), null) { Translator = Translator };
         _api = api;
@@ -94,6 +97,12 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     /// <summary>Nicht mehr angebotene Behandlungen in der Liste zeigen (ausgegraut, mit „Nicht angeboten“).</summary>
     [ObservableProperty]
     public partial bool ShowInactive { get; set; }
+
+    /// <summary>
+    /// Zählzeile über der Liste: ohne Suche die Zahl der Behandlungen, sonst „x von y“. Gezählt werden Behandlungen, nicht Zeilen (Überschriften und zugeklappte Kategorien ändern
+    /// nichts); nicht mehr angebotene zählen nur, wenn sie eingeblendet sind.
+    /// </summary>
+    public string CountText => ListCountText(TextKeys.Keys.Treatments.List.Count, TextKeys.Keys.Treatments.List.CountFiltered, _shownCount, _treatments.Count + _inactive.Count, Search.Trim().Length > 0);
 
     /// <summary>Die Suche findet nichts.</summary>
     public bool HasNoMatches => IsLoaded && Entries.Count == 0 && Search.Trim().Length > 0;
@@ -377,6 +386,11 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
         }
 
         var all = await _api.GetAsync<List<TreatmentDto>>("api/treatments?includeInactive=true").ConfigureAwait(true);
+        if (!ShowInactive)
+        {
+            return;
+        }
+
         if (all.Value is null)
         {
             Notice = all.Error ?? T(TextKeys.Keys.Treatments.View.Notice3);
@@ -554,7 +568,8 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
         var shown = _treatments.Select(t => (Treatment: t, Offered: true))
             .Concat(_inactive.Select(t => (Treatment: t, Offered: false)))
             .Where(t => search.Length == 0 || t.Treatment.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)
-                || (t.Treatment.Category ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase));
+                || (t.Treatment.Category ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        _shownCount = shown.Count;
         var withoutCategory = T(TextKeys.Keys.Treatments.List.WithoutCategory);
         var groups = shown.GroupBy(t => string.IsNullOrWhiteSpace(t.Treatment.Category) ? withoutCategory : t.Treatment.Category!)
             .OrderBy(g => g.Key == withoutCategory ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture).ToList();
@@ -581,6 +596,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
         _reverting = false;
         OnPropertyChanged(nameof(HasNoMatches));
         OnPropertyChanged(nameof(ShowEmpty));
+        OnPropertyChanged(nameof(CountText));
     }
 
     /// <summary>„60 Min. · 115 €“: Dauer und Grundpreis.</summary>

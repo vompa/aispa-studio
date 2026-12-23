@@ -58,22 +58,29 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
 
     private bool _selecting;
 
+    private readonly Guid? _placeId;
+
     /// <param name="locationName">Der Standort, dessen Lager exportiert wird.</param>
     /// <param name="availability">Was die API je Liste meldet; eine Liste, die fehlt, gilt als verfügbar.</param>
     /// <param name="preselected">Die Liste, die zum offenen Bereich passt; ist sie gesperrt, steht die erste freie vorn.</param>
     /// <param name="excel">Das zuletzt gewählte Format: Excel (true) oder CSV.</param>
+    /// <param name="place">Der Lagerort aus dem Filter der Seite; die Zählliste gilt dann für ihn, sonst für das Hauptlager.</param>
     public StockExportDialogViewModel(string locationName, IReadOnlyList<StockExportListAvailabilityDto> availability, string preselected, bool excel, DateOnly from, DateOnly until,
-        Action<ConfirmResult> answer, ITranslator? translator = null)
+        Action<ConfirmResult> answer, ITranslator? translator = null, PlaceChoice? place = null)
         : base(RequestFor(locationName, translator ?? Translations.German), answer)
     {
         var text = translator ?? Translations.German;
         _translator = text;
+        _placeId = place?.Id;
         Choices =
         [
             .. Lists.Select(l =>
             {
                 var info = availability.FirstOrDefault(a => a.List == l.List);
-                return new StockExportChoice(l.List, text.Translate(l.Title), text.Translate(l.Description), info?.Available ?? true, info?.Reason, text);
+                var description = l.List == CountSheet && place is { Id: not null }
+                    ? text.Translate(TextKeys.Keys.Stock.ExportDialog.CountSheetPlaceText, new { place = place.Name })
+                    : text.Translate(l.Description);
+                return new StockExportChoice(l.List, text.Translate(l.Title), description, info?.Available ?? true, info?.Reason, text);
             }),
         ];
         foreach (var choice in Choices)
@@ -139,9 +146,13 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
     {
         Items => $"api/stock/items/export?format={Format}",
         Movements => $"api/stock/locations/{locationId}/export?list={Movements}&from={ListExportOptions.Day(From!.Value)}&until={ListExportOptions.Day(Until!.Value)}&format={Format}",
-        CountSheet => string.Create(CultureInfo.InvariantCulture, $"api/stock/locations/{locationId}/export?list={CountSheet}&includeStock={IncludeStock.ToString().ToLowerInvariant()}&format={Format}"),
+        CountSheet => string.Create(CultureInfo.InvariantCulture,
+            $"api/stock/locations/{locationId}/export?list={CountSheet}{PlaceQuery}&includeStock={IncludeStock.ToString().ToLowerInvariant()}&format={Format}"),
         _ => $"api/stock/locations/{locationId}/export?list={Selected}&format={Format}",
     };
+
+    /// <summary>Der Lagerort aus dem Filter als Teil der Abfrage, ohne Filter leer (dann gilt das Hauptlager).</summary>
+    private string PlaceQuery => _placeId is { } placeId ? $"&placeId={placeId}" : string.Empty;
 
     partial void OnFromChanged(DateOnly? value) => Error = null;
 

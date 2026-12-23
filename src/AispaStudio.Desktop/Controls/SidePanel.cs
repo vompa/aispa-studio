@@ -40,6 +40,8 @@ public class SidePanel : Border
     private readonly ContentControl _body = new() { Padding = new Thickness(0) };
     private IInputElement? _before;
     private InputElement? _focusAtClose;
+    // Der Auslöser vor dem Schließen: Geht die Leiste für eine Rückfrage wieder auf, bleibt er das Ziel beim endgültigen Schließen (sonst landet der Fokus nach „Verwerfen“ in der Navigation, Handtest T-212).
+    private IInputElement? _beforeAtClose;
     private SidePanelLayer? _layer;
 
     static SidePanel()
@@ -250,6 +252,8 @@ public class SidePanel : Border
             _before = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
             if (_focusAtClose is { } asked)
             {
+                _before = _beforeAtClose ?? _before;
+                _beforeAtClose = null;
                 _focusAtClose = null;
                 ToolTipBehavior.FocusWithoutTip(asked);
             }
@@ -275,10 +279,12 @@ public class SidePanel : Border
         {
             var back = _before;
             _before = null;
+            _beforeAtClose = _focusAtClose is not null ? back : null;
             Dispatcher.UIThread.Post(() =>
             {
                 // Die Leiste ist wirklich zu: Beim nächsten Öffnen gilt der gemerkte Platz nicht mehr.
                 _focusAtClose = IsOpen ? _focusAtClose : null;
+                _beforeAtClose = IsOpen ? _beforeAtClose : null;
                 // Hat inzwischen etwas außerhalb den Fokus (Suchfeld, ein Formular, die nachfolgende Leiste), bleibt er dort.
                 if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual { IsEffectivelyVisible: true } focused && !this.IsVisualAncestorOf(focused))
                 {

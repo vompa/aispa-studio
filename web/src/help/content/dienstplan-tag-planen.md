@@ -41,6 +41,7 @@ Ist ein Tag abweichend geplant, zeigt das Feld den Knopf **Wie Wochenarbeitszeit
 - Der Beginn muss vor dem Ende liegen. Je Tag sind höchstens 6 Einträge erlaubt. Die Meldung steht an der Zeile des Dienstes.
 - Liegen danach Termine außerhalb des Dienstes, nennt AISPA Studio ihre Zahl und listet sie auf. AISPA Studio verschiebt nichts von selbst. Mehr dazu: [Ersatz vorschlagen](hilfe:dienstplan-ersatz-vorschlagen).
 - Hinweise zum Dienstplan (zum Beispiel Ruhezeit, Pause, Höchststunden) verhindern das Speichern nicht.
+- Das gilt auch, wenn der Standort in dieser Zeit geschlossen ist. Nach dem Speichern steht dort zum Beispiel „Salzburg geschlossen: Betriebsurlaub“.
 - AISPA Studio warnt, wenn am Standort zu wenige Ersthelfer:innen mit gültigem Kurs im Dienst sind. Verlangt ist die Zahl in der Liste der Zuständigkeiten.
 - Die Warnung nennt zum Beispiel „Keine Ersthelferin im Dienst am Samstag, 7.11.“ **Trotzdem speichern** speichert den Tag. Siehe [Mindestzahl im Dienst](hilfe:zustaendigkeiten-zertifikate#mindestzahl).
 - Dienste an Standorten, für die die angemeldete Person keinen Zugang hat, bleiben beim Speichern unverändert.

@@ -47,7 +47,16 @@
   <sys:Double x:Key="TableHeadWrapWidth">110</sys:Double>
   <!-- Breite, unter der zwei Tabellen mit je drei umbrechenden Köpfen untereinander stehen -->
   <sys:Double x:Key="WideTablesStackBelow">1000</sys:Double>
-  <sys:Double x:Key="TileMinWidth">160</sys:Double>
+  <!-- Mindestbreite einer Kennzahl-Kachel: das längste Wort einer Beschriftung („Behandlungsstunde“, halbfett) steht in jeder Stufe ganz (Handtest T-184) -->
+  <sys:Double x:Key="TileMinWidth">176</sys:Double>
   <!-- So breit bleibt das Lager neben einer offenen Seitenleiste mindestens: die Bestandsliste samt Spalte „Code“ steht in jeder Stufe ganz (T-303) -->
   <sys:Double x:Key="StockListMinWidth">882</sys:Double>
+  <!-- Breite der aufgeklappten Suche im schmalen Kalenderkopf: Lupe und Platzhalter „Suchen“ stehen in jeder Stufe ganz (Handtest T-345) -->
+  <sys:Double x:Key="CompactSearchWidth">110</sys:Double>
+  <!-- Breite der Namensspalte in „Wer darf was, wer ist zuständig?“: das längste Wort („Sicherheitsvertrauensperson“, halbfett) steht in jeder Stufe ganz (Handtest T-302) -->
+  <sys:Double x:Key="RightsNameWidth">220</sys:Double>
+  <!-- Höchstbreite des Behandlungsnamens in den Vollkosten: bei „Normal“ passt die Tabelle in ListMaxWidth, lange Einzelwörter („Fußreflexzonenmassage“) stehen in jeder Stufe ganz (Handtest T-302) -->
+  <sys:Double x:Key="CostNameWidth">200</sys:Double>
+  <!-- Breite der Liste in Verwaltung › Behandlungen: lange Einzelwörter („Fußreflexzonenmassage“, halbfett) stehen in jeder Stufe ganz (Handtest T-301) -->
+  <sys:Double x:Key="TreatmentListWidth">300</sys:Double>
 </ResourceDictionary>

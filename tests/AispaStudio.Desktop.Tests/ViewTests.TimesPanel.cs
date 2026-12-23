@@ -221,8 +221,12 @@ public sealed partial class ViewTests
         AssertOpenCellInSight(window, panel, "TimesScroll", "Lena Huber, Di.");
         await ClickButton(window, panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "AddTimeButton"));
         AssertReasonInSight(window, panel, "Zeit nachtragen");
-        team.Times!.Day!.Discard();
+        // „Verwerfen“ schließt nur die Eingabe; der Fokus bleibt in der Leiste, damit Esc sie danach schließt (Handtest T-212)
+        await ClickButton(window, panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "DiscardButton" && b.IsEffectivelyVisible));
         await Pump(Settling);
+        Assert.False(team.Times!.Day!.IsEditing);
+        var afterDiscard = Focused(window) as Control;
+        Assert.True(afterDiscard is not null && panel.IsVisualAncestorOf(afterDiscard), $"Fokus nach „Verwerfen“: {afterDiscard?.GetType().Name} {afterDiscard?.Name}");
         await ClickButton(window, panel.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Abschnitt 07:00–07:45 ändern"));
         AssertReasonInSight(window, panel, "Ändern");
         await SaveDayShots(window, shell, "zeiten-tag-aendern");

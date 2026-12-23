@@ -93,6 +93,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
     private readonly StockViewModel _owner;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private List<RoomDto> _rooms = [];
+    private Guid? _roomsLocationId;
     private StoragePlaceDto? _current;
     private string? _savedSignature;
     private Guid? _selectAfterLoad;
@@ -177,6 +178,9 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
 
     public bool HasUnsavedChanges => _savedSignature is not null && Signature() != _savedSignature;
 
+    /// <summary>Hier arbeitet jemand: Eingaben, das Speichern oder, bei offener Einrichtung, eine gewählte Vorlage oder ein neuer Lagerort. Dann lädt nichts von selbst.</summary>
+    internal bool HasWorkInProgress(bool isOpen) => HasUnsavedChanges || IsSaving || (isOpen && (IsCreating || CopySource is not null));
+
     /// <summary>Ohne Änderung gibt es nichts zu speichern (außer beim neuen Lagerort); ein fehlender Name wird beim Speichern am Feld gemeldet.</summary>
     public bool CanSave => !IsSaving && (IsCreating || HasUnsavedChanges);
 
@@ -210,13 +214,28 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
     /// <summary>Die Räume des Standorts für die Art „Raum“ (Gemeinschaftsbereiche sind keine Räume zum Lagern).</summary>
     internal async Task LoadRoomsAsync()
     {
-        _rooms = [];
-        if (_owner.Location is { } location)
+        var locationId = _owner.Location?.Id;
+        var rooms = locationId is { } id ? await FetchRoomsAsync(id).ConfigureAwait(true) : null;
+        if (locationId == _owner.Location?.Id)
         {
-            var result = await _owner.Api.GetAsync<LocationResources>($"api/locations/{location.Id}/resources").ConfigureAwait(true);
-            _rooms = [.. result.Value?.Rooms.Where(r => !r.IsArea) ?? []];
+            ApplyRooms(rooms, locationId);
         }
+    }
 
+    /// <summary>Stehen die Räume dieses Standorts da? Nach einem Fehler oder einem gescheiterten Standortwechsel nicht.</summary>
+    internal bool HasRoomsOf(Guid locationId) => _roomsLocationId == locationId;
+
+    /// <summary>Leer heißt: nicht geladen.</summary>
+    internal async Task<List<RoomDto>?> FetchRoomsAsync(Guid locationId)
+    {
+        var result = await _owner.Api.GetAsync<LocationResources>($"api/locations/{locationId}/resources").ConfigureAwait(true);
+        return result.Value?.Rooms.Where(r => !r.IsArea).ToList();
+    }
+
+    internal void ApplyRooms(List<RoomDto>? rooms, Guid? locationId)
+    {
+        _rooms = rooms ?? [];
+        _roomsLocationId = rooms is null ? null : locationId;
         RoomOptions.Clear();
         RoomOptions.Add(new StockRoomOption(null, T(TextKeys.Keys.Storage.Places.NoRoom)));
         foreach (var room in _rooms)

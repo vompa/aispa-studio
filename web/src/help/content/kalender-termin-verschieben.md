@@ -123,7 +123,7 @@ Ruft ein Gast an, dass er später kommt:
 
 1. Rechtsklick auf den Termin › zum Beispiel **Kommt 15 Min. später**. Es gibt 5, 10 und 15 Minuten.
    Kommt der Gast noch später, den Termin [auf eine andere Zeit verschieben](hilfe:kalender-termin-verschieben#tastatur).
-2. Der Termin bleibt an seiner Zeit stehen, auch wenn der Beginn schon vorbei ist. Die Karte zeigt „kommt 10:45“. Als überfällig gilt der Termin erst ab dieser Zeit.
+2. Der Termin bleibt an seiner Zeit stehen, auch wenn der Beginn schon vorbei ist. Die Karte zeigt „kommt 10:45“. Bei einem kurzen Termin steht das anstelle der Uhrzeit. Als überfällig gilt der Termin erst ab dieser Zeit.
 
 Die Meldung unten bestätigt die Verspätung, zum Beispiel „Brigitte Müller kommt 15 Min. später (10:45)“.
 

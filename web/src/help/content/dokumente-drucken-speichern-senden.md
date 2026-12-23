@@ -80,8 +80,8 @@ Während ein Dokument lädt, sind alle Knöpfe des Blocks kurz grau. Fehler steh
 
 ## Gut zu wissen {#hinweise}
 
-- Jedes PDF trägt oben Spa-Name und [Firmendaten](hilfe:firmendaten). Unten steht „Erstellt am … von …“ mit Vorname und Seitenzahl.
-- Jedes PDF zeigt nur Schwarz und Grau. Deshalb druckt es auch auf einem Schwarzweißdrucker sauber.
+- Jedes PDF trägt oben Spa-Name und [Firmendaten](hilfe:firmendaten). Unten steht „Erstellt am … von …“ mit Vorname und Seitenzahl. Ohne Eintrag als Person im Team fehlt der Vorname.
+- Jedes PDF zeigt Text und Linien nur in Schwarz und Grau. Deshalb druckt es auch auf einem Schwarzweißdrucker sauber. Nur das [Logo](hilfe:stammdaten-logo-hinterlegen) steht in Farbe darauf.
 - Ein Nachdruck eines Belegs trägt den Vermerk „Kopie“.
 - Gesundheitsangaben stehen in keinem Dokument außer der Auskunft über gespeicherte Daten. Dort stehen sie nur mit dem Recht für die Anamnese. Die Anamnese ist der Gesundheitsfragebogen des Gastes. Sonst steht der Satz „Gesundheitsangaben: vorhanden, Auskunft durch die Leitung“.
 - Die Dokumente brauchen eine Verbindung, weil die App sie nicht erstellt.

@@ -109,6 +109,8 @@
   "state": {
     "empty": "Im Zeitraum gibt es keine Einträge.",
     "emptyFiltered": "Keine Einträge passen zu den Filtern.",
+    "count_one": "{{total}} Eintrag",
+    "count_other": "{{total}} Einträge",
     "limit": "Es stehen nur die neuesten {{count}} Einträge da. Filter grenzen die Liste ein.",
     "unreadable": "Einige Dateien sind nicht lesbar und fehlen in der Liste: {{files}}",
     "error": "Die Protokolle lassen sich nicht lesen ({{files}}). Später mit Aktualisieren erneut versuchen."

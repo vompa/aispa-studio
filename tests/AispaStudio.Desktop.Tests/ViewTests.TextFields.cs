@@ -154,6 +154,36 @@ public sealed partial class ViewTests
         return true;
     }, CancellationToken.None);
 
+    private static readonly string[] CategoryChoices = ["Haare", "Hände und Füße", "Textil und Zubehör"];
+
+    [Fact]
+    public Task Vorschlagsfeld_Esc_schliesst_zuerst_die_Liste_und_laesst_den_Text_erst_das_zweite_Esc_setzt_ihn_zurueck() => Session.Dispatch(async () =>
+    {
+        var before = new Button { Content = "Davor" };
+        var field = new AutoCompleteBox { Text = "Textil und Zubehör", ItemsSource = CategoryChoices, MinimumPrefixLength = 0 };
+        var window = await ShowAsync("hell", before, field);
+
+        before.Focus(NavigationMethod.Pointer);
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        await Pump();
+        window.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.Control);
+        window.KeyTextInput("Ha");
+        await Pump();
+        Assert.True(field.IsDropDownOpen);
+
+        // R13 (masken.md): Esc geht in Stufen; die offene Auswahl zuerst, das Getippte bleibt.
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        await Pump();
+        Assert.False(field.IsDropDownOpen);
+        Assert.Equal("Ha", field.Text);
+
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        await Pump();
+        Assert.Equal("Textil und Zubehör", field.Text);
+        window.Close();
+        return true;
+    }, CancellationToken.None);
+
     [Fact]
     public Task Kalendersuche_Esc_in_drei_Stufen_Liste_zu_Feld_leeren_Feld_verlassen() => Render("hell", "kalender-suche-esc", async (window, main) =>
     {

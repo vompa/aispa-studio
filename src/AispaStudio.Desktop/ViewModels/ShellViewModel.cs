@@ -53,6 +53,9 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
     internal Func<Func<Task>, Task>? SignOutScope { private get; init; }
 
+    /// <summary>So lange gleicht „Abmelden“ höchstens ab, bevor es trotzdem abmeldet; Vorgemerktes bleibt dann für die nächste Anmeldung.</summary>
+    internal TimeSpan SignOutSyncLimit { get; set; } = TimeSpan.FromSeconds(10);
+
     internal Action<Exception>? LogDeviceLoadFailure { private get; init; }
 
     public ShellViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ThemeController theme,
@@ -61,7 +64,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null, ITranslator? translator = null,
         ILogFileReader? logs = null)
         : base(translator, nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner), nameof(LongOutageHint), nameof(FailedMessage),
-            nameof(Banners), nameof(SignOutText), nameof(PinLabel), nameof(PinHelp), nameof(UserText), nameof(AccountName), nameof(ThemeText),
+            nameof(Banners), nameof(SignOutText), nameof(PinLabel), nameof(PinHelp), nameof(PinState), nameof(PendingHint), nameof(UserRole), nameof(UserText), nameof(AccountName), nameof(ThemeText),
             nameof(ThemeAccessibleName), nameof(ThemeTip), nameof(TextSizeOptions), nameof(TextSizeText), nameof(TextSizeAccessibleName))
     {
         _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
@@ -244,6 +247,8 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         if (AdminPage.ClosuresPage is { } closures)
         {
             closures.Saved += Companion.OnDataSaved;
+            // Schließzeiten und Raumsperren zeichnet der Kalender als Band; ohne Neuladen fehlten sie bis zum nächsten Tageswechsel (T-156).
+            closures.Saved += () => _calendarStale = true;
         }
 
         if (AdminPage.Subscriptions is { } subscriptions)
@@ -348,7 +353,8 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         api.Synced += appointment => OnUi(() => Calendar.ApplyLive(appointment));
         if (api.Offline is { } offline)
         {
-            // Vorgemerktes aus einer früheren Anmeldung im selben Spa geht mit dieser Anmeldung an den Server.
+            // Vorgemerktes aus einer früheren Anmeldung im selben Spa geht mit dieser Anmeldung an den Server, soweit es dieser Person gehört (T-398).
+            offline.User = new OfflineUser(user.Id, user.DisplayName);
             offline.Tenant = user.Access?.TenantId;
             offline.Changed += () => OnUi(RefreshOffline);
         }
@@ -509,13 +515,18 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
     /// <summary>Der Server ist gerade nicht erreichbar.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner))]
+    [NotifyPropertyChangedFor(nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner), nameof(PendingHint), nameof(HasPendingHint))]
     public partial bool IsOffline { get; private set; }
 
     /// <summary>Ohne Verbindung vorgemerkte Änderungen, die noch zum Server müssen.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner))]
+    [NotifyPropertyChangedFor(nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner), nameof(PendingHint), nameof(HasPendingHint))]
     public partial int PendingCount { get; private set; }
+
+    /// <summary>Hinweis im Konto-Menü über „Abmelden“: ohne Verbindung wartet eigenes Vorgemerktes auf die nächste Anmeldung.</summary>
+    public bool HasPendingHint => IsOffline && PendingCount > 0;
+
+    public string? PendingHint => HasPendingHint ? T(TextKeys.Keys.Shell.Account.Pending, new { count = PendingCount }) : null;
 
     /// <summary>Vorgemerkte Änderungen, die der Server beim Abgleich abgelehnt hat; die Rezeption muss sie neu klären.</summary>
     public ObservableCollection<FailedChange> Failed { get; } = [];
@@ -529,7 +540,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     public partial bool ShowAllBanners { get; private set; }
 
     /// <summary>Welche Banner gerade stehen (höchstens zwei, Abgleichfehler zuerst).</summary>
-    public ShellBanners Banners => ShellBanners.For(HasFailed, IsOffline, ShowsBackupReminder, ShowAllBanners, Translator);
+    public ShellBanners Banners => ShellBanners.For(HasFailed, IsOffline, ShowsBackupReminder, ShowAllBanners, Translator, HasWaiting);
 
     /// <summary>Das Sicherungs-Banner steht auf allen Seiten außer „Sicherung“: dort zeigt die Seite den Zustand selbst, und „Sicherung öffnen“ führte auf die eigene Seite.</summary>
     private bool ShowsBackupReminder => Backup?.HasReminder == true && SelectedPage?.Page != Backup;
@@ -540,7 +551,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
     private void RefreshBanners()
     {
-        if (new[] { HasFailed, IsOffline, ShowsBackupReminder }.Count(b => b) <= ShellBanners.MaxVisible)
+        if (new[] { HasFailed, IsOffline, HasWaiting, ShowsBackupReminder }.Count(b => b) <= ShellBanners.MaxVisible)
         {
             ShowAllBanners = false;
         }
@@ -618,6 +629,13 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
     public string Initials => DayLayout.Initials(User.DisplayName);
 
+    /// <summary>Vorname unter dem Initialenkreis in der Leiste: wer angemeldet ist, sieht man ohne Klick.</summary>
+    public string FirstName => User.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .FirstOrDefault(p => char.IsLetter(p[0]) && !p.EndsWith('.')) is { } first ? first.TrimEnd(',') : User.DisplayName;
+
+    /// <summary>Zweite Zeile im Kopf des Konto-Menüs: Rolle und Betrieb.</summary>
+    public string? UserRole => User.Access is { } access ? $"{RoleText(access.Role, Translator)} · {access.TenantName}" : null;
+
     // ---------- Schnellwechsel (ADR 0042) ----------
 
     /// <summary>Gesetzt, wenn dieser PC ein Empfangsgerät ist: „Abmelden“ heißt dann „Person wechseln“.</summary>
@@ -631,12 +649,20 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         Devices.SharedDevice = device;
     }
 
-    public string SignOutText => T(Device is null ? TextKeys.Keys.Shell.Account.SignOut : TextKeys.Keys.Shell.Account.SwitchPerson);
+    public string SignOutText => T(IsSyncingBeforeSignOut ? TextKeys.Keys.Shell.Account.Syncing
+        : Device is null ? TextKeys.Keys.Shell.Account.SignOut : TextKeys.Keys.Shell.Account.SwitchPerson);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PinLabel))]
+    [NotifyPropertyChangedFor(nameof(PinLabel), nameof(PinState))]
     [NotifyCanExecuteChangedFor(nameof(RemovePinCommand))]
     public partial bool HasPin { get; private set; }
+
+    /// <summary>Stand rechts in der PIN-Zeile des Konto-Menüs.</summary>
+    public string PinState => T(HasPin ? TextKeys.Keys.Shell.Account.PinSet : TextKeys.Keys.Shell.Account.PinNone);
+
+    /// <summary>Die PIN-Zeile im Konto-Menü ist aufgeklappt.</summary>
+    [ObservableProperty]
+    public partial bool IsPinOpen { get; set; }
 
     public string PinLabel => T(HasPin ? TextKeys.Keys.Shell.Pin.LabelNew : TextKeys.Keys.Shell.Pin.Label);
 
@@ -869,6 +895,9 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             connectionChecked?.Invoke(!_api.IsOffline);
         }
 
+        // Nach dem Abgleich, auch wenn ein anderer Aufruf die Verbindung zuerst bemerkt hat: das vorgemerkte Einchecken muss vor der Rechnung beim Server sein.
+        await Pos.ResumeAfterOutageAsync().ConfigureAwait(true);
+
         if (HasInbox && !_api.IsOffline)
         {
             await Inbox.CheckInAsync().ConfigureAwait(true);
@@ -991,7 +1020,8 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     private void RefreshOffline()
     {
         IsOffline = _api.IsOffline;
-        PendingCount = _api.Offline?.Pending.Count ?? 0;
+        // Nur was diese Anmeldung senden kann; Vorgemerktes anderer Personen nennt das eigene Banner (T-398).
+        PendingCount = _api.Offline?.Sendable.Count ?? 0;
         Failed.Clear();
         foreach (var failed in _api.Offline?.Failed ?? [])
         {
@@ -999,6 +1029,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         HasFailed = Failed.Count > 0;
+        RefreshWaiting();
         // Der Hinweis nach 48 Stunden hängt an der Uhr, nicht an einer Änderung: bei jedem Abgleich neu lesen.
         OnPropertyChanged(nameof(OfflineBanner));
         OnPropertyChanged(nameof(LongOutageHint));
@@ -1559,11 +1590,64 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         await _api.GetAsync<CurrentUser>("api/auth/me").ConfigureAwait(true);
     }
 
+    private Task? _signingOut;
+
+    // Ein zweiter Aufruf während des Abmeldens (Leerlauf-Abmeldung ruft ExecuteAsync direkt) wartet auf das laufende, statt zweimal zu widerrufen.
     [RelayCommand]
-    private Task SignOutAsync()
+    private Task SignOutAsync() => _signingOut is { IsCompleted: false } running ? running : _signingOut = RunSignOutAsync();
+
+    private async Task RunSignOutAsync()
     {
+        await SendOwnPendingBeforeSignOutAsync().ConfigureAwait(true);
         Task EndAsync() => EndSessionAsync(_signOut, this, forgetHistory: true);
-        return SignOutScope is { } scope ? scope(EndAsync) : EndAsync();
+        await (SignOutScope is { } scope ? scope(EndAsync) : EndAsync()).ConfigureAwait(true);
+    }
+
+    /// <summary>„Abmelden“ zeigt „Gleicht ab …“, solange eigenes Vorgemerktes vor dem Abmelden an den Server geht.</summary>
+    /// <summary>Solange ist die übrige Oberfläche gesperrt: die nächste Person bucht nicht schon unter dem bisherigen Namen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SignOutText))]
+    public partial bool IsSyncingBeforeSignOut { get; private set; }
+
+    // Ohne Spa (abgelehnte Sitzung) oder ohne Verbindung gibt es nichts zu senden; dann nicht bis zur Grenze warten.
+    private bool CanSendBeforeSignOut(OfflineCache offline) => offline.Tenant is not null && offline.Sendable.Count > 0 && !_api.IsOffline;
+
+    // Mit Verbindung geht das eigene Vorgemerkte vor dem Abmelden hinaus, damit es nicht auf die nächste Anmeldung derselben Person wartet.
+    // Höchstens SignOutSyncLimit lang; was dann noch offen ist, bleibt vorgemerkt (Auftraggeber, 20.12.2026).
+    private async Task SendOwnPendingBeforeSignOutAsync()
+    {
+        if (_api.Offline is not { } offline || offline.Sendable.Count == 0 || _api.IsOffline)
+        {
+            return;
+        }
+
+        IsSyncingBeforeSignOut = true;
+        try
+        {
+            using var limit = new CancellationTokenSource(SignOutSyncLimit, _time);
+            while (CanSendBeforeSignOut(offline) && !limit.IsCancellationRequested)
+            {
+                if (await _api.SyncAsync(limit.Token).ConfigureAwait(true) == 0 && CanSendBeforeSignOut(offline))
+                {
+                    // Nichts gesendet, aber noch sendbar: ein Abgleich im Hintergrund läuft schon. Kurz warten, dann nachsehen.
+                    await Task.Delay(TimeSpan.FromMilliseconds(200), _time, limit.Token).ConfigureAwait(true);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Grenze erreicht: abmelden, das Übrige bleibt vorgemerkt.
+        }
+        catch (Exception ex)
+        {
+            // Etwa der lokale Speicher ist gesperrt: abgemeldet wird trotzdem, sonst bliebe die bisherige Person angemeldet.
+            AppLog.Current.SignOutSyncFailed(ex);
+        }
+        finally
+        {
+            IsSyncingBeforeSignOut = false;
+            RefreshOffline();
+        }
     }
 
     // Der Widerruf läuft vor dem Speichern des Verlaufs und vor jedem Warten auf das Terminal.

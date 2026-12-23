@@ -87,6 +87,34 @@ public sealed class ActivityPanelTests
     }
 
     [Fact]
+    public async Task Das_Panel_einer_Sammelzahlung_nennt_jede_Behandlung_in_einer_eigenen_Zeile()
+    {
+        var paid = Entry(ActivityKind.Paid, "Bezahlt", receiptId: Guid.NewGuid()) with
+        {
+            TreatmentName = "Rückenmassage",
+            AppointmentStart = Local(14),
+            MoreTreatments = 1,
+            Treatments = [new ActivityTreatment("Rückenmassage", "Anna", Local(14)), new ActivityTreatment("Fußreflexzonenmassage", null, Local(15))],
+        };
+        var activity = await OpenAsync(Api(paid));
+
+        Open(activity);
+
+        Assert.Equal("Rückenmassage, Mo 01.03., 14:00, Anna\nFußreflexzonenmassage, Mo 01.03., 15:00", activity.PanelAppointment);
+    }
+
+    [Fact]
+    public async Task Eine_geloeschte_Person_nennt_das_Panel_nicht_noch_einmal_wenn_der_Satz_sie_nennt()
+    {
+        var entry = Entry(ActivityKind.Cancelled, "Storniert von einer gelöschten Person", Guid.NewGuid()) with { Actor = "Gelöschte Person", ActorInText = "einer gelöschten Person" };
+        var activity = await OpenAsync(Api(entry));
+
+        Open(activity);
+
+        Assert.False(activity.HasPanelActor);
+    }
+
+    [Fact]
     public async Task Ohne_Werte_gibt_es_keine_Tabelle()
     {
         var activity = await OpenAsync(Api(Entry(ActivityKind.StatusChanged, "Eingecheckt von Rita")));
@@ -575,6 +603,20 @@ public sealed class ActivityPanelTests
 
     private static ActivityEntry Admin(ActivityKind kind, Guid? treatment = null, Guid? employee = null) =>
         new(5, Local(8, 40), kind, "Geändert von Katrin", "Katrin", ActivityChannel.Reception, null, null, null, treatment, employee, [], null);
+
+    [Theory]
+    [InlineData(ActivityKind.TreatmentChanged, "Massage", null, "Massage")]
+    [InlineData(ActivityKind.RosterChanged, null, "Lena Huber", "Lena Huber")]
+    [InlineData(ActivityKind.AccessChanged, null, "Lena Huber", "Lena Huber")]
+    public async Task Zeile_und_Panel_nennen_die_geaenderte_Behandlung_oder_Person(ActivityKind kind, string? treatment, string? employee, string expected)
+    {
+        var activity = await OpenAsync(Api(Admin(kind) with { TreatmentName = treatment, EmployeeName = employee }));
+        Open(activity);
+
+        Assert.Equal($"{expected} · Geändert von Katrin", Assert.IsType<ActivityRow>(activity.Rows[1]).Core);
+        Assert.Equal($"{expected} · Geändert von Katrin", activity.PanelText);
+        Assert.False(activity.HasPanelAppointment);
+    }
 
     private static CurrentUser Viewer() => new("u9", "k@aispa.test", "Kim", 1, TestData.Reception().Access, null, [AccessRight.ViewCalendar]);
 

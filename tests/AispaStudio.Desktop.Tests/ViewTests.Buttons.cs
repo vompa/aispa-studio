@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -127,13 +128,27 @@ public sealed partial class ViewTests
         var date = Named<Button>(window, "DateButton");
         date.Flyout!.ShowAt(date);
         await Pump();
-        var picker = window.GetVisualDescendants().OfType<Calendar>().Single();
         var start = calendar.Date;
 
-        picker.SelectedDate = start.AddDays(3).ToDateTime(TimeOnly.MinValue);
+        // Echte Klicks (T-413): der Calendar schreibt den Tag dabei vor seinem Ereignis in die Bindung, anders als beim Setzen von SelectedDate.
+        ClickCenter(window, DayButton(start.AddDays(3)));
         await Pump();
         Assert.Equal(start.AddDays(3), calendar.Date);
         Assert.False(date.Flyout.IsOpen);
+
+        // Ein blasser Tag des Folgemonats wählt genau diesen Tag; beim nächsten Öffnen steht sein Monat da.
+        date.Flyout.ShowAt(date);
+        await Pump();
+        var following = new DateOnly(start.Year, start.Month, 1).AddMonths(1);
+        ClickCenter(window, DayButton(following));
+        await Pump();
+        Assert.Equal(following, calendar.Date);
+        Assert.False(date.Flyout.IsOpen);
+        date.Flyout.ShowAt(date);
+        await Pump();
+        Assert.Equal(following.Month, window.GetVisualDescendants().OfType<Calendar>().Single().DisplayDate.Month);
+        date.Flyout.Hide();
+        await Pump();
 
         date.Flyout.ShowAt(date);
         await Pump();
@@ -148,6 +163,9 @@ public sealed partial class ViewTests
         date.Flyout.ShowAt(date);
         await Pump();
         return calendar;
+
+        CalendarDayButton DayButton(DateOnly day) =>
+            window.GetVisualDescendants().OfType<CalendarDayButton>().Single(b => b.IsEffectivelyVisible && b.DataContext is DateTime at && DateOnly.FromDateTime(at) == day);
     });
 
     [Fact]

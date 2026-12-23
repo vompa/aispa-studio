@@ -17,7 +17,7 @@ Die Seite [Verlauf](hilfe:seite-verlauf) zeigt, wer was wann getan hat. Von dort
 3. Die Art eingrenzen, zum Beispiel mit **Stornos** für alle Absagen oder **Zahlungen** für die Kassa. Mehrere Chips zugleich zu wählen ist möglich. Die Zahl hinter einem Chip nennt die Treffer im Zeitraum. Die Treffer sind genau die Zeilen, die ein Klick auf den Chip zeigt. Die Zahl rechnet einen stornierten Beleg zu „Zahlungen“, nicht zu „Stornos“. Weitere Arten stehen unter **Alle Arten**.
 4. Bei Bedarf die **Uhrzeit** einschränken. Zum Beispiel 08:00 bis 12:00 gilt an jedem Tag des Zeitraums.
 5. Bei Bedarf **Person** oder **Kanal** wählen. „Online“ zeigt zum Beispiel alles, was Gäste selbst gebucht oder abgesagt haben. **Ich** ganz oben in der Personenliste zeigt, was die angemeldete Person selbst getan hat. Bei mehreren Standorten wählt das Feld **Standort** in der Kopfzeile den Standort. Mit Zugang zu allen Standorten gibt es auch **Alle Standorte**. Dann nennt jede Zeile ihren Standort.
-6. Ins Suchfeld einen Namen, eine Behandlung, einen Storno-Grund oder eine Belegnummer tippen. Die Liste lädt nach einem kurzen Moment neu.
+6. Ins Suchfeld einen Namen, eine Behandlung, einen Storno-Grund oder eine Belegnummer tippen. Die Liste lädt nach einem kurzen Moment neu. Über der Liste steht die Anzahl, zum Beispiel „12 von 340 Einträgen“ im gewählten Zeitraum.
 
 Beispiele:
 

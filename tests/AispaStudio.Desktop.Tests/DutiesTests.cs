@@ -71,8 +71,9 @@ public sealed class DutiesTests
         Assert.Equal("Warnung: Ersthelfer – Erste-Hilfe-Kurs abgelaufen am 3.10. · Hinweis · Zuständigkeit", row.FlagText);
         Assert.True(row.HasFlagWarning);
         Assert.Contains("Warnung: Ersthelfer", row.Name, StringComparison.Ordinal);
-        Assert.Equal(["Warnung: Ersthelfer – Erste-Hilfe-Kurs abgelaufen am 3.10.", "Hinweis: Spricht Italienisch", "Zuständigkeit: Hygiene"], team.Card!.FlagLines);
-        Assert.Equal([true, false, false], team.Card.FlagItems.Select(f => f.IsWarning));
+        Assert.Equal(
+            [new("Warnung", "Ersthelfer – Erste-Hilfe-Kurs abgelaufen am 3.10.", true), new("Hinweis", "Spricht Italienisch", false), new FlagLine("Zuständigkeit", "Hygiene", false)],
+            team.Card!.FlagItems);
     }
 
     // ---------- Reiter ----------

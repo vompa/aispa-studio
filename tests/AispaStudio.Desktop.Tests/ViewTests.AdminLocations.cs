@@ -144,6 +144,32 @@ public sealed partial class ViewTests
     }
 
     [Fact]
+    public Task Standort_anlegen_klicken_Namen_eintippen_und_speichern_sendet_den_neuen_Standort()
+    {
+        var api = LocationsApi().OnJson("POST /api/locations", body =>
+        {
+            var input = JsonSerializer.Deserialize<LocationInput>(body!, ApiClient.Json)!;
+            return new LocationDto(Guid.NewGuid(), input.Name, input.TimeZone, input.Currency, input.OpeningHours, input.Region, input.Contact, input.Company);
+        });
+        return Render("hell", "verwaltung-standorte-neu", async (window, main) =>
+        {
+            var shell = await OpenLocations(window, main);
+            var locations = shell.AdminPage.Locations!;
+
+            ClickCenter(window, Named<Button>(window, "NewLocationButton"));
+            await Pump(Settling);
+            await TypeInto(window, "NameField", "Linz");
+            PressSave(window);
+            await Pump(Settling);
+
+            var post = Assert.Single(api.Calls, c => c.Route == "POST /api/locations");
+            Assert.Equal("Linz", JsonSerializer.Deserialize<LocationInput>(post.Body!, ApiClient.Json)!.Name);
+            Assert.Equal("Linz", locations.SelectedChoice?.Title);
+            return shell.AdminPage;
+        }, api);
+    }
+
+    [Fact]
     public Task Neuen_Raum_eintippen_und_Hinzufuegen_klicken_sendet_den_Raum_und_zeigt_ihn_in_der_Liste()
     {
         var api = LocationsApi();

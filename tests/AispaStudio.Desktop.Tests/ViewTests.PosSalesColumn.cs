@@ -426,6 +426,16 @@ public sealed partial class ViewTests
         Assert.Equal(PosArticleMode.Group, panel.Mode);
         SaveShot(window, "kassa-artikel-gruppe", "hell");
 
+        // In der 232 px schmalen Spalte steht der Name der Gruppe unter „Warengruppen“ in einer Zeile (neben dem Knopf brach er Buchstabe für Buchstabe um).
+        window.Width = 1350 + window.Bounds.Width - Width(page, "PageHost");
+        await Pump(Settling);
+        Assert.Equal(232, Width(page, "SalesColumn"), 1);
+        var title = page.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == panel.ListTitle);
+        Assert.Single(title.TextLayout.TextLines);
+        SaveShot(window, "kassa-artikel-gruppe-schmal", "hell");
+        window.Width = 1920;
+        await Pump(Settling);
+
         ShowShop(shell, 6);
         await Pump(Settling);
         Assert.Equal(PosArticleMode.Simple, panel.Mode);
@@ -505,7 +515,43 @@ public sealed partial class ViewTests
         page.GetVisualDescendants().OfType<Border>().First(b => b.Name == "BillLineRow" && ReferenceEquals((object?)b.DataContext, line));
 
     [Fact]
-    public Task Strg_F_setzt_den_Fokus_ins_Suchfeld_der_Spalte_Pfeil_runter_waehlt_Enter_fuegt_hinzu_und_Esc_geht_stufenweise_zurueck() => Render("hell", "kassa-artikel-tasten", async (window, main) =>
+    public Task Die_einfache_Artikelliste_ist_genau_ein_Tab_Stopp() => Render("hell", "kassa-artikel-tabstopp", async (window, main) =>
+    {
+        // Handtest T-347, Schritt 9: Tab vom Suchfeld führt in die Liste, der nächste Tab aus ihr hinaus. Vorher eine Suche mit Pfeil in eine Zeile und Esc:
+        // die Zeilen entstehen dabei neu, und der Tab-Stopp darf nicht an der alten Zeile hängen bleiben.
+        var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: true, width: 1920);
+        window.Height = 1080;
+        var panel = shell.Pos.ArticlePanel;
+        ShowShop(shell, 6);
+        await Pump(Settling);
+        var search = Named<TextBox>(page, "SalesSearchBox");
+        search.Focus();
+        panel.SearchText = "ss";
+        await Pump(Settling);
+        Press(window, PhysicalKey.ArrowDown, RawInputModifiers.None);
+        await Pump(Settling);
+        Press(window, PhysicalKey.Escape, RawInputModifiers.None);
+        await Pump(Settling);
+        Assert.Equal("", panel.SearchText);
+        Assert.Same(search, Focused(window));
+
+        Press(window, PhysicalKey.Tab, RawInputModifiers.None);
+        await Pump(Settling);
+        var row = Assert.IsType<Button>(Focused(window));
+        Assert.Same(panel.ArticleRows[0], row.DataContext);
+
+        Press(window, PhysicalKey.Tab, RawInputModifiers.None);
+        await Pump(Settling);
+        Assert.False(Focused(window) is Button { DataContext: PosArticleRow }, "Der zweite Tab verlässt die Liste.");
+        return shell.Pos;
+    });
+
+    [Fact]
+    public Task Strg_F_setzt_den_Fokus_ins_Suchfeld_der_Spalte_Pfeil_runter_waehlt_Enter_fuegt_hinzu_und_Esc_geht_stufenweise_zurueck()
+    {
+        // Der Server antwortet nicht sofort: solange das Hinzufügen läuft, ist der Knopf gesperrt (Handtest T-347, Schritt 9).
+        var slowLine = new TaskCompletionSource();
+        return Render("hell", "kassa-artikel-tasten", async (window, main) =>
     {
         // Spalte zu und Reiter „Gutscheine“: Strg+F klappt auf und wechselt zurück auf „Artikel“.
         var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: false, width: 1920);
@@ -531,6 +577,8 @@ public sealed partial class ViewTests
         Assert.Same(panel.ArticleRows[0], first.DataContext);
         Press(window, PhysicalKey.Enter, RawInputModifiers.None);
         await Pump(Settling);
+        slowLine.SetResult();
+        await Pump(Settling);
         Assert.Same(first, Focused(window));
         Assert.Contains(shell.Pos.Lines, l => l.Line.Kind == BillLineKind.Article);
 
@@ -546,5 +594,8 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.Equal(PosArticleMode.Overview, panel.Mode);
         return shell.Pos;
-    }, Api().On("POST /api/pos/bills", SpaSample.Bill(withArticle: false)).On($"POST /api/pos/bills/{SpaSample.BillId}/lines", BillWithArticle(ShopArticleId("Serum Hyaluron 30 ml"), "Serum Hyaluron 30 ml", 49m, 2)));
+    }, Api().On("POST /api/pos/bills", SpaSample.Bill(withArticle: false))
+        .On($"POST /api/pos/bills/{SpaSample.BillId}/lines", BillWithArticle(ShopArticleId("Serum Hyaluron 30 ml"), "Serum Hyaluron 30 ml", 49m, 2))
+        .Hold($"POST /api/pos/bills/{SpaSample.BillId}/lines", slowLine.Task));
+    }
 }

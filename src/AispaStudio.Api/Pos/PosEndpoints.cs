@@ -334,6 +334,20 @@ internal static class PosEndpoints
             .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book)
             .WithSummary("Belege einer Kassa an einem Tag (Ortszeit) oder mit einem Suchtext (Belegnummer, Gast, Rechnungsempfänger) über alle Tage, neueste zuerst, höchstens 50.");
 
+        group.MapGet("/registers/{registerId:guid}/receipts/count", async Task<Results<Ok<ReceiptCountDto>, NotFound, ValidationProblem>> (
+                Guid registerId, string? q, IReceiptSearchQuery search, CancellationToken ct) =>
+            {
+                if (string.IsNullOrWhiteSpace(q))
+                {
+                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["q"] = ["Ein Suchtext ist nötig."] });
+                }
+
+                return await search.CountAsync(registerId, q, ct) is { } count ? TypedResults.Ok(count) : TypedResults.NotFound();
+            })
+            .WithName("CountReceipts")
+            .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book)
+            .WithSummary("Zahl der Belege einer Kassa zu einem Suchtext, ohne die Grenze der Liste, und Zahl aller ihrer Belege.");
+
         group.MapGet("/registers/{registerId:guid}/bills", async (Guid registerId, AispaDbContext db, PosService pos, CancellationToken ct) =>
             {
                 var ids = await db.Bills.AsNoTracking().Where(b => b.RegisterId == registerId && b.Status == BillStatus.Open)
@@ -537,9 +551,9 @@ internal static class PosEndpoints
             .WithName("GetBill");
 
         group.MapDelete("/bills/{billId:guid}", async Task<Results<NoContent, ValidationProblem, ProblemHttpResult>> (
-                Guid billId, PosService pos, CancellationToken ct) =>
+                Guid billId, PosService pos, CancellationToken ct, bool takenOver = false) =>
             {
-                if (await pos.DeleteBillAsync(billId, ct) is { } error)
+                if (await pos.DeleteBillAsync(billId, ct, takenOver) is { } error)
                 {
                     return error.Kind == PosErrorKind.Invalid ? Validation(error) : Problem(error);
                 }

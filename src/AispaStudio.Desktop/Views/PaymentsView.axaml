@@ -10,9 +10,9 @@
     Zahlungskonto (ADR 0054, R05 Slice 96): dieselben Möglichkeiten, Texte und Hilfe wie web/src/admin/PaymentsTab.tsx. Schlüsselfelder bleiben leer und maskiert;
     ein hinterlegter Schlüssel steht nur als „••••“ mit den letzten vier Zeichen im Platzhalter. Bei „Mit Stripe verbinden“ gibt es keine Leiste (wie im Web).
   -->
-  <Grid RowDefinitions="*,Auto">
+  <ui:FooterPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,4">
         <ui:InfoBar Severity="Error" Title="{loc:T payments.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                     ActionText="{loc:T payments.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
         <TextBlock Text="{loc:T payments.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
@@ -114,7 +114,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -124,5 +124,5 @@
                   IsVisible="{Binding ShowSaveBar}" />
       </StackPanel>
     </Grid>
-  </Grid>
+  </ui:FooterPanel>
 </UserControl>

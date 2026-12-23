@@ -54,6 +54,26 @@ public sealed partial class ViewTests
     });
 
     [Fact]
+    public Task Neuer_Termin_legt_Trotzdem_buchen_unter_die_Warnung_zur_Oeffnungszeit() => Render("hell", "kalender-termin-geschlossen", async (window, main) =>
+    {
+        // Given ein neuer Termin; When der Beginn außerhalb der Öffnungszeit liegt
+        var calendar = await SignedInCalendar(main);
+        calendar.StartBookingAt(10, calendar.Hours.Single(h => h.Label == "12:00").Top + 1);
+        calendar.Booking!.StartText = "23:00";
+        await Pump();
+
+        // Then steht der Knopf unter dem Warntext: Daneben bliebe dem Text in der schmalen Seitenleiste ein Wort je Zeile.
+        Assert.NotNull(calendar.Booking.OutsideHours);
+        var panel = SidePanelOf(window);
+        var bar = panel.GetVisualDescendants().OfType<InfoBar>().Single(b => b.IsEffectivelyVisible && b.Message == calendar.Booking.OutsideHours);
+        var text = bar.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == calendar.Booking.OutsideHours);
+        var anyway = bar.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && Equals(b.Content, "Trotzdem buchen"));
+        Assert.True(BoundsIn(anyway, window).Top >= BoundsIn(text, window).Bottom - 0.5, "Der Knopf steht unter dem Text, nicht daneben");
+        Assert.True(BoundsIn(text, window).Width >= BoundsIn(anyway, window).Width, $"Der Text ist {BoundsIn(text, window).Width:0} px breit");
+        return calendar;
+    });
+
+    [Fact]
     public Task Buchen_mit_ungueltigem_Datum_zeigt_das_fokussierte_Feld_ganz_im_Rollbereich_auch_bei_niedrigem_Fenster() => Render("hell", "kalender-termin-fehlerfokus", async (window, main) =>
     {
         // T-162: Der Fehler im Fuß lässt den Rollbereich schrumpfen, während das Feld in den Blick geholt wird.
@@ -77,6 +97,31 @@ public sealed partial class ViewTests
         var view = BoundsIn(scroll, window);
         var box = BoundsIn(field, window);
         Assert.True(box.Top >= view.Top - 0.5 && box.Bottom <= view.Bottom + 0.5, $"Datumsfeld steht bei {box}, sichtbar ist {view}, Rollversatz {scroll.Offset}");
+        return calendar;
+    });
+
+    [Fact]
+    public Task Neuer_Termin_haelt_das_fokussierte_Notizfeld_im_Rollbereich_wenn_der_Fuss_waechst() => Render("hell", "kalender-termin-notizfokus", async (window, main) =>
+    {
+        window.Width = 1100;
+        window.Height = 680;
+        var calendar = await SignedInCalendar(main);
+        calendar.StartBooking(calendar.Columns[1], 330 * DayLayout.PixelsPerMinute);
+        await Pump(Settling);
+        var scroll = Named<ScrollViewer>(window, "PanelScroll");
+        var note = Named<TextBox>(window, "BookingNoteBox");
+        note.Focus(Avalonia.Input.NavigationMethod.Tab);
+        note.BringIntoView();
+        await Pump(Settling);
+
+        // Die Warnung lässt den Fuß wachsen; ohne Nachrollen läge das Feld darunter und sein Fokusrahmen über der Warnung.
+        calendar.Booking!.StartText = "23:00";
+        await Pump(Settling);
+
+        Assert.NotNull(calendar.Booking.OutsideHours);
+        var view = BoundsIn(scroll, window);
+        var box = BoundsIn(note, window);
+        Assert.True(box.Top >= view.Top - 0.5 && box.Bottom <= view.Bottom + 0.5, $"Notizfeld steht bei {box}, sichtbar ist {view}, Rollversatz {scroll.Offset}");
         return calendar;
     });
 

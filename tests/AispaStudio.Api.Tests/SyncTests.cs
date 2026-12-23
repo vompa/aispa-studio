@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using AispaStudio.Api.Data;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Sync;
 using AispaStudio.Contracts;
@@ -21,6 +22,26 @@ public sealed class SyncAlone;
 public sealed class SyncTests(ApiFixture fixture)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Given_Zentrale_aus_einer_alten_Vorabversion_When_abgeglichen_Then_abgewiesen_und_unveraendert()
+    {
+        var (localDb, centralDb) = (await fixture.CreateDatabaseAsync(Ct), await fixture.CreateDatabaseAsync(Ct));
+        await using var central = new NpgsqlConnection(centralDb);
+        await central.OpenAsync(Ct);
+        await using (var old = new NpgsqlCommand("""
+            CREATE TABLE public."__EFMigrationsHistory" ("MigrationId" varchar(150) PRIMARY KEY, "ProductVersion" varchar(32) NOT NULL);
+            INSERT INTO public."__EFMigrationsHistory" VALUES ('20261222192346_StockCountLineCountedAt', '10.0.0');
+            """, central))
+        {
+            await old.ExecuteNonQueryAsync(Ct);
+        }
+
+        await Assert.ThrowsAsync<DatabaseBeforeBaselineException>(() => new SyncRunner(localDb, centralDb, "old-central").RunOnceAsync(Ct));
+
+        await using var schema = new NpgsqlCommand("SELECT to_regnamespace('sync') IS NULL", central);
+        Assert.Equal(true, await schema.ExecuteScalarAsync(Ct));
+    }
 
     [Fact]
     public async Task Fiskalanbieter_Abgleich_uebertraegt_lange_Kennungen_zwischen_aktualisierten_Stellen()

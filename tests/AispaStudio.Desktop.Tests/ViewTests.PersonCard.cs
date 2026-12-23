@@ -117,6 +117,9 @@ public sealed partial class ViewTests
             Assert.True(roster.Bounds.Width > 760, $"Wochenplan {roster.Bounds.Width:0}");
             var sunday = roster.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && (t.Text ?? "").StartsWith("So.", StringComparison.Ordinal));
             Assert.True(LeftOf(window, sunday) + sunday.Bounds.Width <= LeftOf(window, host) + host.Bounds.Width, "„So.“ liegt außerhalb der Karte");
+            // Die Karte ist so breit wie die Wochentabelle: kein waagrechter Rollbalken (Handtest T-318)
+            var scroll = roster.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Classes.Contains("cardscroll"));
+            Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 0.5, $"Tabelle {scroll.Extent.Width:0.#}, sichtbar {scroll.Viewport.Width:0.#}");
             Assert.True(Named<Control>(window, "LeaveHost").Bounds.Width <= 760);
             return team;
         }, TeamApi());

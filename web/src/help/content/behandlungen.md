@@ -22,7 +22,7 @@ Links steht die Liste:
 - Darunter steht die Suche.
 - Dann stehen die Behandlungen nach Kategorie.
 
-Ein Klick auf eine Kategorie klappt sie ein und wieder aus. Rechts neben jeder Behandlung stehen Dauer und Preis, zum Beispiel „60 Min. · 115 €“. Wer eine Behandlung sucht, tippt einen Teil von Name oder Kategorie in die Suche.
+Ein Klick auf eine Kategorie klappt sie ein und wieder aus. Rechts neben jeder Behandlung stehen Dauer und Preis, zum Beispiel „60 Min. · 115 €“. Wer eine Behandlung sucht, tippt einen Teil von Name oder Kategorie in die Suche. Über der Liste steht die Anzahl, mit Suche zum Beispiel „3 von 48 Behandlungen“.
 
 Oben stehen vier Kacheln:
 

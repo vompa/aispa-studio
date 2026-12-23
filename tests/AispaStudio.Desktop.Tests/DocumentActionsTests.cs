@@ -431,4 +431,17 @@ public sealed class DocumentActionsTests
             return answer ?? Task.FromResult(problem);
         }
     }
+
+    [Fact]
+    public async Task Ein_Bericht_wird_nach_geoeffnetem_Druckdialog_als_Export_gemeldet_bei_einem_Druckfehler_nicht()
+    {
+        const string Confirm = "POST /api/exports/confirm";
+        var api = new StubApi().OnFile(PdfRoute, Pdf, "Bericht.pdf", exportReceipt: "beleg").On(Confirm, null, HttpStatusCode.NoContent);
+
+        await Model(api, printer: new FakePrinter("Kein Drucker.")).PrintCommand.ExecuteAsync(null);
+        Assert.DoesNotContain(api.Calls, c => c.Route == Confirm);
+
+        await Model(api).PrintCommand.ExecuteAsync(null);
+        Assert.Single(api.Calls, c => c.Route == Confirm);
+    }
 }

@@ -250,6 +250,7 @@ else
     builder.Services.AddSingleton<IVatIdValidator, ViesVatIdValidator>();
 }
 builder.Services.AddScoped<AccountingExport>();
+builder.Services.AddSingleton<ExportReceipts>();
 builder.Services.AddScoped<ExportLog>();
 builder.Services.AddScoped<CustomerImport>();
 builder.Services.AddScoped<CostAnalysis>();
@@ -336,7 +337,8 @@ builder.Services.AddSingleton<TestSignatureDeviceSwitch>();
 builder.Services.AddSingleton<StartupState>();
 builder.Services.AddHealthChecks().AddCheck<StartupHealthCheck>("startup");
 
-if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+var migrateOnStartup = builder.Configuration.GetValue<bool>("Database:MigrateOnStartup");
+if (migrateOnStartup)
 {
     builder.Services.AddHostedService<DatabaseMigrator>();
 }
@@ -363,6 +365,16 @@ if (MigrateCommand.IsRequested(args))
     // Entsorgen leert OpenTelemetry; sonst gehen die Protokollzeilen des Befehls (auch ein Fehler) nie an den Collector.
     await app.DisposeAsync();
     return;
+}
+
+if (migrateOnStartup)
+{
+    // Schon vor dem ersten Dienst: Hintergrundjobs, die vor dem Migrator starten, sähen den Start sonst als bereit.
+    app.Services.GetRequiredService<StartupState>().Begin(StartupPhase.Migrating);
+}
+else
+{
+    await DatabaseMigrations.RejectBeforeBaselineAsync(builder.Configuration.GetConnectionString(DatabaseName)!, CancellationToken.None);
 }
 
 app.LogHostingRole(modules);

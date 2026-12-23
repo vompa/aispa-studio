@@ -724,6 +724,34 @@ public sealed class AdminClosuresTests
         Assert.Same(shell.AdminPage.ClosuresPage, shell.AdminPage.Content);
     }
 
+    [Fact]
+    public async Task Given_eine_Schliesszeit_wurde_in_der_Verwaltung_angelegt_When_der_Kalender_wieder_geoeffnet_wird_Then_laedt_er_den_Tag_neu()
+    {
+        // Handtest T-156: Band und Chip der neuen Schließzeit fehlten, bis der Tag von Hand neu geladen wurde.
+        var route = $"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01";
+        var api = Api().On(route, TestData.Day());
+        var shell = new ShellViewModel(api.Client(), TestData.Owner(), null, Now, new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
+        await shell.Calendar.InitializeAsync();
+        await shell.Calendar.LoadAsync();
+        shell.SelectedPage = shell.Pages.Single(p => ReferenceEquals(p.Page, shell.AdminPage));
+        var page = shell.AdminPage.ClosuresPage!;
+        await page.EnsureLoadedAsync();
+        await page.NewCommand.ExecuteAsync(null);
+        page.ClosureEditor.Period.FromDate = "01.03.2027";
+        page.ClosureEditor.Period.UntilDate = "01.03.2027";
+        Assert.True(await page.ClosureEditor.SaveChangesAsync());
+        var before = CallsTo(api, route);
+
+        shell.SelectedPage = shell.Pages.Single(p => ReferenceEquals(p.Page, shell.Calendar));
+
+        for (var i = 0; i < 300 && CallsTo(api, route) == before; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(before + 1, CallsTo(api, route));
+    }
+
     private static ClosureNoticeDto Notice(ClosureNoticeState state) =>
         new(Guid.NewGuid(), ClosureId, Guid.NewGuid(), "Ida Muster", "Massage", TestData.At(10), ClosureChannel.Email, state, null, "Absage", "Text", false, false, "Katrin", TestData.At(8), null);
 

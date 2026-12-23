@@ -132,7 +132,9 @@ Der Bericht per Mail kommt montags und am Monatsersten. Er hat das PDF im Anhang
 
 ## Export-Protokoll {#protokoll}
 
-Das Export-Protokoll nennt jede gespeicherte, gedruckte oder gesendete Datei. Es nennt Format, Zeitraum und Person. Bei einer Sendung steht auch die Adresse dort. Das gilt für PDF, Word, Excel und CSV.
+Das Export-Protokoll nennt jede gespeicherte, gedruckte oder gesendete Datei. Es nennt Format, Zeitraum und Person. Bei einer Sendung steht auch die Adresse dort. Das gilt für PDF, Word, Excel und CSV. Wer das Speichern abbricht, hinterlässt keinen Eintrag.
+
+Inhaber und Manager sehen das Protokoll im **Verlauf**: bei **Alle Arten** **Exporte und Importe** ankreuzen, siehe [Seite „Verlauf“](hilfe:seite-verlauf).
 
 ## Wenn etwas schiefgeht {#wenn-etwas-schiefgeht}
 

@@ -51,6 +51,17 @@ public sealed partial class ViewTests
     }, AiApi());
 
     [Fact]
+    public Task KI_Kostenlimits_sind_kurze_Zahlenfelder() => Render("hell", "verwaltung-ki-limits", async (window, main) =>
+    {
+        var shell = await OpenAi(window, main);
+
+        // Zahlen stehen in der Klasse „Zahl“ (120), nicht über die ganze Breite wie der Schlüssel
+        Assert.Equal(120, Named<TextBox>(window, "TokenLimitField").Bounds.Width, 1);
+        Assert.Equal(120, Named<TextBox>(window, "OnlineLimitField").Bounds.Width, 1);
+        return shell.AdminPage;
+    }, AiApi());
+
+    [Fact]
     public Task Verwaltung_KI_Download_laeuft() => Render("hell", "verwaltung-ki-download", async (window, main) =>
     {
         var shell = await OpenAi(window, main);

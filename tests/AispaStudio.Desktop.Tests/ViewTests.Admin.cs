@@ -238,6 +238,19 @@ public sealed partial class ViewTests
         });
 
     [Fact]
+    public Task Firmendaten_IBAN_endet_an_derselben_rechten_Kante_wie_Website() =>
+        Render("hell", "verwaltung-firmendaten-iban", async (window, main) =>
+        {
+            await SignedInCalendar(main);
+            var shell = (ShellViewModel)main.Content!;
+            shell.ShowAssistantLink(new AssistantLink(AssistantLinkKind.Setting, "Website eintragen", "masterData", "company", Field: "company.website"));
+            await Pump(Settling);
+
+            Assert.Equal(Named<TextBox>(window, "WebsiteField").Bounds.Width, Named<TextBox>(window, "IbanField").Bounds.Width, 1);
+            return shell.AdminPage;
+        });
+
+    [Fact]
     public Task Given_Rezeptionistin_When_sie_die_Verwaltung_oeffnet_Then_steht_Firmendaten_nicht_im_Balken() =>
         Render("hell", "verwaltung-rezeption", async (window, main) =>
         {

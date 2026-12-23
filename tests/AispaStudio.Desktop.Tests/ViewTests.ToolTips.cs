@@ -115,6 +115,32 @@ public sealed partial class ViewTests
         });
 
     [Fact]
+    public Task Knopf_der_nach_einem_Klick_unter_den_ruhenden_Zeiger_rueckt_zeigt_seinen_Hinweis_erst_nach_dem_Wegbewegen() =>
+        InWindow("hell", () => new Panel { Children = { new Button { Content = "Nachrücker", Width = 200, Height = 60 }, new Button { Content = "Geklickt", Width = 200, Height = 60 } } }, 300, 200, async window =>
+        {
+            var panel = (Panel)window.Content!;
+            var moved = (Button)panel.Children[0];
+            var clicked = (Button)panel.Children[1];
+            ToolTip.SetTip(moved, "Hinweis zum Nachrücker");
+            clicked.Click += (_, _) => clicked.IsVisible = false;
+            var center = clicked.TranslatePoint(new Point(clicked.Bounds.Width / 2, clicked.Bounds.Height / 2), window)!.Value;
+
+            window.MouseMove(center);
+            ClickCenter(window, clicked);
+            await Pump();
+            // Der Klick lässt den anderen Knopf unter den Zeiger rücken; die Plattform meldet das als Bewegung an derselben Stelle.
+            window.MouseMove(center);
+            await PumpRealTime();
+            Assert.False(ToolTip.GetIsOpen(moved), "Der Zeiger ruht seit dem Klick: kein Hinweis über dem Inhalt");
+
+            window.MouseMove(new Point(280, 190));
+            await Pump();
+            window.MouseMove(center);
+            await PumpRealTime();
+            Assert.True(ToolTip.GetIsOpen(moved), "Nach dem Wegbewegen erscheint er wie immer");
+        });
+
+    [Fact]
     public Task Given_ein_sofortiger_Klick_nach_dem_Betreten_When_die_Verzoegerung_ablaeuft_Then_oeffnet_der_Hinweis_nicht() =>
         InWindow("hell", () => new StackPanel { Children = { new Button { Content = "Ziel" }, new Button { Content = "Daneben" } } }, 300, 200, async window =>
         {

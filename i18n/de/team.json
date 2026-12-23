@@ -121,7 +121,14 @@
     "loadFailure": "{{reason}}. Verbindung prüfen und „Erneut laden“ wählen."
   },
   "locationFilter": {
-    "all": "Alle"
+    "all": "Alle Standorte"
+  },
+  "list": {
+    "count_one": "{{total}} Person",
+    "count_other": "{{total}} Personen",
+    "countFiltered_one": "{{shown}} von {{total}} Person",
+    "countFiltered_other": "{{shown}} von {{total}} Personen",
+    "emptyFiltered": "Keine Person passt zu Suche und Filter."
   },
   "area": {
     "title": "Team"

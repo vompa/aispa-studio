@@ -55,6 +55,7 @@
     "cancel": "Abbrechen",
     "saved": "Bankverbindung gespeichert.",
     "loadError": "Die Bankverbindung konnte nicht geladen werden.",
+    "none": "Noch keine Bankverbindung hinterlegt.",
     "saveError": "Die Bankverbindung konnte nicht gespeichert werden."
   },
   "row": {

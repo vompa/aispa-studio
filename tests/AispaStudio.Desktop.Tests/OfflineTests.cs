@@ -154,6 +154,35 @@ public sealed class OfflineTests
     }
 
     [Fact]
+    public async Task Given_ohne_Verbindung_begonnene_Rechnung_When_die_Verbindung_zurueck_ist_Then_geht_erst_das_Einchecken_hinaus_dann_uebernimmt_die_Kassa()
+    {
+        // Given die Kassa mit einem ohne Verbindung eingecheckten Termin auf der Rechnung am Gerät
+        var booked = SpaSample.Paying with { Status = AppointmentStatus.Booked };
+        var createBill = "POST /api/pos/bills";
+        var checkIn = $"POST /api/appointments/{booked.Id}/status";
+        var stub = Api().On("GET /api/pos/registers", new List<CashRegisterDto> { SpaSample.Register })
+            .On("GET /api/pos/articles", SpaSample.Articles)
+            .On($"GET /api/pos/locations/{SpaSample.LocationId}/day-list?date=2026-10-19", new PosDayListDto([], [SpaSample.DayEntry(booked)], []))
+            .On($"GET /api/pos/registers/{SpaSample.Register.Id}/bills", new List<BillDto>());
+        var shell = await StartAsync(stub, new OfflineCache(new MemoryOfflineStore(), new SampleTime()));
+        await shell.Pos.InitializeAsync(SpaSample.LocationId);
+        shell.Pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        stub.Down = true;
+        await shell.Pos.AddUnbilledCommand.ExecuteAsync(Assert.Single(shell.Pos.Unbilled));
+        Assert.True(shell.Pos.IsSubstitute);
+
+        // When der Server wieder antwortet und die App den Stand prüft
+        stub.Down = false;
+        stub.On(checkIn, booked with { Status = AppointmentStatus.CheckedIn }).On(createBill, shell.Pos.Bill!);
+        await shell.CheckInAsync(ct: Ct);
+
+        // Then ist es eine Rechnung der Kassa, und das Einchecken war vorher da
+        Assert.False(shell.Pos.IsSubstitute);
+        Assert.True(shell.Pos.HasTakenOverNotice);
+        Assert.True(stub.Calls.FindLastIndex(c => c.Route == checkIn) < stub.Calls.FindLastIndex(c => c.Route == createBill));
+    }
+
+    [Fact]
     public async Task Given_verbunden_und_abgelehnter_Ersatzbeleg_seit_50_Stunden_Then_steht_die_Erinnerung_unter_nicht_uebernommen()
     {
         // Given die App ist verbunden, die Kasse hat einen 50 Stunden alten Ersatzbeleg abgelehnt
@@ -419,6 +448,98 @@ public sealed class OfflineTests
 
         Assert.Empty(foreign);
         Assert.Equal(first, Assert.Single(cache.Pending).TenantId);
+    }
+
+    [Fact]
+    public async Task Vorgemerktes_sendet_nur_die_Person_die_es_angelegt_hat_bis_jemand_es_uebernimmt()
+    {
+        var stub = Api().On("POST /api/customers", new { }, HttpStatusCode.Created);
+        var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime()) { Tenant = TestData.Owner().Access!.TenantId };
+        var api = stub.Client(cache);
+        cache.User = new OfflineUser("anna", "Anna");
+        cache.Enqueue(new PendingChange(Guid.NewGuid(), "api/customers", "{}", "Neue Kundin", SpaSample.At(11), null));
+        Assert.Equal("anna", Assert.Single(cache.Pending).UserId);
+
+        // Ben ist angemeldet: Annas Vormerkung wartet, er sieht sie mit Namen
+        cache.User = new OfflineUser("ben", "Ben");
+        Assert.Equal(0, await api.SyncAsync(Ct));
+        Assert.DoesNotContain(stub.Calls, c => c.Route == "POST /api/customers");
+        var waiting = Assert.Single(cache.WaitingForOthers);
+        Assert.Equal(("anna", "Anna", 1), (waiting.UserId, waiting.UserName, waiting.Count));
+
+        // Übernimmt Ben, geht sie unter ihm hinaus
+        cache.TakeOver("anna");
+        Assert.Empty(cache.WaitingForOthers);
+        Assert.Equal(1, await api.SyncAsync(Ct));
+        Assert.Empty(cache.Pending);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "anna")]
+    [InlineData(HttpStatusCode.Unauthorized, "anna")]
+    [InlineData(HttpStatusCode.BadRequest, "ben")]
+    public async Task Bestaetigung_eines_Exports_wartet_auf_die_Person_die_die_Datei_geholt_hat(HttpStatusCode status, string signedInAfterSave)
+    {
+        const string File = "GET /api/customers/export";
+        const string Confirm = "POST /api/exports/confirm";
+        var stub = Api().OnFile(File, [1], "Kunden.xlsx", exportReceipt: "beleg").On(Confirm, new { title = "Nein." }, status);
+        var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime()) { Tenant = TestData.Owner().Access!.TenantId };
+        var api = stub.Client(cache);
+        cache.User = new OfflineUser("anna", "Anna");
+
+        var file = (await api.GetFileToConfirmAsync("api/customers/export", Ct)).Value!;
+        cache.User = new OfflineUser(signedInAfterSave, signedInAfterSave);
+        Assert.Null(await api.ConfirmExportAsync(file));
+
+        Assert.Equal(("anna", "Export im Protokoll vermerken: Kunden.xlsx"), (Assert.Single(cache.Pending).UserId, cache.Pending[0].Description));
+        stub.On(Confirm, null, HttpStatusCode.NoContent);
+        cache.User = new OfflineUser("anna", "Anna");
+        Assert.Equal(1, await api.SyncAsync(Ct));
+        Assert.Contains("beleg", stub.Calls.Last(c => c.Route == Confirm).Body!, StringComparison.Ordinal);
+        Assert.Empty(cache.Pending);
+    }
+
+    [Fact]
+    public async Task Hinweis_nennt_Vorgemerktes_anderer_Personen_und_uebernimmt_es_erst_nach_der_Rueckfrage()
+    {
+        var stub = Api();
+        var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime());
+        var dialogs = new FakeDialogs();
+        var shell = new ShellViewModel(stub.Client(cache), TestData.Owner(), null, new SampleTime(), new ThemeController(new MemorySettingsStore()), "Test",
+            () => Task.CompletedTask, dialogs: dialogs);
+        stub.Down = true;
+        cache.Enqueue(new PendingChange(Guid.NewGuid(), "api/customers", "{}", "Neue Kundin", SpaSample.At(11), null) { UserId = "anna", UserName = "Anna" });
+
+        var row = Assert.Single(shell.Waiting);
+        Assert.Equal("Anna: 1 Vormerkung", row.Text);
+        Assert.True(shell.Banners.Waiting);
+        Assert.Equal(0, shell.PendingCount);
+
+        await shell.TakeOverCommand.ExecuteAsync(row);
+        Assert.Single(cache.WaitingForOthers);
+
+        dialogs.Answer(ConfirmChoice.Confirmed);
+        await shell.TakeOverCommand.ExecuteAsync(row);
+
+        dialogs.AssertRules();
+        Assert.Equal("Vormerkungen von Anna senden?", dialogs.Asked[^1].Title);
+        Assert.Empty(cache.WaitingForOthers);
+        Assert.Equal(TestData.Owner().Id, Assert.Single(cache.Pending).UserId);
+        Assert.Empty(shell.Waiting);
+    }
+
+    [Fact]
+    public async Task Vorgemerktes_ohne_Person_aus_einer_aelteren_Fassung_geht_wie_bisher_mit_jeder_Anmeldung()
+    {
+        var stub = Api().On("POST /api/customers", new { }, HttpStatusCode.Created);
+        var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime()) { Tenant = TestData.Owner().Access!.TenantId };
+        var api = stub.Client(cache);
+        cache.Enqueue(new PendingChange(Guid.NewGuid(), "api/customers", "{}", "Neue Kundin", SpaSample.At(11), null));
+
+        cache.User = new OfflineUser("ben", "Ben");
+
+        Assert.Empty(cache.WaitingForOthers);
+        Assert.Equal(1, await api.SyncAsync(Ct));
     }
 
     [Fact]

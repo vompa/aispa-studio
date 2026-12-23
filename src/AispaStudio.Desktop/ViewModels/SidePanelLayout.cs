@@ -20,6 +20,12 @@ public sealed class SidePanelLayout : ObservableObject
     /// </summary>
     public const double BesideBaseWidth = 780;
 
+    /// <summary>
+    /// So viel bleibt einer Seite bei Schrift „Normal“ neben der von Hand gezogenen Leiste mindestens, sonst liegt die Leiste über ihr: etwa so viel wie im kleinsten Fenster (1100)
+    /// neben der normalen Leiste.
+    /// </summary>
+    public const double BesideDraggedWidth = 640;
+
     private readonly ISettingsStore _store;
     private double _width;
     private bool _isWide;

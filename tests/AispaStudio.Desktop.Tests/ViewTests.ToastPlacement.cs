@@ -3,6 +3,7 @@ using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.Tests;
 
@@ -71,4 +72,38 @@ public sealed partial class ViewTests
         Assert.True(ShownToastBottom(window) <= TopInWindow(window, total), $"Toast endet bei {ShownToastBottom(window)}, die Summe beginnt bei {TopInWindow(window, total)}");
         return pos;
     });
+
+    [Theory]
+    [MemberData(nameof(ImageThemes))]
+    public Task Toast_liegt_bei_offenem_Dialog_ueber_dem_Scrim_und_nimmt_ihm_den_Fokus_nicht(string theme) => Render(theme, "toast-ueber-dialog-seite", async (window, main) =>
+    {
+        var (shell, stock) = await OpenStock(window, main);
+        var dialog = await OpenExportDialog(window, main, stock);
+        var pressed = 0;
+        shell.Confirmation.Show("Gespeichert: Lagerbestand.xlsx", "Ordner öffnen", new RelayCommand(() => pressed++));
+        await Pump(Settling);
+
+        var toast = window.GetVisualDescendants().OfType<Border>().Single(b => b is { Name: "ConfirmToast", IsEffectivelyVisible: true });
+        Assert.Equal(16, window.Bounds.Height - BottomOf(window, toast), 1.0);
+        SaveShot(window, "toast-ueber-dialog", theme);
+
+        var focused = window.FocusManager!.GetFocusedElement();
+        Assert.NotNull(focused);
+        ClickCenter(window, toast.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ConfirmToastAction"));
+        await Pump();
+        Assert.Equal(1, pressed);
+        Assert.Same(focused, window.FocusManager!.GetFocusedElement());
+
+        // Der Zeiger liegt noch auf dem Toast, wenn der Dialog schließt: Die Frist läuft trotzdem weiter.
+        Assert.True(shell.Confirmation.IsHeld);
+        dialog.CancelCommand.Execute(null);
+        await Pump(Settling);
+        Assert.False(shell.Confirmation.IsHeld);
+        shell.Confirmation.Show("Gespeichert");
+        await Pump(Settling);
+        var onPage = Named<Border>(window, "ConfirmToast");
+        Assert.True(onPage.IsEffectivelyVisible);
+        Assert.Equal(64, window.Bounds.Height - BottomOf(window, onPage), 1.0);
+        return shell.AdminPage;
+    }, StockExportApi(StockExportDialogTests.All()));
 }

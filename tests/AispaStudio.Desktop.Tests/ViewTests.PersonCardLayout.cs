@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
@@ -174,4 +175,34 @@ public sealed partial class ViewTests
         Assert.DoesNotContain("Mittwoch", Named<TextBlock>(window, "FreeDaysText").Text, StringComparison.Ordinal);
         return team;
     }, TeamApi());
+
+    [Fact]
+    public Task Personenkarte_Kennzeichen_stehen_je_Art_in_einer_Zeile_mit_Beschriftung_links_und_Eintraegen_in_Grundschrift()
+    {
+        var (api, _) = RosterApi();
+        api.On("GET /api/staff-regulations/flags", new List<StaffFlagsDto>
+        {
+            new(RosterLena.Id, ["Spricht Englisch und Italienisch; übernimmt gern internationale Gäste."], ["keine Termine nach 16:00"], ["Schlüssel"],
+                [new("Ersthelfer", null), new("Erste-Hilfe-Kurs bis 21.1.", null)]),
+        });
+        return Render("hell", "verwaltung-team-person-kennzeichen", async (window, main) =>
+        {
+            var team = await OpenTeam(window, main);
+            await ClickRow(window, "Lena Huber");
+
+            var texts = Named<ItemsControl>(window, "CardFlags").GetVisualDescendants().OfType<TextBlock>().ToList();
+            Assert.Equal(
+                [
+                    "Hinweis", "Spricht Englisch und Italienisch; übernimmt gern internationale Gäste.", "Sonderregelung", "keine Termine nach 16:00",
+                    "Vollmacht", "Schlüssel", "Zuständigkeiten", "Ersthelfer · Erste-Hilfe-Kurs bis 21.1.",
+                ],
+                texts.Select(t => t.Text));
+            // „Der Text unter dem Namen ist zu klein“ (Auftraggeber, 21.12.2026): nichts unter der Grundschrift, und alle Einträge beginnen rechts der längsten Beschriftung an einer Kante.
+            Assert.All(texts, t => Assert.True(t.IsEffectivelyVisible && t.FontSize >= 14, $"{t.Text}: {t.FontSize}"));
+            var values = texts.Where((_, index) => index % 2 == 1).ToList();
+            Assert.All(values, v => Assert.Equal(LeftOf(window, values[0]), LeftOf(window, v), 1));
+            Assert.True(LeftOf(window, values[0]) > LeftOf(window, texts[^2]) + texts[^2].Bounds.Width);
+            return team;
+        }, api);
+    }
 }

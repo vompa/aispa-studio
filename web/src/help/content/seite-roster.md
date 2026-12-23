@@ -54,6 +54,7 @@ Alle Rollen dürfen den Plan sehen, auch das Backoffice. Nur Inhaber, Manager un
 - **Abwesenheiten** sind ein Balken über die Tage, zum Beispiel „Urlaub“. Ebenso gibt es „Krank“, „Frei“ und „Schulung“. Jeder Tag unter dem Balken bleibt einzeln anklickbar.
 - Ein **Entwurf** trägt einen gestrichelten Rand um den Balken.
 - Eine Warnung bei einer Zelle oder bei den Stunden weist auf Arbeitszeitgrenzen hin. Beispiele sind eine zu kurze Ruhezeit, eine zu kurze Pause oder zu viele Stunden. Die Grenzen richten sich nach dem Land des Spas.
+- Liegt ein Dienst in einer Schließzeit seines Standorts, warnt die Zelle ebenfalls. Der Text lautet zum Beispiel „Salzburg geschlossen: Betriebsurlaub bis 2.1.“ Der übliche Ruhetag löst keine Warnung aus.
 - Ein Klick auf eine Zelle öffnet das Feld zum Planen des Tages. Das Feld steht direkt an der Zelle. Für eine Person weiter unten zuerst **Schließen**.
 - Ein Klick auf den Namen einer Person wechselt zu **Personen**. Dort öffnet AISPA Studio ihre Karte im Bereich **Arbeitszeit**, beim Dienstplan. Das geht nur mit dem Recht, Personen zu sehen.
 
@@ -72,7 +73,7 @@ Die Besetzung ist die letzte Zeile der Karte. Sie hat einen eigenen Abschnitt we
 - Der Ablauf steht in [Dienstplan exportieren und senden](hilfe:dienstplan-exportieren).
 - Die Bestätigung „Gespeichert: …“ erscheint als kurze Meldung und verschiebt nichts.
 - Wer keine Art exportieren darf, sieht den Knopf nicht.
-- Auf der Karte einer Person gibt es **Exportieren** nur für Inhaber und Manager. Dort steht nur die Art „Tabelle“.
+- Auf der Karte einer Person gibt es **Exportieren** nur für Inhaber und Manager. Dort steht nur die Art „Tabelle“, ohne Spalte „Besetzung“.
 
 ![Wochenplan in der Windows-App](images/app/verwaltung-team-wochenplan.png)
 

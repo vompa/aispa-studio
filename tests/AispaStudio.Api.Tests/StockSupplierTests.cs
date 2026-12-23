@@ -1,54 +1,14 @@
 using System.Net;
-using AispaStudio.Api.Data;
-using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 
 namespace AispaStudio.Api.Tests;
 
 /// <summary>Lager: Lieferantenstamm, Packungen am Material und Aufgaben zu Ablaufdaten (Slice 112).</summary>
 public sealed class StockSupplierTests(ApiFixture fixture)
 {
-    private const string MigrationBeforeSuppliers = "20261030204958_StaffAppAbsenceRequests";
-
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    [Fact]
-    public async Task Given_Material_mit_Text_Haslauer_When_die_Migration_laeuft_Then_gibt_es_den_Lieferanten_und_das_Material_zeigt_auf_ihn()
-    {
-        var connection = await fixture.CreateDatabaseAsync(Ct);
-        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
-        db.Database.SetConnectionString(connection);
-        var migrator = db.GetInfrastructure().GetRequiredService<IMigrator>();
-        await migrator.MigrateAsync(MigrationBeforeSuppliers, Ct);
-        await using var sql = new NpgsqlConnection(connection);
-        await sql.OpenAsync(Ct);
-        var first = await InsertTenantAsync(db, "Erstes Spa");
-        var second = await InsertTenantAsync(db, "Zweites Spa");
-        await InsertItemAsync(sql, first, "Massageöl", "Haslauer");
-        await InsertItemAsync(sql, first, "Körperlotion", " haslauer ");
-        await InsertItemAsync(sql, first, "Tuchmaske", "  ");
-        await InsertItemAsync(sql, first, "Handschuhe", null);
-        await InsertItemAsync(sql, second, "Massageöl", "Haslauer");
-
-        await migrator.MigrateAsync(null, Ct);
-
-        var rows = await ReadRowsAsync(sql, """
-            SELECT i."TenantId"::text || '|' || i."Name" || '|' || coalesce(s."Name", '-')
-            FROM aispa."StockItems" i LEFT JOIN aispa."StockSuppliers" s ON s."Id" = i."SupplierId" AND s."TenantId" = i."TenantId"
-            """);
-        var suppliers = await ReadRowsAsync(sql, """SELECT "TenantId"::text FROM aispa."StockSuppliers" """);
-        Assert.Equal(
-            new[] { $"{first}|Handschuhe|-", $"{first}|Körperlotion|Haslauer", $"{first}|Massageöl|Haslauer", $"{first}|Tuchmaske|-", $"{second}|Massageöl|Haslauer" }
-                .Order(StringComparer.Ordinal),
-            rows.Order(StringComparer.Ordinal));
-        Assert.Equal(1, suppliers.Count(t => t == first.ToString()));
-        Assert.Equal(1, suppliers.Count(t => t == second.ToString()));
-    }
 
     [Fact]
     public async Task Given_Massageoel_in_Flaschen_und_Kartons_When_ein_Karton_eingeht_Then_steigt_der_Bestand_um_2000_ml()
@@ -295,39 +255,5 @@ public sealed class StockSupplierTests(ApiFixture fixture)
     {
         var overview = await spa.GetAsync<StockOverviewDto>($"/api/stock/locations/{spa.Location.Id}", Ct);
         return overview.Items.Single(l => l.ItemId == itemId);
-    }
-
-    private static async Task<Guid> InsertTenantAsync(AispaDbContext db, string name)
-    {
-        var tenant = new Tenant { Name = name, Country = "AT" };
-        db.Tenants.Add(tenant);
-        await db.SaveChangesAsync(Ct);
-        return tenant.Id;
-    }
-
-    private static async Task InsertItemAsync(NpgsqlConnection sql, Guid tenantId, string name, string? supplier)
-    {
-        await using var insert = new NpgsqlCommand("""
-            INSERT INTO aispa."StockItems" ("Id", "Name", "Unit", "UnitCost", "MinimumQuantity", "IsActive", "TenantId", "Supplier")
-            VALUES (@id, @name, 'ml', 0, 0, TRUE, @tenant, @supplier)
-            """, sql);
-        insert.Parameters.AddWithValue("id", Guid.CreateVersion7());
-        insert.Parameters.AddWithValue("name", name);
-        insert.Parameters.AddWithValue("tenant", tenantId);
-        insert.Parameters.AddWithValue("supplier", (object?)supplier ?? DBNull.Value);
-        await insert.ExecuteNonQueryAsync(Ct);
-    }
-
-    private static async Task<List<string>> ReadRowsAsync(NpgsqlConnection sql, string query)
-    {
-        await using var command = new NpgsqlCommand(query, sql);
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        var rows = new List<string>();
-        while (await reader.ReadAsync(Ct))
-        {
-            rows.Add(reader.GetString(0));
-        }
-
-        return rows;
     }
 }

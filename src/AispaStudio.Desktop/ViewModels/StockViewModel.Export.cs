@@ -38,7 +38,9 @@ public sealed partial class StockViewModel : ISavesFiles
     /// Ein Abbruch des Speicherdialogs meldet nichts; „Gespeichert: …“ erscheint nur, wenn die Datei wirklich geschrieben wurde.
     /// </summary>
     [RelayCommand]
-    private async Task OpenExportAsync()
+    private Task OpenExportAsync() => WhileBusyAsync(OpenExportCoreAsync);
+
+    private async Task OpenExportCoreAsync()
     {
         if (!_isLeadership || SelectedLocation is not { } location || Dialogs is not { } dialogs)
         {
@@ -56,7 +58,7 @@ public sealed partial class StockViewModel : ISavesFiles
         var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
         var excel = _settings.Load().StockExportFormat != "csv";
         StockExportDialogViewModel? dialog = null;
-        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done, Translator))
+        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done, Translator, SelectedPlace))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog is not { Selected: not null })
         {

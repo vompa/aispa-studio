@@ -11,9 +11,10 @@
     Ausnahmen je Kategorie oder Behandlung (Tage leer = kein Hinweis). Unter jeder Karte steht eine Zeile mit den Zahlen der letzten 30 Tage und dem Knopf „Versandprotokoll“, der die
     Seitenleiste mit der Liste aller verschickten Nachrichten öffnet (Filter, Zeitraum, Export). Ist ein Webmodul aus (T-081, Stufe „Start“: keine Wiederbuchung), fehlt seine Karte. Ein gemeinsames „Speichern“ im Fuß, Strg+S speichert.
   -->
-  <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+  <Grid ColumnDefinitions="*,Auto">
+    <ui:FooterPanel>
     <ScrollViewer x:Name="MainScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" Margin="0,0,16,16" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left">
+      <StackPanel Spacing="20" Margin="0,0,16,4" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left">
         <ui:InfoBar Severity="Error" Title="{loc:T reminders.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                     ActionText="{loc:T reminders.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
         <TextBlock Text="{loc:T reminders.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
@@ -157,7 +158,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -167,9 +168,10 @@
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
       </StackPanel>
     </Grid>
+    </ui:FooterPanel>
 
     <!-- Versandprotokoll als Seitenleiste (Brief 5.12): Terminerinnerungen und Wiederbuchungs-Hinweise in einer Liste -->
-    <ui:SidePanel Grid.Column="1" Grid.RowSpan="2" x:Name="LogPanel" Title="{loc:T reminders.view.logPanel.title}" IsOpen="{Binding Log.IsOpen, Mode=TwoWay}">
+    <ui:SidePanel Grid.Column="1" x:Name="LogPanel" Title="{loc:T reminders.view.logPanel.title}" IsOpen="{Binding Log.IsOpen, Mode=TwoWay}">
       <ui:SidePanel.HeaderAction>
         <ui:HelpButton Topic="erinnerungen" Section="versandprotokoll" Margin="0,0,4,0" VerticalAlignment="Center" />
       </ui:SidePanel.HeaderAction>

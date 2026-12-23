@@ -26,7 +26,7 @@ internal sealed record StaleDemoCheck(StaleDemoOutcome Outcome, DateTimeOffset? 
 
 /// <summary>
 /// Beispieldaten entstehen einmal und reichen nur <see cref="DemoDataOptions.WeeksAhead"/> Wochen voraus; danach ist der Kalender leer.
-/// Beim Start prüft die API deshalb den spätesten Termin. Veraltete Beispieldaten legt sie im Debug-Build und im Beispiel-Spa
+/// Beim Start prüft die API deshalb den spätesten Termin. Im Beispiel-Spa gilt auch der Stand einer alten Vorabversion (ADR 0127) als veraltet. Veraltete Beispieldaten legt sie im Debug-Build und im Beispiel-Spa
 /// (<c>Demo:Enabled</c>, ADR 0100) neu an, sonst meldet sie sie nur. Gelöscht wird nur eine Datenbank mit Konten der Beispiel-Domain
 /// (eine eingespielte Sicherung bleibt unberührt), nur von der Instanz, die migriert, und nie im Befehl <c>migrate</c>.
 /// Läuft vor DbContext und Wolverine, weil das Neuanlegen die Datenbank löscht.
@@ -78,7 +78,7 @@ internal static partial class StaleDemoData
             && (demo || IsDebugBuild);
         var recreate = mayRecreate ? Recreation(connection, demo) : null;
         var weeksAhead = configuration.GetValue($"{DemoDataOptions.Section}:{nameof(DemoDataOptions.WeeksAhead)}", new DemoDataOptions().WeeksAhead);
-        return HandleAsync(connection, TimeProvider.System.GetUtcNow(), weeksAhead, recreate, ct);
+        return HandleAsync(connection, TimeProvider.System.GetUtcNow(), weeksAhead, recreate, ct, replaceOldVersion: demo && mayRecreate);
     }
 
     /// <summary>Im Beispiel-Spa über <see cref="DemoSpa"/> mit festem Namen (ADR 0100), sonst die Datenbank der Verbindung.</summary>
@@ -96,12 +96,16 @@ internal static partial class StaleDemoData
         };
     }
 
-    /// <summary>Kern der Prüfung; <paramref name="recreate"/> ist <c>null</c>, wenn nicht neu angelegt werden darf.</summary>
+    /// <summary>
+    /// Kern der Prüfung; <paramref name="recreate"/> ist <c>null</c>, wenn nicht neu angelegt werden darf. Mit <paramref name="replaceOldVersion"/>
+    /// zählt auch ein Stand vor der ersten Migration als veraltet; das Beispiel-Spa startete nach einem Update sonst nicht mehr.
+    /// </summary>
     public static async Task<StaleDemoCheck> HandleAsync(
-        string connection, DateTimeOffset now, int weeksAhead, Func<CancellationToken, Task>? recreate, CancellationToken ct)
+        string connection, DateTimeOffset now, int weeksAhead, Func<CancellationToken, Task>? recreate, CancellationToken ct, bool replaceOldVersion = false)
     {
         var latest = await LatestStartAsync(connection, ct);
-        if (!IsStale(latest, now, weeksAhead) || !await HasDemoAccountsAsync(connection, ct) || await IsRestoredBackupAsync(connection, ct))
+        var stale = IsStale(latest, now, weeksAhead) || (replaceOldVersion && latest is not null && await IsOldVersionAsync(connection, ct));
+        if (!stale || !await HasDemoAccountsAsync(connection, ct) || await IsRestoredBackupAsync(connection, ct))
         {
             return StaleDemoCheck.Fresh;
         }
@@ -147,6 +151,13 @@ internal static partial class StaleDemoData
 
         await using var create = new NpgsqlCommand($"CREATE DATABASE {quoted}", server);
         await create.ExecuteNonQueryAsync(ct);
+    }
+
+    private static async Task<bool> IsOldVersionAsync(string connection, CancellationToken ct)
+    {
+        await using var db = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(connection) { Pooling = false }.ConnectionString);
+        await db.OpenAsync(ct);
+        return await DatabaseMigrations.LastBeforeBaselineAsync(db, ct) is not null;
     }
 
     private static async Task<bool> IsRestoredBackupAsync(string connection, CancellationToken ct)

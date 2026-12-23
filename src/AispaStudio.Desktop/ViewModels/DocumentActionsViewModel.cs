@@ -82,10 +82,15 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
 
         // Windows meldet nicht, ob danach gedruckt oder abgebrochen wird; der Vermerk gilt dem geöffneten Dialog (ADR 0101).
         ShowToast?.Invoke(problem ?? T(TextKeys.Keys.Document.Actions.PrintDialogOpen));
+        if (problem is null)
+        {
+            await ConfirmExportAsync(file).ConfigureAwait(true);
+        }
+
         if (problem is null && source.PrintedPath is { } printedPath)
         {
             var noted = await api.PostAsync<object>(printedPath, null).ConfigureAwait(true);
-            Error = noted.Ok ? null : T(TextKeys.Keys.Document.Actions.PrintNotNoted, new { error = noted.Error });
+            Error = noted.Ok ? Error : T(TextKeys.Keys.Document.Actions.PrintNotNoted, new { error = noted.Error });
         }
     }
 
@@ -108,6 +113,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
             if (await Files.SaveAsync(NameOf(file), FileTypeName, ["*.pdf"], file.Content).ConfigureAwait(true))
             {
                 ShowToast?.Invoke(T(TextKeys.Keys.Document.Actions.Saved, new { file = Files.SavedName(NameOf(file)) }));
+                await ConfirmExportAsync(file).ConfigureAwait(true);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -172,13 +178,21 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
     /// <summary>Der Dateiname aus der API; fehlt er, heißt die Datei „Dokument.pdf“.</summary>
     private static string NameOf(ApiFile file) => file.FileName ?? "Dokument.pdf";
 
+    private async Task ConfirmExportAsync(ApiFile file)
+    {
+        if (await api.ConfirmExportAsync(file).ConfigureAwait(true) is { } error)
+        {
+            Error = T(TextKeys.Keys.Export.File.NotLogged, new { error });
+        }
+    }
+
     private async Task<ApiFile?> LoadAsync(string path)
     {
         IsBusy = true;
         try
         {
             Error = null;
-            var result = await api.GetFileAsync(path).ConfigureAwait(true);
+            var result = await api.GetFileToConfirmAsync(path).ConfigureAwait(true);
             if (result.Value is null)
             {
                 Error = result.Error ?? T(TextKeys.Keys.Document.Actions.DocumentMissing);

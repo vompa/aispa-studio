@@ -22,6 +22,9 @@ internal static class CustomerEndpoints
 
     private const int RecentPageSize = 5;
 
+    /// <summary>Höchstzahl der Gäste je Frage „wer von diesen passt“; ein Tag an einem Standort liegt weit darunter.</summary>
+    private const int MaxMatchingCustomers = 500;
+
     public static IEndpointRouteBuilder MapCustomerEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/customers").WithTags("Kunden").RequirePermission(AccessRight.ViewCalendar);
@@ -33,9 +36,21 @@ internal static class CustomerEndpoints
                 + "zuletzt besuchte zuerst). Standard 25 Treffer, mit „skip“ und „take“ (höchstens 100) seitenweise.");
 
         group.MapGet("/hits", async (string? search, int? skip, int? take, ICustomerSearchQuery customers, CancellationToken ct) =>
-                await customers.SearchAsync(search, Math.Max(skip ?? 0, 0), Math.Clamp(take ?? SearchPageSize, 1, MaxSearchPageSize), ct))
+            {
+                var page = await customers.SearchAsync(search, Math.Max(skip ?? 0, 0), Math.Clamp(take ?? SearchPageSize, 1, MaxSearchPageSize), ct);
+                return string.IsNullOrWhiteSpace(search) || skip > 0 ? page : page with { All = await customers.CountAllAsync(ct) };
+            })
             .WithName("SearchCustomerHits")
-            .WithSummary("Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“.");
+            .WithSummary("Wie die Suche im Kundenstamm, aber mit der Gesamtzahl der Treffer (und dem letzten Besuch in jedem Treffer), für die Kundenliste mit „Weitere laden“. "
+                + "Mit Suchtext nennt die erste Seite auch die Zahl aller Kunden (all).");
+
+        group.MapPost("/matching", async (CustomerMatchInput input, ICustomerSearchQuery customers, CancellationToken ct) =>
+                string.IsNullOrWhiteSpace(input.Search) || input.CustomerIds.Count == 0
+                    ? []
+                    : await customers.MatchingAmongAsync(input.Search, [.. input.CustomerIds.Distinct().Take(MaxMatchingCustomers)], ct))
+            .WithName("MatchCustomersAmong")
+            .WithSummary("Welche der genannten Gäste (höchstens 500) zum Suchtext der Kundensuche passen; die Antwort nennt ihre Ids. Der Kalender findet so die "
+                + "Termine des angezeigten Tages über Telefon oder E-Mail.");
 
         group.MapGet("/recent", async (int? take, ClaimsPrincipal user, IRecentCustomers recents, CancellationToken ct) =>
                 user.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId ? await recents.LatestAsync(userId, Math.Clamp(take ?? RecentPageSize, 1, RecentPageSize), ct) : [])
@@ -370,18 +385,41 @@ internal static class CustomerEndpoints
     {
         foreach (var term in PersonNames.WithoutTitles(search).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var pattern = $"%{term.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal)}%";
+            var pattern = $"%{EscapedLike(term)}%";
+            var names = SpellingVariants(term).Select(v => $"%{EscapedLike(v)}%").ToArray();
+            var phone = $"%{EscapedLike(WithoutLeadingZeros(term))}%";
             query = query.Where(c =>
-                EF.Functions.ILike(c.FirstName, pattern) ||
-                (c.PreferredName != null && EF.Functions.ILike(c.PreferredName, pattern)) ||
-                EF.Functions.ILike(c.LastName, pattern) ||
+                names.Any(n => EF.Functions.ILike(c.FirstName, n)) ||
+                (c.PreferredName != null && names.Any(n => EF.Functions.ILike(c.PreferredName, n))) ||
+                names.Any(n => EF.Functions.ILike(c.LastName, n)) ||
                 (c.Email != null && EF.Functions.ILike(c.Email, pattern)) ||
                 db.CustomerEmails.Any(e => e.CustomerId == c.Id && EF.Functions.ILike(e.Address, pattern)) ||
-                (c.Phone != null && EF.Functions.ILike(c.Phone, pattern)));
+                (c.Phone != null && EF.Functions.ILike(c.Phone, phone)));
         }
 
         return query;
     }
+
+    internal static string EscapedLike(string term) =>
+        term.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Schreibweisen eines Suchworts für Namen: wie getippt, mit Umlauten statt „ae“, „oe“, „ue“ und „ss“ sowie umgekehrt.
+    /// So findet „muel“ den Gast Müller und „strauß“ den Gast Strauss.
+    /// </summary>
+    internal static string[] SpellingVariants(string term)
+    {
+        var lower = term.ToLowerInvariant();
+        var umlauts = lower.Replace("ae", "ä", StringComparison.Ordinal).Replace("oe", "ö", StringComparison.Ordinal)
+            .Replace("ue", "ü", StringComparison.Ordinal).Replace("ss", "ß", StringComparison.Ordinal);
+        var transcribed = lower.Replace("ä", "ae", StringComparison.Ordinal).Replace("ö", "oe", StringComparison.Ordinal)
+            .Replace("ü", "ue", StringComparison.Ordinal).Replace("ß", "ss", StringComparison.Ordinal);
+        return [.. new[] { term, umlauts, transcribed }.Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Eine national geschriebene Vorwahl („0664“) passt zur gespeicherten Nummer mit Ländervorwahl („+43 664 …“): Ziffern ohne die führenden Nullen.</summary>
+    private static string WithoutLeadingZeros(string term) =>
+        term.All(char.IsAsciiDigit) && term.TrimStart('0') is { Length: > 1 } digits ? digits : term;
 
     /// <summary>Prüfungen beim Anlegen eines Gastes, gemeinsam für <c>POST /api/customers</c> und den Kunden-Import.</summary>
     internal static Errors CheckNew(CustomerInput input)

@@ -288,7 +288,7 @@ public sealed class ActivityTests
         // Rezeption: kein Dienstplan und keine Benutzer-Zugänge; ohne Recht zu buchen auch keine Zahlungen und Anfragen (die Gruppe „Geld“ entfällt).
         Assert.Equal([("Termine", "Buchungen, Verschoben, Stornos, Terminstatus, Anfragen"), ("Geld", "Zahlungen"), ("Kunden", "Neue Kunden, Kundendaten"), ("Betrieb", "Behandlungen")],
             reception.KindGroups.Select(g => (g.Title, string.Join(", ", g.Kinds.Select(k => k.Label)))));
-        Assert.Equal("Behandlungen, Dienstplan, Benutzer-Zugänge", string.Join(", ", owner.KindGroups[^1].Kinds.Select(k => k.Label)));
+        Assert.Equal("Behandlungen, Dienstplan, Benutzer-Zugänge, Exporte und Importe", string.Join(", ", owner.KindGroups[^1].Kinds.Select(k => k.Label)));
         Assert.DoesNotContain(calendarOnly.KindGroups, g => g.Title == "Geld");
         Assert.DoesNotContain(calendarOnly.KindChips, c => c.Label is "Zahlungen" or "Anfragen");
         Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Zahlungen"], owner.QuickChips.Select(c => c.Label));
@@ -745,5 +745,49 @@ public sealed class ActivityTests
 
         Assert.False(mixed.Rows.OfType<ActivityDayHeader>().Single().HasSum);
         Assert.StartsWith("Zahlungen 120", same.Rows.OfType<ActivityDayHeader>().Single().Sum, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Die_Zaehlzeile_nennt_alle_Eintraege_mit_Filter_x_von_y_und_bleibt_beim_Nachladen_stehen()
+    {
+        var frame = $"{HistoryRoute}?from={Today}&until={Today}";
+        var api = new StubApi()
+            .On(frame, new ActivityPage([Entry(4, Local(10)), Entry(3, Local(9))], 3, Matching: 1340, All: 1340))
+            .On($"{frame}&before=3", new ActivityPage([Entry(2, Local(8))], null))
+            .On($"{frame}&channel=Reception", new ActivityPage([Entry(4, Local(10))], null, Matching: 12, All: 1340))
+            .On($"{frame}&channel=Online", null, System.Net.HttpStatusCode.InternalServerError);
+        var activity = Open(api);
+        Assert.False(activity.HasCount);
+        await activity.OpenAsync();
+        Assert.Equal("1.340 Einträge", activity.CountText);
+
+        await activity.LoadMoreAsync();
+        Assert.Equal((3, "1.340 Einträge"), (activity.Rows.OfType<ActivityRow>().Count(), activity.CountText));
+
+        activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Reception);
+        await WaitUntilAsync(() => activity.CountText == "12 von 1.340 Einträgen");
+
+        // Ein Fehler lässt keine alte Zahl über der leeren Liste stehen.
+        activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Online);
+        await WaitUntilAsync(() => activity.Error is not null);
+        Assert.False(activity.HasCount);
+    }
+
+    [Fact]
+    public async Task Der_Termintag_ist_der_Rahmen_der_Zaehlzeile_und_kein_Filter()
+    {
+        var day = $"{HistoryRoute}?appointmentDay=2027-03-02";
+        var api = Api($"from={Today}&until={Today}")
+            .On($"{day}&kinds=Cancelled&kinds=Restored", new ActivityPage([Entry(1, Local(9), ActivityKind.Cancelled)], null, Matching: 1, All: 5))
+            .On(day, new ActivityPage([Entry(1, Local(9))], null, Matching: 5, All: 5));
+        var activity = Open(api);
+        await activity.OpenAsync();
+
+        await activity.ShowDayAsync(new DateOnly(2027, 3, 2), ActivityKind.Cancelled);
+        Assert.Equal("1 von 5 Einträgen", activity.CountText);
+
+        activity.KindChips.Single(c => c.IsOn).IsOn = false;
+        await activity.ReloadAsync();
+        Assert.Equal(("5 Einträge", true), (activity.CountText, activity.HasFilter));
     }
 }

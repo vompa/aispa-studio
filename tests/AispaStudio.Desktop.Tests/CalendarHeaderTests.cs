@@ -184,4 +184,36 @@ public sealed class CalendarHeaderTests
         vm.SetViewport(1100, 800);
         Assert.False(vm.IsCompactHeader);
     }
+
+    [Fact]
+    public async Task Beim_Tageswechsel_steht_bis_zum_Laden_Wird_geladen_statt_der_Termine_des_alten_Tags()
+    {
+        var tuesday = $"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02";
+        var answer = new TaskCompletionSource();
+        var api = new StubApi()
+            .On("GET /api/locations", new List<LocationDto> { TestData.Location })
+            .On($"GET /api/locations/{TestData.LocationId}/resources", TestData.Resources)
+            .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", TestData.Day(TestData.Appointment(10, TestData.Anna)))
+            .On(tuesday, TestData.Day() with { Date = TestData.Monday.AddDays(1) })
+            .Hold(tuesday, answer.Task);
+        var vm = new CalendarViewModel(api.Client(), TestData.Reception(), null, new FixedTime());
+        await vm.InitializeAsync();
+        await vm.LoadAsync();
+        Assert.False(vm.IsDayLoading);
+
+        vm.NextDayCommand.Execute(null);
+
+        // Handtest T-253: bis zur Antwort stand der Montag mit „1 Termine“ unter „Dienstag“; ein Klick traf einen Termin vom falschen Tag.
+        Assert.True(vm.IsDayLoading);
+        Assert.Equal("Wird geladen …", vm.OverviewChip);
+
+        answer.SetResult();
+        for (var i = 0; i < 200 && vm.IsDayLoading; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(vm.IsDayLoading);
+        Assert.StartsWith("0 Termine", vm.OverviewChip, StringComparison.Ordinal);
+    }
 }

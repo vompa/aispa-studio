@@ -27,16 +27,21 @@
           </ListBox.Styles>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:HandbookRow">
-              <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" Margin="0,2" />
+              <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" Margin="0,2" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
       </StackPanel>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+    <ui:FooterPanel Grid.Column="1">
     <ScrollViewer x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,16" IsVisible="{Binding IsLoaded}">
+      <!-- Spalte * mit Höchstbreite: Titel und Text füllen das Formular auch leer (Handtest T-321) -->
+      <Grid Margin="0,0,16,4" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="20">
         <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
 
         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
@@ -79,9 +84,10 @@
         </StackPanel>
 
       </StackPanel>
+      </Grid>
     </ScrollViewer>
-    <!-- „Speichern / Verwerfen“ fest im Fuß (Brief 5.1), nicht im rollenden Formular -->
-    <Grid Grid.Row="1" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+    <!-- „Speichern / Verwerfen“ direkt unter dem Formular (Brief 5.1), nicht im rollenden Formular -->
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
       </Grid.ColumnDefinitions>
@@ -95,6 +101,6 @@
         </StackPanel>
       </StackPanel>
     </Grid>
-    </Grid>
+    </ui:FooterPanel>
   </Grid>
 </UserControl>

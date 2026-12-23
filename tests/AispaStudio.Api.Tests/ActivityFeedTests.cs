@@ -183,9 +183,15 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(new ActivityValue("Rolle", "Rezeption", "Standortleitung"), Assert.Single(byKind[ActivityKind.AccessChanged].First().Values));
         Assert.Equal($"Urlaub am {TestSpa.Monday:d.M.yyyy} eingetragen von Test Person", byKind[ActivityKind.RosterChanged].First().Text);
         Assert.Equal(spa.Ben.Id, byKind[ActivityKind.RosterChanged].First().EmployeeId);
+        Assert.Equal((spa.Ben.DisplayName, "Lena"), (byKind[ActivityKind.RosterChanged].First().EmployeeName, byKind[ActivityKind.AccessChanged].First().EmployeeName));
         var price = byKind[ActivityKind.TreatmentChanged].First();
-        Assert.Equal(("Geändert von Test Person: Preis 79,00 € → 89,00 €", spa.MassageTreatment.Id), (price.Text, price.TreatmentId));
+        Assert.Equal(("Geändert von Test Person: Preis 79,00 € → 89,00 €", spa.MassageTreatment.Id, "Massage"), (price.Text, price.TreatmentId, price.TreatmentName));
         Assert.Equal(new ActivityValue("Preis", "79,00 €", "89,00 €"), Assert.Single(price.Values));
+        var csv = await spa.Client.GetStringAsync($"/api/locations/{spa.Location.Id}/history/export?format=csv&from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}", Ct);
+        Assert.Contains(";Massage · Geändert von Test Person: Preis 79,00 € → 89,00 €;", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain($"{spa.Ben.DisplayName} · Urlaub am ", csv, StringComparison.Ordinal);
+        Assert.Contains((await spa.GetAsync<ActivityPage>(Path(spa, "?search=Lena"), Ct)).Items, i => i.Kind == ActivityKind.AccessChanged);
+        Assert.Contains(";Lena · Geändert von Test Person: Rolle Rezeption", csv, StringComparison.Ordinal);
         var changed = byKind[ActivityKind.CustomerChanged].Single(i => i.CustomerId == guest.Id);
         Assert.Equal(("Geändert von Test Person: Telefon +43 664 111 → +43 664 222", $"Lea {guest.LastName}"), (changed.Text, changed.CustomerName));
         Assert.Equal("Angelegt von Test Person", byKind[ActivityKind.CustomerCreated].Single(i => i.CustomerId == guest.Id).Text);
@@ -597,8 +603,28 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         var treatments = page.Items.Single(i => i.ReceiptId == receipt.Id);
         Assert.Equal((spa.MassageTreatment.Name, spa.Anna.DisplayName, (DateTimeOffset?)TestSpa.At(10), (int?)1),
             (treatments.TreatmentName, treatments.EmployeeName, treatments.AppointmentStart, treatments.MoreTreatments));
+        // Alle Behandlungen des Belegs für das Panel, die früheste zuerst (T-410).
+        Assert.Equal([new ActivityTreatment(spa.MassageTreatment.Name, spa.Anna.DisplayName, TestSpa.At(10)), new ActivityTreatment(spa.MassageTreatment.Name, spa.Ben.DisplayName, TestSpa.At(12))],
+            treatments.Treatments);
         var goods = page.Items.Single(i => i.ReceiptId == tea.Id);
         Assert.Equal((null, null, null, null), (goods.TreatmentName, goods.EmployeeName, goods.AppointmentStart, goods.MoreTreatments));
+        Assert.Null(goods.Treatments);
+    }
+
+    [Fact]
+    public async Task Ein_geloeschter_Benutzer_steht_allein_als_Geloeschte_Person_und_im_Satz_gebeugt()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var appointment = await spa.BookOkAsync(TestSpa.At(14), Ct, spa.Anna.Id);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            _ = await db.Database.ExecuteSqlAsync($"UPDATE sync.history SET user_id = 'weg' WHERE table_name = 'Appointments' AND row_key ->> 'Id' = {appointment.Id.ToString()}", Ct);
+        }
+
+        var booked = (await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Booked"), Ct)).Items.Single(i => i.AppointmentId == appointment.Id);
+
+        Assert.Equal(("Gelöschte Person", "einer gelöschten Person", "Angelegt von einer gelöschten Person"), (booked.Actor, booked.ActorInText, booked.Text));
     }
 
     [Fact]
@@ -967,5 +993,55 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
     {
         await using var command = new NpgsqlCommand(sql, db);
         await command.ExecuteNonQueryAsync(Ct);
+    }
+
+    [Fact]
+    public async Task Die_erste_Seite_nennt_die_Treffer_und_alle_Eintraege_des_Zeitraums_ohne_die_uebrigen_Filter()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var (_, lenaId) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        var first = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        _ = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{first.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+
+        var unfiltered = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct);
+        var everything = unfiltered.Items.Count;
+        Assert.Equal((everything, everything), (unfiltered.Matching, unfiltered.All));
+
+        string[] filters = ["kinds=Booked", "kinds=Booked&kinds=Cancelled", "search=Eva", "search=Eva&kinds=Booked", $"actor={lenaId}", "channel=Reception",
+            $"customerId={spa.Customer.Id}", $"appointmentId={first.Id}", "timeFrom=00:00&timeUntil=00:01", "search=gibt-es-nicht"];
+        foreach (var filter in filters)
+        {
+            var page = await spa.GetAsync<ActivityPage>(Path(spa, $"?take=200&{filter}"), Ct);
+            Assert.True(page.Matching == page.Items.Count && page.All == everything, $"{filter}: {page.Matching} von {page.All}, Zeilen {page.Items.Count} von {everything}");
+        }
+
+        // Zeitraum und Termintag sind der Rahmen, kein Filter: „von y“ zählt nur darin.
+        var yesterday = await spa.GetAsync<ActivityPage>(Path(spa, $"?search=Eva&until={ViennaToday.AddDays(-1):yyyy-MM-dd}"), Ct);
+        Assert.Equal((0, 0), (yesterday.Matching, yesterday.All));
+        var ofDay = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200&appointmentDay=2027-03-01"), Ct);
+        var ofDayCancelled = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200&appointmentDay=2027-03-01&kinds=Cancelled"), Ct);
+        Assert.Equal((1, ofDay.Items.Count), (ofDayCancelled.Matching, ofDayCancelled.All));
+
+        var second = await spa.GetAsync<ActivityPage>(Path(spa, $"?take=1&before={unfiltered.Items[0].Seq}"), Ct);
+        Assert.Equal((null, null), (second.Matching, second.All));
+    }
+
+    [Fact]
+    public async Task Ohne_Zahlungsrecht_zaehlen_auch_alle_Eintraege_des_Zeitraums_keine_Zahlungen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        _ = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        _ = await SellTeaAsync(spa, await CreateRegisterAsync(spa), PaymentMethod.Cash);
+        var (tom, _) = await StaffAsync(spa, "Tom", StaffRole.Therapist);
+        using var therapist = tom;
+
+        var visible = (await tom.GetFromJsonAsync<ActivityPage>(Path(spa, "?take=200"), TestSpa.Json, Ct))!;
+        var searched = (await tom.GetFromJsonAsync<ActivityPage>(Path(spa, "?take=200&search=gibt-es-nicht"), TestSpa.Json, Ct))!;
+
+        Assert.Equal((0, visible.Items.Count), (searched.Matching, searched.All));
+        Assert.True((await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct)).All > visible.All);
     }
 }

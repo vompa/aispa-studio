@@ -14,7 +14,9 @@ public sealed partial class StockViewModel
 
     /// <summary>Öffnet den Dialog; der Standort ist der gewählte, dort werden Anfangsbestände gebucht. Nach einem echten Import lädt die Maske neu, auch wenn der Dialog erst danach geschlossen wird.</summary>
     [RelayCommand(CanExecute = nameof(CanImport))]
-    private async Task OpenImportAsync()
+    private Task OpenImportAsync() => WhileBusyAsync(OpenImportCoreAsync);
+
+    private async Task OpenImportCoreAsync()
     {
         if (SelectedLocation is not { } location || Dialogs is not { } dialogs)
         {

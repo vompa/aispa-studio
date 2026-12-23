@@ -10,8 +10,9 @@
   <!--
     Lager (R05 Slice 101, ADR 0084; Aufbau nach ADR 0098, masken.md R15): oben die Kennzahl-Kacheln über jedem Reiter (T-109), darunter eine Schiene mit vier Reitern, Zu tun (bis T-109
     „Übersicht“), Bestand, Bestellen (mit dem Recht zu buchen oder für den Standort) und
-    Inventur (Recht für den Standort). Rechts daneben die Werkzeuge: „Material suchen oder scannen“, Standort, Export, „Einrichtung“, das Fragezeichen und „Bewegung buchen“; reicht die Breite
-    nicht, stehen sie rechtsbündig in einer zweiten Zeile (ReflowRow) und brechen dort weiter um, die Schiene bricht nie um. Im kleinen Fenster (Ansicht unter 800 Höhe, T-304) sind die Kacheln eine flache Leiste, Export und „Einrichtung“ stehen im Menü „⋯“. Der Bestand hat darunter seine eigene Zeile mit der Ansicht (Material, Chargen, Bewegungen) und
+    Inventur (Recht für den Standort). Die ganze Seite ist eine Spalte von höchstens ListMaxWidth. Neben der Schiene stehen der Standort und „Material suchen oder scannen“, rechts, bündig mit der Listenkante,
+    die Aktionen: „Bewegung buchen“, „Einrichtung“, das Menü „⋯“ mit Export und Import und das Fragezeichen; reicht die Breite
+    nicht, stehen die Aktionen rechtsbündig in einer zweiten Zeile (ReflowRow) und brechen dort weiter um, die Schiene bricht nie um. Im kleinen Fenster (Ansicht unter 800 Höhe, T-304) sind die Kacheln eine flache Leiste, auch „Einrichtung“ steht im Menü „⋯“. Der Bestand hat darunter seine eigene Zeile mit der Ansicht (Material, Chargen, Bewegungen) und
     dem Lagerort. „Einrichtung“ ist eine eigene Seite mit „Zurück“: Lagerorte (Recht für den Standort) und Lieferanten (Recht auf den Katalog). Der Verbrauch (nur mit ViewFinance) ist ein
     Abschnitt im Reiter „Zu tun“.
     Die Einzelheiten eines Materials, „Bewegung buchen“ und das Materialformular stehen als Seitenleisten im selben Platz außerhalb des Rollbereichs (T-212): neben dem Inhalt, wenn die Materialliste dabei mindestens MinContentWidth behält
@@ -31,6 +32,10 @@
   <ui:SidePanelHost MinContentWidth="{DynamicResource StockListMinWidth}" ReplacesContent="True">
   <ScrollViewer x:Name="StockScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <Grid x:Name="StockPage" RowDefinitions="Auto,*" RowSpacing="16" Margin="0,0,16,16">
+      <!-- Eine Spalte für die ganze Seite, höchstens ListMaxWidth und links (design.md 5.7 und 6 Punkt 3, T-302): Kacheln, Kopf, Hinweisbänder und Listen teilen dieselbe rechte Kante -->
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
+      </Grid.ColumnDefinitions>
       <StackPanel x:Name="StockTop" Spacing="16">
         <!-- Kennzahl-Kacheln über jedem Reiter (docs/design.md 5.5, T-109): eine Zeile, die bei schmaler Fläche umbricht; eine Kachel mit Befehl führt an den Ort der Zahl -->
         <Panel IsVisible="{Binding ShowContent}">
@@ -47,6 +52,9 @@
         </ItemsControl>
         </Panel>
         <ui:ReflowRow x:Name="StockHeader" Spacing="12" LineSpacing="12" IsVisible="{Binding ShowContent}">
+          <!-- Links, was auf jedem Reiter an derselben Stelle bleibt: Schiene, Standort, Suche. Die Suche steht zuletzt, damit beim Ausblenden nichts nachrückt -->
+          <!-- Bricht wie die Aktionen um, wenn neben „KI und Hilfe“ oder mit großer Schrift der Platz fehlt -->
+          <WrapPanel x:Name="StockLead" ItemSpacing="12" LineSpacing="12">
           <Panel VerticalAlignment="Bottom">
             <Border Classes="segmented" x:Name="Tabs" HorizontalAlignment="Left" IsVisible="{Binding !IsSetup}" AutomationProperties.Name="{loc:T stock.view.tabs.automationName}">
               <StackPanel Orientation="Horizontal">
@@ -73,45 +81,29 @@
               </Border>
             </StackPanel>
           </Panel>
-          <!-- Bricht um, statt rechts abgeschnitten zu werden (T-304): ReflowRow misst ohne Grenze, deshalb setzt die Code-Behind-Datei die Höchstbreite -->
-          <WrapPanel x:Name="StockTools" ItemSpacing="12" LineSpacing="12" ItemsAlignment="End" VerticalAlignment="Bottom">
-            <ui:FormField Label="{loc:T stock.view.formField.label}" IsVisible="{Binding ShowSearch}">
+            <ui:FormField Label="{loc:T stock.view.formField2.label}" IsVisible="{Binding HasSeveralLocations}" VerticalAlignment="Bottom">
+              <ComboBox x:Name="LocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" Width="180" />
+            </ui:FormField>
+            <ui:FormField Label="{loc:T stock.view.formField.label}" IsVisible="{Binding ShowSearch}" VerticalAlignment="Bottom">
               <TextBox x:Name="ScanField" Text="{Binding ScanText}" Width="200" PlaceholderText="{loc:T stock.view.scanField.placeholderText}" AutomationProperties.Name="{loc:T stock.view.scanField.automationName}">
                 <TextBox.KeyBindings>
                   <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
             </ui:FormField>
-            <ui:FormField Label="{loc:T stock.view.formField2.label}" IsVisible="{Binding HasSeveralLocations}">
-              <ComboBox x:Name="LocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" Width="180" />
-            </ui:FormField>
-            <!-- Export der Lager-Listen, nur für Inhaberin und Geschäftsführung (Export/Import, Aufgabe D) -->
-            <Button x:Name="StockExportButton" Command="{Binding OpenExportCommand}" VerticalAlignment="Bottom" ToolTip.Tip="{loc:T stock.view.stockExportButton.toolTip}"
-                    AutomationProperties.Name="{loc:T stock.view.stockExportButton.automationName}">
-              <Button.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="CanExport" />
-                  <Binding Path="!$parent[views:StockView].IsLow" />
-                </MultiBinding>
-              </Button.IsVisible>
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
-                <TextBlock Text="{loc:T stock.view.textBlock2.text}" VerticalAlignment="Center" />
+          </WrapPanel>
+          <!-- Rechts, bündig mit der Listenkante: die Aktionen; „Bewegung buchen“ steht vorn, damit „Einrichtung“, „⋯“ und das Fragezeichen stehen bleiben, wenn der Knopf auf einem Reiter fehlt.
+               Bricht um, statt rechts abgeschnitten zu werden (T-304): ReflowRow misst ohne Grenze, deshalb setzt die Code-Behind-Datei die Höchstbreite -->
+          <WrapPanel x:Name="StockTools" ItemSpacing="12" LineSpacing="12" ItemsAlignment="End" VerticalAlignment="Bottom">
+            <Button x:Name="BookMovementButton" Classes="primary" Command="{Binding OpenBookingPanelCommand}" IsVisible="{Binding ShowBookButton}" VerticalAlignment="Bottom"
+                    AutomationProperties.Name="{loc:T stock.view.bookMovementButton.automationName}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+                <TextBlock Text="{loc:T stock.view.textBlock3.text}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button x:Name="StockImportButton" Command="{Binding OpenImportCommand}" VerticalAlignment="Bottom" ToolTip.Tip="{loc:T stock.view.stockImportButton.toolTip}"
-                    AutomationProperties.Name="{loc:T stock.view.stockImportButton.automationName}">
-              <Button.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="CanImport" />
-                  <Binding Path="!$parent[views:StockView].IsLow" />
-                </MultiBinding>
-              </Button.IsVisible>
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ui:Icon Data="{x:Static ui:Icons.Upload}" Width="16" Height="16" />
-                <TextBlock Text="{loc:T stock.view.stockImportButton.content}" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
+            <!-- Hält den Platz von „Bewegung buchen“ auf den Reitern ohne den Knopf: sonst bräche der Kopf je Reiter anders um, und der Inhalt spränge -->
+            <Border x:Name="BookMovementGap" IsVisible="{Binding KeepsBookPlace}" />
             <Button x:Name="SetupButton" Content="{loc:T stock.view.setupButton.content}" Command="{Binding OpenSetupCommand}" VerticalAlignment="Bottom"
                     ToolTip.Tip="{loc:T stock.view.setupButton.toolTip}">
               <Button.IsVisible>
@@ -121,14 +113,16 @@
                 </MultiBinding>
               </Button.IsVisible>
             </Button>
-            <!-- Kleines Fenster (T-304): „Exportieren“ und „Einrichtung“ stehen im Menü „⋯“, mit denselben Befehlen und Rechten. Kein MoreMenuButton, der ist fürs Entfernen (ADR 0099) -->
+            <!-- Menü „⋯“: „Exportieren“ und „Importieren“ (nur Inhaberin und Geschäftsführung), damit der Kopf in eine Zeile der Listenbreite passt; im kleinen Fenster (T-304) auch „Einrichtung“.
+                 Dieselben Befehle und Rechte. Kein MoreMenuButton, der ist fürs Entfernen (ADR 0099) -->
             <Button x:Name="StockMoreButton" Classes="icon" VerticalAlignment="Bottom" ToolTip.Tip="{loc:T stock.view.moreButton.automationName}"
                     AutomationProperties.Name="{loc:T stock.view.moreButton.automationName}">
               <Button.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="$parent[views:StockView].IsLow" />
-                  <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                    <Binding Path="CanExport" />
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="CanExport" />
+                  <Binding Path="CanImport" />
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="$parent[views:StockView].IsLow" />
                     <Binding Path="ShowSetupButton" />
                   </MultiBinding>
                 </MultiBinding>
@@ -136,20 +130,21 @@
               <ui:Icon Data="{x:Static ui:Icons.More}" Width="16" Height="16" StrokeThickness="3" />
               <Button.Flyout>
                 <MenuFlyout Placement="BottomEdgeAlignedRight">
-                  <MenuItem x:Name="StockMoreExport" Header="{loc:T stock.view.textBlock2.text}" Command="{Binding OpenExportCommand}" IsVisible="{Binding CanExport}" />
-                  <MenuItem x:Name="StockMoreImport" Header="{loc:T stock.view.stockImportButton.content}" Command="{Binding OpenImportCommand}" IsVisible="{Binding CanImport}" />
-                  <MenuItem x:Name="StockMoreSetup" Header="{loc:T stock.view.setupButton.content}" Command="{Binding OpenSetupCommand}" IsVisible="{Binding ShowSetupButton}" />
+                  <MenuItem x:Name="StockMoreExport" Header="{loc:T stock.view.textBlock2.text}" Command="{Binding OpenExportCommand}" IsVisible="{Binding CanExport}" ToolTip.Tip="{loc:T stock.view.stockExportButton.toolTip}" />
+                  <MenuItem x:Name="StockMoreImport" Header="{loc:T stock.view.stockImportButton.content}" Command="{Binding OpenImportCommand}" IsVisible="{Binding CanImport}" ToolTip.Tip="{loc:T stock.view.stockImportButton.toolTip}" />
+                  <!-- „Einrichtung“ nur, solange der Knopf daneben fehlt -->
+                  <MenuItem x:Name="StockMoreSetup" Header="{loc:T stock.view.setupButton.content}" Command="{Binding OpenSetupCommand}">
+                    <MenuItem.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="ShowSetupButton" />
+                        <Binding Path="!#SetupButton.IsVisible" />
+                      </MultiBinding>
+                    </MenuItem.IsVisible>
+                  </MenuItem>
                 </MenuFlyout>
               </Button.Flyout>
             </Button>
             <ui:HelpButton Topic="lager" VerticalAlignment="Bottom" Margin="0,0,0,6" />
-            <Button x:Name="BookMovementButton" Classes="primary" Command="{Binding OpenBookingPanelCommand}" IsVisible="{Binding ShowBookButton}" VerticalAlignment="Bottom"
-                    AutomationProperties.Name="{loc:T stock.view.bookMovementButton.automationName}">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-                <TextBlock Text="{loc:T stock.view.textBlock3.text}" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
           </WrapPanel>
         </ui:ReflowRow>
 
@@ -167,10 +162,6 @@
 
       <!-- Je Reiter ein Block, immer nur einer sichtbar. Ein Panel, damit die Einrichtung die Resthöhe bekommt -->
       <Grid Grid.Row="1" IsVisible="{Binding ShowContent}">
-        <!-- Listen sind höchstens ListMaxWidth breit und stehen links (design.md 5.7, T-302) -->
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
-        </Grid.ColumnDefinitions>
         <StackPanel Spacing="16" IsVisible="{Binding IsOverviewTab}">
           <views:StockTodoSection x:Name="TodoArea" DataContext="{Binding Todo}" />
           <StackPanel x:Name="UsageArea" IsVisible="{Binding CanViewUsage}">
@@ -180,7 +171,8 @@
         <StackPanel x:Name="StockTabContent" Spacing="16" IsVisible="{Binding IsStockTab}">
           <!-- Werkzeugzeile des Bestands: die Ansicht als Optionsfelder (design.md 5.3; die Zahl offener Chargen bleibt in jeder Ansicht sichtbar), rechts der Lagerort für Material und Bewegungen -->
           <Grid x:Name="StockViewRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel Spacing="4" VerticalAlignment="Bottom">
+            <!-- Im kleinen Fenster (T-304) stehen „Ansicht“ und „Lagerort“ links neben ihrem Feld statt darüber; die Code-Behind-Datei stellt die Gruppen quer -->
+            <StackPanel x:Name="StockViewGroup" Spacing="4" VerticalAlignment="Bottom">
               <TextBlock x:Name="StockViewLabel" Text="{loc:T stock.view.stockViewLabel.text}" Classes="label" />
               <StackPanel x:Name="StockViews" Orientation="Horizontal" Spacing="16" MinHeight="34" AutomationProperties.Name="{loc:T stock.view.stockViews.automationName}">
                 <RadioButton x:Name="ItemsViewButton" GroupName="StockView" Content="{loc:T stock.view.itemsViewButton.content}" IsChecked="{Binding IsItemsView, Mode=OneWay}" Command="{Binding ShowStockCommand}" VerticalAlignment="Center" />
@@ -189,9 +181,11 @@
                 <RadioButton x:Name="MovementsViewButton" GroupName="StockView" Content="{loc:T stock.view.movementsViewButton.content}" IsChecked="{Binding IsMovementsView, Mode=OneWay}" Command="{Binding ShowMovementsCommand}" VerticalAlignment="Center" />
               </StackPanel>
             </StackPanel>
-            <ui:FormField Grid.Column="1" Label="{loc:T stock.view.formField3.label}" IsVisible="{Binding ShowPlaceFilter}" VerticalAlignment="Bottom">
-              <ComboBox x:Name="PlaceFilterField" ItemsSource="{Binding PlaceFilter}" SelectedItem="{Binding SelectedPlace}" Width="200" />
-            </ui:FormField>
+            <StackPanel x:Name="PlaceFilterGroup" Grid.Column="1" Spacing="4" IsVisible="{Binding ShowPlaceFilter}" VerticalAlignment="Bottom">
+              <TextBlock x:Name="PlaceFilterLabel" Text="{loc:T stock.view.formField3.label}" Classes="label" />
+              <ComboBox x:Name="PlaceFilterField" ItemsSource="{Binding PlaceFilter}" SelectedItem="{Binding SelectedPlace}" Width="200"
+                        AutomationProperties.LabeledBy="{Binding #PlaceFilterLabel}" />
+            </StackPanel>
           </Grid>
           <StackPanel IsVisible="{Binding IsItemsView}">
             <views:StockOverviewSection x:Name="OverviewSection" DataContext="{Binding Overview}" />

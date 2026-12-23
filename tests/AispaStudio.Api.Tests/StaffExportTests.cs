@@ -80,14 +80,16 @@ public sealed class StaffExportTests(ApiFixture fixture)
         Assert.Equal(["Tag;Anna;Ben;Besetzung", "Mo. 1.3.2027;9:00–17:00;10:00–14:00;2", "Di. 2.3.2027;Urlaub;10:00–14:00 Graz;0"], lines[..3]);
         Assert.Equal("Stunden;8;8;", lines[^1]);
 
-        // Mit employeeId (Personenkarte) steht nur diese Person in der Datei.
+        // Mit employeeId (Personenkarte) steht nur diese Person in der Datei, ohne „Besetzung“: eine Person allein sagt nichts über die Besetzung des Standorts (Handtest T-346).
         using var one = await spa.Client.GetAsync($"{Base(spa)}?list=roster&from=2027-03-01&employeeId={spa.Ben.Id}&format=csv", Ct);
-        Assert.StartsWith("Tag;Ben;Besetzung", (await one.Content.ReadAsStringAsync(Ct)).TrimStart('\uFEFF'), StringComparison.Ordinal);
+        var oneLines = (await one.Content.ReadAsStringAsync(Ct)).TrimStart('\uFEFF').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["Tag;Ben", "Mo. 1.3.2027;10:00–14:00"], oneLines[..2]);
+        Assert.Equal("Stunden;8", oneLines[^1]);
 
         // Eine Person, die nur in Graz arbeitet, hat mit employeeId auch für Wien ihre Spalte.
         var eva = await spa.CreateEmployeeAsync("Eva", [spa.Massage.Id], graz.Id, Ct);
         using var elsewhere = await spa.Client.GetAsync($"{Base(spa)}?list=roster&from=2027-03-01&employeeId={eva.Id}&format=csv", Ct);
-        Assert.StartsWith("Tag;Eva;Besetzung", (await elsewhere.Content.ReadAsStringAsync(Ct)).TrimStart('\uFEFF'), StringComparison.Ordinal);
+        Assert.StartsWith("Tag;Eva\r\n", (await elsewhere.Content.ReadAsStringAsync(Ct)).TrimStart('\uFEFF'), StringComparison.Ordinal);
     }
 
     [Fact]

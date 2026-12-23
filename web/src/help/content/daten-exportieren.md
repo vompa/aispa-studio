@@ -48,6 +48,6 @@ Kunden, Terminliste und Kennzahlen exportiert, wer die Seite sieht. Kassa, Lager
 ## Protokoll und Datenschutz {#protokoll}
 
 - AISPA Studio hält jeden Export fest, mit Person, Zeit, Liste, Format und Zeilenzahl. Ein Beispiel: „Export Kundenliste (Excel, 312 Zeilen) von Lena“.
-- Im Protokoll sieht die Leitung, wer welche Daten herausgeholt hat. Importe stehen im selben Protokoll.
+- Das Protokoll steht im [Verlauf](hilfe:seite-verlauf) unter **Alle Arten** › **Exporte und Importe**. Inhaber und Manager sehen dort, wer welche Daten herausgeholt hat.
 - Eine gespeicherte Datei ist eine Kopie außerhalb von AISPA. Für die Datei gilt der Datenschutz beim Empfänger.
 - Die Datei nur so lange aufheben, wie sie nötig ist. Die Datei nicht per unverschlüsselter Mail weitergeben und danach löschen.

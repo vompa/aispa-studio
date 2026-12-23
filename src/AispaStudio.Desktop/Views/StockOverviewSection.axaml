@@ -36,9 +36,15 @@
     <Style Selector="views|StockOverviewSection.low Grid.stockrow">
       <Setter Property="Margin" Value="0,2" />
     </Style>
+    <Style Selector="StackPanel#CardStack">
+      <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="views|StockOverviewSection.low StackPanel#CardStack">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
   </UserControl.Styles>
   <Border Classes="card" VerticalAlignment="Top">
-    <StackPanel Spacing="12" Grid.IsSharedSizeScope="True">
+    <StackPanel x:Name="CardStack" Grid.IsSharedSizeScope="True">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16">
         <TextBlock Text="{loc:T stock.overview.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <CheckBox x:Name="OnlyBelowBox" Grid.Column="1" IsChecked="{Binding OnlyBelow}" Content="{loc:T stock.overview.onlyBelowBox.content}" VerticalAlignment="Center" />
@@ -49,6 +55,10 @@
           <Run Text="{loc:T stock.overview.run.text}" /><Run Text="{Binding ValueText}" /><Run Text=" " /><Run Text="{Binding ValueNote}" />
         </TextBlock>
       </Grid>
+
+      <!-- Zählzeile (T-425): immer gleich hoch, „Zurücksetzen“ steht direkt neben der Anzahl statt am rechten Rand der breiten Karte -->
+      <ui:ListCountBar x:Name="StockCountBar" Text="{Binding CountText}" HasFilter="{Binding HasFilter}" ResetCommand="{Binding ResetFiltersCommand}" HorizontalAlignment="Left" Margin="10,0"
+                       IsVisible="{Binding HasItems}" />
 
       <!-- Der Bestand steht rechtsbündig direkt neben dem Namen (design.md 5.7, T-302); die Abstände hängen an den Zellen, damit mit der Spalte „Code“ auch ihr Abstand entfällt -->
       <Grid Margin="10,0" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !ShowEmpty}">
@@ -66,8 +76,8 @@
         <TextBlock Grid.Column="4" Text="{loc:T stock.overview.textBlock5.text}" Classes="tablehead" Margin="12,0,0,0" />
       </Grid>
 
-      <TextBlock Text="{loc:T stock.overview.textBlock6.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
-      <ListBox x:Name="StockList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T stock.overview.stockList.automationName}">
+      <TextBlock x:Name="StockEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
+      <ListBox x:Name="StockList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutoScrollToSelectedItem="False" AutomationProperties.Name="{loc:T stock.overview.stockList.automationName}">
         <ListBox.Styles>
           <!-- Der Name der Zeile nennt Material, Bestand und Hinweise; sonst liest der Screenreader den Record-Typ -->
           <Style Selector="ListBoxItem" x:DataType="vm:StockRow">
@@ -86,7 +96,7 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="{Binding Code}" Classes="muted num" Margin="0,0,12,0" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:StockOverviewViewModel)DataContext).HasCodes}" />
               <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                 <TextBlock Text="{Binding PlacesText}" Classes="muted small" IsVisible="{Binding HasPlaces}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="4" Margin="12,0,0,0" VerticalAlignment="Center">

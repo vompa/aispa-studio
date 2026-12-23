@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
@@ -104,6 +105,54 @@ public sealed class BookingPreferenceTests
 
         Assert.NotNull(before);
         Assert.Equal(before, customers.Error);
+    }
+
+    [Fact]
+    public async Task Gelingt_der_Abruf_der_Personen_wieder_geht_seine_Fehlermeldung_weg()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.EditBookingCommand.ExecuteAsync(null);
+        customers.CancelBookingCommand.Execute(null);
+
+        // Server weg: Das Formular öffnet mit der geladenen Liste, die Karte meldet den gescheiterten Abruf (Handtest T-213).
+        stub.On("GET /api/employees", null, HttpStatusCode.ServiceUnavailable);
+        await customers.EditBookingCommand.ExecuteAsync(null);
+        Assert.NotNull(customers.Error);
+        customers.CancelBookingCommand.Execute(null);
+
+        stub.On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena });
+        await customers.EditBookingCommand.ExecuteAsync(null);
+
+        Assert.True(customers.IsEditingBooking);
+        Assert.Null(customers.Error);
+    }
+
+    [Fact]
+    public async Task Ausgeschiedene_feste_Person_steht_mit_Namen_in_der_Karte_und_in_der_Auswahl()
+    {
+        var customer = SpaSample.Customers[0] with { Booking = new CustomerBookingPreferences(SpaSample.Marco.Id, true) };
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto> { customer })
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On($"GET /api/customers/{customer.Id}/insights",
+                new CustomerInsights(0, 0, null, null, 0, "", [], [], [], null, [], false, null, PreferredEmployeeName: "Marco Berger"))
+            .On("GET /api/employees", new List<EmployeeDto> { SpaSample.Lena });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.LoadVisitsAsync(customers.Selected);
+
+        await customers.EditBookingCommand.ExecuteAsync(null);
+
+        Assert.Equal("Feste Therapeut:in: Marco Berger (nicht mehr im Team)", customers.BookingText);
+        Assert.Equal((SpaSample.Marco.Id, "Marco Berger"), (customers.BookingEmployee!.Id, customers.BookingEmployee.Label));
     }
 
     [Fact]

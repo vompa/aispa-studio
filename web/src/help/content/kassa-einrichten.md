@@ -35,7 +35,7 @@ Die Karte „Kassa einrichten“ zeigt den Stand an dieser Stelle.
 
 ## Konto für die Sofortüberweisung {#sofortueberweisung}
 
-An einer Kassa in Betrieb lassen sich Kontoinhaber, IBAN und BIC jederzeit ändern. Das darf, wer den Standort verwalten darf.
+An einer Kassa in Betrieb lassen sich Kontoinhaber, IBAN und BIC jederzeit ändern. Das darf, wer den Standort verwalten darf. Die Karte **Sofortüberweisung** zeigt den hinterlegten Kontoinhaber und die IBAN.
 
 1. **Verwaltung** › **Kassa & Geld** › **Kassen** öffnen und die Kassa wählen.
 2. In der Karte **Sofortüberweisung** auf **Bearbeiten** klicken.

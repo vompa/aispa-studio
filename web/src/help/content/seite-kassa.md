@@ -61,7 +61,7 @@ Vier Spalten stehen nebeneinander:
 - Ein Termin mit Status „Nicht erschienen“ fehlt in beiden Gruppen.
 - Jede Zeile nennt Uhrzeit, Gast, Behandlung, Person, Raum und Preis, ohne Kürzung.
 - „Erledigt“ mit der Zahl der heute bezahlten Termine und Eintritte ist zugeklappt. Ein Klick klappt die Gruppe auf. Die Einträge dort sind nur zum Nachsehen.
-- Am Ende stehen die „Geparkten Rechnungen“.
+- Am Ende stehen die „Geparkten Rechnungen“. Die Suche filtert sie mit: Es bleiben die Rechnungen, deren Gast den Text enthält.
 - Die Liste hat eine eigene Bildlaufleiste. Sie bleibt mindestens 380 Pixel breit, auch mit offener Leiste „KI und Hilfe“.
 
 ### Offene Rechnung {#offene-rechnung}
@@ -127,7 +127,7 @@ Ein Handscanner tippt den Code wie eine Tastatur und schließt mit Enter ab. Der
 
 Links stehen die „Belege heute“ dieser Kassa, neueste zuerst, mit Uhrzeit, Nummer, Zahlungsarten und Betrag. Mit den Pfeilen daneben zeigt die Liste den Tag davor oder danach. Im Datumsfeld darunter springt die Liste direkt zu einem Tag.
 
-Das Suchfeld daneben findet einen Beleg über alle Tage dieser Kassa. Eingeben lassen sich die Belegnummer, der Name des Gastes oder der Name des Rechnungsempfängers. Die Liste zeigt dann „Suchergebnis“, höchstens die ersten 50 Treffer. Wer das Suchfeld leert oder einen Tag wählt, sieht wieder die Liste des Tages. Gefundene Belege lassen sich wie alle anderen öffnen, drucken und stornieren.
+Das Suchfeld daneben findet einen Beleg über alle Tage dieser Kassa. Eingeben lassen sich die Belegnummer, der Name des Gastes oder der Name des Rechnungsempfängers. Die Liste zeigt dann „Suchergebnis“, höchstens die ersten 50 Treffer. Über der Liste steht die Anzahl, zum Beispiel „7 von 2.914 Belegen“. Jeder Treffer nennt seinen Tag vor der Zahlungsart. Wer das Suchfeld leert oder einen Tag wählt, sieht wieder die Liste des Tages. Gefundene Belege lassen sich wie alle anderen öffnen, drucken und stornieren.
 
 Stornobelege tragen „Stornobeleg“. Ein Stornobeleg ist ein Gegenbeleg, der einen Beleg aufhebt. Stornierte Belege tragen „storniert“.
 

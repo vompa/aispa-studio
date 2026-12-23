@@ -65,6 +65,28 @@ public sealed class StaleDemoDataTests(ApiFixture fixture)
         Assert.Equal(OldStart, await StaleDemoData.LatestStartAsync(connection, Ct));
     }
 
+    [Theory]
+    [InlineData("20261222192346_StockCountLineCountedAt", true, true)]
+    [InlineData("20261222192346_StockCountLineCountedAt", false, false)]
+    [InlineData("99991231000000_FromTheFuture", true, false)]
+    public async Task Beispiel_Spa_aus_einer_alten_Vorabversion_wird_auch_mit_kuenftigen_Terminen_neu_angelegt(string migration, bool replaceOldVersion, bool recreated)
+    {
+        var connection = await DatabaseAsync(demoAccount: true);
+        await using (var db = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(connection) { Pooling = false }.ConnectionString))
+        {
+            await db.OpenAsync(Ct);
+            await using var history = new NpgsqlCommand($"""
+                CREATE TABLE public."__EFMigrationsHistory" ("MigrationId" varchar(150) PRIMARY KEY, "ProductVersion" varchar(32) NOT NULL);
+                INSERT INTO public."__EFMigrationsHistory" VALUES ('{migration}', '10.0.0');
+                """, db);
+            await history.ExecuteNonQueryAsync(Ct);
+        }
+
+        var check = await StaleDemoData.HandleAsync(connection, OldStart.AddDays(-20), 4, ct => StaleDemoData.RecreateDatabaseAsync(connection, ct), Ct, replaceOldVersion);
+
+        Assert.Equal(recreated ? StaleDemoOutcome.Recreated : StaleDemoOutcome.Fresh, check.Outcome);
+    }
+
     [Fact]
     public async Task Eingespielte_Sicherung_wird_nie_neu_angelegt()
     {

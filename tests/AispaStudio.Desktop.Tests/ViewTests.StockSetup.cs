@@ -194,6 +194,20 @@ public sealed partial class ViewTests
                     {
                         problems.Add($"{state}: Name {name.Bounds.Width:F0} breit ab {LeftOf(window, name):F0}, Art ab {LeftOf(window, kind):F0}");
                     }
+
+                    // And ist eine Mindestmenge ganz bedienbar: Material breit genug, „Entfernen“ in der Karte oder in einer seitwärts rollenden Tabelle (Handtest T-212)
+                    stock.PlacesAdmin.AddMinimumCommand.Execute(null);
+                    await Pump(Settling);
+                    var row = Named<ItemsControl>(window, "MinimumList").GetVisualDescendants().OfType<Grid>().Last(g => g.ColumnDefinitions.Count == 4);
+                    var material = row.GetVisualDescendants().OfType<ComboBox>().First();
+                    var remove = row.GetVisualDescendants().OfType<Button>().Last();
+                    var table = remove.FindAncestorOfType<ScrollViewer>()!;
+                    var reachable = RightOf(window, remove) <= RightOf(window, card) + 0.5
+                        || table.HorizontalScrollBarVisibility != Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled && table.Extent.Width >= row.Bounds.Width - 0.5;
+                    if (material.Bounds.Width < 160 - 0.5 || !reachable)
+                    {
+                        problems.Add($"{state}: Mindestmenge mit Material {material.Bounds.Width:F0} breit, „Entfernen“ bis {RightOf(window, remove):F0}, Karte bis {RightOf(window, card):F0}");
+                    }
                 }
             }
         }

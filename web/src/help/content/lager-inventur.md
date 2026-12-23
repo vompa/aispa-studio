@@ -6,6 +6,7 @@ rollen: inhaber, manager, leitung
 seite: verwaltung
 stichwoerter: Inventur, Bestand zählen, Zählung, Ist-Bestand, Bestand korrigieren, Jahresinventur, stocktake, inventory count, physical count, Zählliste, Zählliste drucken, Inventurliste, Inventurliste drucken, Zettel zum Zählen, count sheet, print stocktake
 ---
+
 # Inventur buchen
 
 Bei der Inventur den gezählten Bestand eines Lagerorts eintragen. Das Lager bucht den Unterschied zum bisherigen Bestand selbst. Es bucht nur an diesem Lagerort.
@@ -44,7 +45,7 @@ Zum Zählen mit Zettel gibt es die Zählliste. Nach dem Übernehmen einer Zählu
    - Die Datei zeigt nur gezähltes Material.
    - In der Kopfzeile steht „gezählt von <Name>“.
 
-Die Zählliste gibt es auch als Datei mit Code. Auf **Exportieren** klicken und **Zählliste** wählen. Die Datei lässt sich in Excel ausfüllen. Die ausgefüllte Datei lässt sich noch nicht einlesen. Die Zahlen trägt man in **Gezählt** ein. Mehr dazu: [Lagerartikel aus Excel importieren](hilfe:lager-import-export).
+Die Zählliste gibt es auch als Datei mit Code. Im Lager das Menü **⋯** öffnen, **Exportieren** wählen und im Dialog **Zählliste** wählen. Die Datei lässt sich in Excel ausfüllen. Die ausgefüllte Datei lässt sich noch nicht einlesen. Die Zahlen trägt man in **Gezählt** ein. Mehr dazu: [Lagerartikel aus Excel importieren](hilfe:lager-import-export).
 
 Ein Wechsel des Lagerorts ändert den Dateinamen. Nur Standortleitung, Manager und Inhaber drucken Zählliste und Inventurliste. Ohne das Recht steht am grauen Knopf „Die Inventur druckt nur die Standortleitung.“. Wie die Knöpfe arbeiten: [Dokumente drucken, speichern und senden](hilfe:dokumente-drucken-speichern-senden).
 
@@ -53,6 +54,9 @@ Ein Wechsel des Lagerorts ändert den Dateinamen. Nur Standortleitung, Manager u
 - Die Zeile mit einem Handscanner schneller finden: [Mit dem Handscanner arbeiten](hilfe:lager#scanner).
 - Das Lager bucht je Material, bei dem die Zahl vom Soll abweicht, eine Bewegung „Inventur“. Die Bewegung gilt am gewählten Lagerort. Die anderen Lagerorte bleiben unberührt.
 - Der gezählte Bestand darf nicht negativ sein.
+- Wer während der Zählung selbst eine Bewegung oder Lieferung bucht, verliert die Zählung nicht. Das Lager rechnet die Menge bei **Soll** und **Gezählt** ein. Ein Hinweis über der Liste nennt Material und Menge. War die Ware schon mitgezählt, die Menge unter **Gezählt** berichtigen.
+- Kommt auf eine eigene Buchung keine Antwort, warnt die Zählung. Dann unter **Bewegungen** prüfen, ob die Buchung da ist.
+- Buchungen anderer Personen während der Zählung rechnet das Lager nicht ein.
 - Zählen geht auch am Handy. Die Leitung schließt die Zählung hier ab: [Inventur am Handy zählen](hilfe:lager-inventur-handy).
 - Mehr zu Lagerorten: [Lagerorte](hilfe:lager-lagerorte).
 - Die Inventur ist auch der einfachste Weg, den Anfangsbestand eines neuen Materials zu erfassen.

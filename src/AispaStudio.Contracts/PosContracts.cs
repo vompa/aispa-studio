@@ -251,8 +251,13 @@ public sealed record PosSettingsDto(decimal DiscountLimitPercent, bool MayExceed
 /// <param name="CashDiscountPercent">Ohne Angabe bleibt der bisherige Wert.</param>
 public sealed record PosSettingsInput(decimal DiscountLimitPercent, decimal? CashDiscountPercent = null);
 
-/// <summary>Neue offene Rechnung an einer Kasse, optional gleich mit Terminen aus dem Kalender.</summary>
-public sealed record BillInput(Guid RegisterId, Guid? CustomerId, IReadOnlyList<Guid> AppointmentIds, IReadOnlyList<Guid>? AreaVisitIds = null);
+/// <summary>
+/// Neue offene Rechnung an einer Kasse, optional gleich mit Terminen aus dem Kalender. Mit <c>Id</c> und <c>Articles</c> übernimmt die Kasse eine Rechnung,
+/// die die Windows-App ohne Verbindung begonnen hat (ADR 0096): alles in einem Schritt oder gar nichts.
+/// </summary>
+/// <param name="Id">Von der App vergebene Id: noch einmal gesendet ersetzt sie die offene, unbezahlte Rechnung mit dieser Id, statt eine zweite anzulegen.</param>
+public sealed record BillInput(Guid RegisterId, Guid? CustomerId, IReadOnlyList<Guid> AppointmentIds, IReadOnlyList<Guid>? AreaVisitIds = null,
+    IReadOnlyList<SubstituteArticle>? Articles = null, Guid? Id = null);
 
 /// <summary>Position einer Rechnung. <c>DepositCredit</c>: bezahlte Anzahlung auf diesen noch offenen Termin, die beim Kassieren abgezogen wird.</summary>
 public sealed record BillLineDto(
@@ -393,6 +398,9 @@ public static class VoucherSearchTerm
 /// <summary>Höchstens 25 Treffer; <c>Total</c> zählt alle passenden Gutscheine.</summary>
 public sealed record VoucherSearchResult(IReadOnlyList<VoucherSearchHit> Hits, int Total);
 
+/// <summary>Zahlen zur Belegsuche einer Kassa: <c>Matching</c> alle Treffer ohne die Grenze der Liste, <c>All</c> alle Belege der Kassa.</summary>
+public sealed record ReceiptCountDto(int Matching, int All);
+
 /// <summary>
 /// Signierter Beleg. <c>FiscalCode</c> ist der Inhalt des QR-Codes (AT: maschinenlesbarer Code nach RKSV).
 /// <c>SignatureDeviceFailed</c>: der Beleg muss den Hinweis „Sicherheitseinrichtung ausgefallen“ tragen.
@@ -435,7 +443,7 @@ public sealed record ReceiptDto(
     RecipientVatCheck? RecipientVatCheck = null,
     string? SpaName = null);
 
-/// <summary>Artikel auf einem Ersatzbeleg.</summary>
+/// <summary>Artikel auf einem Ersatzbeleg oder einer ohne Verbindung begonnenen Rechnung.</summary>
 public sealed record SubstituteArticle(Guid ArticleId, int Quantity);
 
 /// <summary>
@@ -448,6 +456,7 @@ public sealed record SubstituteArticle(Guid ArticleId, int Quantity);
 /// <param name="Payments">Was der Gast bezahlt hat, bar ohne Rückgeld; zusammen <c>Total + Tip</c>.</param>
 /// <param name="Total">Summe auf dem Ersatzbeleg ohne Trinkgeld. Weicht sie von den Preisen am Server ab, wird nichts gebucht.</param>
 /// <param name="AreaVisitIds">Eintritte in Bereiche (Sauna, Ruheraum); Menge und Preis bestimmt die Kasse aus Personenzahl und Artikel des Bereichs.</param>
+/// <param name="BillId">Id der Rechnung am Gerät. Hat die Kasse sie schon übernommen und nur die Antwort ging verloren, verwirft die Nacherfassung sie zuerst.</param>
 public sealed record SubstituteReceiptInput(
     Guid Id,
     string Number,
@@ -458,7 +467,8 @@ public sealed record SubstituteReceiptInput(
     IReadOnlyList<PaymentInput> Payments,
     decimal Total,
     decimal Tip = 0,
-    IReadOnlyList<Guid>? AreaVisitIds = null);
+    IReadOnlyList<Guid>? AreaVisitIds = null,
+    Guid? BillId = null);
 
 /// <summary>
 /// Empfänger einer Rechnung zu einem Beleg, z. B. für Firmenkunden: Name und Anschrift, bei Unternehmen die UID-Nummer.

@@ -145,12 +145,16 @@
       "header": "Umsatz je Zahlart als CSV",
       "automationName": "Umsatz je Zahlart als CSV speichern"
     },
+    "posRevenueTreatmentsGroup": {
+      "header": "Umsatz je Behandlung und Person",
+      "automationName": "Umsatz je Behandlung und Person"
+    },
     "posRevenueTreatmentsExcelItem": {
-      "header": "Umsatz je Behandlung und Person als Excel",
+      "header": "als Excel",
       "automationName": "Umsatz je Behandlung und Person als Excel speichern"
     },
     "posRevenueTreatmentsCsvItem": {
-      "header": "Umsatz je Behandlung und Person als CSV",
+      "header": "als CSV",
       "automationName": "Umsatz je Behandlung und Person als CSV speichern"
     },
     "posDayClosingsExcelItem": {
@@ -381,6 +385,9 @@
     },
     "textBlock31": {
       "text": "Bezahlen"
+    },
+    "takenOverInfo": {
+      "title": "Verbindung wieder da"
     },
     "substituteInfo": {
       "title": "Ersatzbeleg"
@@ -787,11 +794,16 @@
   "offline": {
     "paymentsOnly": "Ohne Verbindung nur bar oder mit Karte am eigenständigen Gerät.",
     "waiting": "wartet auf Nacherfassung",
+    "waitingFor": "wartet auf Anmeldung von {{name}}",
     "listTitle": "Ersatzbelege, noch nicht nacherfasst ({{number}})",
     "rejected": "nicht übernommen: {{reason}}",
     "rounding": "Rundungsdifferenz (5 Rappen)",
     "missing": "Es fehlen {{amount}}.",
     "checkInQueued": "Einchecken vorgemerkt: {{name}}.",
+    "checkInWaits": "Das Einchecken von {{name}} ist noch nicht übertragen. Zuerst Vorgemerktes senden, dann noch einmal bezahlen.",
+    "finishFirst": "Zuerst die ohne Verbindung begonnene Rechnung bezahlen oder verwerfen.",
+    "takenOver": "Die Kassa hat die Rechnung übernommen. Beim Bezahlen entsteht der signierte Beleg.",
+    "takenOverChanged": "Die Kassa hat die Rechnung übernommen. Offen sind jetzt {{after}} statt {{before}}. Den Betrag vor dem Bezahlen prüfen.",
     "slip": {
       "practice": "ÜBUNGSKASSA",
       "notValid": "kein gültiger Beleg",
@@ -832,6 +844,10 @@
   "receipts": {
     "titleSearch": "Suchergebnis",
     "searchEmpty": "Keine Treffer.",
+    "count_one": "{{total}} Beleg",
+    "count_other": "{{total}} Belege",
+    "countFiltered_one": "{{shown}} von {{total}} Beleg",
+    "countFiltered_other": "{{shown}} von {{total}} Belegen",
     "searchLimit": "Die ersten {{count}} Treffer. Suchen Sie genauer.",
     "loadFailed": "Die Belege konnten nicht geladen werden.",
     "loading": "Wird geladen …",
@@ -875,7 +891,12 @@
   },
   "substitute": {
     "checkedIn": "Eingecheckt: {{name}}",
-    "receipt": "Ersatzbeleg {{number}}: {{total}}"
+    "receipt": "Ersatzbeleg {{number}}: {{total}}",
+    "secondCopy": "ZWEITSCHRIFT – in der Kassa aufbewahren",
+    "noPrinter": "Kein Bondrucker: Nummer und Summe des Ersatzbelegs von Hand notieren und aufbewahren.",
+    "bothPrinted": "Ersatzbeleg und Zweitschrift gedruckt.",
+    "secondCopyPrinted": "Zweitschrift gedruckt.",
+    "secondCopyFailed": "Nicht gedruckt: {{error}}. Nummer und Summe des Ersatzbelegs von Hand notieren und aufbewahren."
   },
   "voucherSearch": {
     "openButton": "Gutschein suchen",
@@ -961,8 +982,8 @@
     "stockLow": "noch {{count}}",
     "onBill": "{{count}} ×",
     "onBillAccessible": "{{count}} auf der Rechnung",
-    "hitCount_one": "1 Treffer",
-    "hitCount_other": "{{count}} Treffer",
+    "hitCount_one": "{{shown}} von {{total}} Artikel",
+    "hitCount_other": "{{shown}} von {{total}} Artikeln",
     "noHits": "Kein Artikel zu „{{query}}“.",
     "enterHint": "Mit ↓ wählen, mit Enter hinzufügen.",
     "lineAnnouncement": "{{name}}, Menge {{quantity}}",

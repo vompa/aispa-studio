@@ -7,7 +7,13 @@
              x:Class="AispaStudio.Desktop.Views.RegistersView"
              x:DataType="vm:RegistersViewModel">
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
-    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+    <!-- Spalten wie im Inhalt (Liste 240 und Abstand 16, Karte bis Formularbreite, Rand 8): Kopf und Meldungen enden an der Kante der Karte (design.md Abschnitt 6 Punkt 3) -->
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="256" />
+      <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      <ColumnDefinition Width="8" />
+    </Grid.ColumnDefinitions>
+    <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
       <TextBlock Text="{loc:T registers.view.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="kassa-einrichten" />
       <Button Grid.Column="2" Classes="icon" Command="{Binding LoadCommand}"
@@ -18,7 +24,7 @@
               Content="{loc:T registers.view.createRegisterButton.content}" Command="{Binding StartRegisterWizardCommand}" />
     </Grid>
 
-    <StackPanel Grid.Row="1" Spacing="8">
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" AutomationProperties.Name="{loc:T registers.view.progressBar.automationName}" />
       <ui:InfoBar Severity="Error" Title="{Binding LoadStatusTitle}"
                   Message="{Binding LoadError}" IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -27,7 +33,7 @@
       <TextBlock Text="{loc:T registers.view.textBlock2.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />
     </StackPanel>
 
-    <Grid Grid.Row="2" ColumnDefinitions="240,*" ColumnSpacing="16" IsVisible="{Binding HasSelection}">
+    <Grid Grid.Row="2" Grid.ColumnSpan="3" ColumnDefinitions="240,*" ColumnSpacing="16" IsVisible="{Binding HasSelection}">
       <Border Classes="card" Padding="8">
         <ListBox x:Name="RegisterList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                  AutomationProperties.Name="{loc:T registers.view.registerList.automationName}" SelectionMode="AlwaysSelected"
@@ -88,6 +94,14 @@
               <TextBlock Text="{loc:T registers.bank.text}" Classes="muted" TextWrapping="Wrap" />
               <ui:InfoBar Severity="Error" Message="{Binding Error}"
                           IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+              <TextBlock x:Name="BankAccountSummary" Text="{Binding Summary}" TextWrapping="Wrap">
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}" FallbackValue="False">
+                    <Binding Path="!IsEditing" />
+                    <Binding Path="Summary" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
               <Button x:Name="EditBankAccountButton" Content="{loc:T registers.bank.edit}" Classes="secondary" HorizontalAlignment="Left"
                       Command="{Binding EditCommand}" IsVisible="{Binding !IsEditing, FallbackValue=False}" />
               <StackPanel Spacing="12" IsVisible="{Binding IsEditing, FallbackValue=False}">

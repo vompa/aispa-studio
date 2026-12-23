@@ -35,6 +35,7 @@
     "localSignOutIncomplete": "{{error}} Die lokale Abmeldung konnte nicht vollständig gespeichert werden."
   },
   "offline": {
+    "exportConfirmed": "Export im Protokoll vermerken: {{file}}",
     "customerCreated": "Neu angelegt: {{firstName}} {{lastName}}",
     "deletedGuest": "Gelöschter Gast",
     "deletedGuestChange": "Gelöschter Gast: vorgemerkte Änderung"

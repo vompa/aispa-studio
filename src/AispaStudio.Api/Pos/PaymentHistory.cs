@@ -16,19 +16,22 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
-    /// <summary>Behandlung, Person und Beginn des frühesten Termins einer Zahlung.</summary>
+    /// <summary>Behandlung, Person und Beginn eines Termins einer Zahlung.</summary>
     public sealed record PaymentAppointment(Guid TreatmentId, Guid EmployeeId, DateTimeOffset Start);
 
     /// <summary>
     /// Eine Zahlung im Verlauf: Satz, Art, die Verweise auf Termin, Gast und Behandlung sowie Betrag (Storno negativ), Zahlart und Belegnummer als eigene Werte.
-    /// <c>First</c> ist der früheste Termin der Belegzeilen bzw. der Anzahlung (bei der Ausfallgebühr der Termin der Kartengarantie), <c>MoreTreatments</c> die Zahl der weiteren Termine;
+    /// <c>Appointments</c> sind die Termine der Belegzeilen bzw. der Anzahlung (bei der Ausfallgebühr der Termin der Kartengarantie), der früheste zuerst;
     /// <c>OriginalReceiptNumber</c>, <c>OriginalReceiptId</c> und <c>OriginalReceiptIssuedAt</c> nur beim Storno-Beleg.
     /// </summary>
     public sealed record PaymentEvent(
         long Seq, Guid ReceiptId, DateTimeOffset At, ActivityKind Kind, string Text, string? UserId, string? Actor, ActivityChannel Channel,
         Guid? CustomerId, Guid? AppointmentId, Guid? TreatmentId, decimal Amount, string? Method, string ReceiptNumber,
-        PaymentAppointment? First = null, int MoreTreatments = 0, string? OriginalReceiptNumber = null, bool IsNoShowFee = false,
-        Guid? OriginalReceiptId = null, DateTimeOffset? OriginalReceiptIssuedAt = null);
+        IReadOnlyList<PaymentAppointment> Appointments, string? OriginalReceiptNumber = null, bool IsNoShowFee = false,
+        Guid? OriginalReceiptId = null, DateTimeOffset? OriginalReceiptIssuedAt = null)
+    {
+        public PaymentAppointment? First => Appointments.Count > 0 ? Appointments[0] : null;
+    }
 
     /// <summary>Die ersten 8 Bytes der Beleg-Id als negative Zahl; Belege mit Id nach Version 7 stehen damit in zeitlicher Reihenfolge. Gegenstück in SQL: <see cref="PseudoSeqSql"/>.</summary>
     public static long PseudoSeq(Guid receiptId) => -long.Parse(receiptId.ToString("N")[..16], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -89,9 +92,10 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
             var goods = deposit is null && appointmentIds.Count == 0 ? $" für {Goods(original.Lines)}" : "";
 
             // Der Anzahlungsbeleg einer Online-Zahlung trägt einen Pseudo-Benutzer; er steht ohne Person als „online“.
-            var actor = receipt.CreatedByUserId is { } userId && userId != ReceiptOnlineDepositHandler.OnlineUser ? people.GetValueOrDefault(userId, Sync.HistoryActor.DeletedPerson) : null;
-            var by = actor is null ? "" : $" von {actor}";
-            var collectedBy = actor is null ? "" : $" kassiert von {actor}";
+            var actor = receipt.CreatedByUserId is { } userId && userId != ReceiptOnlineDepositHandler.OnlineUser ? people.GetValueOrDefault(userId, Sync.HistoryActor.DeletedPersonName) : null;
+            var sentenceActor = actor is null ? null : people.GetValueOrDefault(receipt.CreatedByUserId!, Sync.HistoryActor.DeletedPerson);
+            var by = actor is null ? "" : $" von {sentenceActor}";
+            var collectedBy = actor is null ? "" : $" kassiert von {sentenceActor}";
             var code = registers.GetValueOrDefault(original.RegisterId, "–");
             var kind = receipt.Kind == ReceiptKind.Void ? ActivityKind.ReceiptVoided : deposit is not null ? ActivityKind.Deposit : ActivityKind.Paid;
             var text = kind switch
@@ -119,7 +123,7 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
             var method = receipt.Payments.Count == 0 ? null : Way(receipt.Payments);
             var ownNumber = $"{registers.GetValueOrDefault(receipt.RegisterId, "–")} Nr. {receipt.Number}";
             events.Add(new PaymentEvent(PseudoSeq(receipt.Id), receipt.Id, receipt.IssuedAt, kind, text, receipt.CreatedByUserId, actor, channel, receipt.CustomerId,
-                appointmentId, treatmentId, amount, method, ownNumber, paidAppointments.FirstOrDefault(), Math.Max(0, paidAppointments.Count - 1),
+                appointmentId, treatmentId, amount, method, ownNumber, paidAppointments,
                 kind == ActivityKind.ReceiptVoided ? $"{code} Nr. {original.Number}" : null, fee is not null,
                 kind == ActivityKind.ReceiptVoided ? original.Id : null, kind == ActivityKind.ReceiptVoided ? original.IssuedAt : null));
         }

@@ -250,7 +250,7 @@ public sealed class DemoSeederTests(ApiFixture fixture)
     [InlineData(15)]
     [InlineData(18)]
     [InlineData(21)]
-    public async Task Jeder_Oeffnungstag_hat_mehrere_Paarbuchungen_und_mit_Paarraum_eine_im_Paarraum(int utcHour)
+    public async Task Jeder_Oeffnungstag_hat_mehrere_Paarbuchungen_und_mit_Paarraum_stehen_sie_dort(int utcHour)
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
         using var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:aispadb", connection));
@@ -303,6 +303,17 @@ public sealed class DemoSeederTests(ApiFixture fixture)
                 }
             }
         }
+
+        // Die zwei Räume mit zwei Liegen nehmen die Paare mit gleicher Massage auf, sonst auch einzelne Gäste.
+        var duoRooms = rooms.Values.Where(r => r.Name.EndsWith("(2 Liegen)", StringComparison.Ordinal)).ToList();
+        var suitable = (await db.Treatments.AsNoTracking().Include(t => t.Rooms).ToListAsync(Ct)).Where(t => t.Rooms.Any(r => duoRooms.Any(d => d.Id == r.Id))).Select(t => t.Id).ToHashSet();
+        var massagePairs = pairs.Where(g => g[0].LocationId == duoRooms[0].LocationId && g[0].TreatmentId == g[1].TreatmentId && suitable.Contains(g[0].TreatmentId)).ToList();
+        var together = massagePairs.Count(g => g[0].RoomId == g[1].RoomId);
+        Assert.Equal(2, duoRooms.Count);
+        Assert.True(massagePairs.Count >= 15 && together >= massagePairs.Count * 0.9, $"{together} von {massagePairs.Count} Massage-Paaren in einem Raum");
+        var singles = await db.Appointments.AsNoTracking().Where(a => a.GroupId == null).Select(a => a.RoomId).ToListAsync(Ct);
+        Assert.All(duoRooms, r => Assert.Contains(pairs, g => g.All(a => a.RoomId == r.Id)));
+        Assert.Contains(singles, id => duoRooms.Any(r => r.Id == id));
 
         Assert.True(problems.Count == 0, string.Join("; ", problems));
         Assert.True(spaDays.Count >= 5, $"Nur {spaDays.Count} Spa-Tage");

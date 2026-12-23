@@ -1,6 +1,7 @@
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -35,6 +36,14 @@ public sealed partial class ViewTests
         Assert.NotNull(Named<DateField>(card, "VoucherListFromField"));
         Assert.NotNull(Named<DateField>(card, "VoucherListUntilField"));
         Assert.Equal(5, Named<ComboBox>(card, "VoucherListStatus").ItemCount);
+
+        // T-412: Die Meldung zum Zeitraum steht unter dem Paar; „bis“ bleibt an seinem Platz und ganz in der Karte.
+        var until = Named<DateField>(card, "VoucherListUntilField");
+        var before = until.TranslatePoint(default, card);
+        (shell.Pos.VoucherList!.From, shell.Pos.VoucherList.Until) = (new DateOnly(2026, 12, 22), new DateOnly(2026, 12, 21));
+        await Pump(Settling);
+        Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible && b.Text == shell.Pos.VoucherList.RangeError);
+        Assert.Equal(before, until.TranslatePoint(default, card));
         return shell.Pos;
     }, Api());
 
@@ -56,7 +65,7 @@ public sealed partial class ViewTests
         Assert.True(output.Flyout!.IsOpen);
         var headers = window.GetVisualDescendants().OfType<MenuItem>().Where(i => i.IsEffectivelyVisible && i.Bounds.Height > 0).Select(i => i.Header as string).ToList();
         Assert.Equal(["Gutscheinliste · alle Gutscheine", "Drucken oder als PDF speichern …", "Listen · Belegtag"], headers[..3]);
-        Assert.Equal(15, headers.Count);
+        Assert.Equal(16, headers.Count);
 
         // Gruppenüberschriften sind abgeschaltet: die Pfeile überspringen sie und erreichen jeden Befehl.
         var reached = new List<string?>();

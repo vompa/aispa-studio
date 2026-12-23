@@ -103,6 +103,16 @@ public sealed class RosterWeekLayoutTests
     }
 
     [Fact]
+    public async Task Given_Tag_mit_zwei_Hinweisen_When_Ansage_gelesen_Then_steht_kein_doppelter_Punkt()
+    {
+        var (_, plan) = await OpenPlan();
+        var row = plan.Rows.Single(r => r.Name == "Lena Huber");
+        var cell = new RosterCellViewModel(row, row.Cells[1].Cell with { Warnings = ["Salzburg geschlossen: Betriebsurlaub bis 2.1.", "Nur 9 Stunden Ruhezeit."] }, [], [], (_, _) => { }, false);
+
+        Assert.EndsWith(". Warnung: Salzburg geschlossen: Betriebsurlaub bis 2.1. Warnung: Nur 9 Stunden Ruhezeit.", cell.AutomationName, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Given_heute_ist_Dienstag_When_die_Woche_geoeffnet_wird_Then_nennen_Kopf_und_Zellen_von_heute_das_Wort()
     {
         var (_, plan) = await OpenPlan();

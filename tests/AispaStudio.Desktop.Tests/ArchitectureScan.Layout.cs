@@ -38,6 +38,17 @@ internal static partial class ArchitectureScan
     public static IReadOnlyList<string> ButtonsWithContentAlignment(string path, string xaml) =>
         [.. Elements(xaml).Where(e => e.Name == "Button" && e.Attributes.Any(a => a.Name == "HorizontalContentAlignment")).Select(e => $"{path}:{e.Line}")];
 
+    /// <summary>
+    /// Gekürzte Listennamen (<c>TextBlock</c> mit Klasse <c>listname</c> und <c>TextTrimming</c>) ohne <c>ToolTip.Tip</c> als „Datei:Zeile“.
+    /// Der Brief erlaubt „…“ bei Listenzeilen nur mit dem vollen Text im Tooltip (design.md, „Abgeschnitten“).
+    /// </summary>
+    public static IReadOnlyList<string> TrimmedListNamesWithoutToolTip(string path, string xaml) =>
+        [.. Elements(xaml).Where(e => e.Name == "TextBlock"
+                && e.Attributes.Any(a => a.Name == "Classes" && a.Value.Split(' ').Contains("listname"))
+                && e.Attributes.Any(a => a.Name == "TextTrimming" && a.Value != "None")
+                && !e.Attributes.Any(a => a.Name == "ToolTip.Tip"))
+            .Select(e => $"{path}:{e.Line}")];
+
     private static bool HasSelfSizedChild(AxamlElement field) =>
         field.FirstChildName is { } child && ShortFieldElements.Contains(child)
         && !field.FirstChildAttributes.Any(a => a.Name == "Width" || (a.Name == "HorizontalAlignment" && a.Value == "Stretch"));

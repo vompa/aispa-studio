@@ -352,7 +352,18 @@ internal sealed class StockService(AispaDbContext db, TimeProvider time)
     }
 
     /// <summary>Wareneingang, Inventur, Korrektur, Umbuchung oder Nachfüllen; gibt die gebuchten Bewegungen zurück oder einen Fehler je Feld.</summary>
-    public async Task<(List<StockMovement>? Movements, Errors? Errors)> AddAsync(Guid locationId, StockMovementInput input, string? userId,
+    public Task<(List<StockMovement>? Movements, Errors? Errors)> AddAsync(Guid locationId, StockMovementInput input, string? userId, CancellationToken ct) =>
+        BookAsync(locationId, input, userId, countedAt: null, ct);
+
+    /// <summary>
+    /// Inventur zu einem früheren Zeitpunkt: bucht die Differenz zum Bestand bei <paramref name="countedAt"/>. Was danach gebucht wurde, bleibt so erhalten, der Bestand kann
+    /// dabei wie beim Verbrauch unter 0 gehen.
+    /// </summary>
+    public Task<(List<StockMovement>? Movements, Errors? Errors)> AddCountAsync(Guid locationId, Guid storagePlaceId, Guid itemId, decimal counted, DateTimeOffset countedAt,
+        string reason, string? userId, CancellationToken ct) =>
+        BookAsync(locationId, new StockMovementInput(itemId, StockMovementKind.Count, counted, StoragePlaceId: storagePlaceId, Reason: reason), userId, countedAt, ct);
+
+    private async Task<(List<StockMovement>? Movements, Errors? Errors)> BookAsync(Guid locationId, StockMovementInput input, string? userId, DateTimeOffset? countedAt,
         CancellationToken ct)
     {
         var errors = new Errors();
@@ -437,7 +448,7 @@ internal sealed class StockService(AispaDbContext db, TimeProvider time)
                     userId, reason, null, ct, input.Batch, input.ExpiresOn));
                 break;
             case StockMovementKind.Count:
-                var difference = input.Quantity - await QuantityAsync(item.Id, place!.Id, ct);
+                var difference = input.Quantity - await QuantityAsync(item.Id, place!.Id, countedAt, ct);
                 if (difference != 0)
                 {
                     movements.Add(Movement(item, locationId, place.Id, input.Kind, difference, now, userId, reason ?? "Inventur"));
@@ -916,8 +927,8 @@ internal sealed class StockService(AispaDbContext db, TimeProvider time)
         new(m.Id, m.ItemId, itemName, m.LocationId, m.StoragePlaceId, placeName, m.Kind, m.Quantity, m.UnitCost, m.At, m.Reason, m.AppointmentId,
             m.ReceiptId, m.PurchaseOrderId, m.Batch, m.ExpiresOn);
 
-    private async Task<decimal> QuantityAsync(Guid itemId, Guid storagePlaceId, CancellationToken ct) =>
-        await db.StockMovements.Where(m => m.ItemId == itemId && m.StoragePlaceId == storagePlaceId).SumAsync(m => m.Quantity, ct);
+    private async Task<decimal> QuantityAsync(Guid itemId, Guid storagePlaceId, DateTimeOffset? until, CancellationToken ct) =>
+        await db.StockMovements.Where(m => m.ItemId == itemId && m.StoragePlaceId == storagePlaceId && (until == null || m.At <= until)).SumAsync(m => m.Quantity, ct);
 
     private async Task<Dictionary<Guid, decimal>> RecipeAsync(Guid treatmentId, CancellationToken ct) =>
         await StockRecipes.ForAsync(db, treatmentId, ct);

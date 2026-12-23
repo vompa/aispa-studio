@@ -73,10 +73,17 @@ public sealed partial class PurchaseOrderLineRow : ObservableObject
 
     internal bool HasDeliveryInput => DeliveryQuantity != _outstanding || Batch.Length > 0 || ExpiresOn is not null;
 
+    /// <summary>Auch ein unlesbares Datum ist eine Eingabe.</summary>
+    internal bool HasInput => HasDeliveryInput || !IsExpiresValid;
+
     internal KeptDelivery KeptInput => new(DeliveryQuantity != _outstanding ? DeliveryQuantity : null, _outstanding, Batch, ExpiresOn);
 
     /// <summary>Das Datumsfeld zeigt keinen Fehler; ein unlesbares Datum käme sonst als „kein Datum“ an. Setzt die Ansicht.</summary>
-    public bool IsExpiresValid { get; set; } = true;
+    public bool IsExpiresValid
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = true;
 
     internal PurchaseOrderLineDto Line { get; }
 
@@ -130,7 +137,19 @@ public sealed partial class PurchaseOrderCard : ObservableObject
         DeliverCommand = new AsyncRelayCommand(() => _owner.DeliverAsync(this));
         CloseCommand = new AsyncRelayCommand(() => _owner.CloseAsync(this));
         Document = new DocumentActionsViewModel(OrderSource(order, owner.CardTranslator), owner.Api, owner.DocumentDialogs, translator: owner.CardTranslator) { ShowToast = owner.ShowMessage, Sent = owner.ReloadStock };
+        owner.CatchUpAfter(Document);
+        foreach (var command in Commands)
+        {
+            command.PropertyChanged += (_, _) => owner.CatchUp();
+        }
+
+        foreach (var line in Lines)
+        {
+            line.PropertyChanged += (_, _) => owner.CatchUp();
+        }
     }
+
+    private AsyncRelayCommand[] Commands => [SendCommand, SaveCommand, DiscardCommand, MarkOrderedCommand, ShowTextCommand, DeliverCommand, CloseCommand];
 
     internal PurchaseOrderDto Order { get; }
 
@@ -235,6 +254,16 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     internal bool IsDirty => IsDraft && Lines.Any(l => l.IsDirty);
 
+    /// <summary>An dieser Bestellung arbeitet jemand: Mengen, Lieferung, Lieferschein oder ein laufender Befehl. Was in einer inzwischen abgeschlossenen Bestellung stehen blieb, sieht niemand mehr und zählt nicht.</summary>
+    internal bool HasWorkInProgress => IsDirty || (IsReceiving && (DeliveryNote.Length > 0 || Lines.Any(l => l.HasInput))) || Document.IsBusy
+        || Commands.Any(c => c.IsRunning);
+
+    partial void OnDeliveryNoteChanged(string value) => _owner.CatchUp();
+
+    /// <summary>Zeigt die Karte schon genau diesen Stand? Listen vergleicht ein Record nur nach Referenz, deshalb Zeilen und Vermerke für sich.</summary>
+    internal bool Shows(PurchaseOrderDto order) => Order with { Lines = order.Lines, SentMails = order.SentMails } == order
+        && Order.Lines.SequenceEqual(order.Lines) && (Order.SentMails ?? []).SequenceEqual(order.SentMails ?? []);
+
     internal static string WarningOf(PurchaseOrderDto order, ITranslator? translator = null) =>
         (translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.BelowMinimum,
             new { minimum = Money.Format(order.MinimumOrderValue ?? 0), missing = Money.Format(order.MissingToMinimum) });
@@ -256,7 +285,16 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 {
     private readonly StockViewModel _owner;
 
-    internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(Title)) => _owner = owner;
+    internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(Title))
+    {
+        _owner = owner;
+        CreateDraftsCommand.PropertyChanged += (_, _) => CatchUp();
+    }
+
+    /// <summary>Eine Eingabe oder ein Befehl kann zu Ende sein: das Lager holt nach, was seitdem fällig ist.</summary>
+    internal void CatchUp() => _owner.CatchUp();
+
+    internal void CatchUpAfter(DocumentActionsViewModel document) => _owner.CatchUpAfter(null, document);
 
     /// <summary>Der Übersetzer für die Bestellkarten.</summary>
     internal ITranslator CardTranslator => Translator;
@@ -301,6 +339,8 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
     public bool HasUnsavedChanges => Orders.Any(o => o.IsDirty);
 
+    internal bool HasWorkInProgress => Orders.Any(o => o.HasWorkInProgress) || CreateDraftsCommand.IsRunning;
+
     internal void Apply(List<PurchaseOrderDto>? orders, List<ReorderSuggestionDto>? suggestions)
     {
         LoadError = orders is null || suggestions is null ? T(TextKeys.Keys.Stock.Orders.LoadError) : null;
@@ -328,10 +368,32 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         var keptDeliveries = lines.Where(l => l.HasDeliveryInput).ToDictionary(l => l.Line.Id, l => l.KeptInput);
         var keptNotes = Orders.ToDictionary(o => o.Order.Id, o => o.DeliveryNote);
         var keptTexts = Orders.ToDictionary(o => o.Order.Id, o => o.OrderText);
-        Orders.Clear();
-        foreach (var order in orders)
+        // Unveränderte Karten bleiben dieselben und an ihrem Platz: ein Feld darin behält den Fokus.
+        for (var i = 0; i < orders.Count; i++)
         {
-            Orders.Add(new PurchaseOrderCard(order, kept, keptDeliveries, keptNotes.GetValueOrDefault(order.Id) ?? "", this) { OrderText = keptTexts.GetValueOrDefault(order.Id) });
+            var order = orders[i];
+            var known = Orders.Skip(i).FirstOrDefault(o => o.Order.Id == order.Id);
+            if (known?.Shows(order) == true)
+            {
+                if (!ReferenceEquals(Orders[i], known))
+                {
+                    Orders.Move(Orders.IndexOf(known), i);
+                }
+
+                continue;
+            }
+
+            if (known is not null)
+            {
+                Orders.Remove(known);
+            }
+
+            Orders.Insert(i, new PurchaseOrderCard(order, kept, keptDeliveries, keptNotes.GetValueOrDefault(order.Id) ?? "", this) { OrderText = keptTexts.GetValueOrDefault(order.Id) });
+        }
+
+        while (Orders.Count > orders.Count)
+        {
+            Orders.RemoveAt(Orders.Count - 1);
         }
 
         NotifyListChanged();
@@ -535,6 +597,16 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
     /// <summary>Bucht die Lieferung; Mengen und Stand prüft und rechnet die API. Eine Position mit 0 kam nicht und geht nicht mit.</summary>
     internal async Task DeliverAsync(PurchaseOrderCard card)
     {
+        // Das Neuladen gehört nicht zur Reihenfolge, sonst wartete die nächste Buchung auch darauf.
+        if (await _owner.InOrderAsync(() => DeliverInOrderAsync(card)).ConfigureAwait(true))
+        {
+            await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload9, new { number = card.Order.Number })).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Wahr, wenn gebucht ist.</summary>
+    private async Task<bool> DeliverInOrderAsync(PurchaseOrderCard card)
+    {
         var lines = new List<PurchaseOrderDeliveryLineInput>();
         var valid = true;
         foreach (var row in card.Lines)
@@ -550,21 +622,37 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
         if (!valid)
         {
-            return;
+            return false;
         }
 
+        // Eine Lieferung geht immer ins Hauptlager.
+        var mainId = _owner.MainPlace?.Id ?? Guid.Empty;
         var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/deliveries", new PurchaseOrderDeliveryInput(lines, Blank(card.DeliveryNote))).ConfigureAwait(true);
         if (result.Value is null)
         {
             // Bei einer Zeitüberschreitung kann die API gebucht haben: Stand zeigen, sonst bucht der zweite Klick doppelt.
             await _owner.ReloadAsync().ConfigureAwait(true);
+            if (result.Status == 0)
+            {
+                // Ohne Antwort zeigt erst der neue Stand, ob gebucht ist. Bei einer Ablehnung stammt ein Zuwachs von jemand anderem.
+                var arrived = (Orders.FirstOrDefault(o => o.Order.Id == card.Order.Id)?.Order.Lines ?? [])
+                    .Select(l => (l.ItemId, mainId, Quantity: l.Received - (card.Order.Lines.FirstOrDefault(old => old.Id == l.Id)?.Received ?? l.Received))).Where(l => l.Quantity != 0).ToList();
+                _owner.Count.Include(arrived);
+                if (arrived.Count == 0)
+                {
+                    _owner.Count.MarkUnclear();
+                }
+            }
+
             _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError7));
-            return;
+            return false;
         }
+
+        _owner.Count.Include(lines.Select(l => (card.Lines.First(r => r.Line.Id == l.LineId).Line.ItemId, mainId, l.Quantity)));
 
         // Gebucht: was hier stand, darf nach dem Neuladen nicht als neue Lieferung stehen bleiben.
         Forget(card);
-        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload9, new { number = card.Order.Number })).ConfigureAwait(true);
+        return true;
     }
 
     /// <summary>Storniert eine bestellte Bestellung oder schließt sie nach einer Teillieferung ab; beides nur nach der Rückfrage.</summary>

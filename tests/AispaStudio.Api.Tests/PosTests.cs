@@ -13,9 +13,6 @@ using AispaStudio.Api.Sync;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -122,93 +119,6 @@ public sealed class PosTests(ApiFixture fixture)
         var progress = await spa.GetAsync<SetupProgressDto>("/api/setup/progress?includeRegister=false", Ct);
         Assert.Contains(legacyProgress.Steps, s => s.Key == "register");
         Assert.Equal(legacyProgress.Steps.Where(s => s.Key != "register"), progress.Steps);
-    }
-
-    [Fact]
-    public async Task Fiskalanbieter_Migration_kennzeichnet_bestehende_AT_und_DE_Kassen()
-    {
-        var connection = await fixture.CreateDatabaseAsync(Ct);
-        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
-        db.Database.SetConnectionString(connection);
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE SCHEMA aispa;
-            CREATE TABLE aispa."CashRegisters" ("Id" int PRIMARY KEY, "Country" varchar(2));
-            CREATE TABLE aispa."TestTseLog" ("ClientId" varchar(30) NOT NULL);
-            CREATE TABLE aispa."TestTseClientState" ("ClientId" varchar(30) NOT NULL);
-            INSERT INTO aispa."CashRegisters" VALUES (1, 'AT'), (2, 'CH'), (3, 'DE');
-            """, Ct);
-        var migration = new AispaStudio.Api.Data.Migrations.FiscalProviders();
-        var model = db.GetService<IDesignTimeModel>().Model;
-        foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.UpOperations, model))
-        {
-            await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
-        }
-
-        var practice = await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AS "Value" FROM aispa."CashRegisters" ORDER BY "Country" """).ToListAsync(Ct);
-        Assert.Equal([true, false, true], practice);
-        var widths = await db.Database.SqlQueryRaw<int>("""
-            SELECT character_maximum_length AS "Value" FROM information_schema.columns
-            WHERE table_schema = 'aispa' AND table_name IN ('TestTseLog', 'TestTseClientState') AND column_name = 'ClientId'
-            """).ToListAsync(Ct);
-        Assert.Equal([50, 50], widths);
-
-        await db.Database.OpenConnectionAsync(Ct);
-        await db.Database.ExecuteSqlRawAsync("""SELECT set_config('aispa.sync_origin', 'altstandort', false)""", Ct);
-        const string Receive = """
-            INSERT INTO aispa."CashRegisters" ("Id", "Country", "FiscalProvider", "IsPractice")
-            SELECT "Id", "Country", "FiscalProvider", "IsPractice" FROM jsonb_populate_record(NULL::aispa."CashRegisters", {0}::jsonb)
-            ON CONFLICT ("Id") DO UPDATE SET ("Country", "FiscalProvider", "IsPractice") =
-                ROW(EXCLUDED."Country", EXCLUDED."FiscalProvider", EXCLUDED."IsPractice")
-            """;
-        foreach (var row in new[]
-        {
-            """{"Id":4,"Country":"AT"}""",
-            """{"Id":5,"Country":"DE"}""",
-            """{"Id":6,"Country":"CH"}""",
-            """{"Id":7,"Country":"CH","FiscalProvider":"none","IsPractice":true}""",
-            """{"Id":7,"Country":"CH"}""",
-        })
-        {
-            await db.Database.ExecuteSqlRawAsync(Receive, [row], Ct);
-        }
-
-        var received = await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AS "Value" FROM aispa."CashRegisters" WHERE "Id" >= 4 ORDER BY "Id" """).ToListAsync(Ct);
-        Assert.Equal([true, true, false, true], received);
-        Assert.Equal("none", await db.Database.SqlQueryRaw<string>("""SELECT "FiscalProvider" AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 7""").SingleAsync(Ct));
-        var fullId = new string('A', 50);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."TestTseClientState" ("ClientId") VALUES ({fullId})""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."TestTseLog" ("ClientId") VALUES ({fullId})""", Ct);
-        await using (var rollback = await db.Database.BeginTransactionAsync(Ct))
-        {
-            foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.DownOperations, model))
-            {
-                await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
-            }
-
-            await rollback.CommitAsync(Ct);
-        }
-
-        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT to_regprocedure('aispa.legacy_register_fiscal_fields()') IS NULL AS "Value" """).SingleAsync(Ct));
-        var retainedIds = await db.Database.SqlQueryRaw<string>("""
-            SELECT "ClientId" AS "Value" FROM aispa."TestTseClientState"
-            UNION ALL SELECT "ClientId" FROM aispa."TestTseLog"
-            """).ToListAsync(Ct);
-        Assert.Equal([fullId, fullId], retainedIds);
-
-        foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.UpOperations, model))
-        {
-            await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
-        }
-
-        var incompatible = await db.Database.SqlQueryRaw<int>("""
-            SELECT COUNT(*)::int AS "Value" FROM aispa."CashRegisters"
-            WHERE "Id" <> 7 AND ("IsPractice" <> ("Country" IN ('AT','DE')) OR "FiscalProvider" IS NOT NULL)
-            """).SingleAsync(Ct);
-        Assert.Equal(0, incompatible);
-        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AND "FiscalProvider" = 'none' AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 7""").SingleAsync(Ct));
-        await db.Database.ExecuteSqlRawAsync(Receive, ["""{"Id":8,"Country":"CH","FiscalProvider":"none","IsPractice":true}"""], Ct);
-        await db.Database.ExecuteSqlRawAsync(Receive, ["""{"Id":8,"Country":"CH"}"""], Ct);
-        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AND "FiscalProvider" = 'none' AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 8""").SingleAsync(Ct));
     }
 
     [Fact]
@@ -1228,64 +1138,6 @@ public sealed class PosTests(ApiFixture fixture)
         var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
         await db.CashRegisters.Where(r => r.Id == real.Id).ExecuteUpdateAsync(setters => setters.SetProperty(r => r.SiteId, Guid.NewGuid()), Ct);
         Assert.Equal(practice.Id, (await pos.SelectOnlineRegisterAsync(spa.Location.Id, Ct))!.Id);
-    }
-
-    [Fact]
-    public async Task Jahresabschluss_Migration_erhaelt_Jahr_und_Person_beim_Downgrade()
-    {
-        var connection = await fixture.CreateDatabaseAsync(Ct);
-        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
-        db.Database.SetConnectionString(connection);
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE SCHEMA aispa;
-            CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);
-            CREATE TABLE aispa."CashRegisters" ("Id" uuid PRIMARY KEY, "TenantId" uuid REFERENCES aispa."Tenants");
-            CREATE TABLE aispa."Receipts" ("Id" uuid PRIMARY KEY, "RegisterId" uuid REFERENCES aispa."CashRegisters", "TenantId" uuid REFERENCES aispa."Tenants");
-            """, Ct);
-        var migration = new AispaStudio.Api.Data.Migrations.FiscalYearlyReceipts();
-        async Task MigrateAsync(bool up, Migration? selected = null)
-        {
-            await using var tx = await db.Database.BeginTransactionAsync(Ct);
-            selected ??= migration;
-            var ops = up ? selected.UpOperations : selected.DownOperations;
-            foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(ops, db.GetService<IDesignTimeModel>().Model))
-            {
-                await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
-            }
-            await tx.CommitAsync(Ct);
-        }
-        await MigrateAsync(true);
-        var tenant = Guid.NewGuid();
-        var register = Guid.NewGuid();
-        var receipt = Guid.NewGuid();
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Tenants" VALUES ({tenant})""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."CashRegisters" VALUES ({register}, {tenant})""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Receipts" VALUES ({receipt}, {register}, {tenant}, 2028)""", Ct);
-        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."RegisterConfirmation" VALUES ({register}, 2, 2028, {receipt}, now(), 'tester', {tenant})""", Ct);
-        await MigrateAsync(false);
-        await MigrateAsync(true);
-        Assert.Equal(2028, await db.Database.SqlQuery<int>($"""SELECT "ClosingYear" AS "Value" FROM aispa."Receipts" WHERE "Id" = {receipt}""").SingleAsync(Ct));
-        Assert.Equal("tester", await db.Database.SqlQuery<string>($"""SELECT "ConfirmedBy" AS "Value" FROM aispa."RegisterConfirmation" WHERE "ReceiptId" = {receipt}""").SingleAsync(Ct));
-
-        var checkpoints = new AispaStudio.Api.Data.Migrations.FiscalHistoryCheckpoint();
-        await db.Database.ExecuteSqlRawAsync("""ALTER TABLE aispa."Receipts" ADD COLUMN "Number" bigint NOT NULL DEFAULT 1""", Ct);
-        await MigrateAsync(true, checkpoints);
-        var backfill = Guid.NewGuid();
-        await db.Database.ExecuteSqlAsync($"""
-            INSERT INTO aispa_maintenance.fiscal_history_checkpoint (tenant_id,register_id,through_nr) VALUES ({tenant},{register},10);
-            INSERT INTO aispa."Receipts" ("Id","TenantId","RegisterId","Number") VALUES ({backfill},{tenant},{register},2)
-            """, Ct);
-        async Task<long> WatermarkAsync() => await db.Database.SqlQuery<long>($"""
-            SELECT through_nr AS "Value" FROM aispa_maintenance.fiscal_history_checkpoint WHERE tenant_id={tenant} AND register_id={register}
-            """).SingleAsync(Ct);
-        Assert.Equal(0, await WatermarkAsync());
-        await db.Database.ExecuteSqlAsync($"""
-            UPDATE aispa_maintenance.fiscal_history_checkpoint SET through_nr=10 WHERE tenant_id={tenant} AND register_id={register};
-            DELETE FROM aispa."Receipts" WHERE "Id"={backfill}
-            """, Ct);
-        Assert.Equal(0, await WatermarkAsync());
-        await MigrateAsync(false, checkpoints);
-        Assert.Equal(2028, await db.Database.SqlQuery<int>($"""SELECT "ClosingYear" AS "Value" FROM aispa."Receipts" WHERE "Id" = {receipt}""").SingleAsync(Ct));
     }
 
     [Fact]

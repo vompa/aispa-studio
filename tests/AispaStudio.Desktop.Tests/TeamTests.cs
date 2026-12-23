@@ -113,6 +113,25 @@ public sealed class TeamTests
     }
 
     [Fact]
+    public async Task Given_Einladung_inzwischen_angenommen_When_Team_wieder_geoeffnet_Then_zeigen_Liste_und_Karte_den_Zugang()
+    {
+        var api = Api();
+        var team = await Loaded(api);
+        var card = await Choose(team, "Elif Demir");
+        Assert.Equal("Eingeladen", card.PillText);
+
+        // Elif nimmt am Handy an: der Server kennt jetzt ihren Zugang und keine offene Einladung mehr.
+        var elifAccess = TeamSample.Access("u-elif", null, "Elif Demir", StaffRole.Therapist, [Vienna.Id]) with { Email = ElifInvitation.Email };
+        api.On("GET /api/staff", new List<StaffMemberDto> { LenaAccess, RitaAccess, elifAccess })
+            .On("GET /api/staff/invitations", new List<InvitationDto>());
+        await team.EnsureLoadedAsync();
+
+        var elif = Assert.Single(team.Entries, e => e.Title == "Elif Demir");
+        Assert.NotEqual(TeamEntryKind.Invitation, elif.Kind);
+        Assert.Equal("Zugang aktiv", team.Card?.PillText);
+    }
+
+    [Fact]
     public async Task Given_ausgeschiedene_Person_When_Ausgeschiedene_zeigen_an_Then_steht_sie_als_ausgeschieden_in_der_Liste_sonst_nicht()
     {
         var team = await Loaded(Api());
@@ -787,15 +806,16 @@ public sealed class TeamTests
         var team = await Loaded(api);
 
         Assert.True(team.ShowsLocationChips);
-        Assert.Equal(["Alle", "Wien", "Graz Zentrum"], team.LocationChips.Select(c => c.Label));
+        Assert.Equal(["Alle Standorte", "Wien", "Graz Zentrum"], team.LocationChips.Select(c => c.Label));
         Assert.Equal(["Lena Huber", "Marco Berger"], team.Entries.Select(e => e.Title));
 
-        team.LocationChips[2].SelectCommand.Execute(null);
+        Assert.Same(team.LocationChips[0], team.LocationChoice);
+        team.LocationChoice = team.LocationChips[2];
         Assert.Equal(["Marco Berger"], team.Entries.Select(e => e.Title));
         Assert.True(team.LocationChips[2].IsOn);
         Assert.False(team.LocationChips[0].IsOn);
 
-        team.LocationChips[0].SelectCommand.Execute(null);
+        team.LocationChoice = team.LocationChips[0];
         Assert.Equal(["Lena Huber", "Marco Berger"], team.Entries.Select(e => e.Title));
     }
 

@@ -41,6 +41,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
         [nameof(HasUnsavedChanges), nameof(Error), nameof(HasError), nameof(HasSaveBar), nameof(CanRemove), nameof(Title)];
 
     private readonly IWorkstationApi _api;
+    private bool _resetting;
     private readonly CurrentUser _user;
     private readonly TimeProvider _time;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -55,7 +56,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     private (Guid? Id, string? Section, string? Field)? _pending;
 
     public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(InviteLabel))
+        : base(translator, nameof(Title), nameof(InviteLabel), nameof(CountText), nameof(EmptyText))
     {
         _api = api;
         _user = user;
@@ -240,10 +241,52 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     /// <summary>Die Liste ist leer (nach Suche und Standort): der Leerzustand nennt die erste Aktion.</summary>
     public bool HasNoEntries => IsLoaded && Entries.Count == 0;
 
+    /// <summary>Suche, Standort, „Nur ohne Zugang“ oder „Ausgeschiedene zeigen“ weicht vom Anfangsstand ab: Nur dann gibt es „Filter zurücksetzen“.</summary>
+    public bool HasFilter => Search.Trim().Length > 0 || _locationFilter is not null || OnlyWithoutAccess || ShowFormer;
+
+    /// <summary>
+    /// Zählzeile über der Liste: ohne Suche und Filter die Gesamtzahl, sonst „x von y“. y ist, was ohne Suche, Standort und „Nur ohne Zugang“ in der Liste stünde;
+    /// Ausgeschiedene zählen nur, wenn sie eingeblendet sind.
+    /// </summary>
+    public string CountText => ListCountText(TextKeys.Keys.Team.List.Count, TextKeys.Keys.Team.List.CountFiltered, Entries.Count, _all.Count(e => ShowFormer || e.Kind != TeamEntryKind.Former),
+        Search.Trim().Length > 0 || _locationFilter is not null || OnlyWithoutAccess);
+
+    /// <summary>Leerzustand: Blenden Suche oder Filter alles aus, sagt der Text das; nur ohne sie nennt er „Person hinzufügen“.</summary>
+    public string EmptyText => HasFilter ? T(TextKeys.Keys.Team.List.EmptyFiltered) : T(TextKeys.Keys.Team.View.TeamEmpty.Text);
+
+    /// <summary>Die Ansicht setzt nach „Filter zurücksetzen“ den Fokus in die Suche.</summary>
+    public event Action? FiltersReset;
+
+    /// <summary>Leert Suche und Filter in einem Schritt; die gewählte Person und ungespeicherte Änderungen bleiben, es gibt keine Rückfrage.</summary>
+    [RelayCommand]
+    private void ResetFilters()
+    {
+        _resetting = true;
+        Search = "";
+        OnlyWithoutAccess = false;
+        ShowFormer = false;
+        _resetting = false;
+        SelectLocation(AllLocations);
+        FiltersReset?.Invoke();
+    }
+
     /// <summary>Die Standorte als Filter über der Liste: „Alle“ und je Standort; erst ab zwei Standorten.</summary>
     public IReadOnlyList<CardTab> LocationChips { get; private set; } = [];
 
     public bool ShowsLocationChips => LocationChips.Count > 2;
+
+    /// <summary>Der gewählte Eintrag im Auswahlfeld „Standort“ über der Liste; setzt den Filter.</summary>
+    public CardTab? LocationChoice
+    {
+        get => LocationChips.FirstOrDefault(c => c.IsOn);
+        set
+        {
+            if (value is not null && !value.IsOn)
+            {
+                SelectLocation(value.Id);
+            }
+        }
+    }
 
     [RelayCommand]
     private void AddPerson()
@@ -640,7 +683,25 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     }
 
 
-    public Task EnsureLoadedAsync() => IsLoaded ? Task.CompletedTask : LoadAsync();
+    public Task EnsureLoadedAsync() => IsLoaded ? ReloadOnReturnAsync() : LoadAsync();
+
+    /// <summary>
+    /// Beim erneuten Öffnen kommen Personen, Zugänge und Einladungen frisch (T-400): Wer eine Einladung am Handy angenommen hat, steht sonst bis zur nächsten Anmeldung
+    /// als „Eingeladen“ da. Ungesicherte Eingaben bleiben unangetastet; die offene Karte folgt dem neuen Stand wie nach dem Speichern.
+    /// </summary>
+    private async Task ReloadOnReturnAsync()
+    {
+        if (!CanPeople || HasUnsavedChanges)
+        {
+            return;
+        }
+
+        var card = Card;
+        if (await RefreshAsync().ConfigureAwait(true) && card is not null && ReferenceEquals(Card, card))
+        {
+            FollowRefreshedCard(card);
+        }
+    }
 
     /// <summary>
     /// Sprung mit Ziel (Assistent, Ä316): „Wochenplan“ mit einem Tag zeigt die Woche dieses Tages am Standort des Ziels, auch wenn der Bereich erst noch lädt; ein offener Tag
@@ -927,15 +988,22 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     /// <summary>Suche über Name und E-Mail, „Ausgeschiedene zeigen“, „Nur ohne Zugang“ und der Standort.</summary>
     private void Filter()
     {
-        var search = Search.Trim();
-        var entries = _all.Where(e => (ShowFormer || e.Kind != TeamEntryKind.Former) && (!OnlyWithoutAccess || e.HasNoAccess) && AtLocation(e) && (search.Length == 0
-            || e.Title.Contains(search, StringComparison.OrdinalIgnoreCase) || e.Email?.Contains(search, StringComparison.OrdinalIgnoreCase) == true)).ToList();
+        if (_resetting)
+        {
+            return;
+        }
+
+        var entries = _all.Where(e => (ShowFormer || e.Kind != TeamEntryKind.Former) && (!OnlyWithoutAccess || e.HasNoAccess) && AtLocation(e)
+            && SearchWords.Matches(Search, e.Title, e.Email)).ToList();
         var selected = SelectedEntry ?? Card?.Entry;
         _reverting = true;
         Entries = entries;
         SelectedEntry = selected is null ? null : selected.IsNew ? selected : entries.FirstOrDefault(e => e.SameAs(selected));
         _reverting = false;
         OnPropertyChanged(nameof(HasNoEntries));
+        OnPropertyChanged(nameof(HasFilter));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(EmptyText));
     }
 
     /// <summary>Gehört die Zeile zum gewählten Standort: die Person arbeitet dort (Wochenarbeitszeit) oder ihr Zugang gilt dort; ohne Standortwahl immer.</summary>
@@ -966,11 +1034,16 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
             _locationFilter = null;
         }
 
-        LocationChips =
-        [
-            .. new[] { new CardTab(AllLocations, T(TextKeys.Keys.Team.LocationFilter.All), SelectLocation) }
-                .Concat(locations.Select(l => new CardTab(l.Id.ToString(), l.Name, SelectLocation))),
-        ];
+        var entries = new[] { (Id: AllLocations, Label: T(TextKeys.Keys.Team.LocationFilter.All)) }.Concat(locations.Select(l => (Id: l.Id.ToString(), Label: l.Name))).ToList();
+
+        // Gleiche Einträge: Liste behalten, denn beim Tausch der Liste leert das Auswahlfeld seine Auswahl (Handtest T-208).
+        if (LocationChips.Select(c => (c.Id, c.Label)).SequenceEqual(entries))
+        {
+            SelectChip(_locationFilter?.ToString() ?? AllLocations);
+            return;
+        }
+
+        LocationChips = [.. entries.Select(e => new CardTab(e.Id, e.Label, SelectLocation))];
         foreach (var chip in LocationChips)
         {
             chip.IsOn = _locationFilter is null ? chip.Id == AllLocations : chip.Id == _locationFilter.ToString();
@@ -978,17 +1051,24 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 
         OnPropertyChanged(nameof(LocationChips));
         OnPropertyChanged(nameof(ShowsLocationChips));
+        OnPropertyChanged(nameof(LocationChoice));
     }
 
     private void SelectLocation(string id)
     {
         _locationFilter = Guid.TryParse(id, out var location) ? location : null;
+        SelectChip(id);
+        Filter();
+    }
+
+    private void SelectChip(string id)
+    {
         foreach (var chip in LocationChips)
         {
             chip.IsOn = chip.Id == id;
         }
 
-        Filter();
+        OnPropertyChanged(nameof(LocationChoice));
     }
 
     /// <summary>Die Zeile einer Person im Team, auch wenn sie gerade weggefiltert ist (Suche, Ausgeschiedene).</summary>
@@ -1155,29 +1235,38 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 
         if (keep)
         {
-            var current = _all.FirstOrDefault(e => e.SameAs(card.Entry)) ?? (card.Entry.IsNew ? card.Entry : null)
-                ?? (card.EmployeeId is { } id ? _all.FirstOrDefault(e => e.EmployeeId == id) : null)
-                ?? (card.Entry.UserId is { } user ? _all.FirstOrDefault(e => e.UserId == user) : null);
-            if (current is not null && (current.Kind != card.Entry.Kind || current.UserId != card.Entry.UserId))
-            {
-                Reopen(current, card.Access?.CreatedText);
-                return;
-            }
-
-            _reverting = true;
-            SelectedEntry = current is null ? SelectedEntry : Entries.FirstOrDefault(e => e.SameAs(current));
-            _reverting = false;
-            if (current is not null)
-            {
-                card.Refreshed(current);
-            }
-
-            OnPropertyChanged(nameof(Title));
+            FollowRefreshedCard(card);
             return;
         }
 
         var next = card.EmployeeId is { } employee ? Entries.FirstOrDefault(e => e.EmployeeId == employee && e.Kind == TeamEntryKind.Person) : null;
         Select(next ?? FirstEntry);
+    }
+
+    /// <summary>Nach neu geladener Liste bleibt die Karte bei ihrer Zeile und zeigt deren neuen Stand; hat der Zugang die Zeile gewechselt, öffnet die neue.</summary>
+    private void FollowRefreshedCard(PersonCardViewModel card)
+    {
+        var current = _all.FirstOrDefault(e => e.SameAs(card.Entry)) ?? (card.Entry.IsNew ? card.Entry : null)
+            ?? (card.EmployeeId is { } id ? _all.FirstOrDefault(e => e.EmployeeId == id) : null)
+            ?? (card.Entry.UserId is { } user ? _all.FirstOrDefault(e => e.UserId == user) : null)
+            ?? (card.Entry is { Kind: TeamEntryKind.Invitation, Email: { } email }
+                ? _all.FirstOrDefault(e => e.Kind == TeamEntryKind.Account && string.Equals(e.Email, email, StringComparison.OrdinalIgnoreCase))
+                : null);
+        if (current is not null && (current.Kind != card.Entry.Kind || current.UserId != card.Entry.UserId))
+        {
+            Reopen(current, card.Access?.CreatedText);
+            return;
+        }
+
+        _reverting = true;
+        SelectedEntry = current is null ? SelectedEntry : Entries.FirstOrDefault(e => e.SameAs(current));
+        _reverting = false;
+        if (current is not null)
+        {
+            card.Refreshed(current);
+        }
+
+        OnPropertyChanged(nameof(Title));
     }
 
     /// <summary>Die Zeile des Zugangs hat gewechselt (eine Person zugeordnet oder gelöst, im Einzelplatz angelegt): die Karte passt nicht mehr und öffnet neu.</summary>

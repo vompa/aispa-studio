@@ -124,6 +124,24 @@ public sealed partial class ViewTests
     });
 
     [Fact]
+    public Task Kundenkarte_neues_Kennzeichen_Grund_fuellt_die_Breite_des_Formulars() => Render("hell", "kunden-kennzeichen-breite", async (window, main) =>
+    {
+        await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
+        await Pump();
+        shell.Customers.AddFlagCommand.Execute(null);
+        await Pump(Settling);
+
+        // Das Formular ist höchstens 560 breit; „Grund“ füllt die verfügbare Breite, unabhängig von der Länge des Hilfetexts
+        var reason = Named<TextBox>(window, "FlagReasonBox");
+        var form = reason.GetVisualAncestors().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 1 && g.ColumnDefinitions[0].MaxWidth == 560);
+        var available = ((Control)form.GetVisualParent()!).Bounds.Width;
+        Assert.Equal(Math.Min(560, available), reason.Bounds.Width, 1);
+        return shell.Customers;
+    });
+
+    [Fact]
     public Task Kundenkarte_Termine_am_liebsten_und_Kennzeichen_haben_Namen_und_Wuenscht_steht_ueber_der_Auswahl() => Render("hell", "kunden-termine-kennzeichen", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

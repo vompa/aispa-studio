@@ -50,6 +50,7 @@ public sealed class LayoutScanTests
         ["StockMovementsSection.axaml"] = (0, 2, Legacy),
         ["StockOrdersSection.axaml"] = (0, 1, Legacy),
         ["StockView.axaml"] = (0, 3, Legacy),
+        ["TeamView.axaml"] = (1, 0, "Auswahlfeld „Standort“ über der Personenliste in voller Breite der Listenspalte (design.md, Personenkarte; Auftraggeber 21.12.2026)"),
         ["TreatmentEditorView.axaml"] = (7, 2, "Karte der Behandlung: festes Raster, Felder füllen ihre Spalte (E3)"),
     };
 
@@ -176,6 +177,14 @@ public sealed class LayoutScanTests
             """;
 
         Assert.Equal([3, 4, 5], ArchitectureScan.FormFieldsWithoutSize(Xaml));
+    }
+
+    [Fact]
+    public void Given_Ansichten_When_Listennamen_gescannt_Then_jeder_gekuerzte_Name_zeigt_den_vollen_Text_im_Tooltip()
+    {
+        var missing = ViewFiles().SelectMany(f => ArchitectureScan.TrimmedListNamesWithoutToolTip(f.Name, f.Text)).ToList();
+
+        Assert.True(missing.Count == 0, "Gekürzter Listenname ohne ToolTip.Tip (Handtest T-207):" + Environment.NewLine + string.Join(Environment.NewLine, missing));
     }
 
     private static List<string> Excess(IEnumerable<(string Name, string Text)> files, Func<string, string, IReadOnlyList<string>> scan, Dictionary<string, (int Count, string Reason)> allowed) =>

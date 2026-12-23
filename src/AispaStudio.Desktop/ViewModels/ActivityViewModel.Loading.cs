@@ -107,7 +107,7 @@ public sealed partial class ActivityViewModel
         }
 
         var version = ++_version;
-        var filtered = HasFilter;
+        var (filtered, narrowed) = (HasFilter, NarrowsList);
         _loaded = true;
         IsLoading = true;
         Error = null;
@@ -121,6 +121,7 @@ public sealed partial class ActivityViewModel
         DropPanel();
         Rows.Clear();
         Selected = null;
+        _count = result.Value is { Matching: { } matching, All: { } all } ? (matching, all, narrowed) : null;
         if (result.Value is not { } page)
         {
             Error = result.Error ?? T(TextKeys.Keys.Activity.View.Error2);
@@ -172,6 +173,9 @@ public sealed partial class ActivityViewModel
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(ShowMore));
         OnPropertyChanged(nameof(EmptyText));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(HasCount));
+        OnPropertyChanged(nameof(PillSizes));
     }
 
     /// <summary>Die Filter der Liste als Anfrageteile; der Export nimmt dieselben.</summary>

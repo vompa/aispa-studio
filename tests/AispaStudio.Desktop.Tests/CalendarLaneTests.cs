@@ -101,6 +101,20 @@ public sealed class CalendarLaneTests
         Assert.Equal(full.TimeText, full.CompactTime);
     }
 
+    // Handtest vom 22.12.2026: Auf der einzeiligen Karte fehlte die gemeldete Verspätung.
+    [Fact]
+    public void Kurze_Karte_nennt_statt_der_Uhrzeit_die_gemeldete_Ankunft()
+    {
+        var late = TestData.Appointment(14, TestData.Anna) with { End = TestData.At(14, 20), BlockedUntil = TestData.At(14, 20), LateMinutes = 15 };
+
+        var item = Anna(TestData.Day(late)).Items.Single(i => i.Id == late.Id);
+
+        Assert.True(item.IsCompact);
+        Assert.Equal("kommt 14:15", item.CompactTime);
+        Assert.Contains("14:00", item.AccessibleName, StringComparison.Ordinal);
+        Assert.Contains("kommt 14:15", item.AccessibleName, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Zwei_Termine_stehen_je_halb_der_frueheren_links_und_ein_Zettel_daneben_rechts()
     {

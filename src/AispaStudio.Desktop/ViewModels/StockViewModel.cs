@@ -61,6 +61,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     private bool _switching;
     private bool _reverting;
     private int _locationVersion;
+    private Task _lastBooking = Task.CompletedTask;
     private int _levelsVersion;
     private readonly bool _isLeadership;
     private readonly ISettingsStore _settings;
@@ -86,7 +87,8 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         Todo = new StockTodoViewModel(this);
         Overview = new StockOverviewViewModel(this);
         ItemForm = new StockItemFormViewModel(this, api);
-        Booking = new MovementBookingViewModel(this, api);
+        Booking = new MovementBookingViewModel(this);
+        Booking.PropertyChanged += (_, _) => CatchUp(); // Auch eine zurückgenommene Eingabe ist ein Ende.
         Movements = new StockMovementsViewModel(this, time);
         Count = new StockCountViewModel(this);
         PlacesAdmin = new StoragePlacesViewModel(this);
@@ -188,7 +190,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     /// <summary>Der gezeigte Ort; <see cref="StockTab.Usage"/> steht hier nie, der Verbrauch ist ein Abschnitt der Übersicht.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOverviewTab), nameof(IsStockTab), nameof(IsOrdersTab), nameof(IsCountTab), nameof(IsItemsView), nameof(IsBatchesView), nameof(IsMovementsView),
-        nameof(IsSetup), nameof(IsPlacesSetup), nameof(IsSuppliersSetup), nameof(ShowSetupButton), nameof(ShowPlaceFilter), nameof(ShowBookButton), nameof(ShowSearch))]
+        nameof(IsSetup), nameof(IsPlacesSetup), nameof(IsSuppliersSetup), nameof(ShowSetupButton), nameof(ShowPlaceFilter), nameof(ShowBookButton), nameof(KeepsBookPlace), nameof(ShowSearch))]
     public partial StockTab Tab { get; private set; } = StockTab.Overview;
 
     public bool IsOverviewTab => Tab == StockTab.Overview;
@@ -284,6 +286,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
 
         Overview.NotifyDetailChanged();
+        CatchUp();
     }
 
     /// <summary>Der Reiter „Bestand“ mit seinen drei Sichten.</summary>
@@ -331,6 +334,9 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     /// <summary>„Bewegung buchen“ steht in der Übersicht und im Bestand.</summary>
     public bool ShowBookButton => CanBook && Tab is StockTab.Overview or StockTab.Stock;
 
+    /// <summary>Auf den Reitern ohne „Bewegung buchen“ bleibt der Platz des Knopfs frei, damit der Kopf gleich hoch bleibt.</summary>
+    public bool KeepsBookPlace => CanBook && !ShowBookButton && !IsSetup;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowEmpty), nameof(ShowContent))]
     public partial bool IsLoaded { get; private set; }
@@ -375,7 +381,9 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     public bool HasUnsavedChanges => ItemForm.IsDirty || PlacesAdmin.HasUnsavedChanges || Count.HasUnsavedChanges || SuppliersAdmin.HasUnsavedChanges || Orders.HasUnsavedChanges;
 
     [RelayCommand]
-    public async Task LoadAsync()
+    public Task LoadAsync() => WhileBusyAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
     {
         LoadError = null;
         var locations = await Api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
@@ -412,7 +420,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         ApplyPendingItem();
     }
 
-    public Task EnsureLoadedAsync() => IsLoaded ? Task.CompletedTask : LoadAsync();
+    public Task EnsureLoadedAsync() => IsLoaded ? ReopenAsync() : LoadAsync();
 
     /// <summary>
     /// Die Bestätigung einer eigenen Aktion, z. B. nach dem Speichern oder Senden eines PDFs (PDF-Ausgaben F), als Toast unten: eine Zeile, ohne Schlusspunkt, 5 Sekunden
@@ -436,7 +444,41 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     /// Lädt Material und Bestand des Standorts neu (nach jeder Buchung); <paramref name="message"/> erscheint danach als Toast, mit <paramref name="isNotice"/> als stehender Hinweis.
     /// Eingaben in der Zählliste und in den Formularen bleiben stehen.
     /// </summary>
-    public async Task ReloadAsync(string? message = null, bool isNotice = false)
+    public Task ReloadAsync(string? message = null, bool isNotice = false) => WhileBusyAsync(() => ReloadCoreAsync(message, isNotice));
+
+    /// <summary>
+    /// Eigene Lagerbuchungen gehen nacheinander hinaus, auch „Inventur buchen“: Jene rechnen sich in die Zählung ein, diese sendet das Gezählte absolut.
+    /// </summary>
+    internal async Task<T> InOrderAsync<T>(Func<Task<T>> book)
+    {
+        var before = _lastBooking;
+        var done = new TaskCompletionSource();
+        _lastBooking = done.Task;
+        await before.ConfigureAwait(true);
+        try
+        {
+            return await book().ConfigureAwait(true);
+        }
+        finally
+        {
+            done.SetResult();
+        }
+    }
+
+    /// <summary>Bucht Bewegungen und rechnet sie in eine laufende Zählung ein.</summary>
+    internal Task<ApiResult<List<StockMovementDto>>> PostMovementsAsync(Guid locationId, StockMovementInput body) => InOrderAsync(async () =>
+    {
+        var result = await Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{locationId}/movements", body).ConfigureAwait(true);
+        Count.Include(result.Value ?? []);
+        if (result.Status == 0)
+        {
+            Count.MarkUnclear();
+        }
+
+        return result;
+    });
+
+    private async Task ReloadCoreAsync(string? message, bool isNotice)
     {
         if (message is not null)
         {
@@ -460,34 +502,16 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
     private async Task<bool> LoadItemsAsync()
     {
-        var items = await Api.GetAsync<List<StockItemDto>>("api/stock/items").ConfigureAwait(true);
-        if (items.Value is not { } known)
+        var state = await FetchItemsAsync().ConfigureAwait(true);
+        if (state.Items is null)
         {
-            LoadError = items.Error ?? T(TextKeys.Keys.Stock.View.LoadError2);
+            LoadError = state.ItemsError ?? T(TextKeys.Keys.Stock.View.LoadError2);
+            _itemsDue = true;
             return false;
         }
 
-        Items = known;
-        _codes = known.Where(i => !string.IsNullOrEmpty(i.Barcode)).ToDictionary(i => i.Id, i => i.Barcode!);
-        BatchTrace.RebuildItems(Items);
-        if (CanCatalog)
-        {
-            var articles = await Api.GetAsync<List<ArticleDto>>("api/pos/articles").ConfigureAwait(true);
-            ItemForm.SetArticles(articles.Value ?? []);
-            var suppliers = await Api.GetAsync<List<StockSupplierDto>>("api/stock/suppliers").ConfigureAwait(true);
-            if (suppliers.Value is { } loaded)
-            {
-                Suppliers = loaded;
-                ItemForm.SetSuppliers(Suppliers);
-                SuppliersAdmin.Rebuild();
-            }
-            else
-            {
-                // Der alte Stand bleibt: eine leere Liste sähe aus, als gäbe es keine Lieferanten mehr.
-                Error = suppliers.Error ?? T(TextKeys.Keys.Stock.View.Error);
-            }
-        }
-
+        Apply(state);
+        _itemsDue = !state.IsComplete && _itemsDue;
         return true;
     }
 
@@ -500,49 +524,20 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
         // Eine spätere Ladung (anderer Standort, neuer Stand) macht die Antworten dieser ungültig; sie werden verworfen.
         var version = ++_locationVersion;
-        var path = $"api/stock/locations/{location.Id}";
-        var overview = await Api.GetAsync<StockOverviewDto>(path).ConfigureAwait(true);
-        var batches = await Api.GetAsync<StockBatchesDto>($"{path}/batches").ConfigureAwait(true);
-        var places = await Api.GetAsync<List<StoragePlaceDto>>($"{path}/storage-places").ConfigureAwait(true);
-        var tasks = CanManage ? await Api.GetAsync<StockExpiryTasksDto>($"{path}/expiry-tasks").ConfigureAwait(true) : default;
-        var orders = CanManage ? await Api.GetAsync<List<PurchaseOrderDto>>($"{path}/orders").ConfigureAwait(true) : default;
-        var reorder = CanManage ? await Api.GetAsync<List<ReorderSuggestionDto>>($"{path}/reorder").ConfigureAwait(true) : default;
+        var changes = _changes;
+        var state = await FetchLocationAsync(location.Id).ConfigureAwait(true);
         if (version != _locationVersion)
         {
             return false;
         }
 
-        if (overview.Value is null || places.Value is null)
+        if (state.Overview is null || state.Places is null)
         {
             LoadError = T(TextKeys.Keys.Stock.View.LoadError3);
             return false;
         }
 
-        LoadError = null;
-        OverviewData = overview.Value;
-        BatchData = batches.Value;
-        Places = places.Value;
-        RebuildPlaceFilter();
-        if (PlaceFilterId is { } placeId)
-        {
-            var levelsVersion = ++_levelsVersion;
-            var levels = await Api.GetAsync<StoragePlaceLevelsDto>($"{path}/storage-places/{placeId}/levels").ConfigureAwait(true);
-            if (version != _locationVersion)
-            {
-                return false;
-            }
-
-            if (levelsVersion == _levelsVersion)
-            {
-                LevelData = levels.Value;
-            }
-        }
-        else
-        {
-            _levelsVersion++;
-            LevelData = null;
-        }
-
+        Apply(state);
         if (withRooms && CanManage)
         {
             await PlacesAdmin.LoadRoomsAsync().ConfigureAwait(true);
@@ -552,51 +547,10 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
             }
         }
 
-        Overview.Refresh();
-        Booking.Rebuild();
-        Count.Rebuild();
-        if (CanManage)
-        {
-            PlacesAdmin.Rebuild();
-            Tasks.Apply(tasks?.Value);
-            OnPropertyChanged(nameof(BatchesViewLabel));
-            Orders.Apply(orders?.Value, reorder?.Value);
-        }
-
-        Todo.Refresh();
-
-        if (Tab == StockTab.Movements || Movements.IsLoaded)
-        {
-            await Movements.LoadAsync().ConfigureAwait(true);
-        }
-
-        if (CanBook)
-        {
-            await Demand.LoadAsync().ConfigureAwait(true);
-        }
-
-        if (CanManage)
-        {
-            await Count.LoadHandySessionsAsync().ConfigureAwait(true);
-        }
-
-        if (CanViewUsage && Tab == StockTab.Overview)
-        {
-            // Der Verbrauch steht nur in der Übersicht; an einem anderen Ort lädt er beim nächsten Wechsel dorthin.
-            await Usage.LoadAsync().ConfigureAwait(true);
-        }
-
-        OnPropertyChanged(nameof(ShowContent));
+        _shownChanges = changes;
+        Rebuild(state);
+        await LoadRestAsync(quiet: false).ConfigureAwait(true);
         return true;
-    }
-
-    /// <summary>Eine Zählung vom Handy ist abgeschickt oder geschlossen worden: die Liste in der Inventur folgt dem Stand.</summary>
-    private void OnOperationsLive(Guid locationId, OperationsChangeKind kind)
-    {
-        if (kind == OperationsChangeKind.Stock && CanManage && IsLoaded && Location?.Id == locationId)
-        {
-            _ = Count.LoadHandySessionsAsync();
-        }
     }
 
     private void RebuildPlaceFilter()
@@ -719,6 +673,8 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
             _usageRequested = true;
             UsageRequested?.Invoke();
         }
+
+        CatchUp();
     }
 
     [RelayCommand(CanExecute = nameof(CanBook))]
@@ -750,7 +706,12 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
     }
 
-    internal Task<ConfirmResult> Ask(ConfirmRequest request) => AskAsync(request);
+    internal async Task<ConfirmResult> Ask(ConfirmRequest request)
+    {
+        ConfirmResult? answer = null;
+        await WhileBusyAsync(async () => answer = await AskAsync(request).ConfigureAwait(true)).ConfigureAwait(true);
+        return answer!;
+    }
 
     internal void ShowError(string text)
     {
@@ -758,7 +719,11 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         Message = null;
     }
 
-    internal void NotifyChanged() => OnPropertyChanged(nameof(HasUnsavedChanges));
+    internal void NotifyChanged()
+    {
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+        CatchUp();
+    }
 
     [RelayCommand]
     private void CloseMessage() => Message = null;
@@ -829,6 +794,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         SuppliersAdmin.Discard();
         Orders.Discard();
         Count.Discard();
+        CatchUp();
     }
 
     partial void OnSelectedLocationChanged(StockLocationChoice? oldValue, StockLocationChoice? newValue)
@@ -861,7 +827,9 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
     }
 
-    private async Task SwitchLocationAsync()
+    private Task SwitchLocationAsync() => WhileBusyAsync(SwitchLocationCoreAsync);
+
+    private async Task SwitchLocationCoreAsync()
     {
         IsDetailOpen = false;
         Booking.Close();
