@@ -1,0 +1,129 @@
+{
+  "treatmentPicker": {
+    "placeholder": "Behandlung wählen",
+    "headerName": "Behandlung: {{name}}",
+    "search": "Behandlung suchen",
+    "filterName": "Filter für Behandlungen",
+    "noMatch": "Keine Behandlung passt zur Eingabe."
+  },
+  "exportButton": {
+    "label": "Exportieren",
+    "busy": "Wird erstellt …",
+    "hint": "Die Liste als Datei speichern"
+  },
+  "moreMenu": {
+    "hint": "Weitere Aktionen",
+    "deactivate": "Nicht mehr verwenden",
+    "delete": "Löschen …",
+    "hintFor": "Weitere Aktionen zu {{subject}}"
+  },
+  "insightList": {
+    "empty": "Keine Auffälligkeiten im Zeitraum.",
+    "name_one": "Das fällt auf, {{count}} Eintrag",
+    "name_other": "Das fällt auf, {{count}} Einträge",
+    "open": "{{text}}, {{link}} öffnen"
+  },
+  "formField": {
+    "charactersLeft_one": "noch {{count}} Zeichen",
+    "charactersLeft_other": "noch {{count}} Zeichen"
+  },
+  "helpButton": {
+    "name": "Hilfe",
+    "about": "Hilfe zu {{subject}}"
+  },
+  "helpTeaser": {
+    "open": "In der Hilfe öffnen"
+  },
+  "historyPanel": {
+    "title": "Verlauf"
+  },
+  "infoBar": {
+    "close": "Schließen",
+    "closeName": "Meldung schließen"
+  },
+  "noAccessHint": {
+    "text": "Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben."
+  },
+  "numberField": {
+    "up": "Erhöhen",
+    "down": "Verringern"
+  },
+  "overflowStrip": {
+    "more": "Weitere Filter und Anzeigen"
+  },
+  "saveBar": {
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "saveTip": "Speichern (Strg+S)",
+    "discardTip": "Zurück zum gespeicherten Stand",
+    "discardDisabled": "Verfügbar, sobald etwas geändert ist.",
+    "saveDisabled": "Verfügbar, sobald etwas geändert ist."
+  },
+  "listCountBar": {
+    "reset": "Filter zurücksetzen",
+    "resetShort": "Zurücksetzen",
+    "resetTip": "Filter zurücksetzen: leert Suche und Filter."
+  },
+  "pinField": {
+    "reveal": "Gedrückt halten, um die PIN zu zeigen",
+    "revealName": "PIN zeigen",
+    "name": "PIN"
+  },
+  "pinEntry": {
+    "label": "PIN",
+    "name": "PIN für {{name}}",
+    "enter": "Mit Enter bestätigen.",
+    "checking": "PIN wird geprüft …",
+    "noAnswer": "Der Server antwortet nicht. PIN noch einmal eingeben.",
+    "failed": "Die PIN ließ sich nicht prüfen. PIN noch einmal eingeben.",
+    "locked_one": "PIN gesperrt, noch {{count}} Minute. Bis dahin ohne PIN anmelden.",
+    "locked_other": "PIN gesperrt, noch {{count}} Minuten. Bis dahin ohne PIN anmelden.",
+    "lockedUnknown": "PIN gesperrt. Später noch einmal versuchen oder ohne PIN anmelden.",
+    "retry": "Noch einmal versuchen",
+    "forgot": {
+      "link": "PIN vergessen?",
+      "intro": "Eine neue PIN braucht eine Anmeldung ohne PIN.",
+      "choose": "Auf „{{action}}“ klicken.",
+      "signIn": "Mit Passkey oder Code neu anmelden.",
+      "signInPassword": "Mit Benutzername und Passwort neu anmelden.",
+      "setPin": "Über das Profilbild in der Navigationsleiste unter „Eigene PIN“ eine neue PIN festlegen."
+    }
+  },
+  "quickSwitchPicker": {
+    "people": "Person wählen",
+    "loading": "Personen werden geladen …",
+    "retry": "Noch einmal versuchen"
+  },
+  "searchField": {
+    "clear": "Suche leeren"
+  },
+  "statTile": {
+    "warning": "{{name}}, Warnung"
+  },
+  "technicalDetails": {
+    "title": "Technische Angaben"
+  },
+  "trendBars": {
+    "table": "Werte als Tabelle",
+    "tableName": "{{title}}: Werte als Tabelle"
+  },
+  "answerTable": {
+    "name": "Tabelle zur Antwort",
+    "summary": "Tabelle zur Antwort mit {{rows}} Zeilen, Spalten: {{columns}}"
+  },
+  "textSize": {
+    "selected": "{{text}}, gewählt"
+  },
+  "importPreviewPanel": {
+    "counters": {
+      "automationName": "Zähler der Vorschau"
+    },
+    "problems": {
+      "title": "Fehler in der Datei",
+      "hint": "Beheben Sie diese Fehler in der Datei und prüfen Sie sie noch einmal. Erst dann geht der Import."
+    },
+    "samples": {
+      "title": "Die ersten Zeilen"
+    }
+  }
+}

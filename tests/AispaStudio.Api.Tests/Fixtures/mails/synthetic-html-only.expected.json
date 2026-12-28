@@ -1,0 +1,19 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "ich hätte gerne",
+    "Grüße"
+  ],
+  "bodyNotContains": [
+    "<p>",
+    "color",
+    "&uuml;"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "lena.sommer@example.com",
+  "fromName": "Lena Sommer",
+  "subject": "Terminanfrage"
+}

@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Controls.QuickSwitchPicker"
+             x:Name="Root">
+  <!-- Personenwahl (Design-Brief 5.37); Personen, Zustände und Befehle kommen von außen, siehe QuickSwitchPicker.axaml.cs -->
+  <UserControl.Styles>
+    <Style Selector="ListBox.persons">
+      <Setter Property="Background" Value="Transparent" />
+      <!-- Fünf Zeilen zu 54 mit Abstand 8, dazu oben und unten 4 für den Fokusrahmen -->
+      <Setter Property="MaxHeight" Value="310" />
+      <Setter Property="Margin" Value="-4" />
+      <Setter Property="Padding" Value="4" />
+      <!-- Der Balken bleibt sichtbar: Fünf ganze Zeilen verraten sonst nicht, dass weitere folgen -->
+      <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+    </Style>
+    <Style Selector="ListBox.persons ListBoxItem" x:DataType="vm:QuickSwitchChoice">
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+      <Setter Property="MinHeight" Value="54" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.persons ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="TextBlock.personrole">
+      <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel>
+    <!-- Behält den Platz des Balkens, damit die Karte nicht springt; der Text kommt in den stehenden Bereich, sonst sagt ihn kein Screenreader an -->
+    <StackPanel x:Name="LoadingArea" Spacing="4">
+      <TextBlock x:Name="LoadingText" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+      <Panel Height="4">
+        <ProgressBar IsIndeterminate="{Binding #Root.IsLoadingShown}" IsVisible="{Binding #Root.IsLoadingShown}" MinHeight="4" Height="4" AutomationProperties.AccessibilityView="Raw" />
+      </Panel>
+    </StackPanel>
+    <TextBlock x:Name="EmptyNote" Text="{Binding #Root.EmptyText}" Classes="muted" TextWrapping="Wrap" />
+    <ui:InfoBar x:Name="LoadErrorBar" Severity="Error" Message="{Binding #Root.LoadError}" ActionText="{loc:T controls.quickSwitchPicker.retry}" ActionCommand="{Binding #Root.RetryCommand}" Stacked="True" />
+    <ListBox x:Name="PeopleList" Classes="persons" ItemsSource="{Binding #Root.People}" SelectionMode="Single" AutomationProperties.Name="{loc:T controls.quickSwitchPicker.people}">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <!-- Zwei Spalten auf 410 Inhaltsbreite, an der Sperre wie an der Anmeldung (SignInCardWidth) -->
+          <ui:TileGrid MinColumnWidth="160" Spacing="8" />
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:QuickSwitchChoice">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <!-- Kalenderfarbe, wenn die App sie kennt, sonst die ruhige Fläche; der Name daneben sagt schon, wer es ist -->
+            <Panel VerticalAlignment="Center">
+              <Border Classes="avatar" Background="{Binding Color}" IsVisible="{Binding HasColor}">
+                <TextBlock Text="{Binding Initials}" AutomationProperties.AccessibilityView="Raw" />
+              </Border>
+              <Border Classes="avatar soft" IsVisible="{Binding !HasColor}">
+                <TextBlock Text="{Binding Initials}" AutomationProperties.AccessibilityView="Raw" />
+              </Border>
+            </Panel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" Classes="listname" FontWeight="Medium" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip.Tip="{Binding Name}" />
+              <TextBlock Text="{Binding Role}" Classes="small personrole" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>

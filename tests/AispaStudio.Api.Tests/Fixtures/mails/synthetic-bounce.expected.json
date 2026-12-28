@@ -1,0 +1,13 @@
+{
+  "automated": true,
+  "senderVerified": false,
+  "bodyContains": [
+    "could not be delivered"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Other",
+  "from": "mailer-daemon@mx.example.net",
+  "fromName": "Mail Delivery System",
+  "subject": "Undelivered Mail Returned to Sender"
+}

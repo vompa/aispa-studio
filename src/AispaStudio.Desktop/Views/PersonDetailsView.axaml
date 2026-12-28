@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonDetailsView"
+             x:DataType="vm:PersonDetailsViewModel">
+  <!--
+    Abschnitt „Stammdaten“ (R05 Slice 98, P5): dieselben Felder, Grenzen und Texte wie EmployeeForm in web/src/admin/TeamTab.tsx ohne die Qualifikationen und die
+    Regelarbeitszeit (beide eigene Abschnitte der Karte). Feld zu Feld 12, Gruppe zu Gruppe 20 (masken.md), Fragezeichen am Gruppentitel (Brief 5.11); Sprachen als Tag-Picker (Brief 5.26).
+    „Farbe im Kalender“ ist ein Feld mit aufklappbarer Palette (Brief 5.38): Raster 6 × 2, darunter die Farbe unter Zeiger oder Fokus, „Eigene Farbe“ und die Vorschau.
+  -->
+  <StackPanel x:Name="DetailsSection" Spacing="20" IsEnabled="{Binding IsEditable}">
+    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Left">
+      <ui:FormField Grid.ColumnSpan="2" Label="{loc:T person.details.formField.label}" IsRequired="True" Error="{Binding NameError}" Size="Text">
+        <TextBox x:Name="PersonNameField" Text="{Binding Name}" MaxLength="100" />
+      </ui:FormField>
+      <ui:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="{loc:T person.details.formField2.label}" Help="{loc:T person.details.formField.help}" Size="Text">
+        <TextBox x:Name="PreferredNameField" Text="{Binding PreferredName}" MaxLength="40" />
+      </ui:FormField>
+      <ui:FormField Grid.Row="2" Label="{loc:T person.details.formField3.label}" Size="Select">
+        <Button x:Name="ColorButton" Classes="colorfield-button" AutomationProperties.Name="{Binding ColorFieldName}" KeyDown="OnColorButtonKeyDown">
+          <Panel>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="10,0,9,0">
+              <Border Classes="colorfield-chip" Background="{Binding Color}" />
+              <TextBlock Grid.Column="1" x:Name="ColorNameText" Text="{Binding ColorName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <PathIcon Grid.Column="2" Classes="colorfield-chevron" />
+            </Grid>
+            <Border Classes="field-edge" Margin="-1,0,-1,-1" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+            <Border Classes="field-underline" Margin="-1,0,-1,-1" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+          </Panel>
+          <Button.Flyout>
+            <Flyout Placement="Custom" FlyoutPresenterClasses="colorfield-flyout" Opened="OnColorFlyoutOpened" Closed="OnColorFlyoutClosed">
+              <StackPanel x:Name="ColorPanel" Width="244" Margin="12" KeyDown="OnColorPanelKeyDown" GotFocus="OnColorPanelGotFocus">
+                <!-- Jede Zelle ist 42 × 42 (Farbfeld 34 und ringsum 4 für den Auswahlring); so liegen die Farbfelder im Abstand 8, und das Raster steht um 4 nach außen -->
+                <ItemsControl x:Name="ColorGrid" ItemsSource="{Binding ColorOptions}" KeyboardNavigation.TabNavigation="Once" Margin="-4"
+                              AutomationProperties.Name="{loc:T person.details.colorGrid.automationName}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="6" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PersonColorOption">
+                      <Button Classes="swatch-cell" AutomationProperties.Name="{Binding AccessibleName}" Click="OnSwatchClick" PointerEntered="OnSwatchEntered"
+                              PointerExited="OnSwatchLeft">
+                        <Panel>
+                          <Border Classes="swatch-hover" />
+                          <Border Classes="swatch-ring" IsVisible="{Binding IsSelected}" />
+                          <Border Classes="swatch-face" Background="{Binding Code}">
+                            <Panel>
+                              <ui:Icon Data="{x:Static ui:Icons.Check}" Width="16" Height="16" StrokeThickness="2.4" Foreground="{Binding Ink}" IsVisible="{Binding IsSelected}" />
+                              <TextBlock Classes="swatch-initials" Text="{Binding Initials}" Foreground="{Binding Ink}" IsVisible="{Binding ShowsInitials}" />
+                            </Panel>
+                          </Border>
+                        </Panel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="ColorInfo" Classes="small muted" TextWrapping="Wrap" Margin="0,8,0,0" MinHeight="{DynamicResource LineHeightSmall}"><Run Text="{Binding ColorInfoName}" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" /><Run Text="{Binding ColorInfoDetail}" /></TextBlock>
+                <Border Classes="colorfield-separator" />
+                <TextBlock Classes="label" Text="{loc:T person.color.custom}" Margin="0,0,0,4" />
+                <!-- Das Farbquadrat steht links vor dem Feld; Warnung und Fehler beginnen darunter am linken Rand und nutzen die ganze Breite -->
+                <Panel>
+                  <ui:FormField Error="{Binding CustomColorError}" Warning="{Binding CustomColorWarning}" Size="Fill">
+                    <TextBox x:Name="CustomColorField" Classes.colorfield-indent="{Binding IsCustomColor}" Text="{Binding CustomColor}" MaxLength="7" MinWidth="120"
+                             HorizontalAlignment="Left" PlaceholderText="{loc:T person.details.customColorField.placeholderText}"
+                             AutomationProperties.Name="{loc:T person.color.custom}" KeyDown="OnCustomColorKeyDown" />
+                  </ui:FormField>
+                  <Border Classes="colorfield-chip" Background="{Binding Color}" IsVisible="{Binding IsCustomColor}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                          Margin="0,7,0,0" />
+                </Panel>
+                <Border Classes="colorfield-separator" />
+                <TextBlock x:Name="ColorPreviewLabel" Classes="small muted" Text="{Binding PreviewLabel}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <Border x:Name="ColorPreviewAvatar" Classes="avatar" Background="{Binding PreviewColor}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PreviewInitials}" />
+                  </Border>
+                  <Border Grid.Column="1" Classes="colorfield-appointment" BorderBrush="{Binding PreviewColor}">
+                    <StackPanel>
+                      <TextBlock Text="{loc:T person.details.colorPreview.appointment}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="small muted" Text="{loc:T person.details.colorPreview.treatment}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </ui:FormField>
+      <ui:FormField Grid.Row="2" Grid.Column="1" Label="{loc:T person.details.formField4.label}" Size="Select">
+        <ComboBox x:Name="GenderField" ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" />
+      </ui:FormField>
+    </Grid>
+
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+        <TextBlock Text="{loc:T person.details.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
+        <ui:HelpButton Topic="team" Section="sprachen" Grid.Column="1" />
+      </Grid>
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.details.textBlock2.text}" />
+      <!-- Feld und Hilfetext gehören zusammen: Abstand 4 (Brief 4.1) -->
+      <StackPanel Spacing="4">
+        <ui:TagPicker x:Name="LanguagesField" Options="{Binding Languages}" AutomationProperties.Name="{loc:T person.details.languagesField.automationName}"
+                      PlaceholderText="{loc:T person.details.languagesField.placeholderText}" NoMatchFormat="{loc:T person.details.languagesField.noMatchFormat}"
+                      RemoveNameFormat="{loc:T person.details.languagesField.removeNameFormat}"
+                      AutomationProperties.HelpText="{loc:T person.details.languagesHelp.text}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.details.languagesHelp.text}" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

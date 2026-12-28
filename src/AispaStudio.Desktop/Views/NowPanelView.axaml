@@ -1,0 +1,234 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.NowPanelView"
+             x:DataType="vm:NowPanelViewModel"
+             Focusable="True" IsTabStop="False" AutomationProperties.Name="{loc:T calendar.now.title}">
+  <UserControl.Resources>
+    <!-- Eine Karte für alle Gruppen, aufgebaut wie die Karten der Meldungen: der Kopfteil ist ein Knopf, die Aktion liegt daneben. Links die Personenfarbe. -->
+    <DataTemplate x:Key="NowCard" x:DataType="vm:NowRow">
+      <Border Classes="panelcard now" Padding="0" ClipToBounds="True" Classes.warn="{Binding Data.IsWarn}" Classes.chosen="{Binding IsSelected}">
+        <Grid ColumnDefinitions="4,*,Auto">
+          <Border Background="{Binding Data.Color}" />
+          <Button Grid.Column="1" Classes="messagecard" ui:RegionNavigation.IsEntry="True" Padding="10,8" Command="{Binding OpenCommand}"
+                  AutomationProperties.Name="{Binding Data.AccessibleName}">
+            <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{Binding Data.Title}" ToolTip.Tip="{Binding Data.TitleTip}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Data.Right}" FontWeight="SemiBold" Classes="num" IsVisible="{Binding Data.Right, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+              <TextBlock Text="{Binding Data.Alert}" Classes="small alert" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Data.Alert, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Data.Sub, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border Margin="0,0,6,0" Classes="pill" Classes.ok="{Binding Data.IsPillOk}" Classes.outline="{Binding Data.IsPillOutline}" VerticalAlignment="Center"
+                        IsVisible="{Binding Data.Pill, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{Binding Data.Pill}" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Data.Sub}" ToolTip.Tip="{Binding Data.Sub}" Classes="small" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Margin="0,0,6,0" Classes="pill" Classes.ok="{Binding Data.IsPillOk}" Classes.warn="{Binding Data.IsPillWarn}" Classes.outline="{Binding Data.IsPillOutline}" VerticalAlignment="Top"
+                        IsVisible="{Binding Data.LinePill, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Text="{Binding Data.Pill}" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Data.Line}" Classes="small secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Data.Until}" Classes="small secondary num" VerticalAlignment="Center" Margin="6,0,0,0"
+                           IsVisible="{Binding Data.Until, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+              <ProgressBar Classes="stockbar" Minimum="0" Maximum="1" Value="{Binding Data.Progress, TargetNullValue=0}" IsVisible="{Binding Data.HasProgress}"
+                           AutomationProperties.AccessibilityView="Raw" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Classes="small" Margin="0,0,8,0" VerticalAlignment="Center" Content="{Binding Data.ActionText}" Command="{Binding ActCommand}"
+                  IsVisible="{Binding Data.ActionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border.panelcard.now.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="Border.panelcard.now.chosen">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <!-- Nichts Lesbares unter 13 px: die Pillen der Leiste stehen in „Klein“ statt „Mini“ -->
+    <Style Selector="Border.pill > TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+    <Style Selector="Border.pill.outline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OkBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="7,1" />
+    </Style>
+    <Style Selector="TextBlock.alert">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="ProgressBar.stockbar">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+    <!-- Akkordeon nach design.md 5.29; links bündig mit den anderen Überschriften -->
+    <Style Selector="ToggleButton.accordion">
+      <Setter Property="Padding" Value="0,10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="12">
+    <TextBlock Text="{Binding Unavailable}" Classes="secondary" IsVisible="{Binding !IsDayShown}" />
+    <StackPanel Spacing="12" IsVisible="{Binding IsDayShown}">
+      <StackPanel x:Name="QuietState" Spacing="8" HorizontalAlignment="Center" Margin="0,16" IsVisible="{Binding IsQuiet}">
+        <ui:Icon Data="{x:Static ui:Icons.CheckCircle}" Width="24" Height="24" Foreground="{DynamicResource Fg3Brush}" HorizontalAlignment="Center" />
+        <TextBlock Text="{loc:T calendar.now.quiet}" Classes="secondary" />
+      </StackPanel>
+
+      <StackPanel x:Name="OverdueGroup" Spacing="6" IsVisible="{Binding Overdue.HasRows}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{loc:T calendar.now.overdue}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Border Classes="pill warn"><TextBlock Text="{Binding Overdue.Count}" Classes="num" /></Border>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Overdue.Rows}" ItemTemplate="{StaticResource NowCard}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel x:Name="TreatmentGroup" Spacing="6" IsVisible="{Binding InTreatment.HasRows}">
+        <WrapPanel ItemSpacing="8">
+          <TextBlock Text="{loc:T calendar.now.inTreatment}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Border Classes="pill"><TextBlock Text="{Binding InTreatment.Count}" Classes="num" /></Border>
+          <ui:HelpButton Topic="seite-kalender" Section="jetzt" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T calendar.now.inTreatmentHint}" Classes="small secondary" VerticalAlignment="Center" />
+        </WrapPanel>
+        <ItemsControl ItemsSource="{Binding InTreatment.Rows}" ItemTemplate="{StaticResource NowCard}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel x:Name="WaitingGroup" Spacing="6" IsVisible="{Binding Waiting.HasRows}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{loc:T calendar.now.waiting}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Border Classes="pill"><TextBlock Text="{Binding Waiting.Count}" Classes="num" /></Border>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Waiting.Rows}" ItemTemplate="{StaticResource NowCard}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel x:Name="ComingGroup" Spacing="6" IsVisible="{Binding HasComing}">
+        <ui:AccordionHeader Classes="accordion" x:Name="ComingHeader" AutomationProperties.Name="{Binding Coming.Count, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.now.comingName}" IsChecked="{Binding Coming.IsOpen}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{loc:T calendar.now.coming}" VerticalAlignment="Center" />
+              <Border Classes="pill"><TextBlock Text="{Binding Coming.Count}" Classes="num" /></Border>
+            </StackPanel>
+            <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
+          </Grid>
+        </ui:AccordionHeader>
+        <StackPanel Spacing="6" IsVisible="{Binding Coming.IsOpen}">
+          <ItemsControl ItemsSource="{Binding Coming.Rows}" ItemTemplate="{StaticResource NowCard}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Text="{loc:T calendar.now.later}" Classes="small secondary" IsVisible="{Binding Later.HasRows}" />
+          <ItemsControl ItemsSource="{Binding Later.Rows}" ItemTemplate="{StaticResource NowCard}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel x:Name="RoomGroup" Spacing="6" IsVisible="{Binding Rooms.HasRows}">
+        <ui:AccordionHeader Classes="accordion" x:Name="RoomsHeader" AutomationProperties.Name="{Binding Rooms.Count, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.now.roomsName}" IsChecked="{Binding Rooms.IsOpen}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{loc:T calendar.now.rooms}" VerticalAlignment="Center" />
+                <Border Classes="pill"><TextBlock Text="{Binding Rooms.Count}" Classes="num" /></Border>
+              </StackPanel>
+              <TextBlock Text="{Binding RoomsHint}" Classes="small secondary" FontWeight="Normal" Margin="24,0,0,0" />
+            </StackPanel>
+            <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
+          </Grid>
+        </ui:AccordionHeader>
+        <ItemsControl ItemsSource="{Binding Rooms.Rows}" ItemTemplate="{StaticResource NowCard}" IsVisible="{Binding Rooms.IsOpen}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- „Tag“: alles, was der Tagesüberblick außer den Listen zeigt und kann -->
+      <StackPanel x:Name="DayGroup" Spacing="4">
+        <ui:AccordionHeader Classes="accordion" x:Name="DayHeader" AutomationProperties.Name="{Binding DayHeading}" IsChecked="{Binding IsDayOpen}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding DayHeading}" VerticalAlignment="Center" />
+            </StackPanel>
+            <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
+          </Grid>
+        </ui:AccordionHeader>
+        <StackPanel Spacing="4" IsVisible="{Binding IsDayOpen}">
+          <TextBlock Text="{Binding Calendar.OverviewDayLine}" IsVisible="{Binding Calendar.HasOverviewDayLine}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Calendar.BirthdayLine}" IsVisible="{Binding Calendar.BirthdayLine, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.FocusOnCommand}"
+                  CommandParameter="{x:Static vm:CalendarFocus.Appointments}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.Appointments, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.view.stat.appointmentsName}" ToolTip.Tip="{loc:T calendar.view.button45.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.view.textBlock101.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.Appointments}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.FocusOnCommand}"
+                  CommandParameter="{x:Static vm:CalendarFocus.CheckedIn}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.CheckedIn, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.view.stat.checkedInName}" ToolTip.Tip="{loc:T calendar.view.button46.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.view.textBlock102.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.CheckedIn}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.FocusOnCommand}"
+                  CommandParameter="{x:Static vm:CalendarFocus.Expected}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.Open, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.view.stat.expectedName}" ToolTip.Tip="{loc:T calendar.view.button47.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.view.textBlock103.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.Open}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.FocusOnCommand}"
+                  CommandParameter="{x:Static vm:CalendarFocus.Unconfirmed}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.Unconfirmed, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.view.stat.unconfirmedName}" IsVisible="{Binding Calendar.Overview.UsesConfirmation, FallbackValue=False}"
+                  ToolTip.Tip="{loc:T calendar.view.button49.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.view.textBlock105.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.Unconfirmed}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.FocusOnCommand}"
+                  CommandParameter="{x:Static vm:CalendarFocus.Overdue}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.Overdue, Converter={x:Static loc:CatalogText.SentenceOrZero}, ConverterParameter=calendar.view.stat.overdueName}" IsVisible="{Binding Calendar.Overview.Overdue, FallbackValue=False}" ToolTip.Tip="{loc:T calendar.view.button50.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.now.notCheckedIn}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.Overdue}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Command="{Binding Calendar.OpenFreeTimeCommand}"
+                  AutomationProperties.Name="{Binding Calendar.Overview.Utilization, Converter={x:Static loc:CatalogText.SentenceOrDash}, ConverterParameter=calendar.view.stat.utilizationName}"
+                  ToolTip.Tip="{loc:T calendar.view.button48.toolTip}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:T calendar.view.textBlock104.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.Utilization}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Button>
+          <Border x:Name="RevenueRow" Padding="7,0" MinHeight="{DynamicResource ControlMinHeight}" IsVisible="{Binding Calendar.CanSeeRevenue}">
+            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <TextBlock Text="{loc:T calendar.view.textBlock107.text}" />
+              <TextBlock Grid.Column="1" Text="{Binding Calendar.Overview.PlannedRevenue}" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

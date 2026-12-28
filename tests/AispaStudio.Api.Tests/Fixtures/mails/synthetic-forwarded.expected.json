@@ -1,0 +1,16 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Zur Info",
+    "Weitergeleitete Nachricht von Ida Moser <ida.moser@example.com>, 24.02.2027 17:30: Terminanfrage",
+    "Massage am 01.03.2027"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "kollegin@spa.example.org",
+  "fromName": "Kollegin",
+  "subject": "WG: Nachricht eines Gasts",
+  "forwardedFrom": "Ida Moser <ida.moser@example.com>"
+}

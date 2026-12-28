@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonRegulationsView"
+             x:DataType="vm:PersonRegulationsViewModel">
+  <!--
+    Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252): drei Listen, abgelaufene Einträge ausgegraut. Ein Eintrag öffnet sich als Formular in der Seitenleiste (PersonRegulationsPanel).
+    Nur Inhaberin und Manager; bei Ausgeschiedenen nur lesen.
+  -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:RegulationRow">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding Title}" Classes="heading" Classes.muted="{Binding IsExpired}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsEditable}">
+          <Button Content="{loc:T person.regulations.button.content}" Command="{Binding EditCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Ändern: {0}'}" />
+          <Button Content="{loc:T person.regulations.button2.content}" Command="{Binding DeleteCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Löschen: {0}'}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <StackPanel x:Name="RegulationsSection" Spacing="16">
+    <StackPanel Spacing="4">
+      <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+        <TextBlock Text="{loc:T person.regulations.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
+        <ui:HelpButton Topic="regelungen-vollmachten" Grid.Column="1" />
+      </Grid>
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.regulations.textBlock2.text}" />
+    </StackPanel>
+
+    <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T person.regulations.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding ShowsListError}" CloseCommand="{Binding CloseErrorCommand}" />
+
+    <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding ShowsAddButtons}">
+      <Button x:Name="AddNoteButton" Content="{loc:T person.regulations.addNoteButton.content}" Command="{Binding AddNoteCommand}" />
+      <Button x:Name="AddRuleButton" Content="{loc:T person.regulations.addRuleButton.content}" Command="{Binding AddRuleCommand}" />
+      <Button x:Name="AddPowerButton" Content="{loc:T person.regulations.addPowerButton.content}" Command="{Binding AddPowerCommand}" />
+    </WrapPanel>
+
+    <TextBlock Text="{loc:T person.regulations.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
+
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
+      <TextBlock Text="{loc:T person.regulations.textBlock4.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock5.text}" Classes="muted" IsVisible="{Binding HasNoNotes}" />
+      <ItemsControl x:Name="NotesList" ItemsSource="{Binding Notes}" AutomationProperties.Name="{loc:T person.regulations.notesList.automationName}" />
+    </StackPanel>
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
+      <TextBlock Text="{loc:T person.regulations.textBlock6.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock7.text}" Classes="muted" IsVisible="{Binding HasNoRules}" />
+      <ItemsControl x:Name="RulesList" ItemsSource="{Binding Rules}" AutomationProperties.Name="{loc:T person.regulations.rulesList.automationName}" />
+    </StackPanel>
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
+      <TextBlock Text="{loc:T person.regulations.textBlock8.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock9.text}" Classes="muted" IsVisible="{Binding HasNoPowers}" />
+      <ItemsControl x:Name="PowersList" ItemsSource="{Binding Powers}" AutomationProperties.Name="{loc:T person.regulations.powersList.automationName}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

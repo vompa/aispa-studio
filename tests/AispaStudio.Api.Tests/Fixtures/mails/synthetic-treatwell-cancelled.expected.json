@@ -1,0 +1,24 @@
+{
+  "precededBy": "synthetic-treatwell-new.eml",
+  "automated": false,
+  "senderVerified": true,
+  "bodyContains": [
+    "Max Mustermann",
+    "TW-7300001"
+  ],
+  "treatwell": {
+    "reference": "TW-7300001",
+    "guest": "Max Mustermann",
+    "date": "01.03.2027",
+    "time": "14:00",
+    "treatment": "Massage",
+    "prepaidAmount": 35.0,
+    "appointmentStart": "2027-03-01T14:00:00+01:00"
+  },
+  "status": "Cancelled",
+  "channel": "Treatwell",
+  "kind": "TreatwellCancellation",
+  "from": "noreply@treatwell.at",
+  "fromName": "Treatwell",
+  "subject": "Buchung storniert"
+}

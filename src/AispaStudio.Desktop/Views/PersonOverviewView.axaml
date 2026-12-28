@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PersonOverviewView"
+             x:DataType="vm:PersonOverviewViewModel">
+  <!--
+    Kennzahl-Kacheln der Personenkarte (ADR 0098; seit T-109 über jedem Bereich): StatTile (Brief 5.5) im WrapPanel mit 12 px Abstand, eine Zeile, die bei schmaler Fläche umbricht;
+    jede Kachel springt in ihren Abschnitt. Laden und Fehler nach Abschnitt 6 Punkt 6.
+  -->
+  <StackPanel x:Name="OverviewSection" Spacing="12">
+    <TextBlock Text="{loc:T person.overview.textBlock.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <TextBlock Text="{loc:T person.overview.textBlock2.text}" Classes="muted" IsVisible="{Binding ShowsNoAccess}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T person.overview.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T person.overview.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ItemsControl x:Name="OverviewTiles" ItemsSource="{Binding Tiles}" AutomationProperties.Name="{loc:T person.overview.overviewTiles.automationName}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <!-- WrapPanel statt TileGrid: „Di. 20.10., 09:00–17:00“ braucht mehr als eine Spalte von 160; jede Kachel behält ihre Breite und rückt erst bei Platzmangel in die nächste Zeile -->
+          <WrapPanel ItemSpacing="12" LineSpacing="12" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:OverviewTile">
+          <ui:StatTile Label="{Binding Label}" Value="{Binding Value}" Hint="{Binding Hint}" State="{Binding State}" Command="{Binding Command}"
+                       VerticalAlignment="Stretch" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

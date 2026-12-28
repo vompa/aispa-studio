@@ -1,0 +1,32 @@
+{
+  "window": {
+    "title": "AISPA Studio · Hilfe"
+  },
+  "page": {
+    "heading": "Hilfe",
+    "intro": "Abläufe Schritt für Schritt, jede Seite und jede Einstellung. Das Fragezeichen neben einer Einstellung öffnet die passende Stelle.",
+    "loading": "Wird geladen …",
+    "unreachable": "Der Server {{server}} ist nicht erreichbar. Die Verbindung prüfen und die Hilfe noch einmal öffnen.",
+    "notDelivered": "Der Server {{server}} liefert die Hilfe nicht aus (Antwort: {{status}}). Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln AISPA_TEAM_WEB_URL auf den Web-Server (Vite) setzen oder die App über den AppHost starten.",
+    "noPage": "Der Server {{server}} liefert die Hilfe nicht aus (Antwort: keine Seite). Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln AISPA_TEAM_WEB_URL auf den Web-Server (Vite) setzen oder die App über den AppHost starten."
+  },
+  "error": {
+    "title": "Hilfe nicht erreichbar",
+    "notBuiltIn": "Die Hilfe ist hier nicht eingebaut. Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln die Adresse des Web-Servers (Vite) in AISPA_TEAM_WEB_URL setzen oder die App über den AppHost starten.",
+    "mappingFailed": "Die Hilfe lässt sich hier nicht öffnen: Der eingebettete Browser (WebView2) nahm den Hilfe-Ordner neben der App nicht an.",
+    "openFailed": "Die Hilfe lässt sich nicht öffnen: {{reason}}"
+  },
+  "questions": {
+    "title": "Offene Fragen an die Hilfe ({{total}})",
+    "tip": "Klappt die Liste der Fragen auf, auf die der Assistent nichts gefunden hat",
+    "intro": "Fragen, auf die der Assistent auf diesem PC nichts gefunden hat, ohne Gästenamen und Kontaktdaten. Sie bleiben 90 Tage.",
+    "none": "Keine offenen Fragen.",
+    "done": "Erledigt",
+    "doneName": "Erledigt: {{question}}",
+    "asked_one": "{{count}}-mal gefragt",
+    "asked_other": "{{count}}-mal gefragt"
+  },
+  "companion": {
+    "previousValue": "vorher {{value}}"
+  }
+}

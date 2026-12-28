@@ -1,0 +1,13 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Zoë Ärger"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "zoe@example.com",
+  "fromName": "Zoë Ärger",
+  "subject": "Terminwünsche für März: schöne Grüße"
+}

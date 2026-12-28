@@ -1,0 +1,24 @@
+From: Felix Haas <felix.haas@example.net>
+To: termine@spa.example.org
+Subject: Terminanfrage mit Gutschein
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <pdf-attachment@mail.example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix"
+
+--mix
+Content-Type: text/plain; charset=utf-8
+
+Hallo,
+ich hätte gerne einen Termin für eine Massage am 01.03.2027 um 10:00 Uhr in Wien.
+
+Liebe Grüße
+Felix Haas
+
+--mix
+Content-Type: application/pdf; name="gutschein.pdf"
+Content-Disposition: attachment; filename="gutschein.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJSBlcmZ1bmRlbgolJUVPRgo=
+--mix--

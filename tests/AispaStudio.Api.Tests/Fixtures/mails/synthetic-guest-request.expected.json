@@ -1,0 +1,12 @@
+{
+  "automated": false,
+  "senderVerified": true,
+  "language": "de",
+  "bodyStartsWith": "Hallo,\nich hätte gerne",
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "lukas.probst@example.com",
+  "fromName": "Lukas Probst",
+  "subject": "Terminanfrage"
+}

@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             xmlns:local="using:AispaStudio.Desktop.Views"
+             x:Class="AispaStudio.Desktop.Views.WhatsAppSection"
+             x:DataType="vm:WhatsAppSectionViewModel">
+  <!--
+    WhatsApp-Verbindungen des Spas (T-448), Karten wie die Postfächer darüber. Das Formular steht in der Seitenleiste der Maske (IntakeView.axaml), weil es außerhalb
+    der rollenden Liste liegen muss. Der Schalter „Beantworten“ wirkt sofort.
+  -->
+  <StackPanel Spacing="8">
+    <ui:ReflowRow Spacing="12" LineSpacing="8">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{loc:T intake.whatsapp.title}" Classes="h2" VerticalAlignment="Center" />
+        <Border x:Name="WhatsAppPreviewPill" Classes="pill" VerticalAlignment="Center" ToolTip.Tip="{loc:T intake.whatsapp.previewHint}">
+          <TextBlock Text="{loc:T intake.whatsapp.preview}" />
+        </Border>
+        <ui:HelpButton Topic="postfach" Section="whatsapp" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button x:Name="WhatsAppAddButton" Command="{Binding AddCommand}" IsVisible="{Binding HasRows}" AutomationProperties.Name="{loc:T intake.whatsapp.addButton}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+          <TextBlock Text="{loc:T intake.whatsapp.addButton}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </ui:ReflowRow>
+    <TextBlock Text="{loc:T intake.whatsapp.hint}" Classes="muted" TextWrapping="Wrap" />
+
+    <ui:InfoBar Severity="Error" Title="{loc:T intake.whatsapp.loadErrorTitle}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T intake.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+
+    <Border x:Name="WhatsAppEmptyState" Classes="card" Padding="24" IsVisible="{Binding ShowEmpty}">
+      <StackPanel Spacing="12" HorizontalAlignment="Left">
+        <TextBlock Text="{loc:T intake.whatsapp.empty}" Classes="muted" TextWrapping="Wrap" />
+        <Button x:Name="WhatsAppHowToButton" Classes="link" Content="{loc:T intake.whatsapp.howTo}" Command="{Binding OpenConnectHelpCommand}" HorizontalAlignment="Left" />
+        <Button x:Name="WhatsAppEmptyAddButton" Content="{loc:T intake.whatsapp.addButton}" Command="{Binding AddCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" Padding="4" IsVisible="{Binding HasRows}">
+      <ItemsControl x:Name="WhatsAppList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T intake.whatsapp.listName}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:WhatsAppRowViewModel">
+            <Border Classes="mailboxrow" Classes.current="{Binding IsCurrent}" AutomationProperties.Name="{Binding Summary}">
+              <StackPanel Spacing="8">
+                <WrapPanel>
+                  <StackPanel Spacing="2" Width="222" Margin="0,0,16,4">
+                    <TextBlock Text="{Binding Number}" Classes="listname num" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Location}" Classes="muted small" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ProviderLabel}" Classes="muted small" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <!-- Feste Breite, damit Schalter und Knöpfe aller Karten untereinander stehen -->
+                  <local:WhatsAppStateView Width="264" Margin="0,0,16,4" />
+                  <WrapPanel VerticalAlignment="Top">
+                    <ToggleSwitch x:Name="WhatsAppSwitch" Content="{loc:T intake.whatsapp.switchLabel}" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding SwitchName}" Margin="0,0,8,4" />
+                    <Button x:Name="WhatsAppCheckButton" Classes="small" Content="{Binding CheckText}" Command="{Binding CheckCommand}" AutomationProperties.Name="{Binding CheckName}" Margin="0,0,8,4" />
+                    <Button x:Name="WhatsAppEditButton" Classes="small" Command="{Binding EditCommand}" AutomationProperties.Name="{Binding EditName}" Margin="0,0,0,4">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                        <TextBlock Text="{loc:T intake.overview.edit}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </WrapPanel>
+                <local:WhatsAppProblemsView ActionText="{loc:T intake.overview.edit}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+  </StackPanel>
+</UserControl>

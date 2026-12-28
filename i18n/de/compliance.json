@@ -1,0 +1,60 @@
+{
+  "report": {
+    "infoBar": {
+      "title": "Pflichtberichte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Kassen"
+    },
+    "textBlock2": {
+      "text": "Keine Kassa an diesem Standort."
+    },
+    "button": {
+      "content": "TSE-Export anfordern"
+    },
+    "textBlock3": {
+      "text": "Gutscheine"
+    },
+    "textBlock4": {
+      "text": "Arbeitszeitaufzeichnung laut Dienstplan"
+    },
+    "loadError": "Die Pflichtberichte konnten nicht geladen werden.",
+    "error": "TSE-Export konnte nicht angefordert werden.",
+    "message": "TSE-Export angefordert. Er steht gleich in der Liste.",
+    "openVouchers_one": "{{count}} offener Gutschein",
+    "openVouchers_other": "{{count}} offene Gutscheine",
+    "openVouchersWithAmount_one": "{{count}} offener Gutschein über {{amount}} (Verbindlichkeit, aktueller Stand)",
+    "openVouchersWithAmount_other": "{{count}} offene Gutscheine über {{amount}} (Verbindlichkeit, aktueller Stand)",
+    "openPackages_one": "{{count}} offenes Paket",
+    "openPackages_other": "{{count}} offene Pakete",
+    "packageUnits_one": "{{count}} Behandlung",
+    "packageUnits_other": "{{count}} Behandlungen",
+    "vouchersSentence": "{{vouchers}}.",
+    "vouchersWithPackages": "{{vouchers}}, {{packages}} mit {{units}}.",
+    "liabilityAmount": "{{amount}} Verbindlichkeit",
+    "packageUnitsOpen_one": "{{count}} Behandlung offen",
+    "packageUnitsOpen_other": "{{count}} Behandlungen offen"
+  },
+  "registerRow": {
+    "title": "Kassa {{code}} ({{country}})",
+    "titleInactive": "Kassa {{code}} ({{country}}), außer Betrieb",
+    "certificate": "Zertifikat {{serial}}",
+    "startedAt": "in Betrieb seit {{date}}",
+    "lastMonthlyReceipt": "letzter Monatsbeleg {{date}}",
+    "lastYearlyReceipt": "letzter Jahresbeleg {{date}}",
+    "zipType": "ZIP-Archiv",
+    "jsonType": "JSON-Datei"
+  },
+  "tseExport": {
+    "text": "{{from}} bis {{until}}: {{status}}",
+    "textWithError": "{{from}} bis {{until}}: {{status}} ({{error}})",
+    "save": "{{file}} herunterladen",
+    "status": {
+      "pending": "läuft",
+      "done": "fertig",
+      "failed": "fehlgeschlagen"
+    },
+    "fileType": "TSE-Export"
+  }
+}

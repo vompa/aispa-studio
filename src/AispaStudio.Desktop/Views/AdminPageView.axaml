@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.AdminPageView"
+             x:DataType="vm:AdminPageViewModel">
+  <!--
+    Seite „Verwaltung“ (R05 Slice 93, ADR 0084; Slice 125, Brief 6): oben der Balken mit den Gruppen, darunter die Masken der Gruppe als Reiter und die native Maske des Bereichs.
+    Ein Sprung ohne Recht oder ohne Ziel zeigt über der Maske einen Hinweis (Slice 103, meldungen.md M2). Die Einträge von Balken und Reitern legt die Ansicht aus den Gruppen an,
+    weil der OverflowStrip seine Kinder selbst misst.
+  -->
+  <UserControl.Styles>
+    <Style Selector="ContentControl#AreaHost">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <!-- Masken, deren Rollbereich bis zum Fensterrand reicht; den Platz für „KI und Hilfe“ lassen sie am Ende ihres Inhalts -->
+    <Style Selector="ContentControl#AreaHost.toEdge">
+      <Setter Property="Margin" Value="16,16,16,0" />
+    </Style>
+    <ContainerQuery Name="AdminPage" Query="min-height:700">
+      <Style Selector="Border#BannerGap">
+        <Setter Property="Height" Value="12" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Container.Name="AdminPage" Container.Sizing="Height">
+    <StackPanel>
+      <!-- Steht darüber ein Banner, hält die Bereichsleiste Abstand; im niedrigen Fenster nicht, dort zählt jede Listenzeile -->
+      <Border x:Name="BannerGap">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+            <Binding Path="$parent[views:ShellView].((vm:ShellViewModel)DataContext).ShowDemoBar" FallbackValue="False" />
+            <Binding Path="$parent[views:ShellView].((vm:ShellViewModel)DataContext).Banners.Offline" FallbackValue="False" />
+            <Binding Path="$parent[views:ShellView].((vm:ShellViewModel)DataContext).Banners.Failed" FallbackValue="False" />
+            <Binding Path="$parent[views:ShellView].((vm:ShellViewModel)DataContext).Banners.Waiting" FallbackValue="False" />
+            <Binding Path="$parent[views:ShellView].((vm:ShellViewModel)DataContext).Banners.Backup" FallbackValue="False" />
+          </MultiBinding>
+        </Border.IsVisible>
+      </Border>
+      <Border Classes="adminbar" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T admin.page.border.automationName}">
+        <ui:OverflowStrip x:Name="GroupStrip" Spacing="4" />
+      </Border>
+    </StackPanel>
+
+    <Border Grid.Row="1" Classes="segmented" HorizontalAlignment="Left" Margin="16,12,16,0" IsVisible="{Binding SelectedGroup?.HasTabs, TargetNullValue=False}"
+            ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T admin.page.border2.automationName}">
+      <ui:OverflowStrip x:Name="AreaStrip" Spacing="2" />
+    </Border>
+
+    <ui:InfoBar Grid.Row="2" x:Name="NoticeBar" Severity="Warning" Margin="16,12,16,0" Message="{Binding Notice}" CloseCommand="{Binding CloseNoticeCommand}"
+                IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <ContentControl Grid.Row="3" x:Name="AreaHost" Content="{Binding Content}" ui:RegionNavigation.IsRegion="True"
+                    AutomationProperties.Name="{Binding AreaName}" />
+  </Grid>
+</UserControl>

@@ -1,0 +1,21 @@
+Authentication-Results: mx.example.org; dmarc=pass header.from=beispielportal.example.com
+From: Beispielportal <reservierung@beispielportal.example.com>
+To: termine@spa.example.org
+Subject: Reservierung BP-4711
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <portal-table@mail.example.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<h2>Neue Reservierung im Beispielportal</h2>
+<table>
+<tr><td>Buchungsnummer:</td><td>BP-4711</td></tr>
+<tr><td>Gast:</td><td>Paula Kern</td></tr>
+<tr><td>Leistung:</td><td>Massage</td></tr>
+<tr><td>Datum:</td><td>01.03.2027</td></tr>
+<tr><td>Uhrzeit:</td><td>11:00</td></tr>
+<tr><td>Standort:</td><td>Wien</td></tr>
+</table>
+</body></html>

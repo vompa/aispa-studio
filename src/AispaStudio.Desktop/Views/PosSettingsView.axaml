@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PosSettingsView"
+             xmlns:views="using:AispaStudio.Desktop.Views"
+             x:DataType="vm:PosSettingsViewModel"
+             ui:SaveShortcut.IsScope="True">
+  <!--
+    Kassa-Einstellungen (R05 Slice 96): dieselben Felder, Texte und Hilfe wie web/src/admin/PosTab.tsx. Aufbau nach docs/gestaltung/masken.md wie die Firmendaten:
+    Gruppen mit Überschrift und Fragezeichen am Titel (Brief 5.11), Leiste „Speichern / Verwerfen“ direkt unter dem Formular, Strg+S speichert.
+    Die Aussteller fremder Gutscheine (T-453) sind eine eigene Seite hinter „Aussteller verwalten“, denn unter dem Balken steht schon die Schiene der Gruppe (masken.md R15).
+    Jede Seite hat ihre eigene Leiste; Strg+S gilt der sichtbaren.
+  -->
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,12" IsVisible="{Binding IsIssuersTab}">
+      <Button x:Name="PosSettingsBackButton" Command="{Binding ShowSettingsCommand}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T pos.voucherIssuers.backName}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
+          <TextBlock Text="{loc:T pos.voucherIssuers.back}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <TextBlock Text="{loc:T pos.voucherIssuers.title}" Classes="h2" VerticalAlignment="Center" />
+    </StackPanel>
+    <Panel Grid.Row="1" IsVisible="{Binding IsIssuersTab}">
+      <views:VoucherIssuersSection DataContext="{Binding Issuers}" />
+    </Panel>
+  <ui:FooterPanel Grid.Row="1" IsVisible="{Binding IsSettingsTab}">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="20" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left" Margin="0,0,16,4">
+        <ui:InfoBar Severity="Error" Title="{loc:T pos.settings.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T pos.settings.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T pos.settings.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+        <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.settings.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa" Section="rabatte" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T pos.settings.textBlock3.text}" />
+            <ui:FormField Label="{loc:T pos.settings.formField.label}" IsRequired="True" Error="{Binding LimitError}" Size="Number">
+              <ui:NumberField x:Name="LimitField" Value="{Binding DiscountLimit}" Minimum="0" Maximum="100" DecimalPlaces="2" />
+            </ui:FormField>
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.settings.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa" Section="barzahlungsrabatt" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:T pos.settings.textBlock5.text}" />
+            <ui:FormField Label="{loc:T pos.settings.formField2.label}" Help="{loc:T pos.settings.formField.help}" Size="Number">
+              <ui:NumberField x:Name="CashDiscountField" Value="{Binding CashDiscount}" Minimum="0" Maximum="100" DecimalPlaces="2" />
+            </ui:FormField>
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.settings.lock.title}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa" Section="sperre" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.settings.lock.hint}" />
+            <CheckBox x:Name="LockAfterCheckoutBox" Content="{loc:T pos.settings.lock.afterCheckout}" IsChecked="{Binding LockAfterCheckout}" />
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="{loc:T pos.voucherIssuers.title}" Classes="h2" VerticalAlignment="Center" />
+              <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" />
+            </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.voucherIssuers.hint}" />
+            <Button x:Name="VoucherIssuersButton" Content="{loc:T pos.voucherIssuers.manage}" Command="{Binding ShowIssuersCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+      </Grid.ColumnDefinitions>
+      <StackPanel x:Name="Footer" Spacing="12">
+      <ui:InfoBar Severity="Error" Title="{loc:T pos.settings.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T pos.settings.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardSettingsCommand}" CanDiscard="{Binding HasSettingsChanges}" />
+      </StackPanel>
+    </Grid>
+  </ui:FooterPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,13 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Hugo Brand"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "hugo.brand@example.net",
+  "fromName": "Hugo Brand",
+  "subject": ""
+}

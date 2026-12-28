@@ -1,0 +1,262 @@
+{
+  "dayEditor": {
+    "dayEditorElement": {
+      "automationName": "Tag planen"
+    },
+    "closeDayButton": {
+      "content": "Schließen",
+      "toolTip": "Tag schließen"
+    },
+    "border": {
+      "automationName": "Art"
+    },
+    "button": {
+      "toolTip": "Dienst entfernen"
+    },
+    "addShiftButton": {
+      "content": "Dienst hinzufügen"
+    },
+    "textBlock": {
+      "text": "Ohne Dienst ist die Person an diesem Tag nicht eingeteilt."
+    },
+    "formField": {
+      "label": "Notiz"
+    },
+    "dayNote": {
+      "placeholderText": "z. B. Dienst getauscht mit Lena"
+    },
+    "immediateBox": {
+      "content": "Sofort gültig, ohne Veröffentlichen"
+    },
+    "sickHint": {
+      "text": "Krankenstand gilt immer sofort."
+    },
+    "draftHint": {
+      "text": "Ohne Haken ist der Tag ein Entwurf und gilt, sobald der Dienstplan veröffentlicht ist."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert",
+      "message": "Der Entwurf gilt erst, wenn der Dienstplan veröffentlicht ist. Das geht im Wochenplan."
+    },
+    "ruleWarningInfo": {
+      "title": "Sonderregelung",
+      "actionText": "Trotzdem speichern"
+    },
+    "resetButton": {
+      "content": "Wie Wochenarbeitszeit",
+      "toolTip": "Für diesen Tag gilt wieder die regelmäßige Wochenarbeitszeit"
+    },
+    "openWeekPlanButton": {
+      "content": "Wochenplan öffnen"
+    },
+    "dayWarnings": {
+      "title": "Hinweise zum Dienstplan"
+    },
+    "suggestButton": {
+      "content": "Ersatz vorschlagen"
+    },
+    "fieldError": "Bitte einen Standort wählen.",
+    "fieldError2": "Bitte Beginn und Ende angeben.",
+    "fieldError3": "Beginn muss vor Ende liegen.",
+    "error": "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.",
+    "error2": "Der Tag wurde nicht gespeichert.",
+    "outsideDuty_one": "Ein Termin liegt jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:",
+    "outsideDuty_other": "{{count}} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:",
+    "draftSaved": "Als Entwurf gespeichert",
+    "saved": "Gespeichert"
+  },
+  "plan": {
+    "infoBar": {
+      "title": "Dienstplan nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "exportButton": {
+      "text": "Exportieren",
+      "toolTip": "Exportieren: Aushang, persönliche Pläne, Dienste am Tag oder Tabelle"
+    },
+    "rosterLocation": {
+      "automationName": "Standort"
+    },
+    "previousWeekButton": {
+      "automationName": "Vorherige Woche",
+      "toolTip": "Vorherige Woche"
+    },
+    "thisWeekButton": {
+      "content": "Diese Woche"
+    },
+    "nextWeekButton": {
+      "automationName": "Nächste Woche",
+      "toolTip": "Nächste Woche"
+    },
+    "textBlock2": {
+      "text": "Anträge"
+    },
+    "publishButton": {
+      "content": "Veröffentlichen"
+    },
+    "discardDraftsButton": {
+      "content": "Verwerfen"
+    },
+    "infoBar2": {
+      "title": "Nicht erledigt"
+    },
+    "textBlock4": {
+      "text": "Lade Dienstplan …"
+    },
+    "rosterTable": {
+      "automationName": "Dienstplan"
+    },
+    "textBlock5": {
+      "text": "Besetzung"
+    },
+    "emptyText": "Es gibt noch keinen Standort.",
+    "emptyText2": "An diesem Standort ist niemand eingeteilt.",
+    "requestsButtonName": "Anträge",
+    "requestsTip": "Anträge ({{count}} offen)",
+    "loadError": "Der Dienstplan wurde nicht geladen.",
+    "error": "Der Dienstplan wurde nicht veröffentlicht.",
+    "text": "Entwürfe verwerfen?",
+    "noteName": "Hinweis: {{value}}"
+  },
+  "exportDialog": {
+    "title": "Dienstplan exportieren",
+    "subtitle": "{{location}} · Woche ab {{date}}",
+    "close": "Schließen",
+    "kindLabel": "Art",
+    "noticeTitle": "Aushang",
+    "noticeText": "Die Woche für alle, zum Aufhängen.",
+    "personalTitle": "Persönlich",
+    "personalText": "Eine Seite je Person.",
+    "ownTitle": "Mein Dienstplan",
+    "ownText": "Die eigenen Dienste.",
+    "dutyDayTitle": "Dienste am Tag",
+    "dutyDayText": "Wer an einem Tag wann da ist.",
+    "tableTitle": "Tabelle",
+    "tableText": "Als Excel oder CSV.",
+    "paperLabel": "Papier",
+    "withNotes": "Mit Notizen",
+    "personLabel": "Person",
+    "everyone": "Alle Personen",
+    "todayDay": "Heute, {{day}}",
+    "previewOf": "Vorschau: {{kind}}",
+    "paperA4": "A4 quer",
+    "paperA3": "A3 quer",
+    "rangeLabel": "Zeitraum",
+    "oneWeek": "Diese Woche",
+    "fourWeeks": "4 Wochen",
+    "dayLabel": "Tag",
+    "contentLabel": "Inhalt",
+    "contentRoster": "Dienstplan",
+    "contentAbsences": "Abwesenheiten",
+    "draftsMissing": "{{count}} Entwürfe fehlen hier. Gedruckt und gesendet wird nur der veröffentlichte Stand.",
+    "draftMissing": "1 Entwurf fehlt hier. Gedruckt und gesendet wird nur der veröffentlichte Stand.",
+    "tableDrafts": "Die Tabelle enthält auch die {{count}} Entwürfe.",
+    "tableDraft": "Die Tabelle enthält auch den Entwurf.",
+    "everyoneHint": "Beim Senden bekommt jede Person nur ihre eigene Seite.",
+    "missingTitle": "Ohne Mailadresse, ohne Plan:",
+    "noRecipients": "Niemand hier hat ein Anmeldekonto mit Mailadresse.",
+    "print": "Drucken …",
+    "savePdf": "Als PDF speichern",
+    "send": "Per E-Mail senden …",
+    "calendarFile": "Kalenderdatei speichern",
+    "save": "Speichern",
+    "sendTitle": "{{count}} Pläne senden?",
+    "sendTitleOne": "1 Plan senden?",
+    "sendMessage": "Jede Person bekommt ihren Plan an die Adresse ihres Anmeldekontos.",
+    "sendConfirm": "Senden",
+    "sendCancel": "Abbrechen",
+    "sent": "{{count}} Pläne gesendet",
+    "sentOne": "1 Plan gesendet",
+    "skipped": ", {{count}} übersprungen",
+    "page": "Seite {{page}} von {{count}}",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "retry": "Erneut versuchen",
+    "previewFailed": "Die Vorschau lässt sich nicht laden.",
+    "previewUnreadable": "Die Vorschau lässt sich nicht zeichnen.",
+    "preview": "Vorschau",
+    "tableEmpty": "In dieser Woche gibt es keine Einträge.",
+    "excel": "Excel",
+    "csv": "CSV",
+    "draftsUnknown": "Gedruckt und gesendet wird nur der veröffentlichte Stand, ohne Entwürfe.",
+    "fileTypeLabel": "Dateityp",
+    "missingNames": "Ohne Mailadresse: {{names}}",
+    "previewFirst": "Erst die Vorschau laden",
+    "fileRoster": "Dienstplan",
+    "fileAbsences": "Abwesenheiten"
+  },
+  "cell": {
+    "notPlanned": "nicht eingeteilt",
+    "warning": "Warnung: {{warning}}",
+    "name": "{{name}}, {{day}}: {{plan}}",
+    "nameToday": "{{name}}, {{day}}, heute: {{plan}}",
+    "nameDraft": "{{name}}, {{day}}: {{plan}}, Entwurf",
+    "nameTodayDraft": "{{name}}, {{day}}, heute: {{plan}}, Entwurf",
+    "shift": "Dienst {{from}} bis {{until}} Uhr",
+    "shiftElsewhere": "Dienst {{from}} bis {{until}} Uhr, {{location}}"
+  },
+  "row": {
+    "hoursOfTarget": "Geplante Stunden dieser Woche von der Wochenarbeitszeit (Soll)",
+    "hours": "Geplante Stunden dieser Woche",
+    "openPerson": "Karte von {{name}} öffnen"
+  },
+  "week": {
+    "title": "Woche ab {{day}}",
+    "requestsButton": "Anträge, {{requests}}",
+    "otherLocation": "anderer Standort"
+  },
+  "publish": {
+    "done_one": "{{count}} Tag veröffentlicht; Kalender und Buchung richten sich ab sofort danach.",
+    "done_other": "{{count}} Tage veröffentlicht; Kalender und Buchung richten sich ab sofort danach.",
+    "shortNotice": "Kurzfristig: {{warning}}",
+    "outsideShift_one": "Ein Termin liegt jetzt außerhalb eines Dienstes. Bitte im Kalender verschieben oder den Ausfall-Assistenten am Tag verwenden.",
+    "outsideShift_other": "{{count}} Termine liegen jetzt außerhalb eines Dienstes. Bitte im Kalender verschieben oder den Ausfall-Assistenten am Tag verwenden.",
+    "discard_one": "{{count}} Entwurf dieser Woche ist danach weg. Der veröffentlichte Stand bleibt.",
+    "discard_other": "{{count}} Entwürfe dieser Woche sind danach weg. Der veröffentlichte Stand bleibt.",
+    "discardConfirm": "Verwerfen"
+  },
+  "staffing": {
+    "closed": "geschlossen",
+    "nobody": "niemand im Dienst",
+    "neverOpenHint": "In dieser Woche ist der Standort laut Öffnungszeiten nie geöffnet. Die Öffnungszeiten stehen unter Verwaltung › Betrieb › Standorte & Räume.",
+    "hourHint": "Auf eine Stunde zeigen, um zu sehen, wer da ist.",
+    "span": "{{from}} bis {{until}}"
+  },
+  "shiftRow": {
+    "locationName": "Dienst {{number}} Standort",
+    "startName": "Dienst {{number}} Beginn",
+    "endName": "Dienst {{number}} Ende",
+    "removeName": "Dienst {{number}} entfernen",
+    "otherLocation": "Anderer Standort"
+  },
+  "timeline": {
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "gap": "{{hours}} Uhr niemand",
+    "onlyOne": "{{hours}} Uhr nur 1",
+    "gapName": "{{hours}} Uhr niemand im Dienst",
+    "onlyOneName": "{{hours}} Uhr nur 1 Person im Dienst",
+    "dayName": "Besetzung {{day}}: {{people}}",
+    "dayNameNote": "Besetzung {{day}}: {{people}}, {{note}}",
+    "reading": "{{day}}, {{from}}–{{until}} Uhr: {{state}}",
+    "status": "KW {{week}}",
+    "statusPublished": "KW {{week}} · Veröffentlicht am {{at}}",
+    "statusDrafts_one": "KW {{week}} · {{count}} Entwurf, noch nicht veröffentlicht",
+    "statusDrafts_other": "KW {{week}} · {{count}} Entwürfe, noch nicht veröffentlicht",
+    "lastPublished": "Zuletzt veröffentlicht am {{at}}"
+  },
+  "head": {
+    "todayShort": "Heute",
+    "today": "Heute · {{date}}"
+  },
+  "area": {
+    "title": "Dienstplan"
+  },
+  "kind": {
+    "work": "Dienst",
+    "vacation": "Urlaub",
+    "sick": "Krank",
+    "dayOff": "Frei",
+    "training": "Schulung"
+  }
+}

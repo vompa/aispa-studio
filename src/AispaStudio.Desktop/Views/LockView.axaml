@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:v="using:AispaStudio.Desktop.Views"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.LockView"
+             x:DataType="vm:LockViewModel"
+             x:Name="Root"
+             KeyboardNavigation.TabNavigation="Cycle">
+  <!-- Sperrbild (Design-Brief 5.37): deckende Fläche rail über dem ganzen Fenster; das Fenster blendet die App dahinter aus und lässt nur die Tasten der Sperre durch -->
+  <Panel>
+    <Border x:Name="LockSurface" Background="{DynamicResource RailBrush}" IsVisible="{Binding IsLocked}" />
+
+    <!-- Erste Ansicht: Ein leerer Knopf deckt die ganze Fläche, damit Klick, Enter, Leertaste und Screenreader dasselbe auslösen; Uhr, Name und Hinweise stehen darüber und lassen Klicks durch -->
+    <Panel IsVisible="{Binding IsCover}">
+      <Button x:Name="LockCover" Classes="lockcover" Command="{Binding ShowPinCommand}" AutomationProperties.Name="{loc:T shell.lock.unlock}" AutomationProperties.HelpText="{Binding CoverHelp}" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{DynamicResource RailFgBrush}">
+        <TextBlock x:Name="LockTime" Text="{Binding TimeText}" FontSize="34" FontWeight="SemiBold" Classes="num" HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding DateText}" Classes="h2" FontWeight="Normal" HorizontalAlignment="Center" Margin="0,4,0,0" />
+        <ui:Icon Data="{x:Static ui:Icons.Lock}" Width="22" Height="22" Foreground="{DynamicResource RailMarkBrush}" HorizontalAlignment="Center" Margin="0,40,0,0" />
+        <TextBlock Text="{Binding Name}" Classes="h1" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="600" Margin="0,12,0,0" />
+        <TextBlock Text="{loc:T shell.lock.locked}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+        <TextBlock Text="{loc:T shell.lock.hint}" Foreground="{DynamicResource RailFg2Brush}" HorizontalAlignment="Center" Margin="0,24,0,0" />
+        <TextBlock x:Name="LockOffline" Text="{loc:T shell.lock.unlockOffline}" IsVisible="{Binding Shell.IsOffline}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+      </StackPanel>
+    </Panel>
+
+    <!-- PIN-Abfrage der gesperrten Person -->
+    <Border x:Name="LockPinCard" Classes="confirmdialog signin" IsVisible="{Binding IsPin}" AutomationProperties.Name="{Binding CoverName}">
+      <StackPanel>
+        <v:PinEntryView x:Name="LockPin" DataContext="{Binding PinEntry}" />
+        <!-- Zwei verschiedene Wege, keiner ist die Hauptaktion; der Abstand verhindert den Fehlklick auf „Abmelden“ -->
+        <Grid ColumnDefinitions="Auto,*" Margin="0,16,0,0">
+          <Button x:Name="LockOther" Classes="ghost flush" Content="{loc:T shell.lock.other}" Command="{Binding ChooseOtherCommand}"
+                  IsVisible="{Binding Shell.Device, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Button x:Name="LockSignOut" Grid.Column="1" Classes="ghost" Content="{Binding SignOutText}" Command="{Binding SignOutCommand}" HorizontalAlignment="Right" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Empfangsgerät: andere Person wählen, dann ihre PIN; Schnellwechsel wie auf der Anmeldeseite -->
+    <Border x:Name="LockPeopleCard" Classes="confirmdialog signin" IsVisible="{Binding IsPeople}">
+      <ContentControl Content="{Binding People}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:LoginViewModel">
+            <StackPanel>
+              <StackPanel Spacing="12" IsVisible="{Binding IsChoosingPerson}">
+                <TextBlock Text="{loc:T shell.lock.other}" Classes="h2" />
+                <ui:QuickSwitchPicker People="{Binding People}" ChooseCommand="{Binding ChoosePersonCommand}" EmptyText="{loc:T shell.lock.noOther}"
+                                      IsLoading="{Binding IsLoadingPeople}" IsLoadingShown="{Binding ShowsPeopleLoading}" LoadError="{Binding PeopleError}" RetryCommand="{Binding LoadQuickSwitchCommand}" />
+                <StackPanel Classes="confirmbuttons" Margin="0,12,0,0">
+                  <Button x:Name="LockBack" Classes="ghost" Command="{Binding #Root.((vm:LockViewModel)DataContext).ReturnToOwnPinCommand}"
+                          AutomationProperties.Name="{Binding #Root.((vm:LockViewModel)DataContext).BackText}">
+                    <TextBlock Text="{Binding #Root.((vm:LockViewModel)DataContext).BackText}" TextTrimming="CharacterEllipsis" MaxWidth="340"
+                               ToolTip.Tip="{Binding #Root.((vm:LockViewModel)DataContext).BackText}" />
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding IsPinStep}">
+                <v:PinEntryView DataContext="{Binding PinEntry}" />
+                <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Panel Margin="0,16,0,0">
+                  <Button x:Name="LockOtherAgain" Classes="ghost flush" Content="{loc:T shell.lock.other}" Command="{Binding ChooseOtherPersonCommand}" HorizontalAlignment="Left" />
+                </Panel>
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+
+    <!-- Noch keine PIN: Dialog nach Design-Brief 5.27, die App bleibt hinter dem Scrim sichtbar -->
+    <Panel IsVisible="{Binding IsSetPin}">
+      <Border Classes="scrim" />
+      <Border x:Name="LockSetPinCard" Classes="confirmdialog" AutomationProperties.Name="{loc:T shell.lock.setPin.title}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{loc:T shell.lock.setPin.title}" Classes="h2" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:T shell.lock.setPin.text}" TextWrapping="Wrap" />
+          <ui:FormField Label="{Binding Shell.PinLabel}" Size="Number" Help="{Binding Shell.PinHelp}" Error="{Binding Shell.PinError}">
+            <ui:PinField x:Name="LockPinInput" Text="{Binding Shell.PinInput}" ExpectedLength="6" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T shell.pin.repeat}" Size="Number" Error="{Binding Shell.PinRepeatError}">
+            <ui:PinField x:Name="LockPinRepeat" Text="{Binding Shell.PinRepeat}" ExpectedLength="6" />
+          </ui:FormField>
+          <ui:InfoBar Severity="Error" Message="{Binding Shell.PinText}" IsVisible="{Binding Shell.PinText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel Classes="confirmbuttons" Margin="0,12,0,0">
+            <Button x:Name="LockSetPin" Classes="primary" Content="{loc:T shell.lock.setPin.confirm}" Command="{Binding SetPinCommand}" IsDefault="{Binding IsSetPin}" />
+            <Button x:Name="LockCancel" Classes="ghost" Content="{loc:T shell.lock.setPin.cancel}" Command="{Binding BackCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>

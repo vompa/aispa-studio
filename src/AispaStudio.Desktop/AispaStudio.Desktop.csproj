@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Zeichen aus docs/bilder/aispa-mark.svg, auch für das Fenster (MainWindow.axaml) -->
+    <ApplicationIcon>Assets\aispa.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- Windows-Paket (ADR 0078): nur beim Veröffentlichen nur win-x64 und selbstständig; Build und Tests bleiben unverändert. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <!-- Die Debug-Symbole der mitgelieferten Skia- und HarfBuzz-Bibliotheken (rund 100 MB je Plattform) braucht die ausgelieferte App nicht. -->
+  <Target Name="DropNativeSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb' And '%(ResolvedFileToPublish.AssetType)' == 'native'" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- Mehrsprachigkeit (ADR 0112): die aus i18n/de.json erzeugten Wörterbücher, eingebettet als Rückfall und für die Analyzer -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\i18n\de\*.json" LogicalName="i18n.de.%(Filename).json" Link="i18n\de\%(Filename).json" />
+    <AdditionalFiles Include="..\..\i18n\de\*.json" Link="i18n\de\%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Controls.WebView" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="I18Next.Net" />
+    <PackageReference Include="I18Next.Net.Abstractions" />
+    <PackageReference Include="I18Next.Net.Generators" PrivateAssets="all" />
+    <PackageReference Include="PDFtoImage" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Velopack" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AispaStudio.Client\AispaStudio.Client.csproj" />
+    <ProjectReference Include="..\AispaStudio.Contracts\AispaStudio.Contracts.csproj" />
+    <ProjectReference Include="..\AispaStudio.Help\AispaStudio.Help.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="AispaStudio.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AispaStudio.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

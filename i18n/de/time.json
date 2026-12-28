@@ -1,0 +1,78 @@
+{
+  "dayEditor": {
+    "timeDay": {
+      "automationName": "Zeiten des Tages"
+    },
+    "timeWarnings": {
+      "title": "Hinweise zur Arbeitszeit"
+    },
+    "textBlock": {
+      "text": "An diesem Tag gibt es keine Zeiten."
+    },
+    "timeRecords": {
+      "automationName": "Abschnitte des Tages"
+    },
+    "button": {
+      "content": "Ändern"
+    },
+    "button2": {
+      "content": "Verlauf"
+    },
+    "addTimeButton": {
+      "content": "Zeit nachtragen"
+    },
+    "formField": {
+      "label": "Beginn"
+    },
+    "startField": {
+      "automationName": "Beginn"
+    },
+    "formField2": {
+      "label": "Ende"
+    },
+    "timeField": {
+      "automationName": "Ende"
+    },
+    "formField3": {
+      "label": "Grund (wird protokolliert)"
+    },
+    "timeReason": {
+      "placeholderText": "z. B. Stempeln vergessen",
+      "automationName": "Grund"
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    },
+    "removeTimeButton": {
+      "content": "Entfernen",
+      "toolTip": "Der Abschnitt wird entfernt und bleibt mit dem Grund im Verlauf"
+    },
+    "editorTitle": "Zeit nachtragen",
+    "editorTitle2": "Abschnitt ändern",
+    "nextDayHint": "Endet am Folgetag.",
+    "reasonError": "Grund angeben.",
+    "startError": "Beginn angeben.",
+    "error": "Die Zeit wurde nicht gespeichert.",
+    "text": "Abschnitt entfernen?",
+    "text2": "Der Abschnitt {{span}} wird mit dem Grund „{{reason}}“ entfernt und bleibt im Verlauf sichtbar.",
+    "error2": "Der Verlauf wurde nicht geladen."
+  },
+  "record": {
+    "corrected": "korrigiert",
+    "added": "nachgetragen",
+    "changeName": "Abschnitt {{span}} ändern",
+    "historyName": "Verlauf von Abschnitt {{span}}",
+    "saved": "Gespeichert",
+    "removed": "Abschnitt entfernt",
+    "summary": "Soll {{planned}} h · Ist {{actual}} h · Pause {{break}} min",
+    "otherLocation": "anderer Standort",
+    "running": "läuft",
+    "runningSince": "seit {{start}} (läuft)",
+    "historyCreated": "{{at}} {{by}} nachgetragen",
+    "historyChanged": "{{at}} {{by}} geändert",
+    "historyRemoved": "{{at}} {{by}} entfernt",
+    "historyBefore": "{{entry}} (vorher {{start}}–{{end}})",
+    "open": "offen",
+    "removeConfirm": "Entfernen"
+  }
+}

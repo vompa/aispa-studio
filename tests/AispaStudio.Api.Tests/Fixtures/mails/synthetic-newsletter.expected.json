@@ -1,0 +1,14 @@
+{
+  "automated": true,
+  "senderVerified": false,
+  "bodyContains": [
+    "Kräuterstempel",
+    "Frühlingsrabatt"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Other",
+  "from": "news@grosshandel.example.net",
+  "fromName": "Wellness Großhandel",
+  "subject": "Frühlingsangebote"
+}

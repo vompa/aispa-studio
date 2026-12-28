@@ -1,0 +1,32 @@
+Return-Path: <>
+From: Mail Delivery System <mailer-daemon@mx.example.net>
+To: termine@spa.example.org
+Subject: Undelivered Mail Returned to Sender
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <bounce@mail.example.com>
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status; boundary="rep"
+
+--rep
+Content-Type: text/plain; charset=utf-8
+
+This is the mail system at host mx.example.net.
+Your message could not be delivered to the recipient.
+--rep
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mx.example.net
+
+Final-Recipient: rfc822; weg@example.net
+Action: failed
+Status: 5.1.1
+--rep
+Content-Type: message/rfc822
+
+From: termine@spa.example.org
+To: weg@example.net
+Subject: Re: Ihre Nachricht
+Message-ID: <orig@spa.example.org>
+
+Hallo
+--rep--

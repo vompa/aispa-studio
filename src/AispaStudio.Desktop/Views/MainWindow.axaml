@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+        xmlns:loc="using:AispaStudio.Desktop.Localization"
+        xmlns:ui="using:AispaStudio.Desktop.Controls"
+        xmlns:local="using:AispaStudio.Desktop.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+        x:Class="AispaStudio.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/aispa.ico"
+        Title="{loc:T shell.window.title}"
+        FontFamily="{DynamicResource FontFamilyText}"
+        Width="1440" Height="900" MinWidth="1100" MinHeight="680">
+
+  <Design.DataContext>
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+  <Panel>
+    <!-- Gesperrt (Design-Brief 5.37) ist die App unsichtbar: kein Fokus, kein Klick, nichts für Screenreader; auch der eingebettete Browser verschwindet. Alles bleibt im Baum stehen -->
+    <Panel x:Name="AppSurface" IsVisible="{Binding !IsLocked}">
+      <!-- Während der Abmelde-Warnung ist der ganze Inhalt weichgezeichnet: Namen und Termine sind für Gäste an der Theke nicht lesbar (Datenschutz) -->
+      <ContentControl x:Name="Main" Content="{Binding Content}" IsVisible="{Binding CanShowContent}" Classes="blurhost" Classes.blurred="{Binding IsIdleWarning}" />
+
+      <!-- Startbildschirm bis die API bereit ist, danach ohne Verbindung die Karte „Keine Verbindung zum Server“ (Design-Brief 5.31) -->
+      <local:StartupScreen Target="{Binding #Main}" />
+
+      <!-- Hinweise der Startprüfung (WebView2, Arbeitsspeicher, Windows 10): neben der Markenspalte unten links (Logo und Name bleiben frei), sonst oben links (dort verdecken sie keine Karte); schließbar, ohne den Start aufzuhalten -->
+      <ItemsControl x:Name="StartupHints" ItemsSource="{Binding Hints}" IsVisible="{Binding AreHintsShown}" Classes.onbrand="{Binding IsBrandPanelShown}"
+                    HorizontalAlignment="Left" Margin="16,16,16,8">
+        <ItemsControl.Styles>
+          <Style Selector="ItemsControl#StartupHints">
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="MaxWidth" Value="560" />
+          </Style>
+          <Style Selector="ItemsControl#StartupHints.onbrand">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="MaxWidth" Value="420" />
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:StartupHint">
+            <ui:InfoBar Severity="Warning" Title="{Binding Title}" Message="{Binding Text}" CloseCommand="{Binding CloseCommand}" Margin="0,0,0,8"
+                        BoxShadow="{DynamicResource RaisedShadow}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Panel>
+
+    <!-- Sperrbild, PIN-Abfrage und Dialog „PIN festlegen“; die Warnung vor dem Abmelden liegt darüber -->
+    <ContentControl x:Name="LockLayer" Content="{Binding Lock}" IsVisible="{Binding IsBehindLock}" Focusable="False">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:LockViewModel">
+          <local:LockView />
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <!-- Empfangsgerät: Warnung vor dem Abmelden ohne Eingabe als Karte in der Mitte über dem Scrim; jede Eingabe (auch ein Klick auf den Scrim) hebt sie auf -->
+    <Panel x:Name="IdleOverlay" IsVisible="{Binding IsIdleWarning}">
+      <Border x:Name="IdleScrim" Classes="scrim" />
+      <ui:InfoBar x:Name="IdleCard" Severity="Warning" Message="{Binding IdleText}" ActionText="{Binding IdleActionText}" ActionCommand="{Binding KeepWorkingCommand}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" BoxShadow="{DynamicResource RaisedShadow}" />
+    </Panel>
+
+    <!-- Rückfragedialog über allem (Design-Brief 5.27): höchstens einer je Fenster -->
+    <Panel IsVisible="{Binding CanShowDialogs}">
+      <local:ConfirmDialogView DataContext="{Binding DialogHost}" />
+      <!-- Die Meldungen der Shell liegen bei offenem Dialog über dessen Scrim (Design-Brief 5.10, T-405); ein Klick darauf nimmt dem Dialog den Fokus nicht -->
+      <ContentControl x:Name="DialogToasts" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16" Focusable="False">
+        <ContentControl.Styles>
+          <Style Selector="local|ToastBar Button">
+            <Setter Property="Focusable" Value="False" />
+          </Style>
+        </ContentControl.Styles>
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:ShellViewModel">
+            <local:ToastBar />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+        <ContentControl.Content>
+          <MultiBinding Converter="{x:Static local:ToastBar.ShellBehindDialog}">
+            <Binding Path="DialogHost.HasDialog" />
+            <Binding Path="Content" />
+          </MultiBinding>
+        </ContentControl.Content>
+      </ContentControl>
+    </Panel>
+  </Panel>
+</Window>

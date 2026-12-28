@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.ServerLinkView"
+             x:DataType="vm:ServerLinkViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="16" MaxWidth="{StaticResource FormMaxWidth}" HorizontalAlignment="Left">
+      <StackPanel>
+        <TextBlock Text="{loc:T network.link.pageTitle}" Classes="h1" />
+        <TextBlock Text="{loc:T network.link.intro}"
+                   Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:Icon Data="{x:Static ui:Icons.Wifi}" Width="18" Height="18" />
+            <TextBlock Text="{loc:T network.link.title}" Classes="h2" />
+            <ui:HelpButton Topic="im-netz" Section="verbinden-server" />
+          </StackPanel>
+          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+          <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{loc:T network.link.releaseText}"
+                     Classes="muted small" TextWrapping="Wrap" />
+          <Button Content="{loc:T network.link.release}" Command="{Binding ReleaseCommand}" HorizontalAlignment="Left"
+                  ui:DisabledHint.Text="{loc:T network.link.releaseHint}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.ToastBar"
+             x:DataType="vm:ShellViewModel">
+  <!-- Die Meldungen der Shell (design.md 5.10): unten im Seitenbereich, bei offenem Dialog darüber; den Platz bestimmt der Verwender. -->
+  <StackPanel Spacing="8">
+    <!-- Der eine Toast der App (design.md 5.10, meldungen.md M1): Bestätigung einer eigenen Aktion, unten mittig im Seitenbereich, eine Zeile,
+         5 Sekunden (mit Aktion 8), der Mauszeiger darüber hält ihn an. Die Seiten zeigen ihn über ToastState; er liegt über der Warnung. -->
+    <Border x:Name="ConfirmToast" Classes="toast" Classes.shown="{Binding Confirmation.IsShown}" IsVisible="{Binding Confirmation.IsShown}"
+            HorizontalAlignment="Center" CornerRadius="8" Padding="16,10,6,10" BoxShadow="{DynamicResource RaisedShadow}" MaxWidth="760"
+            PointerEntered="OnToastEntered" PointerExited="OnToastExited" AutomationProperties.LiveSetting="Polite">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock x:Name="ConfirmToastText" Classes="msg" Text="{Binding Confirmation.Text}" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center"
+                   MaxWidth="540" AutomationProperties.Name="{loc:T shell.toast.name}" ToolTip.Tip="{Binding Confirmation.FullText}" />
+        <Button x:Name="ConfirmToastAction" Classes="ghost" Content="{Binding Confirmation.ActionText}" Command="{Binding Confirmation.Action}"
+                IsVisible="{Binding Confirmation.HasAction}" Foreground="{DynamicResource ToastFgBrush}" />
+        <Button Classes="ghost icon" Command="{Binding Confirmation.CloseCommand}" Foreground="{DynamicResource ToastFgBrush}" ToolTip.Tip="{loc:T shell.toast.closeTip}"
+                AutomationProperties.Name="{loc:T shell.toast.closeName}">
+          <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+        </Button>
+      </StackPanel>
+    </Border>
+    <Border x:Name="ShellToast" Classes="toast" Classes.shown="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+            IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+            HorizontalAlignment="Center" CornerRadius="8" Padding="16,10,6,10"
+            BoxShadow="{DynamicResource RaisedShadow}" MaxWidth="760" AutomationProperties.LiveSetting="Assertive">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center" />
+        <TextBlock Classes="msg" Text="{Binding Toast}" Foreground="{DynamicResource ToastFgBrush}" VerticalAlignment="Center" MaxWidth="540"
+                   AutomationProperties.LiveSetting="Assertive" />
+        <Button Classes="ghost icon" Command="{Binding CloseToastCommand}" Foreground="{DynamicResource ToastFgBrush}" ToolTip.Tip="{loc:T shell.toast.closeTip}"
+                AutomationProperties.Name="{loc:T shell.toast.closeName}">
+          <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+        </Button>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

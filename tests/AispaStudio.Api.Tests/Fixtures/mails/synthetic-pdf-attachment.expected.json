@@ -1,0 +1,21 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Massage"
+  ],
+  "bodyNotContains": [
+    "PDF",
+    "gutschein.pdf"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "felix.haas@example.net",
+  "fromName": "Felix Haas",
+  "subject": "Terminanfrage mit Gutschein",
+  "attachmentCount": 1,
+  "attachmentNames": [
+    "gutschein.pdf"
+  ]
+}

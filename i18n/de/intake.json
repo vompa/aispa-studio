@@ -1,0 +1,276 @@
+{
+  "list": {
+    "addButton": "Postfach hinzufügen",
+    "automationName": "Postfächer"
+  },
+  "empty": {
+    "text": "Noch kein Postfach eingerichtet."
+  },
+  "form": {
+    "nameLabel": "Bezeichnung",
+    "locationLabel": "Standort",
+    "locationHelp": "Für Anfragen ohne Standortangabe.",
+    "more": "Weitere Angaben: Ordner",
+    "providerLabel": "Anbieter",
+    "processedLabel": "Ordner für Verarbeitetes",
+    "microsoftHelp": "So richtet es die IT-Betreuung ein"
+  },
+  "location": {
+    "all": "Alle Standorte",
+    "unknown": "Unbekannter Standort"
+  },
+  "view": {
+    "infoBar": {
+      "title": "Postfach nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "formField": {
+      "label": "Art"
+    },
+    "formField2": {
+      "label": "Adresse des Postfachs"
+    },
+    "formField3": {
+      "label": "Server"
+    },
+    "formField4": {
+      "label": "Port"
+    },
+    "formField5": {
+      "label": "Verschlüsselung"
+    },
+    "formField6": {
+      "label": "Benutzername"
+    },
+    "formField7": {
+      "label": "Ordner"
+    },
+    "folderField": {
+      "placeholderText": "Inbox"
+    },
+    "formField8": {
+      "label": "Verzeichnis-ID (Tenant)"
+    },
+    "formField9": {
+      "label": "Anwendungs-ID (Client)"
+    },
+    "sendRepliesBox": {
+      "content": "Aus diesem Postfach senden"
+    },
+    "formField10": {
+      "label": "SMTP-Server"
+    },
+    "saveSentCopyBox": {
+      "content": "Kopie im Ordner „Gesendet“ ablegen"
+    },
+    "formField13": {
+      "label": "Ordner für gesendete Mails"
+    },
+    "sentFolderField": {
+      "placeholderText": "automatisch"
+    },
+    "textBlock5": {
+      "text": "Bei Gmail ausschalten: Gmail legt über SMTP gesendete Mails selbst unter „Gesendet“ ab."
+    },
+    "textBlock6": {
+      "text": "Nummern"
+    },
+    "textBlock7": {
+      "text": "Noch keine Nummer vom Betreiber. SMS und Anrufe kommen über die gemeinsame Nummer."
+    },
+    "itemsControl": {
+      "automationName": "Nummern des Spas"
+    },
+    "textBlock8": {
+      "text": "SMS und Anrufe ordnet der Betreiber zu. WhatsApp wird oben selbst verbunden."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "removeButton": {
+      "content": "Entfernen"
+    },
+    "title": "Postfach & Nummern",
+    "repliesHint": "Sonst sendet der gemeinsame Versand.",
+    "repliesHint2": "Gesendet wird über den SMTP-Server des Postfachs, mit demselben Benutzer und Passwort.",
+    "repliesHint3": "Die App in Microsoft 365 braucht dafür zusätzlich die Berechtigung Mail.Send. Gesendete Mails liegen dann unter „Gesendete Elemente“.",
+    "statusLine": "Letzter Abruf fehlgeschlagen: {{error}}.",
+    "statusLine2": "Noch nicht abgerufen.",
+    "sendNotice": "Letzter Versand fehlgeschlagen: {{error}}.",
+    "checkText": "Wird geprüft …",
+    "checkText2": "Postfach prüfen",
+    "loadError": "Das Postfach wurde nicht geladen.",
+    "error": "Das Postfach wurde nicht gespeichert.",
+    "text": "Postfach entfernen?",
+    "text2": "Das Postfach wird nicht mehr abgerufen, das gespeicherte {{secretLabel}} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.",
+    "notifyText4": "Noch kein Ergebnis. Den Stand später noch einmal ansehen.",
+    "notifyText5": "Das Postfach wurde nicht entfernt.",
+    "notifyText6": "Postfach entfernt",
+    "secretKept": "Leer behält den Wert.",
+    "lastChecked": "Zuletzt abgerufen {{time}}."
+  },
+  "kind": {
+    "graph": "Microsoft 365",
+    "imap": "IMAP"
+  },
+  "state": {
+    "ok": "Eingeschaltet",
+    "off": "Ausgeschaltet",
+    "receiveFailed": "Fehler beim Abruf",
+    "sendFailed": "Fehler beim Versand",
+    "quiet": "Lange keine Mail",
+    "failed": "Fehler",
+    "nothingReceived": "Noch keine Nachricht"
+  },
+  "overview": {
+    "today": "Heute: {{received}} Mails empfangen, {{booked}} gebucht, {{review}} offen.",
+    "openInbox": "Posteingang öffnen",
+    "lastSuccess": "Zuletzt erfolgreich abgerufen {{time}}",
+    "sendsItself": "Sendet selbst",
+    "sendsShared": "Versand über den gemeinsamen Absender",
+    "todayLabel": "Heute",
+    "received": "{{received}} empfangen · {{booked}} gebucht",
+    "review": "{{total}} offen",
+    "show": "Zeigen",
+    "showName": "Nachrichten von {{name}} zeigen",
+    "fetch": "Abrufen und senden",
+    "edit": "Bearbeiten",
+    "switchName": "Abrufen und senden: {{name}}",
+    "editName": "{{name}} bearbeiten",
+    "spaTitle": "Für das ganze Spa",
+    "spaHint": "Absender-Regeln und Nummern gelten für alle Postfächer und Standorte.",
+    "switchOffInstead": "Stattdessen ausschalten"
+  },
+  "group": {
+    "general": "Allgemein",
+    "receive": "Empfang",
+    "send": "Versand",
+    "recognition": "Erkennung"
+  },
+  "recognition": {
+    "label": "Portal-Mails erkennen",
+    "off": "Aus: an die Rezeption",
+    "rules": "Nur Regeln: ohne KI",
+    "ai": "Regeln und KI: KI liest mit"
+  },
+  "model": {
+    "label": "Modell",
+    "default": "Vorgabe",
+    "local": "Lokal"
+  },
+  "sender": {
+    "pill": "Bucht noch nicht automatisch",
+    "pillHint": "Erst nach der Testmail bucht dieses Postfach selbst.",
+    "pillHintUnconfirmed": "Ihr Anbieter bestätigt Absender nicht.",
+    "unverified": "Bis eine Testmail angekommen ist, bucht dieses Postfach nichts automatisch; Buchungen der Portale gehen auf „Prüfen“.",
+    "verified": "Absender werden geprüft (Server: {{server}})",
+    "verifiedByOperator": "Absender werden geprüft (Server vom Betreiber eingetragen)"
+  },
+  "check": {
+    "automationName": "Ergebnis der letzten Prüfung",
+    "server": "Server",
+    "signIn": "Anmeldung",
+    "folder": "Ordner",
+    "send": "Versand",
+    "senderCheck": "Absenderprüfung",
+    "ok": "in Ordnung",
+    "failed": "Fehler",
+    "skipped": "übersprungen",
+    "open": "offen",
+    "checkedAt": "Geprüft {{time}}"
+  },
+  "setup": {
+    "titleTwo": "Noch zwei Schritte",
+    "titleOne": "Noch ein Schritt",
+    "check": "Postfach prüfen: Server, Anmeldung und Ordner.",
+    "checkDone": "Postfach geprüft.",
+    "test": "Testmail senden: Sie prüft Empfang und Absender."
+  },
+  "test": {
+    "send": "Testmail senden",
+    "running": "Wartet auf Ankunft …",
+    "arrived": "Gesendet {{sent}}, angekommen {{received}}",
+    "pending": "Gesendet {{sent}}, noch nicht angekommen"
+  },
+  "mailboxKind": {
+    "imap": "IMAP (z. B. beim Hoster)"
+  },
+  "security": {
+    "none": "Keine (nur Test)"
+  },
+  "secret": {
+    "password": "Passwort",
+    "clientSecret": "Client-Geheimnis"
+  },
+  "standalone": {
+    "whatsapp": "WhatsApp geht im Einzelplatz nicht: Der Anbieter stellt Nachrichten nur an eine Adresse im Internet zu. Dafür ist der Betrieb mit Server nötig.",
+    "sms": "SMS gehen im Einzelplatz nicht: Der Anbieter stellt sie nur an eine Adresse im Internet zu. Dafür ist der Betrieb mit Server nötig.",
+    "calls": "Anrufe gehen im Einzelplatz nicht: Der Anbieter meldet sie nur an eine Adresse im Internet. Dafür ist der Betrieb mit Server nötig.",
+    "sendLine": "Sendet nicht selbst",
+    "repliesHint": "Im Einzelplatz gibt es ab Werk keinen gemeinsamen Versand. Sendet kein Postfach selbst, bleiben Antworten als Entwurf im Posteingang."
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "preview": "Vorschau",
+    "previewHint": "Noch nicht mit echten Konten bei Meta und Twilio erprobt.",
+    "hint": "Nachrichten an eine verbundene Nummer landen im Posteingang. Antworten gehen von dort.",
+    "addButton": "WhatsApp verbinden",
+    "listName": "WhatsApp-Verbindungen",
+    "empty": "Noch keine WhatsApp-Nummer verbunden.",
+    "howTo": "So geht es",
+    "loadErrorTitle": "WhatsApp nicht geladen",
+    "loadError": "Die WhatsApp-Verbindungen wurden nicht geladen.",
+    "switchLabel": "Beantworten",
+    "switchName": "Beantworten: {{name}}",
+    "check": "Prüfen",
+    "checking": "Prüft …",
+    "checkName": "{{name}} prüfen",
+    "notChecked": "Noch nicht geprüft.",
+    "checkedAt": "Verbindung geprüft am {{time}}.",
+    "lastReceived": "Letzte Nachricht empfangen am {{time}}.",
+    "nothingReceived": "Noch keine Nachricht empfangen.",
+    "sendError": "Versand gescheitert ({{time}}): {{error}}",
+    "rejectedMeta": "Nachricht abgewiesen: App-Geheimnis prüfen. ({{time}})",
+    "rejectedTwilio": "Nachricht abgewiesen: Auth-Token und Webhook-Adresse prüfen. ({{time}})",
+    "noPublicAddress": "Dieser Server hat keine öffentliche Adresse. Meta und Twilio können ihn so nicht erreichen.",
+    "noPublicAddressHelp": "Was jetzt zu tun ist",
+    "provider": {
+      "meta": "Meta (WhatsApp Cloud API)",
+      "twilio": "Twilio"
+    },
+    "saveError": "Die Verbindung wurde nicht gespeichert.",
+    "switchError": "Die Verbindung wurde nicht umgeschaltet.",
+    "checkError": "Die Verbindung wurde nicht geprüft.",
+    "removeError": "Die Verbindung wurde nicht entfernt.",
+    "removed": "Verbindung entfernt",
+    "removeTitle": "Verbindung entfernen?",
+    "removeText": "Über {{number}} kommen keine Nachrichten mehr an, und es geht nichts mehr hinaus. Die gespeicherten Zugangsdaten werden gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.",
+    "group": {
+      "connection": "Verbindung",
+      "access": "Zugang beim Anbieter",
+      "webhook": "Beim Anbieter eintragen"
+    },
+    "form": {
+      "provider": "Anbieter",
+      "number": "Nummer",
+      "numberPlaceholder": "+43 660 1234567",
+      "phoneNumberId": "Phone-Number-ID",
+      "accessToken": "Zugangstoken",
+      "appSecret": "App-Geheimnis",
+      "accountSid": "Account SID",
+      "authToken": "Auth-Token",
+      "keepSecret": "Unverändert lassen",
+      "webhookUrl": "Webhook-Adresse",
+      "verifyToken": "Prüfschlüssel"
+    },
+    "copy": {
+      "button": "Kopieren",
+      "webhookName": "Webhook-Adresse kopieren",
+      "tokenName": "Prüfschlüssel kopieren"
+    }
+  }
+}

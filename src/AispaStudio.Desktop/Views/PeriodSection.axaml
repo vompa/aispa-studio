@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PeriodSection"
+             x:DataType="vm:PeriodAreaViewModel">
+  <!--
+    Zeitraum (R05 Slice 95), nach den Gruppen „Zeitraum“ von ClosuresPage.tsx und RoomClosuresPage.tsx: Von und Bis sind Kalendertage am Standort (beide zählen mit); mit
+    „Nur ein Teil der Tage“ kommen die Uhrzeiten dazu. Datum und Uhrzeit lassen sich kurz eintippen (21.10., 9, 1430).
+  -->
+  <StackPanel Spacing="8">
+    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+      <TextBlock Text="{loc:T period.section.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
+      <ui:HelpButton Grid.Column="1" Topic="{Binding HelpTopic}" Section="zeitraum" />
+    </Grid>
+    <!-- Zwei Datumsfelder à 160 brauchen 332 und passen nicht in die 320 der Seitenleiste (rechts unter die Bildlaufleiste): sie brechen um -->
+    <WrapPanel ItemSpacing="12" LineSpacing="8">
+      <ui:FormField Label="{loc:T period.section.formField.label}" IsRequired="True" Error="{Binding Period.FromDateError}">
+        <ui:DateField x:Name="FromDateField" CommittedText="{Binding Period.FromDate}" />
+      </ui:FormField>
+      <ui:FormField Label="{loc:T period.section.formField2.label}" IsRequired="True" Error="{Binding Period.UntilDateError}">
+        <ui:DateField x:Name="UntilDateField" CommittedText="{Binding Period.UntilDate}" />
+      </ui:FormField>
+    </WrapPanel>
+    <CheckBox x:Name="PartialBox" IsChecked="{Binding Period.IsPartial}" Content="{loc:T period.section.partialBox.content}" />
+    <WrapPanel Orientation="Horizontal" IsVisible="{Binding Period.IsPartial}">
+      <ui:FormField Label="{loc:T period.section.formField3.label}" Help="{loc:T period.section.formField.help}" Error="{Binding Period.FromTimeError}" MinWidth="140" Margin="0,0,12,8">
+        <ui:TimeField x:Name="FromTimeField" CommittedText="{Binding Period.FromTime}" HorizontalAlignment="Left" />
+      </ui:FormField>
+      <ui:FormField Label="{loc:T period.section.formField4.label}" Help="{loc:T period.section.formField2.help}" Error="{Binding Period.UntilTimeError}" MinWidth="140" Margin="0,0,12,8">
+        <ui:TimeField x:Name="UntilTimeField" CommittedText="{Binding Period.UntilTime}" HorizontalAlignment="Left" />
+      </ui:FormField>
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,14 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "noteContains": "verschieben",
+  "bodyContains": [
+    "leider verschieben"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Reschedule",
+  "from": "jonas.feld@example.net",
+  "fromName": "Jonas Feld",
+  "subject": "Mein Besuch"
+}

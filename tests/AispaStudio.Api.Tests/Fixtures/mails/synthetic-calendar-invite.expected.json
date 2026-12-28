@@ -1,0 +1,17 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Massage"
+  ],
+  "bodyNotContains": [
+    "VCALENDAR",
+    "DTSTART"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "clara.vogt@example.com",
+  "fromName": "Clara Vogt",
+  "subject": "Einladung: Massage"
+}

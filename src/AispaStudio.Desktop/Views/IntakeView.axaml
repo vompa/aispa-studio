@@ -1,0 +1,584 @@
+<local:FocusRequestView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:c="using:AispaStudio.Contracts"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:local="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.IntakeView"
+             x:DataType="vm:IntakeViewModel">
+  <!--
+    Postfach & Nummern (T-445, Paket 5g), Aufbau wie „Schließzeiten“ (ClosuresPageView, ADR 0115): je Postfach eine Zeile über die volle Breite, darunter die WhatsApp-Verbindungen (T-448) und was für das ganze Spa gilt.
+    Eingerichtet wird in der Seitenleiste (Brief 5.12) mit „Speichern / Verwerfen“ (Strg+S) und „Entfernen“ fest im Fuß. Der Schalter „Abrufen und senden“ der Zeile wirkt sofort.
+  -->
+  <UserControl.Styles>
+    <!-- Pille mit Symbol: dieselbe Schrift und Farbe wie die Pille mit Text allein (Styles.axaml) -->
+    <Style Selector="Border.pill > StackPanel > TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+      <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.pill.ok > StackPanel > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OkBrush}" />
+    </Style>
+    <Style Selector="Border.pill.crit > StackPanel > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CritBrush}" />
+    </Style>
+    <!-- Zeile eines Postfachs; die in der Seitenleiste offene ist hinterlegt wie eine gewählte Listenzeile -->
+    <Style Selector="Border.mailboxrow">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.mailboxrow.current">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,Auto">
+    <ScrollViewer x:Name="ListScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="0,0,16,72">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="{StaticResource ListMaxWidth}" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="12">
+          <ui:ReflowRow Spacing="12" LineSpacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock x:Name="PageTitle" Text="{loc:T intake.list.automationName}" Classes="h1" VerticalAlignment="Center" />
+              <ui:HelpButton Topic="postfach" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button x:Name="AddMailboxButton" Command="{Binding AddCommand}" IsVisible="{Binding IsLoaded}" AutomationProperties.Name="{loc:T intake.list.addButton}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
+                <TextBlock Text="{loc:T intake.list.addButton}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </ui:ReflowRow>
+
+          <ui:InfoBar Severity="Error" Title="{loc:T intake.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                      ActionText="{loc:T intake.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+          <TextBlock Text="{loc:T intake.view.textBlock3.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+
+          <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
+            <WrapPanel IsVisible="{Binding HasRows}">
+              <TextBlock Text="{Binding Summary}" Classes="muted" VerticalAlignment="Center" Margin="0,0,8,0" TextWrapping="Wrap" />
+              <Button x:Name="OpenInboxButton" Classes="link" Content="{loc:T intake.overview.openInbox}" Command="{Binding OpenInboxCommand}" IsVisible="{Binding CanOpenInbox}" />
+            </WrapPanel>
+
+            <Border x:Name="EmptyState" Classes="card" Padding="24" IsVisible="{Binding ShowEmpty}">
+              <StackPanel Spacing="12" HorizontalAlignment="Left">
+                <ui:Icon Data="{x:Static ui:Icons.Mail}" Width="24" Height="24" Foreground="{DynamicResource Fg3Brush}" HorizontalAlignment="Left" />
+                <TextBlock Text="{loc:T intake.empty.text}" Classes="muted" />
+                <Button x:Name="EmptyAddButton" Classes="primary" Content="{loc:T intake.list.addButton}" Command="{Binding AddCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+
+            <!-- Keine ListBox: in ihr wäre die ganze Liste ein Tab-Stopp und die Knöpfe der Zeile mit der Tastatur nicht erreichbar. „Bearbeiten“ wählt die Zeile. -->
+            <Border Classes="card" Padding="4" IsVisible="{Binding HasRows}">
+              <ItemsControl x:Name="MailboxList" ItemsSource="{Binding Mailboxes}" AutomationProperties.Name="{loc:T intake.list.automationName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MailboxRowViewModel">
+                    <Border Classes="mailboxrow" Classes.current="{Binding IsCurrent}" AutomationProperties.Name="{Binding Summary}">
+                    <StackPanel Spacing="8">
+                      <WrapPanel>
+                        <StackPanel Spacing="2" Width="222" Margin="0,0,16,4">
+                          <TextBlock Text="{Binding Name}" Classes="listname" TextWrapping="Wrap" />
+                          <TextBlock x:Name="RowAddress" Text="{Binding Address}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding KindLine}" Classes="muted small" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="4" Width="264" Margin="0,0,16,4">
+                          <WrapPanel>
+                            <Border Classes="pill" Classes.ok="{Binding IsStateOk}" Classes.warn="{Binding IsStateQuiet}" Classes.crit="{Binding IsStateFailed}" Margin="0,0,6,4">
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ui:Icon Data="{x:Static ui:Icons.Check}" Width="14" Height="14" IsVisible="{Binding IsStateOk}" Foreground="{DynamicResource OkBrush}" />
+                                <ui:Icon Data="{x:Static ui:Icons.ErrorCircle}" Width="14" Height="14" IsVisible="{Binding IsStateFailed}" Foreground="{DynamicResource CritBrush}" />
+                                <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" IsVisible="{Binding IsStateQuiet}" Foreground="{DynamicResource WarnBrush}" />
+                                <ui:Icon Data="{x:Static ui:Icons.Info}" Width="14" Height="14" IsVisible="{Binding IsStateOff}" Foreground="{DynamicResource Fg2Brush}" />
+                                <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border x:Name="SenderPill" Classes="pill" IsVisible="{Binding ShowSenderPill}" Margin="0,0,0,4" ToolTip.Tip="{Binding SenderPillHint}">
+                              <TextBlock Text="{loc:T intake.sender.pill}" />
+                            </Border>
+                          </WrapPanel>
+                          <TextBlock Text="{Binding SuccessLine}" Classes="num" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SendLine}" Classes="muted small" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="2" Width="180" Margin="0,0,16,4">
+                          <TextBlock Text="{loc:T intake.overview.todayLabel}" Classes="label" />
+                          <TextBlock Text="{Binding ReceivedLine}" Classes="num" TextWrapping="Wrap" />
+                          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasReview}">
+                            <TextBlock Text="{Binding ReviewLine}" Classes="num" VerticalAlignment="Center" />
+                            <Button x:Name="ShowReviewButton" Classes="link" Content="{loc:T intake.overview.show}" Command="{Binding ShowReviewCommand}"
+                                    AutomationProperties.Name="{Binding ShowReviewName}" />
+                          </StackPanel>
+                        </StackPanel>
+                        <StackPanel Spacing="4" VerticalAlignment="Top">
+                          <WrapPanel>
+                            <ToggleSwitch x:Name="FetchSwitch" Content="{loc:T intake.overview.fetch}" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding SwitchName}" Margin="0,0,8,4" />
+                            <Button x:Name="RowCheckButton" Classes="small" Content="{Binding CheckText}" Command="{Binding CheckCommand}" AutomationProperties.Name="{Binding CheckName}" Margin="0,0,8,4" />
+                            <Button x:Name="EditButton" Classes="small" Command="{Binding EditCommand}" AutomationProperties.Name="{Binding EditName}" Margin="0,0,0,4">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" />
+                                <TextBlock Text="{loc:T intake.overview.edit}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                          </WrapPanel>
+                          <ui:InfoBar x:Name="RowActionNotice" MaxWidth="360" HorizontalAlignment="Left" Severity="{Binding RowNoticeSeverity}" Message="{Binding RowNoticeText}"
+                                      IsVisible="{Binding HasRowNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
+                        </StackPanel>
+                      </WrapPanel>
+                      <ui:InfoBar x:Name="RowProblem" Severity="{Binding ProblemSeverity}" Message="{Binding Problem}" IsVisible="{Binding HasProblem}"
+                                  ActionText="{loc:T intake.overview.edit}" ActionCommand="{Binding EditCommand}" />
+                      <ui:InfoBar x:Name="RowWarning" Severity="Info" Message="{Binding Warning}" IsVisible="{Binding HasWarning}" />
+                    </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+
+            <Panel IsVisible="{Binding !Standalone}">
+              <local:WhatsAppSection x:Name="WhatsAppArea" DataContext="{Binding WhatsApp}" Margin="0,8,0,0" />
+            </Panel>
+            <!-- Einzelplatz (T-449): kein Anbieter erreicht diesen PC -->
+            <StackPanel Spacing="8" Margin="0,8,0,0" IsVisible="{Binding Standalone}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{loc:T intake.whatsapp.title}" Classes="h2" VerticalAlignment="Center" />
+                <ui:HelpButton Topic="postfach" Section="einzelplatz" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{loc:T intake.standalone.whatsapp}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Was nicht zu einem Postfach gehört -->
+            <StackPanel Spacing="4" Margin="0,8,0,0">
+              <TextBlock Text="{loc:T intake.overview.spaTitle}" Classes="h2" />
+              <TextBlock Text="{loc:T intake.overview.spaHint}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+            <ui:MainSideColumns Spacing="24" LineSpacing="20" StackBelow="900">
+              <local:SenderRulesSection DataContext="{Binding SenderRules}" />
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T intake.view.textBlock6.text}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="postfach" Section="nummern" />
+                </Grid>
+                <StackPanel Spacing="8" IsVisible="{Binding !Standalone}">
+                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasRoutes}" Text="{loc:T intake.view.textBlock7.text}" />
+                  <ItemsControl ItemsSource="{Binding Routes}" IsVisible="{Binding HasRoutes}" AutomationProperties.Name="{loc:T intake.view.itemsControl.automationName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" Margin="0,2" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T intake.view.textBlock8.text}" />
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding Standalone}">
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T intake.standalone.sms}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T intake.standalone.calls}" />
+                </StackPanel>
+              </StackPanel>
+            </ui:MainSideColumns>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <ui:SidePanel Grid.Column="1" x:Name="EditPanel" Width="560" Floor="560" Title="{Binding PanelTitle}" Subtitle="{Binding PanelSubtitle}"
+                  IsOpen="{Binding IsPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+      <ui:SidePanel.HeaderAction>
+        <ui:HelpButton Topic="postfach" Section="pruefen" Margin="0,0,4,0" />
+      </ui:SidePanel.HeaderAction>
+      <ui:SidePanel.Body>
+        <Grid RowDefinitions="*,Auto">
+          <ScrollViewer x:Name="FieldsScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="20" Margin="20,12,20,16">
+              <!-- Stand des gespeicherten Postfachs -->
+              <Panel IsVisible="{Binding HasMailbox}">
+              <StackPanel x:Name="PanelStatus" Spacing="8" DataContext="{Binding Current}" x:DataType="vm:MailboxRowViewModel">
+                <!-- Was nach dem Speichern noch fehlt, nach dem Vorbild der Meldungen: je Schritt ein Symbol, ein Satz, eine Aktion -->
+                <Border x:Name="SetupCard" Classes="card" Padding="16" IsVisible="{Binding ShowSetup}" Margin="0,0,0,8">
+                  <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding SetupTitle}" Classes="h3" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <Panel Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0">
+                        <ui:Icon Data="{x:Static ui:Icons.Check}" Width="16" Height="16" IsVisible="{Binding IsCheckDone}" Foreground="{DynamicResource OkBrush}" />
+                        <ui:Icon Data="{x:Static ui:Icons.Info}" Width="16" Height="16" IsVisible="{Binding !IsCheckDone}" Foreground="{DynamicResource Fg2Brush}" />
+                      </Panel>
+                      <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock Text="{Binding SetupCheckText}" TextWrapping="Wrap" />
+                        <Button x:Name="SetupCheckButton" Classes="small" Content="{Binding CheckText}" Command="{Binding CheckCommand}" IsVisible="{Binding ShowSetupCheckButton}" HorizontalAlignment="Left" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <ui:Icon Data="{x:Static ui:Icons.Mail}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                      <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock Text="{loc:T intake.setup.test}" TextWrapping="Wrap" />
+                        <Button x:Name="SetupTestMailButton" Classes="small" Content="{Binding TestText}" Command="{Binding TestMailCommand}" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding TestLine}" Classes="muted small num" TextWrapping="Wrap" IsVisible="{Binding ShowTestText}" />
+                        <ui:InfoBar Severity="{Binding TestProblemSeverity}" Message="{Binding TestProblemText}" IsVisible="{Binding HasTestError}" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <WrapPanel>
+                  <Border Classes="pill" Classes.ok="{Binding IsStateOk}" Classes.warn="{Binding IsStateQuiet}" Classes.crit="{Binding IsStateFailed}" Margin="0,0,8,4"
+                          IsVisible="{Binding StateText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding StateText}" />
+                  </Border>
+                  <TextBlock Text="{Binding SuccessLine}" Classes="num" VerticalAlignment="Center" Margin="0,0,12,4" />
+                  <!-- Bei einem Fehler trägt die Fehlerleiste den Knopf; er steht nie zweimal da -->
+                  <Button x:Name="CheckButton" Classes="small" Content="{Binding CheckText}" Command="{Binding CheckCommand}" Margin="0,0,0,4" IsVisible="{Binding ShowStatusCheckButton}" />
+                </WrapPanel>
+                <ui:InfoBar x:Name="PanelProblem" Severity="{Binding ProblemSeverity}" Message="{Binding Problem}" IsVisible="{Binding HasProblem}"
+                            ActionText="{Binding CheckText}" ActionCommand="{Binding CheckCommand}" />
+                <ui:InfoBar x:Name="CheckNotice" Severity="{Binding CheckNoticeSeverity}" Message="{Binding CheckNoticeText}" IsVisible="{Binding HasCheckNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
+                <ui:InfoBar x:Name="PanelWarning" Severity="Info" Message="{Binding Warning}" IsVisible="{Binding HasWarning}" />
+                <ItemsControl x:Name="CheckSteps" ItemsSource="{Binding Steps}" IsVisible="{Binding HasCheck}" AutomationProperties.Name="{loc:T intake.check.automationName}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MailboxStepRow">
+                      <StackPanel Margin="0,0,12,2" MaxWidth="480" AutomationProperties.Name="{Binding Name}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Panel Width="14" Height="14">
+                            <ui:Icon Data="{x:Static ui:Icons.Check}" Width="14" Height="14" IsVisible="{Binding IsOk}" Foreground="{DynamicResource OkBrush}" />
+                            <ui:Icon Data="{x:Static ui:Icons.ErrorCircle}" Width="14" Height="14" IsVisible="{Binding IsFailed}" Foreground="{DynamicResource CritBrush}" />
+                            <ui:Icon Data="{x:Static ui:Icons.Minus}" Width="14" Height="14" IsVisible="{Binding IsSkipped}" Foreground="{DynamicResource Fg2Brush}" />
+                            <ui:Icon Data="{x:Static ui:Icons.Clock}" Width="14" Height="14" IsVisible="{Binding IsOpen}" Foreground="{DynamicResource Fg2Brush}" />
+                          </Panel>
+                          <TextBlock Text="{Binding Label}" Classes="small" />
+                          <TextBlock Text="{Binding State}" Classes="muted small" IsVisible="{Binding !IsOk}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Message}" Classes="small" Classes.error="{Binding IsFailed}" Classes.muted="{Binding !IsFailed}" Margin="20,0,0,0" IsVisible="{Binding HasMessage}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding CheckedLine}" Classes="muted small num" IsVisible="{Binding HasCheck}" />
+                <!-- „Testmail senden“ steht einmal: in der Karte oben, sonst hier bzw. ohne prüfbaren Absender unter „Erkennung“ -->
+                <StackPanel Spacing="8" IsVisible="{Binding ShowStatusTestMail}">
+                  <WrapPanel>
+                    <Button x:Name="TestMailButton" Classes="small" Content="{Binding TestText}" Command="{Binding TestMailCommand}" Margin="0,0,8,4" />
+                    <TextBlock x:Name="TestMailLine" Text="{Binding TestLine}" Classes="muted small num" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ShowTestText}" />
+                  </WrapPanel>
+                  <ui:InfoBar x:Name="TestMailProblem" Severity="{Binding TestProblemSeverity}" Message="{Binding TestProblemText}" IsVisible="{Binding HasTestError}" />
+                </StackPanel>
+              </StackPanel>
+              </Panel>
+
+              <!-- Allgemein über beide Spalten; darunter Empfang links, Versand und Erkennung rechts, sobald die Leiste breit ist, sonst alles untereinander.
+                   Abstände nach Brief 4.1: Titel zu Inhalt 8, Felder 12, Gruppe zu Gruppe 20 -->
+              <StackPanel x:Name="FormColumns" ui:FormField.FillsWidth="True" Spacing="20" DataContext="{Binding Editor}" x:DataType="vm:MailboxEditorViewModel">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <TextBlock Text="{loc:T intake.group.general}" Classes="h3" VerticalAlignment="Center" />
+                    <ui:HelpButton Grid.Column="1" Topic="postfach" Section="bezeichnung" />
+                  </Grid>
+                  <ui:MainSideColumns Share="0.5" Spacing="12" LineSpacing="12" StackBelow="420">
+                  <ui:FormField Size="Text" Label="{loc:T intake.form.nameLabel}" IsRequired="True" Error="{Binding NameError}">
+                    <TextBox x:Name="NameField" Text="{Binding Name}" MaxLength="80" />
+                  </ui:FormField>
+                  <ui:FormField Size="Select" Label="{loc:T intake.form.locationLabel}" Help="{loc:T intake.form.locationHelp}" Error="{Binding LocationError}">
+                    <ComboBox x:Name="LocationField" ItemsSource="{Binding LocationOptions}" SelectedItem="{Binding SelectedLocation}" />
+                  </ui:FormField>
+                  </ui:MainSideColumns>
+                </StackPanel>
+
+                <ui:MainSideColumns Share="0.6" Spacing="20" LineSpacing="20" StackBelow="600">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <TextBlock Text="{loc:T intake.group.receive}" Classes="h3" VerticalAlignment="Center" />
+                    <ui:HelpButton Grid.Column="1" Topic="postfach" Section="eigenes-postfach" />
+                  </Grid>
+                  <StackPanel Spacing="12">
+                  <ui:MainSideColumns Share="0.6" Spacing="12" LineSpacing="12" StackBelow="320">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:T intake.view.formField.label}" Classes="label" />
+                    <WrapPanel>
+                      <RadioButton x:Name="ImapRadio" GroupName="MailboxKind" Content="{loc:T intake.kind.imap}" IsChecked="{Binding IsImap}" Margin="0,0,16,0" />
+                      <RadioButton x:Name="GraphRadio" GroupName="MailboxKind" Content="{loc:T intake.kind.graph}" IsChecked="{Binding IsGraph}" />
+                    </WrapPanel>
+                  </StackPanel>
+                  <ui:FormField Size="Select" Label="{loc:T intake.form.providerLabel}" IsVisible="{Binding IsImap}">
+                    <ComboBox x:Name="ProviderField" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="c:MailProviderDto">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </ui:FormField>
+                  </ui:MainSideColumns>
+                  <ui:InfoBar x:Name="ProviderNote" Severity="Info" Message="{Binding ProviderNote}" IsVisible="{Binding HasProviderNote}" />
+                  <Button x:Name="MicrosoftHelpButton" Classes="link" Content="{loc:T intake.form.microsoftHelp}" Command="{Binding OpenMicrosoftHelpCommand}" IsVisible="{Binding IsGraph}" HorizontalAlignment="Left" />
+                  <ui:FormField Size="Text" Label="{loc:T intake.view.formField2.label}" IsRequired="True" Error="{Binding AddressError}">
+                    <TextBox x:Name="AddressField" Text="{Binding Address}" LostFocus="OnAddressLostFocus" />
+                  </ui:FormField>
+
+                  <Grid ColumnDefinitions="*,80,168" ColumnSpacing="12" IsVisible="{Binding IsImap}">
+                    <ui:FormField Size="Text" Label="{loc:T intake.view.formField3.label}" IsRequired="True" Error="{Binding HostError}">
+                      <TextBox x:Name="HostField" Text="{Binding Host}" />
+                    </ui:FormField>
+                    <ui:FormField Size="Number" Grid.Column="1" Label="{loc:T intake.view.formField4.label}" Error="{Binding PortError}">
+                      <ui:NumberField x:Name="PortField" Width="NaN" Value="{Binding Port}" Minimum="1" Maximum="65535" />
+                    </ui:FormField>
+                    <ui:FormField Size="Select" Grid.Column="2" Label="{loc:T intake.view.formField5.label}">
+                      <ComboBox x:Name="SecurityField" ItemsSource="{Binding SecurityOptions}" SelectedItem="{Binding Security}" />
+                    </ui:FormField>
+                  </Grid>
+                  <StackPanel Spacing="12" IsVisible="{Binding IsGraph}">
+                    <ui:FormField Size="Text" Label="{loc:T intake.view.formField8.label}" IsRequired="True" Error="{Binding DirectoryTenantError}">
+                      <TextBox x:Name="DirectoryTenantField" Text="{Binding DirectoryTenantId}" />
+                    </ui:FormField>
+                    <ui:FormField Size="Text" Label="{loc:T intake.view.formField9.label}" IsRequired="True" Error="{Binding ClientIdError}">
+                      <TextBox x:Name="ClientIdField" Text="{Binding ClientId}" />
+                    </ui:FormField>
+                  </StackPanel>
+                  <ui:MainSideColumns Share="0.6" Spacing="12" LineSpacing="12">
+                    <ui:FormField Size="Text" Label="{loc:T intake.view.formField6.label}" IsRequired="True" Error="{Binding UserNameError}" IsVisible="{Binding IsImap}">
+                      <TextBox x:Name="UserNameField" Text="{Binding UserName}" />
+                    </ui:FormField>
+                    <ui:FormField Size="Text" Label="{Binding SecretLabel}" IsRequired="{Binding SecretRequired}" Help="{Binding SecretHelp}" Error="{Binding SecretError}">
+                      <TextBox x:Name="SecretField" Text="{Binding Secret}" PasswordChar="●" />
+                    </ui:FormField>
+                  </ui:MainSideColumns>
+                  <!-- Selten gebraucht (masken.md R2): zugeklappt, von selbst offen, wenn etwas Abweichendes darin steht -->
+                  <StackPanel Spacing="8" IsVisible="{Binding IsImap}">
+                    <ui:AccordionHeader x:Name="MoreToggle" Classes="more" IsChecked="{Binding MoreOpen, Mode=TwoWay}" HorizontalAlignment="Left" Padding="0,4,10,4"
+                                        HorizontalContentAlignment="Left" AutomationProperties.Name="{loc:T intake.form.more}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:T intake.form.more}" Classes="h3" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <ui:AccordionHeader.Styles>
+                        <Style Selector="ui|Icon.chevron">
+                          <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                        </Style>
+                        <Style Selector="ToggleButton:checked ui|Icon.chevron">
+                          <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                        </Style>
+                      </ui:AccordionHeader.Styles>
+                    </ui:AccordionHeader>
+                    <StackPanel Spacing="12" IsVisible="{Binding MoreOpen}">
+                      <ui:FormField Size="Text" Label="{loc:T intake.view.formField7.label}">
+                        <TextBox x:Name="FolderField" Text="{Binding Folder}" PlaceholderText="{loc:T intake.view.folderField.placeholderText}" />
+                      </ui:FormField>
+                      <ui:FormField Size="Text" Label="{loc:T intake.form.processedLabel}">
+                        <TextBox x:Name="ProcessedFolderField" Text="{Binding ProcessedFolder}" />
+                      </ui:FormField>
+                    </StackPanel>
+                  </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="20">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <TextBlock Text="{loc:T intake.group.send}" Classes="h3" VerticalAlignment="Center" />
+                    <ui:HelpButton Grid.Column="1" Topic="postfach" Section="antworten-und-erinnerungen" />
+                  </Grid>
+                  <CheckBox x:Name="SendRepliesBox" IsChecked="{Binding SendReplies}">
+                    <TextBlock Text="{loc:T intake.view.sendRepliesBox.content}" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <TextBlock Text="{Binding RepliesHint}" Classes="muted small" TextWrapping="Wrap" />
+                  <StackPanel Spacing="12" IsVisible="{Binding ShowSmtp}">
+                    <ui:MainSideColumns Share="0.5" Spacing="12" LineSpacing="12" StackBelow="420">
+                      <ui:FormField Size="Text" Label="{loc:T intake.view.formField10.label}" IsRequired="True" Error="{Binding SmtpHostError}">
+                        <TextBox x:Name="SmtpHostField" Text="{Binding SmtpHost}" />
+                      </ui:FormField>
+                      <Grid ColumnDefinitions="96,*" ColumnSpacing="12">
+                        <ui:FormField Size="Number" Label="{loc:T intake.view.formField4.label}" Error="{Binding SmtpPortError}">
+                          <ui:NumberField x:Name="SmtpPortField" Width="NaN" Value="{Binding SmtpPort}" Minimum="1" Maximum="65535" />
+                        </ui:FormField>
+                        <ui:FormField Size="Select" Grid.Column="1" Label="{loc:T intake.view.formField5.label}">
+                          <ComboBox x:Name="SmtpSecurityField" ItemsSource="{Binding SecurityOptions}" SelectedItem="{Binding SmtpSecurity}" />
+                        </ui:FormField>
+                      </Grid>
+                    </ui:MainSideColumns>
+                    <CheckBox x:Name="SaveSentCopyBox" IsChecked="{Binding SaveSentCopy}">
+                      <TextBlock Text="{loc:T intake.view.saveSentCopyBox.content}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <ui:FormField Size="Text" Label="{loc:T intake.view.formField13.label}" IsVisible="{Binding ShowSentFolder}" Error="{Binding SentFolderError}">
+                      <TextBox x:Name="SentFolderField" Text="{Binding SentFolder}" PlaceholderText="{loc:T intake.view.sentFolderField.placeholderText}" />
+                    </ui:FormField>
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T intake.view.textBlock5.text}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <TextBlock Text="{loc:T intake.group.recognition}" Classes="h3" VerticalAlignment="Center" />
+                    <ui:HelpButton Grid.Column="1" Topic="postfach" Section="erkennung" />
+                  </Grid>
+                  <TextBlock Text="{loc:T intake.recognition.label}" Classes="label" />
+                  <RadioButton x:Name="RecognitionAi" GroupName="Recognition" IsChecked="{Binding RecognizesByAi}">
+                    <TextBlock Text="{loc:T intake.recognition.ai}" TextWrapping="Wrap" />
+                  </RadioButton>
+                  <RadioButton x:Name="RecognitionRules" GroupName="Recognition" IsChecked="{Binding RecognizesByRules}">
+                    <TextBlock Text="{loc:T intake.recognition.rules}" TextWrapping="Wrap" />
+                  </RadioButton>
+                  <RadioButton x:Name="RecognitionOff" GroupName="Recognition" IsChecked="{Binding RecognizesNothing}">
+                    <TextBlock Text="{loc:T intake.recognition.off}" TextWrapping="Wrap" />
+                  </RadioButton>
+                  <ui:FormField Size="Select" Label="{loc:T intake.model.label}" IsVisible="{Binding RecognizesByAi}">
+                    <ComboBox x:Name="ModelField" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" />
+                  </ui:FormField>
+                  <!-- Ob Absender geprüft werden können, weiß erst die API nach einer Testmail -->
+                  <Panel IsVisible="{Binding Row, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <StackPanel x:Name="SenderState" Spacing="8" DataContext="{Binding Row}" x:DataType="vm:MailboxRowViewModel">
+                    <TextBlock Text="{Binding SenderText}" Classes="small" TextWrapping="Wrap" />
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowSenderTestMail}">
+                      <Button x:Name="SenderTestMailButton" Classes="small" Content="{Binding TestText}" Command="{Binding TestMailCommand}" HorizontalAlignment="Left" />
+                      <TextBlock x:Name="SenderTestMailLine" Text="{Binding TestLine}" Classes="muted small num" TextWrapping="Wrap" IsVisible="{Binding ShowTestText}" />
+                      <ui:InfoBar x:Name="SenderTestMailProblem" Severity="{Binding TestProblemSeverity}" Message="{Binding TestProblemText}" IsVisible="{Binding HasTestError}" />
+                    </StackPanel>
+                  </StackPanel>
+                  </Panel>
+                </StackPanel>
+                </StackPanel>
+                </ui:MainSideColumns>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <!-- 60 unten: die runde KI-Schaltfläche der Shell liegt unten rechts über der Seitenleiste und würde „Entfernen“ verdecken -->
+          <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" Margin="20,12,20,60">
+            <ui:InfoBar Severity="Error" Title="{loc:T intake.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                        ActionText="{loc:T intake.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+            <Border Classes="divider" />
+            <!-- Gefährliches steht rechts außen, durch Abstand getrennt (design.md 5.1) -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+              <ui:SaveBar ShowRule="False" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" SaveAlways="{Binding IsAdding}" />
+              <Button x:Name="RemoveButton" Grid.Column="1" Classes="danger" Content="{loc:T intake.view.removeButton.content}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasMailbox}" VerticalAlignment="Bottom" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </ui:SidePanel.Body>
+    </ui:SidePanel>
+
+    <!-- WhatsApp-Verbindung (T-448): nur eine der beiden Leisten ist offen -->
+    <ui:SidePanel Grid.Column="1" x:Name="WhatsAppPanel" Width="560" Floor="560" Title="{Binding WhatsApp.PanelTitle}" Subtitle="{Binding WhatsApp.PanelSubtitle}"
+                  IsOpen="{Binding WhatsApp.IsPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+      <ui:SidePanel.HeaderAction>
+        <ui:HelpButton Topic="postfach" Section="whatsapp" Margin="0,0,4,0" />
+      </ui:SidePanel.HeaderAction>
+      <ui:SidePanel.Body>
+        <Grid RowDefinitions="*,Auto" DataContext="{Binding WhatsApp}" x:DataType="vm:WhatsAppSectionViewModel">
+          <ScrollViewer x:Name="WhatsAppFieldsScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="20" Margin="20,12,20,16">
+            <!-- Stand der gespeicherten Verbindung, wie auf der Karte, mit „Prüfen“ -->
+            <Panel IsVisible="{Binding HasAccount}">
+              <StackPanel x:Name="WhatsAppPanelStatus" Spacing="8" DataContext="{Binding Current}" x:DataType="vm:WhatsAppRowViewModel">
+                <local:WhatsAppStateView />
+                <Button x:Name="WhatsAppPanelCheckButton" Classes="small" Content="{Binding CheckText}" Command="{Binding CheckCommand}"
+                        AutomationProperties.Name="{Binding CheckName}" HorizontalAlignment="Left" />
+                <local:WhatsAppProblemsView />
+              </StackPanel>
+            </Panel>
+            <StackPanel ui:FormField.FillsWidth="True" Spacing="20" DataContext="{Binding Editor}" x:DataType="vm:WhatsAppEditorViewModel">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T intake.whatsapp.group.connection}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="postfach" Section="whatsapp-verbindung" />
+                </Grid>
+                <StackPanel Spacing="12">
+                  <ui:MainSideColumns Share="0.5" Spacing="12" LineSpacing="12" StackBelow="420">
+                    <ui:FormField Size="Text" Label="{loc:T intake.form.nameLabel}" IsRequired="True" Error="{Binding NameError}">
+                      <TextBox x:Name="WhatsAppNameField" Text="{Binding Name}" MaxLength="80" />
+                    </ui:FormField>
+                    <ui:FormField Size="Select" Label="{loc:T intake.form.locationLabel}" Help="{loc:T intake.form.locationHelp}" Error="{Binding LocationError}">
+                      <ComboBox x:Name="WhatsAppLocationField" ItemsSource="{Binding LocationOptions}" SelectedItem="{Binding SelectedLocation}" />
+                    </ui:FormField>
+                  </ui:MainSideColumns>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:T intake.whatsapp.form.provider}" Classes="label" />
+                    <WrapPanel>
+                      <RadioButton x:Name="WhatsAppMetaRadio" GroupName="WhatsAppProvider" Content="{loc:T intake.whatsapp.provider.meta}" IsChecked="{Binding IsMeta}" Margin="0,0,16,0" />
+                      <RadioButton x:Name="WhatsAppTwilioRadio" GroupName="WhatsAppProvider" Content="{loc:T intake.whatsapp.provider.twilio}" IsChecked="{Binding IsTwilio}" />
+                    </WrapPanel>
+                  </StackPanel>
+                  <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.number}" IsRequired="True" Error="{Binding NumberError}">
+                    <TextBox x:Name="WhatsAppNumberField" Text="{Binding Number}" PlaceholderText="{loc:T intake.whatsapp.form.numberPlaceholder}" />
+                  </ui:FormField>
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T intake.whatsapp.group.access}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="postfach" Section="whatsapp-zugang" />
+                </Grid>
+                <StackPanel Spacing="12">
+                  <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.phoneNumberId}" IsRequired="True" Error="{Binding PhoneNumberIdError}" IsVisible="{Binding IsMeta}">
+                    <TextBox x:Name="WhatsAppPhoneNumberIdField" Text="{Binding PhoneNumberId}" />
+                  </ui:FormField>
+                  <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.accountSid}" IsRequired="True" Error="{Binding AccountSidError}" IsVisible="{Binding IsTwilio}">
+                    <TextBox x:Name="WhatsAppAccountSidField" Text="{Binding AccountSid}" />
+                  </ui:FormField>
+                  <ui:FormField Size="Text" Label="{Binding TokenLabel}" IsRequired="{Binding TokenRequired}" Error="{Binding AccessTokenError}">
+                    <TextBox x:Name="WhatsAppTokenField" Text="{Binding AccessToken}" PasswordChar="●" PlaceholderText="{Binding TokenPlaceholder}" />
+                  </ui:FormField>
+                  <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.appSecret}" IsRequired="{Binding AppSecretRequired}" Error="{Binding AppSecretError}" IsVisible="{Binding IsMeta}">
+                    <TextBox x:Name="WhatsAppAppSecretField" Text="{Binding AppSecret}" PasswordChar="●" PlaceholderText="{Binding AppSecretPlaceholder}" />
+                  </ui:FormField>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Erst eine gespeicherte Verbindung hat eine Adresse -->
+              <StackPanel x:Name="WhatsAppWebhook" Spacing="8" IsVisible="{Binding ShowWebhook}">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:T intake.whatsapp.group.webhook}" Classes="h3" VerticalAlignment="Center" />
+                  <ui:HelpButton Grid.Column="1" Topic="postfach" Section="whatsapp-webhook" />
+                </Grid>
+                <StackPanel Spacing="12">
+                  <StackPanel x:Name="WhatsAppNoAddress" Spacing="4" IsVisible="{Binding ShowNoPublicAddress}">
+                    <TextBlock Text="{loc:T intake.whatsapp.noPublicAddress}" TextWrapping="Wrap" />
+                    <Button x:Name="WhatsAppNoAddressHelpButton" Classes="link" Content="{loc:T intake.whatsapp.noPublicAddressHelp}" HorizontalAlignment="Left"
+                            Command="{Binding $parent[ScrollViewer].((vm:WhatsAppSectionViewModel)DataContext).OpenNoAddressHelpCommand}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4" IsVisible="{Binding ShowWebhookUrl}">
+                    <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.webhookUrl}">
+                      <TextBox x:Name="WhatsAppUrlField" Text="{Binding WebhookUrl, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
+                    </ui:FormField>
+                    <WrapPanel>
+                      <Button x:Name="WhatsAppCopyUrlButton" Classes="small" Content="{loc:T intake.whatsapp.copy.button}" Margin="0,0,8,0"
+                              Command="{Binding $parent[ScrollViewer].((vm:WhatsAppSectionViewModel)DataContext).CopyUrlCommand}"
+                              AutomationProperties.Name="{loc:T intake.whatsapp.copy.webhookName}" />
+                      <TextBlock Text="{Binding $parent[ScrollViewer].((vm:WhatsAppSectionViewModel)DataContext).UrlCopy.Text}" Classes="muted small" VerticalAlignment="Center"
+                                 AutomationProperties.LiveSetting="Polite" />
+                    </WrapPanel>
+                  </StackPanel>
+                  <StackPanel Spacing="4" IsVisible="{Binding ShowVerifyToken}">
+                    <ui:FormField Size="Text" Label="{loc:T intake.whatsapp.form.verifyToken}">
+                      <TextBox x:Name="WhatsAppVerifyTokenField" Text="{Binding VerifyToken, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
+                    </ui:FormField>
+                    <WrapPanel>
+                      <Button x:Name="WhatsAppCopyTokenButton" Classes="small" Content="{loc:T intake.whatsapp.copy.button}" Margin="0,0,8,0"
+                              Command="{Binding $parent[ScrollViewer].((vm:WhatsAppSectionViewModel)DataContext).CopyTokenCommand}"
+                              AutomationProperties.Name="{loc:T intake.whatsapp.copy.tokenName}" />
+                      <TextBlock Text="{Binding $parent[ScrollViewer].((vm:WhatsAppSectionViewModel)DataContext).TokenCopy.Text}" Classes="muted small" VerticalAlignment="Center"
+                                 AutomationProperties.LiveSetting="Polite" />
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <!-- 60 unten: wie beim Postfach, die runde KI-Schaltfläche der Shell würde sonst „Entfernen“ verdecken -->
+          <StackPanel x:Name="WhatsAppFooter" Grid.Row="1" Spacing="12" Margin="20,12,20,60">
+            <ui:InfoBar Severity="Error" Title="{loc:T intake.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                        ActionText="{loc:T intake.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+            <Border Classes="divider" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+              <ui:SaveBar ShowRule="False" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" SaveAlways="{Binding IsAdding}" />
+              <Button x:Name="WhatsAppRemoveButton" Grid.Column="1" Classes="danger" Content="{loc:T intake.view.removeButton.content}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasAccount}" VerticalAlignment="Bottom" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </ui:SidePanel.Body>
+    </ui:SidePanel>
+  </Grid>
+</local:FocusRequestView>

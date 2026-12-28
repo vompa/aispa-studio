@@ -1,0 +1,29 @@
+{
+  "section": {
+    "stackPanel": {
+      "automationName": "Geräte"
+    },
+    "textBlock": {
+      "text": "Geräte"
+    },
+    "newEquipmentField": {
+      "placeholderText": "Neues Gerät",
+      "automationName": "Neues Gerät"
+    },
+    "button": {
+      "content": "Hinzufügen"
+    },
+    "equipmentEmpty": {
+      "text": "Noch kein Gerät angelegt."
+    },
+    "textBlock2": {
+      "text": "Nicht mehr verwendet"
+    },
+    "moreMenuButton": {
+      "deactivateText": "Wieder verwenden"
+    },
+    "showFormerEquipmentBox": {
+      "content": "Nicht mehr verwendete zeigen"
+    }
+  }
+}

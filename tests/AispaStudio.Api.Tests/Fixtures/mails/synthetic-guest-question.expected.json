@@ -1,0 +1,14 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "language": "de",
+  "bodyContains": [
+    "Parkplätze"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Question",
+  "from": "nora.winkler@example.org",
+  "fromName": "Nora Winkler",
+  "subject": "Anreise"
+}

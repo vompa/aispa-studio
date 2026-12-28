@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Controls.BrandPanel">
+  <!-- Markenfläche links in Anmeldung, Startauswahl und Abschluss der Einrichtung (Design-Brief 5.31): dieselbe Petrolfarbe wie die Navigationsleiste -->
+  <!-- BrandSurface, BrandTile und BrandName: hierhin wandern Fläche, Logo und Name des Startbildschirms -->
+  <Border x:Name="BrandSurface" Background="{DynamicResource RailBrush}" ClipToBounds="True">
+    <Panel>
+      <ui:SunriseScene Sun="{DynamicResource RailMarkBrush}" OuterRing="{DynamicResource RailHoverBrush}" InnerRing="{DynamicResource RailBarHoverBrush}"
+                       FrontHill="{DynamicResource RailHoverBrush}" BackHill="{DynamicResource RailSelectedBrush}" />
+      <StackPanel VerticalAlignment="Top" Margin="56,56,40,0" Spacing="20" MaxWidth="420" HorizontalAlignment="Left">
+        <Border x:Name="BrandTile" Width="60" Height="60" CornerRadius="18" Background="{DynamicResource RailMarkBrush}" HorizontalAlignment="Left"
+                BoxShadow="{DynamicResource RaisedShadow}">
+          <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource RailBrush}" Width="34" Height="34" StrokeThickness="2" />
+        </Border>
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="BrandName" Text="AISPA Studio" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}" />
+          <TextBlock Text="{loc:T login.brand.tagline}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource RailFg2Brush}"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{loc:T login.brand.study}" FontSize="{DynamicResource FontSizeText}" Foreground="{DynamicResource RailFg2Brush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </Panel>
+  </Border>
+</UserControl>

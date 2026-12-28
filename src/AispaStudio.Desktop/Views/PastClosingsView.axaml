@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pos="using:AispaStudio.Desktop.ViewModels.Pos"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PastClosingsView"
+             x:DataType="pos:PastClosingsViewModel">
+  <!-- Inhalt der Seitenleiste „Frühere Abschlüsse“ der Kassa (T-351, Brief 5.12): die Liste rollt, Drucken und PDF speichern stehen fest im Fuß; den gewählten Abschluss zeigt die Kassa links -->
+  <!-- 76 unten, auch ohne Auswahl: die runde KI-Schaltfläche der Shell liegt unten rechts über der Seitenleiste und verdeckte sonst Beträge der Liste -->
+  <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,76">
+    <StackPanel Margin="20,12,20,8" Spacing="8">
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.pastClosings.hint}" IsVisible="{Binding !IsEmpty}" />
+      <TextBlock x:Name="PastClosingsEmpty" Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.pastClosings.empty}" IsVisible="{Binding IsEmpty}" />
+      <ui:InfoBar x:Name="PastClosingsErrorBar" Severity="Error" Stacked="True" Title="{loc:T pos.pastClosings.errorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T pos.pastClosings.retry}" ActionCommand="{Binding LoadCommand}" />
+    </StackPanel>
+    <ListBox x:Name="PastClosingsList" Grid.Row="1" Classes="plain" Margin="10,0" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{loc:T pos.pastClosings.listName}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem" x:DataType="pos:PastClosingRow">
+          <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="pos:PastClosingRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="2">
+            <TextBlock Text="{Binding Day}" Classes="num" FontWeight="Medium" />
+            <TextBlock Grid.Column="1" Text="{Binding Revenue}" Classes="num" FontWeight="Medium" HorizontalAlignment="Right" />
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Difference}" Classes="muted small num" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Panel Grid.Row="2" Margin="20,8,20,0">
+      <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{loc:T pos.pastClosings.loading}" IsVisible="{Binding IsLoading}" />
+      <Button x:Name="OlderClosingsButton" HorizontalAlignment="Center" Content="{loc:T pos.pastClosings.loadOlder}" Command="{Binding LoadCommand}" IsVisible="{Binding HasMore}" />
+    </Panel>
+    <StackPanel Grid.Row="3" Spacing="12" Margin="20,12,20,0" IsVisible="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Classes="divider" />
+      <ui:DocumentActions DataContext="{Binding Document}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

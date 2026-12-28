@@ -1,0 +1,30 @@
+From: Kollegin <kollegin@spa.example.org>
+To: termine@spa.example.org
+Subject: WG: Nachricht eines Gasts
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <forwarded@mail.example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="fwd"
+
+--fwd
+Content-Type: text/plain; charset=utf-8
+
+Zur Info, siehe Anhang.
+--fwd
+Content-Type: message/rfc822
+Content-Disposition: attachment
+
+From: Ida Moser <ida.moser@example.com>
+To: kollegin@spa.example.org
+Subject: Terminanfrage
+Date: Wed, 24 Feb 2027 17:30:00 +0100
+Message-ID: <inner@mail.example.com>
+Content-Type: text/plain; charset=utf-8
+
+Hallo,
+ich hätte gerne einen Termin für eine Massage am 01.03.2027 um 10:00 Uhr in Wien.
+
+Liebe Grüße
+Ida Moser
+
+--fwd--

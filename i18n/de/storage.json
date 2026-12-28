@@ -1,0 +1,88 @@
+{
+  "places": {
+    "newPlaceButton": {
+      "content": "Neuer Lagerort"
+    },
+    "placeList": {
+      "automationName": "Lagerorte"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "formField2": {
+      "label": "Art"
+    },
+    "formField3": {
+      "label": "Raum"
+    },
+    "formField4": {
+      "label": "Beschreibung"
+    },
+    "placeActiveBox": {
+      "content": "Aktiv"
+    },
+    "textBlock": {
+      "text": "Das Hauptlager bleibt immer aktiv."
+    },
+    "textBlock2": {
+      "text": "Mindestmengen"
+    },
+    "textBlock3": {
+      "text": "Fällt der Bestand an diesem Ort darunter, steht er im Bestand als „unter Minimum“."
+    },
+    "textBlock4": {
+      "text": "Material"
+    },
+    "textBlock5": {
+      "text": "Mindestmenge"
+    },
+    "textBlock6": {
+      "text": "Höchstmenge"
+    },
+    "minimumList": {
+      "automationName": "Mindestmengen"
+    },
+    "comboBox": {
+      "automationName": "Material der Mindestmenge"
+    },
+    "button": {
+      "toolTip": "Entfernen"
+    },
+    "addMinimumButton": {
+      "content": "Mindestmenge hinzufügen"
+    },
+    "copySourceField": {
+      "placeholderText": "Lagerort wählen",
+      "automationName": "Lagerort, von dem die Mindestmengen übernommen werden"
+    },
+    "copyMinimumsButton": {
+      "content": "Von Raum … übernehmen",
+      "toolTip": "Ersetzt die Mindestmengen dieses Lagerorts durch die des gewählten Lagerorts und speichert sofort."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    },
+    "kindHelp": "Beim Hauptlager fest.",
+    "headingText": "Neuer Lagerort",
+    "nameError": "Der Name fehlt. Trage ihn ein.",
+    "error": "Der Lagerort wurde nicht gespeichert.",
+    "error2": "Die Mindestmengen wurden nicht übernommen.",
+    "reload": "Mindestmengen übernommen.",
+    "error3": "Der Lagerort wurde nicht gelöscht.",
+    "reload2": "Lagerort gelöscht.",
+    "error4": "Der Lagerort wurde nicht aus der Verwendung genommen.",
+    "reload3": "Lagerort wird nicht mehr verwendet.",
+    "minimum": "Mindestmenge",
+    "maximum": "Höchstmenge",
+    "removeMinimum": "Mindestmenge entfernen",
+    "removeMinimumOf": "Mindestmenge {{item}} entfernen",
+    "minimumOf": "Mindestmenge {{item}} ({{unit}})",
+    "maximumOf": "Höchstmenge {{item}} ({{unit}})",
+    "deactivated": "{{kind}}, deaktiviert",
+    "newPlace": "Neuer Lagerort",
+    "noRoom": "kein Raum",
+    "minimumInvalid": "Die Mindestmenge für {{item}} ist keine Zahl ab 0 oder steht doppelt. Prüfe die Mindestmengen.",
+    "maximumInvalid": "Die Höchstmenge für {{item}} ist keine Zahl oder liegt unter der Mindestmenge. Gib sie z. B. als 1000 ein.",
+    "saved": "Gespeichert."
+  }
+}

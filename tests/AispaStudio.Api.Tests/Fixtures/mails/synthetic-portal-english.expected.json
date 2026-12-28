@@ -1,0 +1,12 @@
+{
+  "automated": false,
+  "senderVerified": true,
+  "status": "NeedsReview",
+  "noteContains": "Absender-Regel für bookings@samplehub.example.net",
+  "noAppointment": true,
+  "channel": "Email",
+  "kind": "Unknown",
+  "from": "bookings@samplehub.example.net",
+  "fromName": "Sample Booking Hub",
+  "subject": "New request SH-220"
+}

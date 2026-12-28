@@ -1,0 +1,14 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "substituteId": true,
+  "bodyContains": [
+    "Greta Ohm"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "greta.ohm@example.org",
+  "fromName": "Greta Ohm",
+  "subject": "Terminanfrage"
+}

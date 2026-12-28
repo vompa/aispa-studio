@@ -1,0 +1,16 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Grüß Gott",
+    "Öffnungszeiten weiß ich",
+    "Bestätigung",
+    "Jürgen Köhler"
+  ],
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "juergen.koehler@example.org",
+  "fromName": "Jürgen Köhler",
+  "subject": "Terminanfrage"
+}

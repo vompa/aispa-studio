@@ -1,0 +1,22 @@
+{
+  "timeTable": {
+    "textBlock": {
+      "text": "Keine Dienste im Zeitraum."
+    },
+    "textBlock2": {
+      "text": "Person"
+    },
+    "textBlock3": {
+      "text": "Stunden (h)"
+    },
+    "textBlock4": {
+      "text": "Arbeitstage"
+    },
+    "textBlock5": {
+      "text": "Urlaub (Tage)"
+    },
+    "textBlock6": {
+      "text": "Krank (Tage)"
+    }
+  }
+}

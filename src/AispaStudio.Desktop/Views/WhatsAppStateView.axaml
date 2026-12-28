@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             x:Class="AispaStudio.Desktop.Views.WhatsAppStateView"
+             x:DataType="vm:WhatsAppRowViewModel">
+  <!-- Stand einer WhatsApp-Verbindung (T-463): Marke wie beim Postfach, letzte Nachricht, Prüfung. Steht auf der Karte und oben in der Seitenleiste. -->
+  <StackPanel Spacing="4">
+    <Border Classes="pill" Classes.ok="{Binding IsStateOk}" Classes.warn="{Binding IsStateWaiting}" Classes.crit="{Binding IsStateFailed}" HorizontalAlignment="Left">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <ui:Icon Data="{x:Static ui:Icons.Check}" Width="14" Height="14" IsVisible="{Binding IsStateOk}" Foreground="{DynamicResource OkBrush}" />
+        <ui:Icon Data="{x:Static ui:Icons.ErrorCircle}" Width="14" Height="14" IsVisible="{Binding IsStateFailed}" Foreground="{DynamicResource CritBrush}" />
+        <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" IsVisible="{Binding IsStateWaiting}" Foreground="{DynamicResource WarnBrush}" />
+        <ui:Icon Data="{x:Static ui:Icons.Info}" Width="14" Height="14" IsVisible="{Binding IsStateOff}" Foreground="{DynamicResource Fg2Brush}" />
+        <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{Binding LastReceivedLine}" Classes="num" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding CheckedLine}" IsVisible="{Binding HasCheckedLine}" Classes="muted small num" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

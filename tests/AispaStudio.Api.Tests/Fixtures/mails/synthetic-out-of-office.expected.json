@@ -1,0 +1,13 @@
+{
+  "automated": true,
+  "senderVerified": false,
+  "bodyContains": [
+    "nicht im Büro"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Other",
+  "from": "tom.berger@example.com",
+  "fromName": "Tom Berger",
+  "subject": "Abwesenheitsnotiz"
+}

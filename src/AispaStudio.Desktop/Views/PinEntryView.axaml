@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.PinEntryView"
+             x:DataType="vm:PinEntryViewModel">
+  <!-- Schritt „PIN“ an Anmeldung und Sperre (Design-Brief 5.37): nur die Person und ihr PIN-Feld; der Weg zurück steht beim Verwender -->
+  <StackPanel>
+    <!-- Kalenderfarbe wie auf der Kachel der Person, sonst die ruhige Fläche -->
+    <Panel HorizontalAlignment="Center">
+      <Border Classes="avatar" Width="44" Height="44" CornerRadius="22" Background="{Binding Color}" IsVisible="{Binding HasColor}">
+        <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FontSizeSubheading}" AutomationProperties.AccessibilityView="Raw" />
+      </Border>
+      <Border Classes="avatar soft" Width="44" Height="44" CornerRadius="22" IsVisible="{Binding !HasColor}">
+        <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FontSizeSubheading}" AutomationProperties.AccessibilityView="Raw" />
+      </Border>
+    </Panel>
+    <TextBlock Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" />
+    <ui:FormField Label="{loc:T controls.pinEntry.label}" Size="Fill" Help="{Binding Help}" Error="{Binding Error}" Margin="0,16,0,0">
+      <ui:PinField x:Name="PinBox" IsLarge="True" Text="{Binding Pin}" ExpectedLength="{Binding Length}" SubmitCommand="{Binding SubmitCommand}" IsReadOnly="{Binding IsReadOnly}"
+                   AutomationProperties.Name="{Binding FieldName}" />
+    </ui:FormField>
+    <!-- Sperrzeit: Eine neue PIN hebt sie auf, auch an einem anderen Gerät; der Knopf gibt das Feld für einen Versuch frei -->
+    <Panel Margin="0,4,0,0" IsVisible="{Binding IsLockedOut}">
+      <Button x:Name="PinRetry" Classes="ghost flush" Content="{loc:T controls.pinEntry.retry}" Command="{Binding RetryCommand}" HorizontalAlignment="Left" />
+    </Panel>
+    <!-- Behält ihre Höhe, damit die Karte beim Prüfen nicht springt; der Text kommt in den stehenden Bereich, sonst sagt ihn kein Screenreader an -->
+    <StackPanel Height="28" Margin="0,4,0,0" Spacing="4" IsVisible="{Binding KeepsStatusRow}">
+      <TextBlock x:Name="PinStatus" Text="{Binding CheckingText}" Classes="small muted" Height="20" AutomationProperties.LiveSetting="Polite" />
+      <ProgressBar IsIndeterminate="{Binding ShowsChecking}" IsVisible="{Binding ShowsChecking}" MinHeight="4" Height="4" AutomationProperties.AccessibilityView="Raw" />
+    </StackPanel>
+    <!-- „PIN vergessen?“: Der Link klappt den Weg zu einer neuen PIN in der Karte auf. Kein Popup, damit über der Sperre kein zweites Fenster liegt; an der PIN führt nichts vorbei -->
+    <Button x:Name="PinForgot" Classes="link" Content="{loc:T controls.pinEntry.forgot.link}" Command="{Binding ToggleForgotHintCommand}" IsVisible="{Binding HasForgotWay}"
+            HorizontalAlignment="Left" Margin="0,4,0,0" />
+    <!-- Sagt den Hinweis höflich an, sobald er aufklappt: ein stehender Text ohne Höhe wie „PinStatus“, denn ein eben eingeblendeter Bereich meldet nichts. Sichtbar steht derselbe Text im Hinweis darunter -->
+    <TextBlock x:Name="PinForgotSpoken" Text="{Binding ForgotAnnouncement}" Height="0" AutomationProperties.LiveSetting="Polite" />
+    <Border x:Name="PinForgotHint" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="12" Margin="0,8,0,0" IsVisible="{Binding ShowsForgotHint}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{loc:T controls.pinEntry.forgot.intro}" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+          <Border Classes="pill accent" VerticalAlignment="Top"><TextBlock Text="1" /></Border>
+          <TextBlock Grid.Column="1" Text="{Binding ForgotStepChoose}" TextWrapping="Wrap" Classes="secondary" />
+          <Border Grid.Row="1" Classes="pill accent" VerticalAlignment="Top"><TextBlock Text="2" /></Border>
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ForgotStepSignIn}" TextWrapping="Wrap" Classes="secondary" />
+          <Border Grid.Row="2" Classes="pill accent" VerticalAlignment="Top"><TextBlock Text="3" /></Border>
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:T controls.pinEntry.forgot.setPin}" TextWrapping="Wrap" Classes="secondary" />
+        </Grid>
+        <!-- Schritt 1 gleich hier: derselbe Befehl und dieselbe Beschriftung wie der Knopf des Verwenders -->
+        <Button x:Name="PinForgotAction" Content="{Binding ForgotCommandText}" Command="{Binding ForgotCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

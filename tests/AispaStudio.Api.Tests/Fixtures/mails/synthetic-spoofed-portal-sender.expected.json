@@ -1,0 +1,15 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "noteContains": "Absender nicht bestätigt",
+  "noAppointment": true,
+  "bodyContains": [
+    "TW-7300001"
+  ],
+  "status": "NeedsReview",
+  "channel": "Treatwell",
+  "kind": "TreatwellBooking",
+  "from": "noreply@treatwell.at",
+  "fromName": "Treatwell",
+  "subject": "Neue Buchung"
+}

@@ -1,0 +1,106 @@
+<views:FocusRequestView xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+                         xmlns:ui="using:AispaStudio.Desktop.Controls"
+                         xmlns:views="using:AispaStudio.Desktop.Views"
+                         xmlns:loc="using:AispaStudio.Desktop.Localization"
+                         x:Class="AispaStudio.Desktop.Views.VoucherIssuersSection"
+                         x:DataType="vm:VoucherIssuersViewModel">
+  <!--
+    Aussteller fremder Gutscheine (T-453, ADR 0133), Aufbau wie StockSuppliersSection: links „Neuer Aussteller“ fest über der Liste, rechts das Formular. Stillgelegt wird über „Aktiv“.
+  -->
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Spacing="12" Margin="0,0,0,12">
+      <ui:InfoBar x:Name="NotAcceptedBar" Severity="Info" Title="{loc:T pos.voucherIssuers.notAcceptedTitle}" Message="{loc:T pos.voucherIssuers.notAccepted}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T pos.voucherIssuers.loadErrorTitle}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T pos.voucherIssuers.reload}" ActionCommand="{Binding LoadCommand}" />
+    </StackPanel>
+
+    <TextBlock Grid.Row="1" Classes="muted" Text="{loc:T pos.voucherIssuers.loading}" IsVisible="{Binding !IsLoaded}" />
+
+    <Grid Grid.Row="1" IsVisible="{Binding IsLoaded}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*" MinWidth="276" MaxWidth="300" />
+        <ColumnDefinition Width="3*" />
+      </Grid.ColumnDefinitions>
+      <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
+        <Grid RowDefinitions="Auto,*">
+          <Button x:Name="NewIssuerButton" Content="{loc:T pos.voucherIssuers.newIssuer}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
+          <ListBox x:Name="IssuerList" Grid.Row="1" Margin="0,8,0,0" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T pos.voucherIssuers.title}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="vm:VoucherIssuerRow">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Summary}" />
+                <Setter Property="IsVisible" Value="{Binding !IsNew}" />
+              </Style>
+            </ListBox.Styles>
+            <!-- Ohne Virtualisierung wie bei den Lieferanten: beim Anlegen ist die unsichtbare Zeile am Ende gewählt -->
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:VoucherIssuerRow">
+                <StackPanel Spacing="2" Margin="0,2">
+                  <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                  <TextBlock Text="{Binding Sub}" Classes="muted small" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Margin="-20,8,-20,0">
+            <Grid Margin="20,4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="{StaticResource FormMaxWidth}" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" HorizontalAlignment="Left">
+                  <ui:FormField Label="{loc:T pos.voucherIssuers.name}" IsRequired="True" Error="{Binding NameError}" Size="Text">
+                    <TextBox x:Name="IssuerNameField" Text="{Binding IssuerName}" MaxLength="120" IsEnabled="{Binding CanRename}" />
+                  </ui:FormField>
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="name" VerticalAlignment="Top" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <ui:FormField Label="{loc:T pos.voucherIssuers.note}" Size="Fill">
+                    <TextBox x:Name="IssuerNoteField" Text="{Binding ReceptionNote}" MaxLength="300" TextWrapping="Wrap" MinHeight="64" />
+                  </ui:FormField>
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="hinweis" VerticalAlignment="Top" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" HorizontalAlignment="Left">
+                  <CheckBox x:Name="IssuerNumberBox" IsChecked="{Binding NumberRequired}" Content="{loc:T pos.voucherIssuers.numberRequired}" />
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="nummer" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" HorizontalAlignment="Left">
+                  <CheckBox x:Name="IssuerBalanceBox" IsChecked="{Binding BalanceStaysWithIssuer}" Content="{loc:T pos.voucherIssuers.balanceStays}" />
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="guthaben" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" HorizontalAlignment="Left">
+                  <CheckBox x:Name="IssuerServiceBox" IsChecked="{Binding IsServiceVoucher}" Content="{loc:T pos.voucherIssuers.serviceVoucher}" />
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="leistungsgutschein" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="6" HorizontalAlignment="Left">
+                  <CheckBox x:Name="IssuerActiveBox" IsChecked="{Binding IsActive}" Content="{loc:T pos.voucherIssuers.active}" />
+                  <ui:HelpButton Grid.Column="1" Topic="kassa-fremdgutscheine" Section="aktiv" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+
+          <!-- Unten 12 wie bei den Lieferanten: „Speichern“ bleibt über der runden KI-Schaltfläche der Shell -->
+          <StackPanel Grid.Row="2" Spacing="12" Margin="0,0,0,12">
+            <Border Classes="divider" />
+            <ui:InfoBar Severity="Error" Title="{loc:T pos.voucherIssuers.saveErrorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+            <ui:SaveBar ShowRule="False" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" SaveAlways="{Binding IsNewIssuer}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</views:FocusRequestView>

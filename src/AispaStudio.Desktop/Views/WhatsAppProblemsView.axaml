@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             x:Class="AispaStudio.Desktop.Views.WhatsAppProblemsView"
+             x:DataType="vm:WhatsAppRowViewModel"
+             x:Name="Root">
+  <!--
+    Fehlerleisten einer WhatsApp-Verbindung (T-463): Prüfung, Versand, abgewiesene Nachricht und die Meldung zur letzten Aktion.
+    Die Karte gibt ihnen „Bearbeiten“ mit; in der Seitenleiste ist das Formular schon offen.
+  -->
+  <StackPanel Spacing="8">
+    <ui:InfoBar Severity="Error" Message="{Binding Problem}" IsVisible="{Binding HasProblem}" ActionText="{Binding #Root.ActionText}" ActionCommand="{Binding EditCommand}" />
+    <ui:InfoBar Severity="Error" Message="{Binding SendProblem}" IsVisible="{Binding HasSendProblem}" ActionText="{Binding #Root.ActionText}" ActionCommand="{Binding EditCommand}" />
+    <ui:InfoBar Severity="Error" Message="{Binding RejectedProblem}" IsVisible="{Binding HasRejectedProblem}" ActionText="{Binding #Root.ActionText}" ActionCommand="{Binding EditCommand}" />
+    <ui:InfoBar Severity="{Binding NoticeSeverity}" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
+  </StackPanel>
+</UserControl>

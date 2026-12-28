@@ -1,0 +1,20 @@
+Authentication-Results: mx.example.org; dmarc=pass header.from=samplehub.example.net
+From: Sample Booking Hub <bookings@samplehub.example.net>
+To: termine@spa.example.org
+Subject: New request SH-220
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <portal-english@mail.example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+You have a new booking request from Sample Booking Hub.
+
+Booking number: SH-220
+Guest: Owen Hart
+Treatment: Massage
+Date: 2027-03-01
+Time: 11:00
+Location: Wien
+
+Please reply to the guest within one day.

@@ -1,0 +1,12 @@
+{
+  "automated": false,
+  "senderVerified": true,
+  "language": "de",
+  "status": "Proposed",
+  "channel": "Email",
+  "kind": "BookingRequest",
+  "from": "formular@example.com",
+  "fromName": "Kontaktformular",
+  "replyTo": "lukas.probst@example.com",
+  "noAppointment": true
+}

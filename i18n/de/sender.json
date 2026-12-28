@@ -1,0 +1,93 @@
+{
+  "rules": {
+    "stackPanel": {
+      "automationName": "Absenderregeln"
+    },
+    "textBlock": {
+      "text": "Absender-Regeln"
+    },
+    "textBlock2": {
+      "text": "Welche Absender Buchungsplattformen sind und was mit ihren Mails geschieht."
+    },
+    "infoBar": {
+      "title": "Regeln nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "textBlock4": {
+      "text": "Regel hinzufügen"
+    },
+    "formField": {
+      "label": "Adresse oder Domain"
+    },
+    "rulePatternField": {
+      "placeholderText": "buchung*@plattform.example oder plattform.example"
+    },
+    "formField2": {
+      "label": "Plattform"
+    },
+    "formField3": {
+      "label": "Verarbeitung"
+    },
+    "formField4": {
+      "label": "Notiz"
+    },
+    "addRuleButton": {
+      "content": "Regel hinzufügen"
+    },
+    "textBlock5": {
+      "text": "Keine Regel. Mails aller Absender bearbeitet die Terminannahme wie normale Anfragen."
+    },
+    "ruleList": {
+      "automationName": "Absenderregeln"
+    },
+    "checkBox": {
+      "content": "Aktiv"
+    },
+    "deleteRuleButton": {
+      "content": "Löschen"
+    },
+    "formField5": {
+      "label": "Plattform"
+    },
+    "formField6": {
+      "label": "Verarbeitung"
+    },
+    "formField7": {
+      "label": "Notiz"
+    },
+    "error": {
+      "notLoaded": "Die Absenderregeln wurden nicht geladen.",
+      "patternMissing": "Adresse oder Domain eintragen, zum Beispiel plattform.example.",
+      "notCreated": "Die Regel wurde nicht angelegt.",
+      "notSaved": "Die Regel wurde nicht gespeichert.",
+      "notDeleted": "Die Regel wurde nicht gelöscht."
+    },
+    "message": {
+      "created": "Regel für {{pattern}} angelegt.",
+      "deleted": "Regel für {{pattern}} gelöscht."
+    },
+    "delete": {
+      "title": "Regel löschen?",
+      "message": "Mails von {{pattern}} bearbeitet die Terminannahme danach wieder wie normale Anfragen."
+    }
+  },
+  "ruleRow": {
+    "platformName": "Plattform von {{pattern}}",
+    "handlingName": "Verarbeitung von {{pattern}}",
+    "activeName": "{{pattern}} aktiv",
+    "noteName": "Notiz zu {{pattern}}",
+    "deleteName": "Regel für {{pattern}} löschen"
+  },
+  "platform": {
+    "other": "Andere Plattform"
+  },
+  "handling": {
+    "automatic": "Buchung automatisch übernehmen",
+    "hold": "Im Kalender vormerken",
+    "suggest": "Als Vorschlag in den Posteingang",
+    "ignore": "Nicht bearbeiten"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "paper": {
+    "textBlock": {
+      "text": "Rechnung an:"
+    },
+    "textBlock2": {
+      "text": "Summe"
+    },
+    "textBlock3": {
+      "text": "Rückgeld"
+    },
+    "textBlock4": {
+      "text": "Ausgestellte Gutscheine"
+    },
+    "vatIdUnverifiedNote": {
+      "text": "UID nicht geprüft"
+    }
+  }
+}

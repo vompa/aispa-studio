@@ -1,0 +1,14 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "noteContains": "absagen",
+  "bodyContains": [
+    "leider absagen"
+  ],
+  "status": "NeedsReview",
+  "channel": "Email",
+  "kind": "Cancellation",
+  "from": "mia.lindner@example.com",
+  "fromName": "Mia Lindner",
+  "subject": "Absage"
+}

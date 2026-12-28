@@ -1,0 +1,16 @@
+{
+  "automated": false,
+  "senderVerified": true,
+  "bodyContains": [
+    "Buchungsnummer: BP-4711",
+    "Gast: Paula Kern"
+  ],
+  "status": "NeedsReview",
+  "noteContains": "Absender-Regel für reservierung@beispielportal.example.com",
+  "noAppointment": true,
+  "channel": "Email",
+  "kind": "Unknown",
+  "from": "reservierung@beispielportal.example.com",
+  "fromName": "Beispielportal",
+  "subject": "Reservierung BP-4711"
+}

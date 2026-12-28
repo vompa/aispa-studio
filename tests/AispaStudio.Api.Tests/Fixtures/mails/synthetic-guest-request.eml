@@ -1,0 +1,15 @@
+Authentication-Results: mx.example.org; dmarc=pass header.from=example.com
+From: Lukas Probst <lukas.probst@example.com>
+To: termine@spa.example.org
+Subject: Terminanfrage
+Date: Thu, 25 Feb 2027 08:00:00 +0100
+Message-ID: <guest-request@mail.example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hallo,
+ich hätte gerne einen Termin für eine Massage am 01.03.2027 um 10:00 Uhr in Wien.
+
+Liebe Grüße
+Lukas Probst

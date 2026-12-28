@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Controls.LogoField"
+             x:DataType="vm:LogoFieldViewModel">
+  <!--
+    Feld „Logo“ mit Vorschau (T-336, ADR 0120): Firmendaten und Standort. Die Vorschau ist die Variante „color“ der API, höchstens 240 × 120 im Seitenverhältnis;
+    die App rechnet nichts. Hochladen und Entfernen wirken sofort, Fehler der API stehen darunter am Feld.
+  -->
+  <StackPanel Spacing="8">
+    <Border x:Name="LogoPreviewFrame" Classes="card" HorizontalAlignment="Left" IsVisible="{Binding HasLogo}">
+      <Image x:Name="LogoPreview" Source="{Binding Preview}" MaxWidth="240" MaxHeight="120" Stretch="Uniform" HorizontalAlignment="Left"
+             AutomationProperties.Name="{loc:T logo.view.preview.automationName}" />
+    </Border>
+    <TextBlock x:Name="LogoStatus" Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               AutomationProperties.LiveSetting="Polite" />
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanChange}">
+      <Button x:Name="LogoChooseButton" Content="{loc:T logo.view.chooseButton.content}" Command="{Binding ChooseCommand}" />
+      <Button x:Name="LogoRemoveButton" Content="{loc:T logo.view.removeButton.content}" Command="{Binding RemoveCommand}" IsVisible="{Binding ShowRemove}" />
+    </StackPanel>
+    <TextBlock Text="{loc:T logo.view.hint}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding CanChange}" />
+    <ui:InfoBar x:Name="LogoError" Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Views.AbsenceRequestsView"
+             x:DataType="vm:AbsenceRequestsViewModel">
+  <!--
+    Offene Abwesenheitsanträge aus der Handy-App (R05 Slice 99): je Antrag Person, Art, Zeitraum, Anmerkung und die Zahl der Termine in der Zeit, mit Genehmigen und Ablehnen.
+    Steht seit ADR 0098 in der Seitenleiste „Anträge“ des Wochenplans (Breite 360, Brief 5.12): Titel und Fragezeichen trägt der Kopf der Leiste, je Antrag eine Karte,
+    unten links „Ablehnen“ (sekundär), rechts „Genehmigen“ (primär).
+  -->
+  <StackPanel Spacing="12">
+    <ui:InfoBar Severity="Error" Title="{loc:T absence.requests.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T absence.requests.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar x:Name="RequestMessage" Severity="{Binding MessageSeverity}" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
+    <TextBlock Text="{loc:T absence.requests.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock x:Name="RequestsEmpty" Text="{loc:T absence.requests.requestsEmpty.text}" Classes="muted" IsVisible="{Binding IsEmpty}" />
+    <TextBlock Text="{Binding CountText}" Classes="group" IsVisible="{Binding !IsEmpty}" />
+    <ItemsControl x:Name="RequestList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T absence.requests.requestList.automationName}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="12" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:AbsenceRequestRow">
+          <Border Classes="panelcard" Padding="16,12">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Description}" Classes="num" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
+                <TextBlock Text="{Binding RequestedText}" Classes="muted small" />
+              </StackPanel>
+              <!-- Die Termine in der Zeit entscheiden über die Genehmigung: Warnhinweis (Brief 5.9) vor den Knöpfen statt kleiner Zeile -->
+              <ui:InfoBar x:Name="RequestAffected" Severity="Warning" Message="{Binding AffectedText}" IsVisible="{Binding HasAffected}" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Content="{loc:T absence.requests.button.content}" Command="{Binding RejectCommand}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{Binding RejectName}" />
+                <Button Grid.Column="1" Content="{loc:T absence.requests.button2.content}" Classes="primary" Command="{Binding ApproveCommand}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{Binding ApproveName}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

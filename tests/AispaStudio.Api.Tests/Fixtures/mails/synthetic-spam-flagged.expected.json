@@ -1,0 +1,14 @@
+{
+  "automated": false,
+  "senderVerified": false,
+  "bodyContains": [
+    "Sie haben gewonnen"
+  ],
+  "status": "SortedOut",
+  "channel": "Email",
+  "kind": "Spam",
+  "from": "gewinn@lotto.invalid",
+  "fromName": "Gewinnzentrale",
+  "subject": "Sie haben gewonnen",
+  "noteContains": "als Spam markiert"
+}

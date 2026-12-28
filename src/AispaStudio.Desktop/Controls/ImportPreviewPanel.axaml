@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
+             x:Class="AispaStudio.Desktop.Controls.ImportPreviewPanel"
+             x:Name="Root"
+             x:DataType="ui:ImportPreviewPanel">
+  <!-- Vorschau eines Imports: Zähler, Hinweise, Fehlerliste und die ersten Zeilen. Die Daten kommen von außen, das Control lädt nichts und kennt weder Maske noch Fachbereich.
+       Fehler stehen als Text mit Zeile und Grund unter eigener Überschrift, nie nur als Farbe. Beide Listen rollen für sich. -->
+  <StackPanel Spacing="12">
+    <ItemsControl x:Name="ImportCounters" ItemsSource="{Binding #Root.Counters}" IsVisible="{Binding #Root.Counters.Count}"
+                  AutomationProperties.Name="{loc:T controls.importPreviewPanel.counters.automationName}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="24" LineSpacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="ui:ImportCounter">
+          <StackPanel AutomationProperties.Name="{Binding AutomationName}">
+            <TextBlock Text="{Binding Value}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" LineHeight="{DynamicResource LineHeightSubheading}" />
+            <TextBlock Text="{Binding Label}" Classes="muted" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <ItemsControl x:Name="ImportWarnings" ItemsSource="{Binding #Root.Warnings}" IsVisible="{Binding #Root.Warnings.Count}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <StackPanel x:Name="ImportProblemsBlock" Spacing="6" IsVisible="{Binding #Root.Problems.Count}">
+      <TextBlock Text="{loc:T controls.importPreviewPanel.problems.title}" Classes="group" />
+      <TextBlock Text="{loc:T controls.importPreviewPanel.problems.hint}" Classes="muted" TextWrapping="Wrap" />
+      <Border Classes="closurelist">
+        <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="ImportProblems" ItemsSource="{Binding #Root.Problems}" Margin="12,4" AutomationProperties.Name="{loc:T controls.importPreviewPanel.problems.title}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ui:ImportProblemLine">
+                <StackPanel Margin="0,4" AutomationProperties.Name="{Binding AutomationName}">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Detail}" Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </StackPanel>
+
+    <StackPanel x:Name="ImportSamplesBlock" Spacing="6" IsVisible="{Binding #Root.SampleLines.Count}">
+      <TextBlock Text="{loc:T controls.importPreviewPanel.samples.title}" Classes="group" />
+      <Border Classes="closurelist">
+        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="ImportSamples" ItemsSource="{Binding #Root.SampleLines}" Margin="12,4" AutomationProperties.Name="{loc:T controls.importPreviewPanel.samples.title}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ui:ImportSampleLine">
+                <Grid ColumnDefinitions="96,*" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Top" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
